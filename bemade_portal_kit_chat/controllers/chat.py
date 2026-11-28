@@ -11,7 +11,11 @@ the chat is off for the viewer's app (``portal.kit._pk_chat_active()``).
   bubble shows « New conversation »)
 * ``GET  /my/app/chat/<id>/messages``           ``?before=&after=&limit=``
 * ``POST /my/app/chat/<id>/post``               ``body`` (plain text), ``parent_id``
-  (403 ``{error: 'closed', message}`` in a closed conversation, task 5566)
+  (403 ``{error: 'closed', message}`` in a closed conversation, task 5566;
+  task 5587: ``message`` is the closed label; 422 ``{error: 'refused',
+  message}`` when the consumer refuses with ``PkChatRefused``, its message
+  being the ONLY refusal text sent; any other refusal, an ``AccessError``
+  included: 403 ``{error: 'forbidden'}`` with no message)
 * ``POST /my/app/chat/<id>/read``               marks the conversation read
 * ``GET  /my/app/chat/contacts?q=``             who the viewer may start a chat with
 * ``POST /my/app/chat/start``                   ``partner_id`` -> ``{id}`` (403: not a contact)
@@ -30,6 +34,8 @@ from odoo.tools import plaintext2html
 
 from odoo.addons.bemade_portal_kit.controllers.pk_shell import PortalKitShell
 from odoo.addons.bemade_portal_kit.tools import pk_fold, pk_name_matches, pk_words
+
+from ..exceptions import PkChatRefused
 
 BODY_MAX = 4000
 CONTACTS_LIMIT = 30
@@ -99,19 +105,26 @@ class PortalKitChat(PortalKitShell):
         channel = member.channel_id.with_env(request.env)
         try:
             channel._pk_chat_check_open()  # task 5566: a closed conversation
-        except AccessError as error:
-            return _json({'error': 'closed', 'message': str(error)}, 403)
+        except AccessError:
+            # Task 5587: the window toasts the closed label.
+            return _json({'error': 'closed', 'message': channel._pk_chat_closed_label()}, 403)
         if parent_id:
             parent = request.env['mail.message'].sudo().browse(parent_id).exists()
             if not parent or parent.model != 'discuss.channel' or parent.res_id != channel.id:
                 return _json({'error': 'forbidden'}, 403)
         try:
             # sudo: discuss.channel - the member check above; the uid is kept,
-            # so the reply-only rule applies (as /mail/message/post does).
-            message = channel.sudo().message_post(
-                body=plaintext2html(body), message_type='comment', subtype_xmlid='mail.mt_comment',
-                parent_id=parent_id)
+            # so the reply-only rule and the consumer's check apply (as
+            # /mail/message/post does).
+            with request.env.cr.savepoint():
+                message = channel.sudo().message_post(
+                    body=plaintext2html(body), message_type='comment', subtype_xmlid='mail.mt_comment',
+                    parent_id=parent_id)
+        except PkChatRefused as error:
+            # Task 5587: the consumer's user-facing reason, the only text sent.
+            return _json({'error': 'refused', 'message': str(error)}, 422)
         except AccessError:
+            # Never its text: an AccessError may name models and records.
             return _json({'error': 'forbidden'}, 403)
         kit = request.env['portal.kit']
         return _json({'message': kit._pk_chat_message_row(message.sudo(), member, member.pk_role == 'reader')})

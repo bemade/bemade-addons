@@ -21,7 +21,7 @@ ROLES = {'pkchat_member': {'groups': ('base.group_portal',), 'app': APP}}
 
 
 @contextmanager
-def pk_chat_shell(env, contacts=None, managed=None, chat=True):
+def pk_chat_shell(env, contacts=None, managed=None, chat=True, check_post=None):
     kit_cls = type(env['portal.kit'])
     with ExitStack() as stack:
         stack.enter_context(pk_kit_shell(env, roles=ROLES))
@@ -31,6 +31,9 @@ def pk_chat_shell(env, contacts=None, managed=None, chat=True):
             lambda self, user: contacts(self, user) if contacts else self.env['res.partner']))
         stack.enter_context(patch.object(
             kit_cls, '_pk_chat_managed_channels', lambda self: managed(self) if managed else []))
+        if check_post:
+            stack.enter_context(patch.object(
+                kit_cls, '_pk_chat_check_post', lambda self, channel, parent: check_post(self, channel, parent)))
         env.registry.clear_cache()
         stack.callback(env.registry.clear_cache)
         yield

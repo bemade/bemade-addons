@@ -506,19 +506,28 @@ export class ChatThread {
             document.dispatchEvent(new CustomEvent(PK_CHAT_EVENT, { detail: { channelId: this.channelId } }));
             pkChatPushPrompt(this); // task 5546: once, after a message sent
         } catch (error) {
+            // The draft (text and quoted parent) stays in the composer.
+            const payload = (error && error.payload) || {};
             // Task 5566: the conversation was closed while it was open here.
             // Reload it: its closed look (note, chip, no composer) replaces
-            // the composer, and the lists move it under « Ended ».
-            if (error && error.payload && error.payload.error === "closed" && (await this.reloadClosed())) {
+            // the composer, and the lists move it under « Ended ». Task
+            // 5587: the toast names it (the closed label).
+            if (payload.error === "closed" && (await this.reloadClosed())) {
+                if (payload.message) {
+                    this.toastError(payload.message);
+                }
                 return;
             }
-            document.dispatchEvent(
-                new CustomEvent("pk:toast", { detail: { message: this.texts.error, tone: "error" } })
-            );
+            // Task 5587: only a consumer's refusal shows its reason.
+            this.toastError(payload.error === "refused" && payload.message ? payload.message : this.texts.error);
         } finally {
             this.sending = false;
             this.send.disabled = false;
         }
+    }
+
+    toastError(message) {
+        document.dispatchEvent(new CustomEvent("pk:toast", { detail: { message, tone: "error" } }));
     }
 
     /** Task 5566: true once the thread shows its closed state again. */
