@@ -266,7 +266,69 @@ describe("pk_chat_closed", () => {
         expect(host.querySelector("[data-pk-chat-composer]").hidden).toBe(true);
         expect(host.querySelector("[data-pk-chat-closed-note]").hidden).toBe(false);
         expect(host.querySelector("[data-pk-chat-closed-chip]").textContent).toBe("Ended");
-        expect(toasts).toEqual([]);
+        // Task 5587: the toast names it with the closed label.
+        expect(toasts).toEqual([{ message: "Closed", tone: "error" }]);
+    });
+
+    test("a send the consumer refuses toasts its reason and keeps the draft", async () => {
+        const api = fakeApi();
+        const host = getFixture();
+        host.innerHTML = "<div></div>";
+        const thread = new ChatThread(host.firstChild, 11, { api, texts: TEXTS });
+        await thread.load();
+        api.post = async () => {
+            throw { status: 422, payload: { error: "refused", message: "Posting is paused until Monday." } };
+        };
+        const toasts = [];
+        const onToast = (ev) => toasts.push(ev.detail);
+        document.addEventListener("pk:toast", onToast);
+        host.querySelector("textarea").value = "Hello?";
+        await thread.submit();
+        document.removeEventListener("pk:toast", onToast);
+        expect(toasts).toEqual([{ message: "Posting is paused until Monday.", tone: "error" }]);
+        expect(host.querySelector("textarea").value).toBe("Hello?");
+        expect(host.querySelector("[data-pk-chat-composer]").hidden).toBe(false);
+    });
+
+    test("a reader's refused reply keeps the draft and its quoted parent", async () => {
+        const api = fakeApi();
+        const host = getFixture();
+        host.innerHTML = "<div></div>";
+        const thread = new ChatThread(host.firstChild, 22, { api, texts: TEXTS });
+        await thread.load();
+        host.querySelector("[data-pk-chat-reply]").click();
+        await animationFrame();
+        api.post = async () => {
+            throw { status: 422, payload: { error: "refused", message: "Not now." } };
+        };
+        const toasts = [];
+        const onToast = (ev) => toasts.push(ev.detail);
+        document.addEventListener("pk:toast", onToast);
+        host.querySelector("textarea").value = "Thanks!";
+        await thread.submit();
+        document.removeEventListener("pk:toast", onToast);
+        expect(toasts).toEqual([{ message: "Not now.", tone: "error" }]);
+        expect(host.querySelector("textarea").value).toBe("Thanks!");
+        expect(thread.replyTo && thread.replyTo.id).toBe(5);
+    });
+
+    test("a forbidden send stays generic, whatever its payload says", async () => {
+        const api = fakeApi();
+        const host = getFixture();
+        host.innerHTML = "<div></div>";
+        const thread = new ChatThread(host.firstChild, 11, { api, texts: TEXTS });
+        await thread.load();
+        api.post = async () => {
+            throw { status: 403, payload: { error: "forbidden", message: "internal detail" } };
+        };
+        const toasts = [];
+        const onToast = (ev) => toasts.push(ev.detail);
+        document.addEventListener("pk:toast", onToast);
+        host.querySelector("textarea").value = "Hello?";
+        await thread.submit();
+        document.removeEventListener("pk:toast", onToast);
+        expect(toasts).toEqual([{ message: "Error", tone: "error" }]);
+        expect(host.querySelector("textarea").value).toBe("Hello?");
     });
 
     test("a send refused for another reason still shows the error toast", async () => {

@@ -171,16 +171,18 @@ class DiscussChannel(models.Model):
         """Raise ``AccessError`` when the current user may not post this
         message here: a closed channel (task 5566), or a reader's anything
         but a reply (``comment`` whose parent is a message of this
-        channel)."""
+        channel). Task 5587: then the consumer's
+        ``portal.kit._pk_chat_check_post(channel, parent)`` on a
+        ``comment`` (it raises ``PkChatRefused``), but for the superuser."""
         self.ensure_one()
         self._pk_chat_check_open()
-        if not self._pk_chat_is_reader():
-            return
-        if message_type == 'comment' and parent_id:
-            parent = self.env['mail.message'].sudo().browse(int(parent_id)).exists()
-            if parent and parent.model == self._name and parent.res_id == self.id:
-                return
-        raise AccessError(_("In this group you can only reply to a message."))
+        parent = self.env['mail.message'].sudo().browse(int(parent_id)).exists() if parent_id else (
+            self.env['mail.message'])
+        if self._pk_chat_is_reader() and not (
+                message_type == 'comment' and parent and parent.model == self._name and parent.res_id == self.id):
+            raise AccessError(_("In this group you can only reply to a message."))
+        if message_type == 'comment' and self.env.uid != SUPERUSER_ID:
+            self.env['portal.kit']._pk_chat_check_post(self, parent)
 
     def message_post(self, *, message_type="notification", partner_ids=None, **kwargs):
         for channel in self:

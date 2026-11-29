@@ -12,7 +12,7 @@ Acceptance criteria:
   ``closed: False`` (or absent) reopens it; idempotent and silent (no
   message). A key absent from the hook is still archived.
 * UC-C2 Nobody posts in it: a portal poster and a reader through the kit
-  route (403 ``closed``, « This conversation is closed. ») and
+  route (403 ``closed``, task 5587: with the closed label) and
   ``/mail/message/post``, an internal user through ``/mail/message/post``
   and ``message_post`` (nor a new sub-thread or a call), anyone through a raw
   ``mail.message.create``
@@ -141,7 +141,8 @@ class TestPkChatClosed(HttpCase):
             self.authenticate(login, login)
             response = self._kit_post(self.ended, 'Hello?', parent=self.news)
             self.assertEqual(response.status_code, 403)
-            self.assertEqual(response.json(), {'error': 'closed', 'message': CLOSED})
+            # Task 5587: the message is the closed label (the window's toast).
+            self.assertEqual(response.json(), {'error': 'closed', 'message': 'Ended'})
             with self.assertRaises(JsonRpcException):
                 self._discuss_post(self.ended, 'Hello?', parent=self.news)
         self.authenticate('pkc_dana', 'pkc_dana')

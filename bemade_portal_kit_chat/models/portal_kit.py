@@ -18,6 +18,12 @@
 * ``_pk_chat_reader_alias(channel)`` (task 5520): the name a READER of the
   managed ``channel`` sees for another reader's message (« A member »; e.g.
   « A parent »). Every such author gets the same alias, with a neutral avatar.
+* ``_pk_chat_check_post(channel, parent)`` (task 5587): consumer policy on
+  each post (a ``comment``) in any channel, by the env's user, after the
+  kit's own rules (closed, reply-only); ``parent``: the replied message
+  (empty without one). Raise ``PkChatRefused`` (``exceptions.py``) with a
+  translated message to refuse: the portal toasts it, Discuss shows it.
+  Default: nothing.
 
 The chat registers three notification kinds (kit 1.17) for the apps where
 it is on: ``chat.direct``, ``chat.announcement``, ``chat.reply``; each has
@@ -84,6 +90,18 @@ class PortalKit(models.AbstractModel):
         own messages and the posters' keep their names. Plain text, in the
         env's language. Default: « A member »."""
         return self.env._("A member")
+
+    @api.model
+    def _pk_chat_check_post(self, channel, parent):
+        """Task 5587: refuse a post (a ``comment`` by the env's user) in
+        ``channel`` (any ``discuss.channel``: direct, managed or Discuss's
+        own) replying to ``parent`` (a ``mail.message``, empty without
+        one), by raising ``PkChatRefused`` with an already-translated,
+        user-facing message. Runs for every route (the kit's, Discuss's,
+        ``message_post``) after the kit's own rules, never for the
+        superuser; the env may be ``sudo()``. Consumer policy; default:
+        nothing."""
+        return None
 
     @api.model
     def _pk_pages(self):

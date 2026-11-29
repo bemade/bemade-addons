@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: Chat',
-    'version': '19.0.1.4.0',
+    'version': '19.0.1.5.0',
     'category': 'Website/Portal',
     'summary': 'Portal conversations on Discuss: direct chats and managed announcement groups, '
                'a floating window and e-mail notices each user chooses.',
@@ -41,6 +41,13 @@ Hooks (``portal.kit``, extend with ``super()``)
   'reader'}}]``, optionally ``'closed': True`` and ``'closed_label'``
   (version 1.2, below). Data, never cached; read with
   ``pk_chat_managed_channels(app)``.
+* ``_pk_chat_check_post(channel, parent)`` (version 1.5): refuse a post
+  (a ``comment`` by the env's user, in any channel, ``parent`` the replied
+  message or empty) by raising
+  ``odoo.addons.bemade_portal_kit_chat.exceptions.PkChatRefused`` with an
+  already-translated message for the poster. It runs on every route (the
+  kit's, Discuss's ``/mail/message/post``, ``message_post``), after the
+  kit's own rules, never for the superuser. Default: nothing.
 
 Managed channels
 ----------------
@@ -82,7 +89,11 @@ contact),
 ``GET /my/app/chat/<id>/messages?before=&after=&limit=`` (comment messages
 only: ``{id, author_name, author_avatar_url, body_html, when, own, parent,
 can_reply}``; ``members`` for a poster only, never a count for a reader),
-``POST /my/app/chat/<id>/post`` (``body`` plain text, ``parent_id``),
+``POST /my/app/chat/<id>/post`` (``body`` plain text, ``parent_id``;
+version 1.5: refused with 403 ``{error: 'closed', message: <closed
+label>}``, 422 ``{error: 'refused', message}`` for a ``PkChatRefused``,
+whose text is the only refusal text ever sent, else 403 ``{error:
+'forbidden'}`` with no message),
 ``POST /my/app/chat/<id>/read``, ``GET /my/app/chat/contacts?q=``,
 ``POST /my/app/chat/start`` (``partner_id``; 403 unless a contact),
 ``GET /my/app/chat/unread`` (``{count}``), the avatars
@@ -102,6 +113,8 @@ floating window (``data-pk-chat-window``; docked bottom-right from 992 px,
 a full-screen sheet below; it follows the user from page to page through
 ``sessionStorage``). A reader of a managed channel has no composer: each
 message has « Reply ». Enter sends on a laptop (Shift+Enter: a new line).
+A refused send keeps the draft and toasts why (version 1.5): the
+consumer's reason, the closed label, else a generic error.
 
 The block ``bemade_portal_kit_chat.pk_conversation`` shows the same thread
 inline on any kit page::
@@ -133,7 +146,8 @@ no post, reply, edit, delete, sub-thread or call, for portal posters,
 readers and internal users alike, on every route (the kit's, Discuss's
 ``/mail/message/post`` and ``/mail/message/update_content``, a raw
 ``mail.message.create``, ``sudo()`` included); only the superuser
-(``__system__``) still can. Refusal: « This conversation is closed. ».
+(``__system__``) still can. Refusal: « This conversation is closed. »
+(the kit route, version 1.5: the closed label, which the window toasts).
 Reactions stay allowed. ``'closed_label'`` (plain text) replaces the chip's
 « Ended »; ``'closed': False`` (or no key) reopens it, silently both ways.
 

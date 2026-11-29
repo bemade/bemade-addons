@@ -369,6 +369,13 @@
             opacity: 0.6;
         }
     }
+
+    // Task 5587: the kit's toast (a refused send's reason, the closed
+    // label) shows above the window and the list (z 42 / 45), else the
+    // phone's full-screen sheet hides it.
+    .o_pk_toast {
+        z-index: 46;
+    }
 }
 
 @media (min-width: $pk-laptop) {
