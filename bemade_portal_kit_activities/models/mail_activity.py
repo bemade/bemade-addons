@@ -1,0 +1,94 @@
+# Copyright 2026 Bemade Inc. (<https://www.bemade.org>)
+# Author: Denis Durepos <denis@bemade.org>
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
+"""Task 5588: the « assigned to you » e-mail of a portal assignee.
+
+Odoo's ``action_notify`` sends a portal assignee a notice without a View
+button (``res.partner`` is not a ``portal.mixin``). For an assignee who is a
+SHARE user in an app with the to-dos on, the kit sends its own short e-mail
+instead (same subject, a button to the card in the app), or nothing when
+their « To-dos assigned to me » mode is « Never ». Every other assignee goes
+through ``super()``. The context key ``pk_activity_quiet`` (the undo's
+restore) sends nothing at all.
+"""
+from odoo import models
+from odoo.tools import format_date, html2plaintext, is_html_empty
+from odoo.tools.misc import get_lang
+
+from .portal_kit import KIND_ASSIGNED
+
+
+class MailActivity(models.Model):
+    _inherit = 'mail.activity'
+
+    def _pk_kit_notified(self):
+        """The activities whose assignee the kit e-mails (or silences)."""
+        kit = self.env['portal.kit'].sudo()
+        kit_acts = self.browse()
+        for activity in self:
+            user = activity.sudo().user_id
+            if not user or not user.share or not user.active or not activity.res_model:
+                continue
+            if not kit._pk_activities_on_for(user):
+                continue
+            # The card must open for them: the activity is in their domain.
+            if not kit.with_user(user).pk_activity_get(activity.id, user):
+                continue
+            kit_acts |= activity
+        return kit_acts
+
+    def action_notify(self):
+        if self.env.context.get('pk_activity_quiet'):
+            return None
+        kit_acts = self._pk_kit_notified()
+        for activity in kit_acts:
+            user = activity.sudo().user_id
+            if user._pk_notification_mode(KIND_ASSIGNED) == 'each':
+                activity._pk_activity_mail_assigned(user)
+        rest = self - kit_acts
+        if rest:
+            return super(MailActivity, rest).action_notify()
+        return None
+
+    def _pk_activity_assigner(self):
+        """Who assigned it: the user who triggered the notice, unless the
+        system did."""
+        user = self.env.user
+        if user._is_superuser() or user == self.env.ref('base.public_user') or (
+                user.partner_id == self.env.ref('base.partner_root', raise_if_not_found=False)):
+            return ''
+        return user.name or ''
+
+    def _pk_activity_mail_assigned(self, user):
+        """The kit's e-mail to ``user`` for this activity (sudo
+        ``mail.mail``), in their language."""
+        self.ensure_one()
+        assigner = self._pk_activity_assigner()
+        env = self.with_context(lang=user.lang).env
+        activity = self.with_env(env).sudo()
+        summary = activity.summary or activity.activity_type_id.name or ''
+        subject = env._('"%(activity_name)s: %(summary)s" assigned to you',
+                        activity_name=activity.res_name, summary=summary)
+        base = env['ir.config_parameter'].sudo().get_param('web.base.url') or ''
+        body = env['ir.qweb']._render('bemade_portal_kit_activities.pk_activity_mail_assigned', {
+            'user': user,
+            'summary': summary,
+            'assigner': assigner,
+            'deadline': format_date(env, activity.date_deadline, lang_code=get_lang(env).code),
+            'note': '' if is_html_empty(activity.note) else html2plaintext(activity.note or '').strip(),
+            'url': base.rstrip('/') + '/my/app/activities/%s' % activity.id,
+        })
+        company = user.company_id or env.company
+        html = env['mail.render.mixin']._render_encapsulate('mail.mail_notification_light', body, add_context={
+            'company': company,
+            'model_description': env._("To-do"),
+            'record_name': summary,
+        })
+        email_from = company.partner_id.email_formatted or env['ir.mail_server']._get_default_from_address()
+        return env['mail.mail'].sudo().create({
+            'subject': subject,
+            'body_html': html,
+            'email_from': email_from,
+            'recipient_ids': [(4, user.partner_id.id)],
+            'auto_delete': True,
+        })

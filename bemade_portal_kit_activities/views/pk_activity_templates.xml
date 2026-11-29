@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Task 5588: the to-dos' templates.
+
+    * pk_activity_badge        the live badge (overdue + today) of the nav entry,
+                               on the rail, the phone tabs and « More »;
+    * pk_activity_card         one to-do's edit card (the list's and the page's);
+    * pk_activity_sheets       the « Done » and « Delete » sheets (one of each per
+                               page; pk_activities.js points them at the card);
+    * pk_activity_page_list / _card / _new  the pages.
+-->
+<odoo>
+
+    <template id="pk_activity_badge" name="Portal kit to-dos: nav badge">
+        <t t-set="pk_activity_badge_label">Overdue or due today</t>
+        <span class="o_pk_activity_badge" data-pk-activity-badge="1" hidden="hidden"
+              data-pk-live-count-url="/my/app/activities/count" data-pk-live-eager="1" data-pk-live-hide-zero="1"
+              data-pk-live-poll="60" t-att-title="pk_activity_badge_label"/>
+    </template>
+
+    <template id="pk_app_layout_activities" name="Portal kit to-dos: nav badges in the layout"
+              inherit_id="bemade_portal_kit.pk_app_layout">
+        <xpath expr="//nav[hasclass('o_pk_rail_nav')]//span[@t-out=&quot;entry['label']&quot;]" position="after">
+            <t t-if="entry['key'] == 'pk_activities'" t-call="bemade_portal_kit_activities.pk_activity_badge"/>
+        </xpath>
+        <xpath expr="//nav[hasclass('o_pk_tabs')]//span[@t-out=&quot;entry['label']&quot;]" position="after">
+            <t t-if="entry['key'] == 'pk_activities'" t-call="bemade_portal_kit_activities.pk_activity_badge"/>
+        </xpath>
+    </template>
+
+    <template id="pk_app_more_activities" name="Portal kit to-dos: badge in « More »"
+              inherit_id="bemade_portal_kit.pk_app_more">
+        <xpath expr="//div[@t-if='pk_plus']//t[@t-call='bemade_portal_kit.pk_entity_row']" position="inside">
+            <t t-if="entry['key'] == 'pk_activities'" t-call="bemade_portal_kit_activities.pk_activity_badge"/>
+        </xpath>
+    </template>
+
+    <!--
+        One to-do's card. Variables: activity (sudo), full (the card page:
+        the details in the read view). The caller passes pk_activity_card
+        (the controller's values builder), pk_field_props, pk_fragment_key,
+        pk_activity_today_str and pk_activity_note_text.
+    -->
+    <template id="pk_activity_card" name="Portal kit to-dos: card">
+        <t t-set="card" t-value="pk_activity_card(activity)"/>
+        <t t-set="act_state" t-value="card['state']"/>
+        <article t-attf-class="o_pk_card o_pk_activity #{'o_pk_edit_card' if card['can_act'] else ''}"
+                 t-att-data-pk-activity="activity.id" t-att-data-pk-activity-state="act_state"
+                 t-att-data-pk-edit-card="('activity-%s' % activity.id) if card['can_act'] else None">
+            <div class="o_pk_activity_head" t-att-data-pk-fragment="pk_fragment_key(activity, 'head')">
+                <t t-call="bemade_portal_kit.pk_link_row">
+                    <t t-set="href" t-value="'/my/app/activities/%s' % activity.id"/>
+                    <t t-set="title" t-value="activity.summary or activity.activity_type_id.name"/>
+                    <t t-set="dot" t-value="'red' if act_state == 'overdue' else ('yellow' if act_state == 'today' else 'green')"/>
+                    <t t-set="subtitle">
+                        <span t-out="activity.date_deadline" t-options="{'widget': 'date'}"/>
+                        <t t-if="not card['mine'] and activity.user_id"> · <t t-out="activity.user_id.name"/></t>
+                    </t>
+                    <t t-set="links" t-value="[card['link']] if card['link'] and not full else None"/>
+                    <t t-set="chevron" t-value="False"/>
+                    <t t-call="bemade_portal_kit.pk_card_icons">
+                        <t t-set="ci_trash" t-value="card['can_act'] and {'sheet': 'pk_activity_delete_sheet', 'key': 'activity.delete', 'attrs': {'data-pk-activity-delete': activity.id}}"/>
+                        <t t-set="ci_editable" t-value="card['can_act']"/>
+                        <t t-set="ci_edit_key" t-value="'activity.edit'"/>
+                        <span t-if="act_state == 'overdue'" class="o_pk_chip o_pk_chip_red">Overdue</span>
+                        <span t-elif="act_state == 'today'" class="o_pk_chip o_pk_chip_yellow">Today</span>
+                        <span t-else="" class="o_pk_chip o_pk_chip_ghost">Upcoming</span>
+                    </t>
+                </t>
+            </div>
+            <div t-if="full" class="o_pk_activity_details" data-pk-edit-view="read"
+                 t-att-data-pk-fragment="pk_fragment_key(activity, 'read')">
+                <t t-set="act_note" t-value="pk_activity_note_text(activity)"/>
+                <p t-if="act_note" class="o_pk_activity_note o_pk_pre" t-out="act_note"/>
+                <dl class="o_pk_kv">
+                    <t t-if="card['link']">
+                        <dt>Linked to</dt>
+                        <dd class="o_pk_row_links" data-pk-activity-link="1">
+                            <t t-call="bemade_portal_kit.pk_row_links"><t t-set="links" t-value="[card['link']]"/></t>
+                        </dd>
+                    </t>
+                    <t t-if="not card['mine']">
+                        <dt>Assigned to</dt>
+                        <dd t-out="activity.user_id.name or '—'"/>
+                    </t>
+                    <dt>Created by</dt>
+                    <dd data-pk-activity-creator="1" t-out="card['created_by']"/>
+                    <dt>Created on</dt>
+                    <dd t-out="activity.create_date" t-options="{'widget': 'date'}"/>
+                </dl>
+            </div>
+            <div t-if="card['can_act']" class="o_pk_fields o_pk_activity_edit" data-pk-edit-view="edit"
+                 data-pk-lazy-edit-host="1" hidden="hidden">
+                <template data-pk-lazy-edit="1">
+                    <div class="o_pk_fields_lazy">
+                        <t t-set="lbl">Summary</t>
+                        <t t-call="bemade_portal_kit.pk_field_autosave"><t t-set="props" t-value="pk_field_props(activity, 'summary', lbl)"/></t>
+                        <t t-set="lbl">Due date</t>
+                        <t t-call="bemade_portal_kit.pk_field_autosave"><t t-set="props" t-value="pk_field_props(activity, 'date_deadline', lbl, 'date', min=min(pk_activity_today_str, str(activity.date_deadline)))"/></t>
+                        <t t-if="card['assignees']">
+                            <t t-set="lbl">Assigned to</t>
+                            <t t-call="bemade_portal_kit.pk_field_autosave"><t t-set="props" t-value="pk_field_props(activity, 'user_id', lbl, 'select', options=[(u.id, u.name) for u in card['assignees']], picker=True, pickerKey='user')"/></t>
+                        </t>
+                        <t t-set="lbl">Note</t>
+                        <t t-call="bemade_portal_kit.pk_field_autosave"><t t-set="props" t-value="pk_field_props(activity, 'note', lbl, 'textarea', clearable=True)"/></t>
+                    </div>
+                </template>
+                <t t-call="bemade_portal_kit.pk_edit_card_done"/>
+            </div>
+            <div t-if="card['can_act']" class="o_pk_card_actions o_pk_activity_actions">
+                <button type="button" class="o_pk_btn o_pk_btn_ghost o_pk_btn_sm" data-pk-sheet-open="pk_activity_done_sheet"
+                        t-att-data-pk-activity-done="activity.id" data-pk-action="activity.done">
+                    <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'check'"/></t>
+                    <span>Done</span>
+                </button>
+            </div>
+        </article>
+    </template>
+
+    <!-- The « Done » and « Delete » sheets. Variable: return_url (where the
+         act lands). pk_activities.js sets each form's action from the card
+         button that opened it. -->
+    <template id="pk_activity_sheets" name="Portal kit to-dos: sheets">
+        <t t-call="bemade_portal_kit.pk_sheet">
+            <t t-set="sheet_id" t-value="'pk_activity_done_sheet'"/>
+            <t t-set="title">Mark as done</t>
+            <t t-set="lazy_url" t-value="False"/>
+            <form method="post" action="/my/app/activities" class="o_pk_form" data-pk-activity-form="done"
+                  data-pk-guard="1" data-pk-guard-mode="fetch">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="return_url" t-att-value="return_url"/>
+                <div class="o_pk_field">
+                    <label for="pk_activity_feedback" class="o_pk_field_label">Comment (optional)</label>
+                    <textarea id="pk_activity_feedback" name="feedback" class="o_pk_input o_pk_textarea" rows="3"/>
+                </div>
+                <div class="o_pk_form_actions">
+                    <button type="button" class="o_pk_btn o_pk_btn_ghost" data-pk-sheet-close="1">Cancel</button>
+                    <button type="submit" class="o_pk_btn o_pk_btn_primary" data-pk-action="activity.done.confirm">Done</button>
+                </div>
+                <t t-call="bemade_portal_kit.pk_form_guard_slots"><t t-set="guard_id" t-value="'pk_activity_done'"/></t>
+            </form>
+        </t>
+        <t t-call="bemade_portal_kit.pk_sheet">
+            <t t-set="sheet_id" t-value="'pk_activity_delete_sheet'"/>
+            <t t-set="title">Delete to-do</t>
+            <t t-set="lazy_url" t-value="False"/>
+            <form method="post" action="/my/app/activities" class="o_pk_form" data-pk-activity-form="delete"
+                  data-pk-guard="1" data-pk-guard-mode="fetch">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="return_url" t-att-value="return_url"/>
+                <p class="o_pk_confirm_message">Delete this to-do?</p>
+                <div class="o_pk_form_actions">
+                    <button type="button" class="o_pk_btn o_pk_btn_ghost" data-pk-sheet-close="1">No</button>
+                    <button type="submit" class="o_pk_btn o_pk_btn_danger" data-pk-action="activity.delete.confirm">Yes, delete</button>
+                </div>
+                <t t-call="bemade_portal_kit.pk_form_guard_slots"><t t-set="guard_id" t-value="'pk_activity_delete'"/></t>
+            </form>
+        </t>
+    </template>
+
+    <template id="pk_activity_page_list" name="Portal kit to-dos: list">
+        <t t-call="{{ pk_layout }}">
+            <t t-set="pk_title">To-dos</t>
+            <t t-set="pk_active_nav" t-value="'pk_activities'"/>
+            <nav class="o_pk_segmented o_pk_segmented_full o_pk_page_tabs" role="tablist" data-pk-tabs="1"
+                 data-pk-section="activities.tabs">
+                <t t-foreach="pk_activity_tabs" t-as="tab">
+                    <a t-att-href="tab[2]" role="tab" t-att-data-pk-tab="tab[0]"
+                       t-att-aria-selected="'true' if tab[0] == pk_activity_tab else 'false'"
+                       t-att-aria-pressed="'true' if tab[0] == pk_activity_tab else 'false'">
+                        <span class="o_pk_tab_label" t-out="tab[1]"/>
+                        <span t-attf-class="o_pk_tab_badge o_pk_tab_badge_#{'red' if tab[0] == 'overdue' and pk_activity_counts[tab[0]] else 'neutral'}"
+                              t-att-data-pk-activity-tab-count="tab[0]" t-out="pk_activity_counts[tab[0]]"/>
+                    </a>
+                </t>
+            </nav>
+            <t t-call="bemade_portal_kit.pk_list_header">
+                <t t-set="header_section" t-value="'activities.header'"/>
+                <t t-set="add_label">New to-do</t>
+                <t t-set="add_url" t-value="pk_activity_new_url"/>
+                <t t-set="add_key" t-value="'activity.new'"/>
+            </t>
+            <section class="o_pk_tab_panel" role="tabpanel" t-att-data-pk-tab-panel="pk_activity_tab">
+                <div t-if="pk_activities" class="o_pk_list o_pk_activity_list" data-pk-section="activities.list">
+                    <t t-foreach="pk_activities" t-as="activity">
+                        <t t-call="bemade_portal_kit_activities.pk_activity_card"><t t-set="full" t-value="False"/></t>
+                    </t>
+                </div>
+                <t t-else="" t-call="bemade_portal_kit.pk_empty_state">
+                    <t t-set="message">Nothing to do here.</t>
+                </t>
+            </section>
+            <t t-set="pk_layout_sheets">
+                <t t-call="bemade_portal_kit_activities.pk_activity_sheets">
+                    <t t-set="return_url" t-value="pk_activity_return_url"/>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="pk_activity_page_card" name="Portal kit to-dos: card page">
+        <t t-call="{{ pk_layout }}">
+            <t t-set="pk_page_key" t-value="'mail.activity:%s' % pk_activity.id"/>
+            <t t-set="pk_active_nav" t-value="'pk_activities'"/>
+            <t t-call="bemade_portal_kit_activities.pk_activity_card">
+                <t t-set="activity" t-value="pk_activity"/>
+                <t t-set="full" t-value="True"/>
+            </t>
+            <t t-set="pk_layout_sheets">
+                <t t-call="bemade_portal_kit_activities.pk_activity_sheets">
+                    <t t-set="return_url" t-value="pk_activity_return_url"/>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="pk_activity_page_new" name="Portal kit to-dos: new">
+        <t t-call="{{ pk_layout }}">
+            <t t-set="pk_title">New to-do</t>
+            <t t-set="pk_active_nav" t-value="'pk_activities'"/>
+            <form action="/my/app/activities/create" method="post" class="o_pk_card o_pk_form"
+                  data-pk-activity-form="create" data-pk-guard="1" data-pk-guard-mode="fetch">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input t-if="pk_activity_model" type="hidden" name="model" t-att-value="pk_activity_model"/>
+                <input t-if="pk_activity_res_id" type="hidden" name="res_id" t-att-value="pk_activity_res_id"/>
+                <input type="hidden" name="return_url" t-att-value="pk_activity_return_url"/>
+                <div class="o_pk_field">
+                    <label for="pk_activity_new_summary" class="o_pk_field_label">Summary</label>
+                    <input type="text" id="pk_activity_new_summary" name="summary" class="o_pk_input"
+                           required="required" maxlength="200"/>
+                </div>
+                <div class="o_pk_field">
+                    <label for="pk_activity_new_deadline" class="o_pk_field_label">Due date</label>
+                    <input type="date" id="pk_activity_new_deadline" name="date_deadline" class="o_pk_input"
+                           required="required" t-att-min="pk_activity_today_str" t-att-value="pk_activity_today_str"/>
+                </div>
+                <div t-if="pk_activity_assignees" class="o_pk_field">
+                    <label for="pk_activity_new_user" class="o_pk_field_label">Assigned to</label>
+                    <select id="pk_activity_new_user" name="user_id" class="o_pk_input o_pk_select"
+                            data-pk-picker="1" data-pk-picker-key="user" required="required">
+                        <t t-foreach="pk_activity_assignees" t-as="assignee">
+                            <option t-att-value="assignee.id" t-out="assignee.name"
+                                    t-att-selected="'selected' if assignee == request.env.user else None"/>
+                        </t>
+                    </select>
+                </div>
+                <div class="o_pk_field">
+                    <label for="pk_activity_new_note" class="o_pk_field_label">Note</label>
+                    <textarea id="pk_activity_new_note" name="note" class="o_pk_input o_pk_textarea" rows="4"/>
+                </div>
+                <div class="o_pk_form_actions">
+                    <a t-att-href="pk_activity_return_url" class="o_pk_btn o_pk_btn_ghost">Cancel</a>
+                    <button type="submit" class="o_pk_btn o_pk_btn_primary" data-pk-action="activity.create">Create</button>
+                </div>
+                <t t-call="bemade_portal_kit.pk_form_guard_slots"><t t-set="guard_id" t-value="'pk_activity_new'"/></t>
+            </form>
+        </t>
+    </template>
+
+</odoo>

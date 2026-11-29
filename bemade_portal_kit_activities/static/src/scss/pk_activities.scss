@@ -1,0 +1,63 @@
+// Bemade Portal Kit To-dos (task 5588): the nav badge, the cards and the
+// card page. Kit tokens only (neutral defaults; light / dark follow the
+// shell). Scoped under .o_pk_app.
+
+.o_pk_app {
+    // The badge (overdue + today) of « To-dos » on the rail, the phone tabs
+    // and « More ».
+    .o_pk_activity_badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        margin-inline-start: auto;
+        border-radius: var(--pk-radius-pill, 9px);
+        background: var(--pk-bad);
+        color: var(--pk-tone-fg, #fff);
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    .o_pk_tabs .o_pk_tab {
+        position: relative;
+
+        .o_pk_activity_badge {
+            position: absolute;
+            top: 2px;
+            left: calc(50% + 6px);
+            margin: 0;
+        }
+    }
+
+    .o_pk_activity_list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--pk-space-3);
+    }
+
+    .o_pk_activity {
+        .o_pk_entity_row {
+            padding-inline: 0;
+        }
+
+        .o_pk_activity_actions {
+            justify-content: flex-end;
+        }
+    }
+
+    .o_pk_activity_details {
+        margin-top: var(--pk-space-3);
+
+        .o_pk_activity_note {
+            margin: 0 0 var(--pk-space-3) 0;
+            white-space: pre-line;
+        }
+    }
+}
