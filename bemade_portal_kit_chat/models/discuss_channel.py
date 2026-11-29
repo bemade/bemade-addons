@@ -209,6 +209,22 @@ class DiscussChannel(models.Model):
         self._pk_chat_check_not_reader()
         return super().execute_command_help(**kwargs)
 
+    def _find_or_create_member_for_self(self):
+        """Task 5591: a managed channel (or a sub-channel of one) is never
+        joined from Discuss. Odoo 19.0 commit 243f5a4cb4 makes
+        ``/mail/message/post`` call this before every post in a non-chat
+        channel (``/discuss/channel/join``, typing, calls, mute and
+        notification settings call it too). Owner decision 2026-11-29: the
+        sync (``portal.kit._pk_chat_sync``, ``_add_members``) is the only
+        owner of managed memberships, for every user: the current user's own
+        member, else an empty one (posting still works; mute, call and
+        notification settings answer 404 to a non-member)."""
+        self.ensure_one()
+        if not self._pk_chat_managed_root():
+            return super()._find_or_create_member_for_self()
+        return self.env['discuss.channel.member'].search(
+            [('channel_id', '=', self.id), ('is_self', '=', True)])
+
     def _create_sub_channel(self, from_message_id=None, name=None):
         # Task 5566: no new sub-thread (a place to write) in a closed channel.
         self._pk_chat_check_open()
