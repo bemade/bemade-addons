@@ -16,6 +16,9 @@ would override them:
 * ``assignable(kit, activity) -> res.users``;
 * ``link(kit, activity) -> {url, label, icon} | None``;
 * ``create_on(kit, user, model, res_id) -> record | None``.
+
+The save specs are the kit's own (``mail.activity``), whatever other
+consumer declares one.
 """
 from contextlib import ExitStack, contextmanager
 from datetime import datetime, timedelta
@@ -46,6 +49,11 @@ def pk_activity_shell(env, enabled=True, domain=None, can_act=None, assignable=N
         stack.enter_context(patch.object(
             kit_cls, '_pk_pages', lambda self: PortalKit._pk_pages(self) + self._pk_activity_pages()))
         stack.enter_context(patch.object(kit_cls, '_pk_nav', lambda self: self._pk_activity_nav()))
+        # Save specs are global per model: another consumer installed in the
+        # same database (the CI's) may declare its own mail.activity spec.
+        # The kit's own spec, as a database with this addon alone has it.
+        stack.enter_context(pk_hook(
+            env, '_pk_save_specs', lambda _orig: PortalKit._pk_save_specs(env['portal.kit'])))
         hooks = {
             '_pk_activity_domain': domain and (lambda self, user: domain(self, user)),
             '_pk_activity_can_act': can_act and (lambda self, activity: can_act(self, activity)),
