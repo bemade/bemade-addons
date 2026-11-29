@@ -937,20 +937,21 @@ class User(models.Model):
             )
 
     def _sc_digest_chat_section(self, rows):
-        """Task 1796 round 2: « Unread conversations » in the morning
-        summary — the kit's chat digest rows (title, count, author, link),
-        never a message text."""
-        env = self.env
+        """Task 1796 round 2: « Conversations non lues / Unread
+        conversations » in the morning summary — the kit's chat digest rows
+        (title, count, author, link), never a message text. Hard-coded
+        FR / EN pairs, like the rest of the summary (owner 2026-11-29)."""
         items = Markup("").join(
-            Markup('<li style="margin:0 0 4px 0;"><a href="%s">%s</a> · %s%s</li>') % (
+            Markup('<li style="margin:0 0 4px 0;"><a href="%s">%s</a> · %s non lu(s) / unread%s</li>') % (
                 row["url"], row["title"], row["count"],
-                Markup(" — %s") % row["author"] if row.get("author") else "")
+                Markup(" · de / from %s") % row["author"] if row.get("author") else "")
             for row in rows)
-        url = env["portal.kit"]._pk_chat_url()
+        url = self.env["portal.kit"]._pk_chat_url()
         return Markup(
             '<div style="margin-bottom:12px;" data-sc-digest-chat="1">'
-            '<p><strong>%s</strong></p><ul>%s</ul><p><a href="%s">%s</a></p></div>'
-        ) % (env._("Unread conversations"), items, url, env._("Open my conversations"))
+            '<p><strong>Conversations non lues / Unread conversations</strong></p><ul>%s</ul>'
+            '<p><a href="%s">Ouvrir mes conversations / Open my conversations</a></p></div>'
+        ) % (items, url)
 
     @api.model
     def _sc_morning_summary_holds(self, users, now):

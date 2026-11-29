@@ -55,7 +55,8 @@ One morning e-mail (task 1796 round 2, owner 2026-11-29)
 -------------------------------------------------------
 A staff user who receives the clinic's morning summary that day
 (``res.users._cron_send_morning_digests``) gets the kit's chat digest rows
-in it, as a « Unread conversations » section (title, count, author, link;
+in it, as a « Conversations non lues / Unread conversations » section
+(hard-coded FR / EN like the summary; title, count, author, link;
 no text), and no separate kit digest that day:
 
 * ``sc_chat_digest_rows(user)``: the rows the kit's digest would build for

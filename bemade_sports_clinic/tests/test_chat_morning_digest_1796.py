@@ -18,7 +18,8 @@ Acceptance criteria:
 * UC-M5 An empty briefing that is suppressed: no clinic e-mail, so the
   kit's digest is sent.
 * UC-M6 No message text in the summary's section.
-* UC-M7 The section's labels are French for a French user (fr.po).
+* UC-M7 The section's labels are bilingual FR / EN, like the rest of the
+  summary (owner 2026-11-29), whatever the user's language.
 """
 from datetime import datetime, timedelta
 from unittest.mock import patch
@@ -85,7 +86,7 @@ class TestChatMorningDigest1796(TransactionCase):
         self._kit()
         summary = self._summary(self.cora)
         self.assertEqual(len(summary), 1)
-        self.assertIn('Unread conversations', summary.body)
+        self.assertIn('Conversations non lues / Unread conversations', summary.body)
         self.assertIn('Tess Therapisttest', summary.body)
         self.assertIn('SC1796 Team A', summary.body)
         self.assertIn('/my/app/conversations/', summary.body)
@@ -97,7 +98,7 @@ class TestChatMorningDigest1796(TransactionCase):
         self.assertFalse(self._kit_digest(self.cora), 'held until the summary is decided')
         self._clinic()
         self._kit()
-        self.assertIn('Unread conversations', self._summary(self.cora).body)
+        self.assertIn('Conversations non lues / Unread conversations', self._summary(self.cora).body)
         self.assertFalse(self._kit_digest(self.cora))
 
     def test_summary_off_kit_digest(self):  # UC-M3
@@ -124,10 +125,11 @@ class TestChatMorningDigest1796(TransactionCase):
         self._kit()
         self.assertEqual(len(self._kit_digest(self.cora)), 1)
 
-    def test_section_french(self):  # UC-M7
-        self.env['res.lang']._activate_lang('fr_CA')
-        self.env['ir.module.module']._load_module_terms(['bemade_sports_clinic'], ['fr_CA'], overwrite=True)
+    def test_section_bilingual(self):  # UC-M7
         rows = [{'title': 'SC1796 Team A', 'count': 2, 'author': 'Tess', 'url': '/my/app/conversations/1'}]
-        html = str(self.cora.with_context(lang='fr_CA')._sc_digest_chat_section(rows))
-        self.assertIn('Conversations non lues', html)
-        self.assertIn('Ouvrir mes conversations', html)
+        for lang in ('en_US', 'fr_CA'):
+            html = str(self.cora.with_context(lang=lang)._sc_digest_chat_section(rows))
+            self.assertIn('Conversations non lues / Unread conversations', html)
+            self.assertIn('2 non lu(s) / unread', html)
+            self.assertIn('de / from Tess', html)
+            self.assertIn('Ouvrir mes conversations / Open my conversations', html)
