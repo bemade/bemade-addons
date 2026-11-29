@@ -64,6 +64,10 @@ class TestChatNoText1796(TransactionCase):
     def test_digest_without_text(self):  # UC-N2
         self.env['portal.kit.notification.pref'].create(
             {'user_id': self.tess.id, 'kind': 'chat.direct', 'mode': 'digest'})
+        # Round 2: with the morning summary on, the summary carries the chat
+        # digest (test_chat_morning_digest_1796); here, the kit's own e-mail.
+        self.env['portal.kit.notification.pref'].create(
+            {'user_id': self.tess.id, 'kind': 'sc_daily_summary', 'mode': 'off'})
         post(self.chat, self.cora, SECRET)
         tz = pytz.timezone(self.tess.tz)
         day = pytz.utc.localize(self.now).astimezone(tz).date() + timedelta(days=1)

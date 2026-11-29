@@ -13385,3 +13385,15 @@ msgstr "Nouveaux messages"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_chat_reminder
 msgid "For medical details, use the player's file."
 msgstr "Pour les détails médicaux, utilisez la fiche du joueur."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/res_users.py:0
+msgid "Unread conversations"
+msgstr "Conversations non lues"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/res_users.py:0
+msgid "Open my conversations"
+msgstr "Ouvrir mes conversations"
