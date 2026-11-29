@@ -128,6 +128,11 @@
             if (S.mode === "type") { renderKeyboard(); }
         }, function () { /* not allowed here: the drawing's labels stay */ });
     }
+    /** The physical key behind a KeyboardEvent.code (undoes the macOS ISO swap, see applyState). */
+    function physical(code) {
+        if (!S.isoSwap) { return code; }
+        return code === "Backquote" ? "IntlBackslash" : code === "IntlBackslash" ? "Backquote" : code;
+    }
     function layoutName() { return S.layout === "ca_csa" ? "ca_csa" : "ca_fr"; }
     function keyLabel(code) {
         if (browserLabels[code] && code.indexOf("Key") !== 0 && code !== "Space") { return browserLabels[code]; }
@@ -229,7 +234,17 @@
         if (data.keys) { S.keys = data.keys; }
         if (data.faded) { S.faded = data.faded; }
         if (data.layout) { S.layout = data.layout; }
-        if (data.layout_codes) { S.layoutCodes = data.layout_codes; }
+        if (data.layout_codes) {
+            // macOS on an ISO keyboard reports the key left of Z as « Backquote » and the key
+            // left of 1 as « IntlBackslash » (swapped). The keyboard check tells: ù is a key of
+            // its own on CSA, physically left of Z, so seeing it on « Backquote » means the swap.
+            S.isoSwap = /Mac/.test(navigator.platform || navigator.userAgent || "") &&
+                JSON.stringify(data.layout_codes["ù"] || []) === '["Backquote"]';
+            S.layoutCodes = {};
+            Object.keys(data.layout_codes).forEach(function (ch) {
+                S.layoutCodes[ch] = (data.layout_codes[ch] || []).map(physical);
+            });
+        }
     }
     function start() {
         S.mode = "busy";
@@ -477,7 +492,7 @@
         if (MODIFIERS[e.code] || !e.code) { return; }
         S.codeBuf.push(e.code);
         if (S.codeBuf.length > 6) { S.codeBuf.shift(); }
-        S.lastCode = e.code;
+        S.lastCode = S.mode === "check" ? e.code : physical(e.code);
         if (e.key === "Dead") { S.deadSeen = true; if (S.mode === "type") { renderKeyboard(); } }
         else if (S.mode === "check" && !e.isComposing && !S.deadSeen) { S.codeBuf = [e.code]; }
         if (e.key === "Enter") { e.preventDefault(); }
