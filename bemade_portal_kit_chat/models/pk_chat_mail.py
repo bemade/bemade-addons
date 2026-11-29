@@ -23,6 +23,16 @@ preferences (kit 1.17).
   the ones before it keep their normal e-mail and digest.
 * Task 5520: a reader sees another reader's name as the alias
   (``_pk_chat_author_for``), in each e-mail and in the digest.
+* Task 5590 (version 1.6): a consumer's own e-mail can carry the digest.
+  ``_pk_chat_digest_held(user, now)`` (hook, default False) skips the user
+  on this run without marking them (asked again next run);
+  ``pk_chat_digest_rows(user, text=True)`` the rows the digest would list
+  (``text=False``: no excerpt); ``pk_chat_digest_done(user, now)`` marks
+  the user's local today (``pk_digest_date``); the template
+  ``pk_chat_digest_section`` is the rows table the digest e-mail embeds.
+  Contract: hold while your send is pending, ``done`` after it, release
+  if you will not send. A user held forever and never marked done gets
+  no chat digest: the consumer's responsibility.
 
 Kinds: a direct chat's messages are ``chat.direct``; in a group a message
 without parent is ``chat.announcement``, a reply ``chat.reply`` (a poster
@@ -187,6 +197,69 @@ class PortalKit(models.AbstractModel):
             ('id', '<=', channel.pk_closed_message_id.id or 0)])
 
     @api.model
+    def _pk_chat_digest_held(self, user, now):
+        """Hook (task 5590): True when a consumer carries ``user``'s digest
+        in its own e-mail today, or has not decided yet: the kit's digest
+        cron skips the user on this run WITHOUT marking them, and asks
+        again on the next hourly run. ``now``: the run's naive UTC time.
+        Default: False (the kit sends its digest)."""
+        return False
+
+    @api.model
+    def _pk_chat_user_members(self, user, members=None):
+        """``user``'s members (sudo) among ``members`` (default: every
+        member the e-mails consider), as the digest groups them."""
+        members = self._pk_chat_mail_members() if members is None else members
+        return members.filtered(lambda m: m.partner_id == user.partner_id and self._pk_chat_user(m) == user)
+
+    @api.model
+    def _pk_chat_local_date(self, user, now):
+        return pytz.utc.localize(now).astimezone(pk_chat_tz(self.env, user)).date()
+
+    @api.model
+    def _pk_chat_digest_rows(self, user, members, text=True):
+        kit = self.sudo().with_context(lang=user.lang)
+        rows = []
+        for member in members:
+            count = kit._pk_chat_digest_count(member)
+            if count <= 0:
+                continue
+            if not any(user._pk_notification_mode(kind) == 'digest' for kind in kit._pk_chat_member_kinds(member)):
+                continue
+            channel = member.channel_id.sudo()
+            before_close = [('id', '<=', channel.pk_closed_message_id.id or 0)] if channel.pk_closed else []
+            last = kit._pk_chat_comments(channel, before_close, limit=1)
+            row = {
+                'title': kit._pk_chat_title(member),
+                'count': count,
+                'author': kit._pk_chat_author_for(member, last.author_id)[0],
+                'url': kit._pk_chat_url(member.channel_id),
+            }
+            if text:
+                row['excerpt'] = pk_chat_excerpt(last.body)
+            rows.append(row)
+        return rows
+
+    @api.model
+    def pk_chat_digest_rows(self, user, text=True):
+        """Public (task 5590): ``[{title, count, author, excerpt, url}]``,
+        exactly the rows the kit's digest would list for ``user`` now, in
+        the user's language: the conversations with unread messages whose
+        kind is in « digest » mode, closed-channel rule (5566) and reader
+        alias (5520) applied. ``text=False`` leaves out ``excerpt`` (no
+        message text). ``[]``: nothing to list."""
+        return self._pk_chat_digest_rows(user, self._pk_chat_user_members(user), text=text)
+
+    @api.model
+    def pk_chat_digest_done(self, user, now=None):
+        """Public (task 5590): ``user``'s digest is done for their local
+        today (``now`` naive UTC, default now; the user's tz, else the
+        company's): the kit's digest skips them that day. A consumer calls
+        it once its own e-mail has carried the rows."""
+        today = self._pk_chat_local_date(user, now or fields.Datetime.now())
+        self._pk_chat_user_members(user).write({'pk_digest_date': today})
+
+    @api.model
     def _pk_chat_cron_digest(self, now=None):
         now = now or fields.Datetime.now()
         sent = 0
@@ -201,26 +274,12 @@ class PortalKit(models.AbstractModel):
             local = pytz.utc.localize(now).astimezone(tz)
             if local.hour < PK_CHAT_DIGEST_HOUR:
                 continue
+            if self._pk_chat_digest_held(user, now):  # task 5590: a consumer carries it
+                continue
             today = local.date()
             if any(member.pk_digest_date == today for member in members):
                 continue
-            rows = []
-            for member in members:
-                count = self._pk_chat_digest_count(member)
-                if count <= 0:
-                    continue
-                if not any(user._pk_notification_mode(kind) == 'digest' for kind in self._pk_chat_member_kinds(member)):
-                    continue
-                channel = member.channel_id.sudo()
-                before_close = [('id', '<=', channel.pk_closed_message_id.id or 0)] if channel.pk_closed else []
-                last = self._pk_chat_comments(channel, before_close, limit=1)
-                rows.append({
-                    'title': self.with_context(lang=user.lang)._pk_chat_title(member),
-                    'count': count,
-                    'author': self.with_context(lang=user.lang)._pk_chat_author_for(member, last.author_id)[0],
-                    'excerpt': pk_chat_excerpt(last.body),
-                    'url': self._pk_chat_url(member.channel_id),
-                })
+            rows = self._pk_chat_digest_rows(user, members)
             members.write({'pk_digest_date': today})
             if not rows:
                 continue

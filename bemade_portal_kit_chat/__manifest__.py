@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: Chat',
-    'version': '19.0.1.5.1',
+    'version': '19.0.1.6.0',
     'category': 'Website/Portal',
     'summary': 'Portal conversations on Discuss: direct chats and managed announcement groups, '
                'a floating window and e-mail notices each user chooses.',
@@ -149,6 +149,34 @@ default (they have Discuss). « Each »: one e-mail per conversation, at most
 every 5 minutes, for messages unread for 10 minutes; « Digest »: one
 e-mail at 07:00 in the user's time zone, once per day, listing the unread
 conversations; « Never »: nothing.
+
+A consumer's own e-mail can carry the digest (version 1.6), e.g. one
+morning e-mail per user. The kit's digest cron runs hourly and sends at the
+first run at or after 07:00 in the user's time zone (else the company's),
+once per day, unless the user is held. On ``portal.kit``:
+
+* ``_pk_chat_digest_held(user, now)`` (hook, extend with ``super()``):
+  True = « I carry this user's digest today, or have not decided yet »;
+  the kit skips the user on that run WITHOUT marking them and asks again
+  at the next hourly run. ``now``: the run's naive UTC time. Default False;
+* ``pk_chat_digest_rows(user, text=True)``: ``[{title, count, author,
+  excerpt, url}]``, exactly the rows the kit's digest would list now, in
+  the user's language (« digest » kinds only, the closed-channel rule and
+  the reader alias applied); ``text=False`` leaves out ``excerpt``, so no
+  message text is copied into your e-mail;
+* ``pk_chat_digest_done(user, now=None)``: the user's digest is done for
+  their local today; the kit sends nothing more that day;
+* the template ``bemade_portal_kit_chat.pk_chat_digest_section``
+  (``t-call`` with ``rows``): the kit's rows table without the e-mail
+  chrome (a row without excerpt shows no text). The kit's digest e-mail
+  uses it.
+
+The contract: hold while your own send is pending; call ``done`` after
+your e-mail has carried the rows; stop holding if you will not send that
+day, and the kit's digest goes out at its next run. A consumer that sends
+before 07:00 calls ``done`` and the kit never sends; one that sends later
+holds until then. A user you hold, and never release nor mark done, gets
+NO chat digest: that is the consumer's responsibility.
 
 Closed managed channels (version 1.2)
 -------------------------------------

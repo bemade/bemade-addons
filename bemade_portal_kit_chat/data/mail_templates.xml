@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Task 5516: the chat e-mails' bodies (wrapped in mail.mail_notification_light).
      Values: user; each: title, messages [{author, text, reply_to}], url;
-     digest: rows [{title, count, author, excerpt, url}], url. -->
+     digest: rows [{title, count, author, excerpt, url}], url;
+     digest section: rows (excerpt optional). -->
 <odoo>
 
     <template id="pk_chat_mail_button" name="Portal kit chat: e-mail button">
@@ -29,16 +30,23 @@
         </div>
     </template>
 
+    <!-- Task 5590: the digest's rows table, without the e-mail chrome, for a
+         consumer's own e-mail (t-call with rows; a row without excerpt
+         shows no text). The digest e-mail t-calls it. -->
+    <template id="pk_chat_digest_section" name="Portal kit chat: digest rows">
+        <div t-foreach="rows" t-as="row" style="margin: 0 0 12px 0; padding: 8px 12px; border-left: 3px solid #d0d7de;">
+            <a t-att-href="row['url']" style="font-weight: bold;" t-out="row['title']"/>
+            <span style="color: #6e7781;"> · <t t-out="row['count']"/></span>
+            <div style="color: #444;"><t t-out="row['author']"/><t t-if="'excerpt' in row">: <t t-out="row['excerpt']"/></t></div>
+        </div>
+    </template>
+
     <template id="pk_chat_mail_digest" name="Portal kit chat: daily digest e-mail">
         <div>
             <t t-set="pk_hello">Hello %s,</t>
             <p t-out="pk_hello % user.name"/>
             <p>You have unread conversations:</p>
-            <div t-foreach="rows" t-as="row" style="margin: 0 0 12px 0; padding: 8px 12px; border-left: 3px solid #d0d7de;">
-                <a t-att-href="row['url']" style="font-weight: bold;" t-out="row['title']"/>
-                <span style="color: #6e7781;"> · <t t-out="row['count']"/></span>
-                <div style="color: #444;"><t t-out="row['author']"/>: <t t-out="row['excerpt']"/></div>
-            </div>
+            <t t-call="bemade_portal_kit_chat.pk_chat_digest_section"/>
             <t t-call="bemade_portal_kit_chat.pk_chat_mail_button">
                 <t t-set="label">Open my conversations</t>
             </t>
