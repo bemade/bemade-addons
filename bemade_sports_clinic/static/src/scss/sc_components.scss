@@ -182,3 +182,13 @@
 .o_pk_app .o_pk_legacy .o_sc_patient_combo .form-control {
     background-color: var(--pk-surface);
 }
+
+// Task 1796: the medical reminder of the chat window and the conversation
+// page (views/sc_chat_templates.xml).
+.o_pk_app .o_sc_chat_reminder {
+    margin: 0;
+    padding: 6px 12px;
+    font-size: 0.8125rem;
+    color: var(--pk-muted, inherit);
+    border-bottom: 1px solid var(--pk-line, transparent);
+}

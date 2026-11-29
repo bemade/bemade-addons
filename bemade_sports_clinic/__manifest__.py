@@ -10,7 +10,7 @@
 #
 {
     'name': 'Sports Clinic Management',
-    'version': "19.0.2.2.2",
+    'version': "19.0.2.3.0",
     'summary': 'Comprehensive sports medicine clinic management with portal access and activity tracking.',
     'description': """
 Sports Clinic Management System
@@ -157,6 +157,7 @@ nothing; PDF reports never carry it.
         "bemade_portal_kit",  # Task 5196: the app shell registries (roles, nav, pages)
         "bemade_portal_kit_pwa",  # Task 5201: the installable app (manifest, worker, offline / install pages)
         "bemade_portal_kit_dashboard",  # Task 5202: the configurable dashboard (engine, page frame, configure sheet)
+        "bemade_portal_kit_chat",  # Task 1796: staff and client conversations, team channels
         "contacts",
         "base_setup",  # For res.config.settings base view inheritance
         "phone_validation",  # For phone number formatting in patient contacts
@@ -277,6 +278,8 @@ nothing; PDF reports never carry it.
         "views/sc_app_clinic.xml",
         "views/sc_app_events.xml",
         "views/sc_app_tools.xml",
+        # Task 1796: the kit's chat (reminder, e-mails without text).
+        "views/sc_chat_templates.xml",
     ],
     "demo": [
         "data/demo/sports_clinic_demo_data.xml",

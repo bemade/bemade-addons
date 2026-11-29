@@ -47,7 +47,8 @@ from odoo import Command, fields
 from odoo.tests import TransactionCase, tagged
 from odoo.tools.misc import mute_logger
 
-from .common import SWITCH, BookingsShellCommon
+from ..models.res_users import SC_BOOKING_EMAILS_KIND
+from .common import SWITCH, BookingsShellCommon, set_booking_pref
 
 # 2026-11-04 is a Wednesday; America/Toronto = UTC-5 (EST).
 NOW = '2026-11-04 15:00:00'          # 10:00 in Toronto
@@ -110,7 +111,8 @@ class _EmailsCommon(TransactionCase):
         return self.Mail.search([('id', 'not in', list(before)), ('recipient_ids', 'in', partner.ids)])
 
     def _set_pref(self, pref):
-        self.tp.sc_booking_email_pref = pref
+        # Task 1796: the choice is the kit's « sc_booking_emails » kind.
+        set_booking_pref(self.tp, pref)
 
 
 @tagged('post_install', '-at_install')
@@ -144,7 +146,7 @@ class TestBookingEmailPrefs(_EmailsCommon):
 
     def test_default_is_digest(self):
         user = self.env['res.users'].create({'name': 'EM New', 'login': 'em.new@example.com'})
-        self.assertEqual(user.sc_booking_email_pref, 'digest')
+        self.assertEqual(user._pk_notification_mode(SC_BOOKING_EMAILS_KIND), 'digest')
 
     def test_mode_all(self):
         self._set_pref('all')
@@ -432,16 +434,22 @@ class TestBookingEmailSettings(BookingsShellCommon):
         match = re.search(r'csrf_token:\s*"([^"]+)"', self.url_open('/my').text)
         return match.group(1) if match else ''
 
+    def _kinds(self, tree):
+        return tree.xpath('//section[@id="pk_notifications"]//input[@name="kind"]/@value')
+
     def test_settings_section_staff_only(self):
+        # Task 1796 (deliberate update): « Booking emails » is a row of the
+        # kit's « Notifications » section (each / digest / off).
         self._switch(True)
         self.authenticate('bk.tp@example.com', 'bk-tp-pass')
         tree = lxml_html.fromstring(self.url_open('/my/app/settings').text)
-        section = tree.xpath('//*[@id="sc_booking_emails"]')
-        self.assertEqual(len(section), 1)
-        buttons = section[0].xpath('.//button[@name="sc_booking_email_pref"]')
-        self.assertEqual([b.get('value') for b in buttons], ['all', 'digest', 'none'])
+        self.assertFalse(tree.xpath('//*[@id="sc_booking_emails"]'))
+        self.assertIn(SC_BOOKING_EMAILS_KIND, self._kinds(tree))
+        form = tree.xpath('//form[@data-pk-notify-pref="%s"]' % SC_BOOKING_EMAILS_KIND)[0]
+        buttons = form.xpath('.//button[@name="mode"]')
+        self.assertEqual([b.get('value') for b in buttons], ['each', 'digest', 'off'])
         self.assertEqual([b.get('aria-pressed') for b in buttons], ['false', 'true', 'false'])
-        # A coach-like app user who is not appointment staff: no section.
+        # A therapist who is not appointment staff: no booking row.
         coach = self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'BK Coach', 'login': 'bk.coach@example.com', 'password': 'bk-coach-pass',
             'group_ids': [Command.set([self.env.ref('base.group_portal').id, self.env.ref(
@@ -450,21 +458,24 @@ class TestBookingEmailSettings(BookingsShellCommon):
         self.assertTrue(coach)
         self.authenticate('bk.coach@example.com', 'bk-coach-pass')
         tree = lxml_html.fromstring(self.url_open('/my/app/settings').text)
-        self.assertFalse(tree.xpath('//*[@id="sc_booking_emails"]'))
+        self.assertNotIn(SC_BOOKING_EMAILS_KIND, self._kinds(tree))
 
     def test_save_pref(self):
+        # Task 1796: saved through the kit's route; the old route writes
+        # nothing and sends to the section.
         self._switch(True)
         self.authenticate('bk.tp@example.com', 'bk-tp-pass')
+        resp = self.url_open('/my/app/notify-pref', data={
+            'kind': SC_BOOKING_EMAILS_KIND, 'mode': 'off', 'csrf_token': self._csrf()},
+            allow_redirects=False)
+        self.assertIn(resp.status_code, (200, 303))
+        self.assertEqual(self.tp._pk_notification_mode(SC_BOOKING_EMAILS_KIND), 'off')
+        self.assertEqual(self.tp._sc_booking_effective_pref(), 'none')
         resp = self.url_open('/my/app/pref/booking-emails', data={
-            'sc_booking_email_pref': 'none', 'csrf_token': self._csrf()}, allow_redirects=False)
+            'sc_booking_email_pref': 'all', 'csrf_token': self._csrf()}, allow_redirects=False)
         self.assertEqual(resp.status_code, 303)
-        self.assertIn('/my/app/settings', resp.headers['Location'])
-        self.assertEqual(self.tp.sc_booking_email_pref, 'none')
-        with mute_logger('odoo.http'):
-            resp = self.url_open('/my/app/pref/booking-emails', data={
-                'sc_booking_email_pref': 'sometimes', 'csrf_token': self._csrf()}, allow_redirects=False)
-        self.assertEqual(resp.status_code, 400)
-        self.assertEqual(self.tp.sc_booking_email_pref, 'none')
+        self.assertIn('/my/app/settings#pk_notifications', resp.headers['Location'])
+        self.assertEqual(self.tp._pk_notification_mode(SC_BOOKING_EMAILS_KIND), 'off')
 
     def test_french_section(self):
         env = self.env
@@ -481,5 +492,5 @@ class TestBookingEmailSettings(BookingsShellCommon):
         self.authenticate('bk.tp@example.com', 'bk-tp-pass')
         self.opener.cookies.set('frontend_lang', 'fr_CA')
         text = self.url_open('/my/app/settings').text
-        for term in ('Courriels de rendez-vous', 'Tous', 'Résumé quotidien', 'Aucun'):
+        for term in ('Courriels de rendez-vous', 'Chaque message', 'Résumé quotidien', 'Jamais'):
             self.assertIn(term, text, term)

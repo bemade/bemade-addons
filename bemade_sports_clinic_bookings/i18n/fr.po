@@ -61,23 +61,8 @@ msgstr "Toutes"
 
 #. module: bemade_sports_clinic_bookings
 #: model:ir.model.fields.selection,name:bemade_sports_clinic_bookings.selection__res_users__sc_booking_email_pref__all
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic_bookings.sc_app_settings_booking_emails
 msgid "All emails"
 msgstr "Tous"
-
-#. module: bemade_sports_clinic_bookings
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic_bookings.sc_app_settings_booking_emails
-msgid ""
-"All: an email for every booking, change and reminder. Daily summary: one "
-"email each morning with the day's bookings, plus an email at once for a "
-"change later the same day. None: no booking emails — see them in the app. "
-"Clients still get theirs."
-msgstr ""
-"Tous : un courriel pour chaque rendez-vous, modification et rappel. Résumé "
-"quotidien : un courriel chaque matin avec les rendez-vous du jour, plus un "
-"courriel immédiat pour un changement plus tard dans la journée. Aucun : "
-"aucun courriel de rendez-vous — consultez-les dans l'application. Les "
-"clients reçoivent toujours les leurs."
 
 #. module: bemade_sports_clinic_bookings
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic_bookings.sc_app_bookings
@@ -123,10 +108,15 @@ msgid "Booking changed"
 msgstr "Rendez-vous modifié"
 
 #. module: bemade_sports_clinic_bookings
-#: model:ir.model.fields,field_description:bemade_sports_clinic_bookings.field_res_users__sc_booking_email_pref
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic_bookings.sc_app_settings_booking_emails
+#. odoo-python
+#: code:addons/bemade_sports_clinic_bookings/models/portal_kit.py:0
 msgid "Booking emails"
 msgstr "Courriels de rendez-vous"
+
+#. module: bemade_sports_clinic_bookings
+#: model:ir.model.fields,field_description:bemade_sports_clinic_bookings.field_res_users__sc_booking_email_pref
+msgid "Booking emails (old)"
+msgstr "Courriels de rendez-vous (ancien)"
 
 #. module: bemade_sports_clinic_bookings
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic_bookings.sc_app_bookings
@@ -198,7 +188,6 @@ msgstr "Client"
 
 #. module: bemade_sports_clinic_bookings
 #: model:ir.model.fields.selection,name:bemade_sports_clinic_bookings.selection__res_users__sc_booking_email_pref__digest
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic_bookings.sc_app_settings_booking_emails
 msgid "Daily summary"
 msgstr "Résumé quotidien"
 
@@ -238,14 +227,11 @@ msgstr "Courriel"
 #. module: bemade_sports_clinic_bookings
 #: model:ir.model.fields,help:bemade_sports_clinic_bookings.field_res_users__sc_booking_email_pref
 msgid ""
-"Emails about the bookings this person is staff on: every email, one summary "
-"each morning (plus same-day changes), or none (the app only). Clients' "
-"emails are not affected."
+"Former choice, moved to Settings › Notifications in the app. Read-only; it "
+"no longer decides anything."
 msgstr ""
-"Courriels sur les rendez-vous dont cette personne fait partie du personnel :"
-" tous les courriels, un résumé chaque matin (plus les changements du jour "
-"même) ou aucun (l'application seulement). Les courriels des clients ne sont "
-"pas touchés."
+"Ancien choix, déplacé dans Paramètres › Notifications de l'application. En "
+"lecture seule ; il ne décide plus rien."
 
 #. module: bemade_sports_clinic_bookings
 #. odoo-python
@@ -315,7 +301,6 @@ msgstr "Aucune réservation."
 
 #. module: bemade_sports_clinic_bookings
 #: model:ir.model.fields.selection,name:bemade_sports_clinic_bookings.selection__res_users__sc_booking_email_pref__none
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic_bookings.sc_app_settings_booking_emails
 msgid "None"
 msgstr "Aucun"
 

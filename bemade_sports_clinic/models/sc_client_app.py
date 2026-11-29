@@ -77,6 +77,8 @@ class SportsClinicClientApp(models.AbstractModel):
             # /my/home (bemade_portal_kit_dashboard): the client home,
             # controllers/app_client.py.
             'home_render': '_sc_client_home_render',
+            # Task 1796: the kit's chat (models/sc_app_chat.py).
+            'chat': True,
             # The same installed app as the staff one (one icon): same id and
             # start URL; the manifest URL is the default one
             # (_pk_pwa_manifest_url below).

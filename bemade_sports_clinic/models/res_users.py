@@ -3,6 +3,7 @@ from odoo.exceptions import ValidationError
 from odoo.tools import format_datetime
 
 from . import sc_app_nav, sc_app_roles
+from .sc_app_roles import SC_DAILY_SUMMARY_KIND
 from datetime import time, timedelta
 import logging
 
@@ -89,11 +90,15 @@ class User(models.Model):
     )
 
     # Per-user morning-briefing preferences (task 1268, digest epic slice D).
+    # Task 1796: superseded by the notification kind « sc_daily_summary »
+    # (« Settings › Notifications »); read-only, kept one release for the
+    # migration (migrations/19.0.2.3.0), then dropped.
     digest_daily_enabled = fields.Boolean(
-        string="Daily Morning Briefing",
+        string="Daily Morning Briefing (old)",
         default=True,
-        help="Receive a daily PHI-free morning summary email for your teams "
-        "(counts, 24h deltas and dashboard links — no medical data).",
+        readonly=True,
+        help="Former choice, moved to Settings › Notifications in the app. "
+        "Read-only; it no longer decides anything.",
     )
     digest_send_when_empty = fields.Boolean(
         string="Send Briefing Even When Empty",
@@ -228,8 +233,9 @@ class User(models.Model):
 
     @property
     def SELF_WRITEABLE_FIELDS(self):
+        # Task 1796: digest_daily_enabled is no longer the user's to write
+        # (the choice is the « sc_daily_summary » notification kind).
         return super().SELF_WRITEABLE_FIELDS + [
-            "digest_daily_enabled",
             "digest_send_when_empty",
             "teams_sort_mode",
             "roster_sort_mode",
@@ -994,7 +1000,9 @@ class User(models.Model):
         )
         default_lang = self.env.lang or "en_US"
         for user in self._digest_eligible_users():
-            if not user.digest_daily_enabled:
+            # Task 1796: « Settings › Notifications » (the kit's registry);
+            # digest_daily_enabled is read-only, kept one release.
+            if user._pk_notification_mode(SC_DAILY_SUMMARY_KIND) == 'off':
                 continue
             tz_name = user._digest_resolve_timezone()
             try:

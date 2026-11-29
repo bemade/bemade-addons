@@ -279,6 +279,9 @@ class SportsTeam(models.Model):
             {rec.id: rec.parent_id for rec in self} if "parent_id" in vals else {}
         )
         res = super().write(vals)
+        if "name" in vals:
+            # Task 1796: the team's staff channel is named after the team.
+            self.env["portal.kit"]._sc_chat_sync_teams(self)
         if "parent_id" in vals:
             self._sync_organization_staff(old_parents)
         if "staff_ids" in vals or "patient_ids" in vals:
@@ -707,6 +710,10 @@ class SportsTeam(models.Model):
         return "%s/my/team?team_id=%s" % (base_url, self.id) if base_url else ""
 
 
+# Task 1796: the staff-row fields that change a team's staff channel.
+CHAT_FIELDS = frozenset({"role", "team_id", "partner_id", "source"})
+
+
 class TeamStaff(models.Model):
     _name = "sports.team.staff"
     _description = "Sports Team Staff"
@@ -1118,6 +1125,8 @@ class TeamStaff(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         res = super().create(vals_list)
+        # Task 1796: the team's staff channel follows its staff (batch too).
+        self.env["portal.kit"]._sc_chat_sync_teams(res.team_id)
         if self._staff_batch():
             return res
 
@@ -1141,8 +1150,12 @@ class TeamStaff(models.Model):
 
     def unlink(self):
         self._check_org_locked(unlinking=True)
+        # Task 1796: the team's staff channel follows its staff (batch too).
+        chat_teams = self.team_id
         if self._staff_batch():
-            return super().unlink()
+            res = super().unlink()
+            self.env["portal.kit"]._sc_chat_sync_teams(chat_teams.exists())
+            return res
         # Store affected partners and users before deletion. Review fixes
         # 2026-10-24: event-coverage rows grant no group, so removing one
         # changes none either.
@@ -1171,6 +1184,7 @@ class TeamStaff(models.Model):
                 # Use the comprehensive group update method for each affected user
                 empty_staff._update_all_portal_groups(user)
 
+        self.env["portal.kit"]._sc_chat_sync_teams(chat_teams.exists())
         return res
 
     def _has_therapist_role(self):
@@ -1436,7 +1450,11 @@ class TeamStaff(models.Model):
     def write(self, vals):
         self._check_org_locked(vals)
         previous_patients = self.team_id.patient_ids if 'team_id' in vals else self.env['sports.patient']
+        # Task 1796: the staff channels of the old and the new team.
+        chat_teams = self.team_id if CHAT_FIELDS.intersection(vals) else self.env['sports.team']
         result = super().write(vals)
+        if chat_teams:
+            self.env["portal.kit"]._sc_chat_sync_teams(chat_teams | self.team_id)
         if self._staff_batch():
             return result
 

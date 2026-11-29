@@ -11,9 +11,10 @@ Acceptance criteria covered here:
   assigned staff get « Le Fit Crew — Event restored: … » (mail, per
   language), it is logged on the event, the « Cancelled » chip is gone; a
   coach gets a 403.
-* AC-3 Morning summary opt-out in Settings: the toggle writes the user's own
-  ``digest_daily_enabled``; the briefing cron then skips that user only;
-  nobody changes another user's preference.
+* AC-3 Morning summary opt-out in Settings: task 1796, the « Daily
+  summary » row of « Notifications » writes the user's own choice (the
+  kit's « sc_daily_summary » kind); the briefing cron then skips that user
+  only; nobody changes another user's preference.
 * AC-4 MC's « Medical alerts to validate » list has an « Open » row button
   opening the player form.
 * AC-5 Treatment-note injury picker: add and edit offer the SAME list — all
@@ -96,26 +97,23 @@ class TestMissingFeatures1665(Features1665Common):
 
     # -- AC-3 -------------------------------------------------------------
     def test_morning_summary_opt_out(self):
+        # Task 1796 (deliberate update): the kit's « Notifications » row.
+        kind = 'sc_daily_summary'
         self._login_tp()
         tree = self._tree('/my/app/settings')
-        section = tree.xpath('//section[@data-pk-section="settings.morning_summary"]')[0]
-        # Task 1726: a switch (on), its « 0 » twin disabled while on.
-        self.assertEqual(section.xpath('.//input[@role="switch"][@name="digest_daily_enabled"]/@aria-checked'), ['true'])
-        self.assertTrue(section.xpath('.//input[@type="hidden"][@value="0"][@disabled]'))
-        self.url_open('/my/app/pref', data={'csrf_token': self._csrf(), 'digest_daily_enabled': '0',
-                                            'redirect': '/my/app/settings'}, allow_redirects=False)
-        self.tp.invalidate_recordset()
-        self.assertFalse(self.tp.digest_daily_enabled)
-        self.assertTrue(self.coach.digest_daily_enabled)
+        form = tree.xpath('//form[@data-pk-notify-pref="%s"]' % kind)[0]
+        self.assertEqual(form.xpath('.//button[@aria-pressed="true"]/@value'), ['digest'])
+        self.url_open('/my/app/notify-pref', data={'csrf_token': self._csrf(), 'kind': kind, 'mode': 'off',
+                                                   'redirect': '/my/app/settings'}, allow_redirects=False)
+        self.assertEqual(self.tp._pk_notification_mode(kind), 'off')
+        self.assertEqual(self.coach._pk_notification_mode(kind), 'digest')
         tree = self._tree('/my/app/settings')
-        section = tree.xpath('//section[@data-pk-section="settings.morning_summary"]')[0]
-        self.assertEqual(section.xpath('.//input[@role="switch"]/@aria-checked'), ['false'])
-        self.assertFalse(section.xpath('.//input[@type="hidden"][@value="0"][@disabled]'))
-        # Never another user's record.
-        resp = self.url_open('/my/app/pref', data={'csrf_token': self._csrf(), 'digest_daily_enabled': '0',
+        form = tree.xpath('//form[@data-pk-notify-pref="%s"]' % kind)[0]
+        self.assertEqual(form.xpath('.//button[@aria-pressed="true"]/@value'), ['off'])
+        # Never another user's choice.
+        self.url_open('/my/app/notify-pref', data={'csrf_token': self._csrf(), 'kind': kind, 'mode': 'off',
                                                    'user_id': self.coach.id}, allow_redirects=False)
-        self.assertEqual(resp.status_code, 403)
-        self.assertTrue(self.coach.digest_daily_enabled)
+        self.assertEqual(self.coach._pk_notification_mode(kind), 'digest')
         # The cron skips the opted-out user, not the others.
         (self.tp | self.coach).sudo().write({'digest_send_when_empty': True})
         # Pin the clock past the send time in any user timezone (23:00 UTC is
@@ -128,10 +126,9 @@ class TestMissingFeatures1665(Features1665Common):
         self.assertNotIn(self.tp.partner_id, notified)
         self.assertIn(self.coach.partner_id, notified)
         # Back on.
-        self.url_open('/my/app/pref', data={'csrf_token': self._csrf(), 'digest_daily_enabled': '1'},
+        self.url_open('/my/app/notify-pref', data={'csrf_token': self._csrf(), 'kind': kind, 'mode': 'digest'},
                       allow_redirects=False)
-        self.tp.invalidate_recordset()
-        self.assertTrue(self.tp.digest_daily_enabled)
+        self.assertEqual(self.tp._pk_notification_mode(kind), 'digest')
 
     # -- AC-4 -------------------------------------------------------------
     def test_medical_review_list_open_button(self):

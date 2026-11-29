@@ -113,6 +113,10 @@ STAFF = frozenset({'coach', 'head_coach', 'therapist', 'head_therapist',
 TP = frozenset({'therapist', 'head_therapist', 'doctor', 'clinic_admin'})
 EVERYONE = frozenset(role for role in ALL_ROLES if role != 'internal')
 
+# Task 1796: the morning summary's notification kind (« Settings ›
+# Notifications »; read with res.users._pk_notification_mode).
+SC_DAILY_SUMMARY_KIND = 'sc_daily_summary'
+
 # Placements (constants, not inline literals: babel's term extractor picks up
 # stray string literals that follow an _lt() call in the same argument list).
 TAB_RAIL = ('tab', 'rail')
@@ -135,8 +139,10 @@ class SportsClinicPortalKit(models.AbstractModel):
             # The kit's pages (settings, More, account, security) are drawn
             # on the Fit Crew layout.
             'layout': 'bemade_sports_clinic.sc_app_layout',
-            # Task 1665: « Recevoir le sommaire quotidien par courriel ».
-            'pref_fields': {'digest_daily_enabled': ('1', '0')},
+            # Task 1796: the kit's chat (models/sc_app_chat.py). The morning
+            # summary choice (task 1665) is a notification kind now
+            # (« Settings › Notifications », _pk_notification_kinds below).
+            'chat': True,
             'search_placeholder': _lt("Players, teams, events…"),
             # The dashboard's home (/my/home, bemade_portal_kit_dashboard):
             # sc_app_home with the clinic's shell values
@@ -146,6 +152,17 @@ class SportsClinicPortalKit(models.AbstractModel):
         })
         apps[SC_APP] = app
         return apps
+
+    @api.model
+    def _pk_notification_kinds(self):
+        """Task 1796: the morning summary (task 1665, the staff app's), on
+        the kit's registry. Internal users keep it on by default too (the
+        old ``digest_daily_enabled`` default)."""
+        return list(super()._pk_notification_kinds()) + [
+            {'key': SC_DAILY_SUMMARY_KIND, 'label': _lt("Daily summary"),
+             'modes': ('digest', 'off'), 'default': 'digest', 'default_internal': 'digest',
+             'app': SC_APP, 'sequence': 10},
+        ]
 
     @api.model
     def _sc_is_app(self):

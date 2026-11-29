@@ -3441,8 +3441,8 @@ msgstr "Sommaires quotidiens"
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_res_users__digest_daily_enabled
-msgid "Daily Morning Briefing"
-msgstr "Briefing matinal quotidien"
+msgid "Daily Morning Briefing (old)"
+msgstr "Briefing matinal quotidien (ancien)"
 
 #. module: bemade_sports_clinic
 #: model:mail.template,name:bemade_sports_clinic.mail_template_morning_digest
@@ -8781,17 +8781,11 @@ msgstr "Raison de l'annulation..."
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,help:bemade_sports_clinic.field_res_users__digest_daily_enabled
 msgid ""
-"Receive a daily PHI-free morning summary email for your teams (counts, 24h "
-"deltas and dashboard links — no medical data)."
+"Former choice, moved to Settings › Notifications in the app. Read-only; it "
+"no longer decides anything."
 msgstr ""
-"Recevez un courriel de sommaire matinal quotidien sans RPS pour vos équipes "
-"(comptes, écarts sur 24 h et liens vers le tableau de bord — aucune donnée "
-"médicale)."
-
-#. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_settings_morning_summary
-msgid "Receive the daily summary by email"
-msgstr "Recevoir le sommaire quotidien par courriel"
+"Ancien choix, déplacé dans Paramètres › Notifications de l'application. En "
+"lecture seule ; il ne décide plus rien."
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_res_config_settings_bemade_sports_clinic
@@ -13368,3 +13362,20 @@ msgstr "Bienvenue dans votre espace Fit Crew."
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_client_home
 msgid "Your name, email and phone"
 msgstr "Votre nom, courriel et téléphone"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_app_roles.py:0
+msgid "Daily summary"
+msgstr "Sommaire quotidien"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_app_chat.py:0
+msgid "New message"
+msgstr "Nouveau message"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_chat_reminder
+msgid "For medical details, use the player's file."
+msgstr "Pour les détails médicaux, utilisez la fiche du joueur."
