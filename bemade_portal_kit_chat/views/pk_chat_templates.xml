@@ -60,9 +60,11 @@
         <t t-set="pk_chat_label">Conversations</t>
         <t t-set="pk_chat_none">No conversation yet.</t>
         <t t-set="pk_chat_pick">Choose a person</t>
+        <t t-set="pk_chat_more_hint">More contacts exist: refine your search.</t>
         <t t-set="pk_chat_closed_section">Ended conversations</t>
         <div class="o_pk_chat_bubble" data-pk-chat-bubble="1" t-att-data-pk-chat-empty="pk_chat_none"
-             t-att-data-pk-chat-pick-label="pk_chat_pick" t-att-data-pk-chat-closed-section="pk_chat_closed_section">
+             t-att-data-pk-chat-pick-label="pk_chat_pick" t-att-data-pk-chat-closed-section="pk_chat_closed_section"
+             t-att-data-pk-chat-more-hint="pk_chat_more_hint">
             <button type="button" class="o_pk_icon_btn o_pk_chat_toggle" data-pk-chat-toggle="1"
                     aria-haspopup="menu" aria-expanded="false" t-att-aria-label="pk_chat_label" t-att-title="pk_chat_label">
                 <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'pk_chat'"/></t>

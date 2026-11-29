@@ -21,6 +21,16 @@
  * Task 5583: « New conversation » is rendered hidden; it shows only when the
  * list's ``can_start`` says the user has someone to write to (an open
  * picker closes otherwise).
+ *
+ * Task 5606: the bus's subscriptions are rebuilt by the server only when the
+ * client asks (``bus_service.forceUpdateChannels()``, as Discuss's store
+ * does): on joining a conversation (``discuss.channel/joined``, or
+ * Discuss's ``mail.record/insert`` of a new chat, which sends no « joined »)
+ * and after « New conversation » starts one, the bubble re-subscribes,
+ * refreshes the badge and reloads an open list; ``data-pk-chat-live`` marks
+ * a connected bus. The picker searches the contacts on the server
+ * (debounced, only the latest answer applied) and shows
+ * [data-pk-chat-more] when more contacts match than the route returns.
  */
 import { registry } from "@web/core/registry";
 import { Interaction } from "@web/public/interaction";
@@ -38,6 +48,7 @@ import { ChatWindow } from "@bemade_portal_kit_chat/js/pk_chat_window";
 
 const POLL_MS = 20000;
 const MAX_BACKOFF = 300000;
+const SEARCH_MS = 250;
 
 /** The badge: the count, hidden at 0. */
 export function applyBadge(badge, count) {
@@ -128,6 +139,7 @@ export class PkChatBubble extends Interaction {
 
     destroy() {
         clearTimeout(this.timer);
+        clearTimeout(this.searchTimer);
         if (this.unsubscribeBus) {
             this.unsubscribeBus();
         }
@@ -141,16 +153,43 @@ export class PkChatBubble extends Interaction {
         if (!bus) {
             return;
         }
+        this.bus = bus;
         this.unsubscribeBus = subscribeChatBus(bus, {
             onChanged: (channelId) => this.channelChanged(channelId).catch(() => {}),
-            onJoined: () => this.refreshCount(),
+            onJoined: () => this.joined().catch(() => {}),
         });
         if (bus.addEventListener) {
-            bus.addEventListener("BUS:CONNECT", () => (this.busConnected = true));
-            bus.addEventListener("BUS:RECONNECT", () => (this.busConnected = true));
-            bus.addEventListener("BUS:DISCONNECT", () => (this.busConnected = false));
+            const connected = (value) => {
+                this.busConnected = value;
+                if (value) {
+                    this.el.dataset.pkChatLive = "1";
+                } else {
+                    delete this.el.dataset.pkChatLive;
+                }
+            };
+            bus.addEventListener("BUS:CONNECT", () => connected(true));
+            bus.addEventListener("BUS:RECONNECT", () => connected(true));
+            bus.addEventListener("BUS:DISCONNECT", () => connected(false));
         }
         Promise.resolve(bus.start && bus.start()).catch(() => {});
+    }
+
+    /** Task 5606: have the server rebuild the bus's subscriptions (a new
+     * conversation's channel joins them). The worker debounces. Without a
+     * bus (or an older one), nothing: the count refresh still runs. */
+    resubscribe() {
+        if (this.bus && typeof this.bus.forceUpdateChannels === "function") {
+            this.bus.forceUpdateChannels();
+        }
+    }
+
+    /** Task 5606: the user is in a new conversation. */
+    async joined() {
+        this.resubscribe();
+        await this.refreshCount();
+        if (!this.menu.hidden) {
+            await this.loadConversations();
+        }
     }
 
     async channelChanged(channelId) {
@@ -246,26 +285,87 @@ export class PkChatBubble extends Interaction {
         select.dataset.pkPicker = "1";
         select.dataset.pkChatContacts = "1";
         select.setAttribute("aria-label", this.el.dataset.pkChatPickLabel || "");
-        const blank = document.createElement("option");
-        blank.value = "";
-        select.append(blank);
-        for (const contact of data.contacts || []) {
-            const option = document.createElement("option");
-            option.value = String(contact.id);
-            option.textContent = contact.name;
-            select.append(option);
-        }
         this.pickerHost.append(select);
         this.pickerHost.hidden = false;
         enhance(select);
+        const hint = document.createElement("small");
+        hint.className = "o_pk_hint o_pk_chat_more";
+        hint.dataset.pkChatMore = "1";
+        hint.setAttribute("role", "status");
+        hint.textContent = this.el.dataset.pkChatMoreHint || "";
+        this.pickerHost.append(hint);
+        this.applyContacts(select, data);
+        const input = this.pickerHost.querySelector(".o_pk_picker_input");
+        if (input) {
+            input.addEventListener("input", () => {
+                if (!this.replayingSearch) {
+                    this.searchContacts(select, input.value);
+                }
+            });
+        }
+        const clear = this.pickerHost.querySelector(".o_pk_picker_clear");
+        if (clear) {
+            clear.addEventListener("click", () => this.searchContacts(select, ""));
+        }
         select.addEventListener("change", async () => {
             if (!select.value) {
                 return;
             }
             const started = await this.api.start(select.value);
+            // Task 5606: subscribed to the new chat before the other replies.
+            this.resubscribe();
             this.closeMenu();
             await this.openConversation(started.id);
         });
+    }
+
+    /** Task 5606: the options are the server's answer (every contact is
+     * searched there; the route caps the answer and says ``more``). */
+    applyContacts(select, data) {
+        const blank = document.createElement("option");
+        blank.value = "";
+        const options = [blank];
+        for (const contact of (data && data.contacts) || []) {
+            const option = document.createElement("option");
+            option.value = String(contact.id);
+            option.textContent = contact.name;
+            options.push(option);
+        }
+        select.replaceChildren(...options);
+        const hint = this.pickerHost.querySelector("[data-pk-chat-more]");
+        if (hint) {
+            hint.hidden = !(data && data.more);
+        }
+    }
+
+    /** Task 5606: typing asks the server (debounced); a stale answer (an
+     * older query's) is dropped. The open list is then re-rendered by the
+     * kit's picker (a replayed « input »). */
+    searchContacts(select, query) {
+        clearTimeout(this.searchTimer);
+        const seq = (this.searchSeq = (this.searchSeq || 0) + 1);
+        this.searchTimer = setTimeout(async () => {
+            let data;
+            try {
+                data = await this.api.contacts(query);
+            } catch {
+                return; // The list stays as it was.
+            }
+            if (seq !== this.searchSeq || !select.isConnected) {
+                return;
+            }
+            this.applyContacts(select, data);
+            const input = this.pickerHost.querySelector(".o_pk_picker_input");
+            const list = this.pickerHost.querySelector(".o_pk_picker_list");
+            if (input && list && !list.hidden) {
+                this.replayingSearch = true;
+                try {
+                    input.dispatchEvent(new Event("input", { bubbles: true }));
+                } finally {
+                    this.replayingSearch = false;
+                }
+            }
+        }, SEARCH_MS);
     }
 
     async openConversation(id) {

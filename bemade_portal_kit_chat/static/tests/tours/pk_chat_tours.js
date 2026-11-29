@@ -182,3 +182,28 @@ tours.add("pk_chat_reader_live", {
         },
     ],
 });
+
+// Task 5606: B's page is open (the bus connected) when A starts a NEW chat
+// with B and writes: B's badge and the conversation arrive without a reload
+// (the bus re-subscribes on the new conversation).
+tours.add("pk_chat_live_join", {
+    steps: () => [
+        { content: "The bus is connected", trigger: "[data-pk-chat-bubble][data-pk-chat-live]" },
+        { content: "The badge arrives live", trigger: "[data-pk-chat-badge]:not([hidden])" },
+        { content: "Open the bubble", trigger: "[data-pk-chat-toggle]", run: "click" },
+        { content: "The dropdown is open", trigger: "[data-pk-chat-menu]:not([hidden])" },
+        {
+            content: "The new chat shows in the open list",
+            trigger: "[data-pk-chat-list] [data-pk-chat-kind=direct]:contains(Live hello from Blake)",
+            run: "click",
+        },
+        {
+            content: "Its message reads",
+            trigger: "[data-pk-chat-window] .o_pk_chat_msg:contains(Live hello from Blake)",
+        },
+        {
+            content: "A second message arrives live in the open window",
+            trigger: "[data-pk-chat-window] .o_pk_chat_msg:contains(Second live message)",
+        },
+    ],
+});

@@ -15,6 +15,10 @@ Acceptance criteria:
   (``/mail/action`` ``/discuss/get_or_create_chat``, the model method);
   an internal user still can (vanilla).
 * UC-C5 The routes answer 404 while the chat is off.
+* UC-C6 (task 5606) The picker searches on the server: with 35 contacts,
+  a ``q`` matching the 33rd answers it; an empty ``q`` answers the first
+  30 (alphabetical) and ``more: true``; exactly 30 answer ``more: false``;
+  ``q`` never reaches past ``_pk_chat_contacts`` (no leak).
 Synthetic users only.
 """
 from odoo.exceptions import AccessError
@@ -112,3 +116,54 @@ class TestPkChatContacts(HttpCase):
         for url in ('/my/app/chat/contacts', '/my/app/chat/conversations', '/my/app/chat/unread',
                     '/my/app/conversations'):
             self.assertEqual(self.url_open(url).status_code, 404, url)
+
+
+def synthetic_contacts(count):
+    """``count`` synthetic partners as the contacts hook (no users)."""
+    def hook(kit, user):
+        return kit.env['res.partner'].sudo().search([('name', '=like', 'Synth Contact %')], limit=count)
+    return hook
+
+
+@tagged('post_install', '-at_install')
+class TestPkChatContactsSearch(HttpCase):
+    """UC-C6: the contacts route searches every contact and says ``more``."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        pk_frontend_langs(cls.env)
+        pk_chat_people(cls)
+        cls.env['res.partner'].create([{'name': 'Synth Contact %02d' % n} for n in range(1, 36)])
+
+    def _contacts(self, count, q=''):
+        enter(self, pk_chat_shell(self.env, contacts=synthetic_contacts(count)))
+        self.authenticate('pkc_avery', 'pkc_avery')
+        response = self.url_open('/my/app/chat/contacts?q=%s' % q)
+        self.assertEqual(response.status_code, 200)
+        return response.json()
+
+    def test_late_contact_reachable(self):
+        data = self._contacts(35, 'contact 33')
+        self.assertEqual([r['name'] for r in data['contacts']], ['Synth Contact 33'])
+        self.assertFalse(data['more'])
+
+    def test_empty_query_capped_with_more(self):
+        data = self._contacts(35)
+        names = [r['name'] for r in data['contacts']]
+        self.assertEqual(names, ['Synth Contact %02d' % n for n in range(1, 31)])
+        self.assertTrue(data['more'])
+        # Every name starts with « Synth »: a query matching all is capped too.
+        self.assertTrue(self._contacts(35, 'synth')['more'])
+
+    def test_exactly_the_cap_is_not_more(self):
+        data = self._contacts(30)
+        self.assertEqual(len(data['contacts']), 30)
+        self.assertFalse(data['more'])
+
+    def test_query_does_not_leak_past_the_hook(self):
+        data = self._contacts(35, 'casey')
+        self.assertEqual(data['contacts'], [])
+        self.assertFalse(data['more'])
+        data = self._contacts(35, 'dana')
+        self.assertEqual(data['contacts'], [])

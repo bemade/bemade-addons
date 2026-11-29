@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: Chat',
-    'version': '19.0.1.5.0',
+    'version': '19.0.1.5.1',
     'category': 'Website/Portal',
     'summary': 'Portal conversations on Discuss: direct chats and managed announcement groups, '
                'a floating window and e-mail notices each user chooses.',
@@ -94,7 +94,9 @@ version 1.5: refused with 403 ``{error: 'closed', message: <closed
 label>}``, 422 ``{error: 'refused', message}`` for a ``PkChatRefused``,
 whose text is the only refusal text ever sent, else 403 ``{error:
 'forbidden'}`` with no message),
-``POST /my/app/chat/<id>/read``, ``GET /my/app/chat/contacts?q=``,
+``POST /my/app/chat/<id>/read``, ``GET /my/app/chat/contacts?q=``
+(``{contacts, more}``: the first 30 matches, alphabetical; version 1.5.1:
+``more`` says more contacts match),
 ``POST /my/app/chat/start`` (``partner_id``; 403 unless a contact),
 ``GET /my/app/chat/unread`` (``{count}``), the avatars
 ``/my/app/chat/<id>/avatar[/<partner_id>]`` and the pages
@@ -125,7 +127,18 @@ inline on any kit page::
 
 Live updates: Odoo's ``bus_service`` (started by the bubble) only signals
 « channel X changed »; the client refetches from the kit routes. Without
-the bus, a 20 s poll (backoff, paused while the tab is hidden).
+the bus, a 20 s poll (backoff, paused while the tab is hidden). Version
+1.5.1: the server rebuilds the bus's subscriptions only when the client
+asks, so the bubble re-subscribes (``forceUpdateChannels``) when the user
+joins a conversation (``discuss.channel/joined``, or the
+``mail.record/insert`` of a new chat) and after « New conversation »
+starts one: a conversation created while a page is open updates live on
+both sides. A reader still gets only ``(group, "pk_reader")``.
+
+« New conversation »'s picker (version 1.5.1) searches every contact on
+the server as the user types (debounced; only the latest answer shows),
+and says « More contacts exist: refine your search. » when the 30 shown
+are not all.
 
 E-mails (kit 1.17 notification preferences)
 -------------------------------------------

@@ -17,7 +17,9 @@ the chat is off for the viewer's app (``portal.kit._pk_chat_active()``).
   being the ONLY refusal text sent; any other refusal, an ``AccessError``
   included: 403 ``{error: 'forbidden'}`` with no message)
 * ``POST /my/app/chat/<id>/read``               marks the conversation read
-* ``GET  /my/app/chat/contacts?q=``             who the viewer may start a chat with
+* ``GET  /my/app/chat/contacts?q=``             who the viewer may start a chat with:
+  ``{contacts, more}``, the first 30 matches (alphabetical); task 5606:
+  ``more``, more contacts match (the picker asks to refine the search)
 * ``POST /my/app/chat/start``                   ``partner_id`` -> ``{id}`` (403: not a contact)
 * ``GET  /my/app/chat/unread``                  ``{count}``
 * ``GET  /my/app/chat/<id>/avatar[/<partner>]`` a member's / the channel's avatar
@@ -146,13 +148,15 @@ class PortalKitChat(PortalKitShell):
         contacts = request.env['portal.kit'].pk_chat_contacts().sudo()
         words = pk_words(q or '')
         rows = []
+        more = False
         for partner in contacts.sorted(lambda p: pk_fold(p.name or '')):
             if words and not pk_name_matches(words, partner.name or ''):
                 continue
-            rows.append({'id': partner.id, 'name': partner.name or ''})
             if len(rows) >= CONTACTS_LIMIT:
+                more = True  # Task 5606: a match past the cap.
                 break
-        return _json({'contacts': rows})
+            rows.append({'id': partner.id, 'name': partner.name or ''})
+        return _json({'contacts': rows, 'more': more})
 
     @http.route('/my/app/chat/start', type='http', auth='user', methods=['POST'], multilang=False,
                 sitemap=False)
