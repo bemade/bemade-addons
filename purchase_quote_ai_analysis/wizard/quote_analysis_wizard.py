@@ -1,12 +1,83 @@
 import io
 import json
+import logging
 import re
-
-import requests
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 from odoo.tools import float_compare, float_round
+
+from odoo.addons.bemade_llm.exceptions import (
+    LlmCloudRefused,
+    LlmInvalidOutput,
+    LlmNotConfigured,
+    LlmTransportError,
+    LlmTruncated,
+)
+
+from ..hooks import STREAM_CODE
+
+_logger = logging.getLogger(__name__)
+
+# What the system prompt asks for. Extra keys are allowed (the model sometimes
+# adds a currency or notes); numbers must be numbers.
+_LINE_ITEM_SCHEMA = {
+    'type': 'object',
+    'properties': {
+        'po_line_index': {'type': 'integer'},
+        'description': {'type': ['string', 'null']},
+        'qty': {'type': ['number', 'null']},
+        'unit_price': {'type': 'number'},
+    },
+    'required': ['po_line_index', 'unit_price'],
+}
+_LANDED_COST_SCHEMA = {
+    'type': 'object',
+    'properties': {
+        'description': {'type': ['string', 'null']},
+        'amount': {'type': ['number', 'null']},
+    },
+    'required': ['description'],
+}
+QUOTE_SCHEMA = {
+    'type': 'object',
+    'properties': {
+        'line_items': {'type': 'array', 'items': _LINE_ITEM_SCHEMA},
+        'landed_costs': {'type': 'array', 'items': _LANDED_COST_SCHEMA},
+        'untaxed_total': {'type': ['number', 'null']},
+    },
+    'required': ['line_items'],
+}
+
+SYSTEM_PROMPT = (
+    "You are a procurement assistant extracting pricing from vendor quotes.\n"
+    "Quotes may be in French or English.\n\n"
+    "CRITICAL PRICING RULE — always use the net unit price after any discount:\n"
+    "  - If the quote has a discount column (Esc., Discount, Rabais, %) AND a net price "
+    "column (Prix net, Net, Prix unitaire net), use the NET price, never the gross/list price.\n"
+    "  - If there is no discount column, use the unit price as shown.\n"
+    "  - Common French column names: Articles=SKU, Qté=qty, Prix=list price, "
+    "Esc.=discount, Prix net=net unit price, Total=line total.\n"
+    "  - Do NOT derive the net price yourself from list price and discount percentage; "
+    "read it directly from the net price column.\n\n"
+    "Return ONLY valid JSON matching this schema — no markdown, no explanation:\n"
+    '{"line_items": [{"po_line_index": 0, "description": "...", "qty": 1.0, "unit_price": 0.0}], '
+    '"landed_costs": [{"description": "...", "amount": 0.0}], '
+    '"untaxed_total": 0.0}\n\n'
+    "line_items MUST include EVERY product line from the vendor quote — do not omit any.\n"
+    "po_line_index is the 0-based index into the PO lines list provided. "
+    "Match by SKU/article code first, then by description if no code match. "
+    "Use -1 for any quote line that cannot be matched to a PO product — "
+    "these are still required in the output so discrepancies can be flagged to the user.\n\n"
+    "landed_costs: include shipping, freight, transport, handling, duties, fuel "
+    "surcharges and similar fees — even if the amount is 0, and EVEN IF the fee appears "
+    "as a regular line item in the quote body (e.g. a 'Surcharge de carburant' article "
+    "line): a fee is a landed cost, not a product line_item, unless it matches an "
+    "existing PO line in the list provided. Do NOT include taxes (TPS, TVQ, GST, QST, "
+    "HST) as landed costs.\n\n"
+    "untaxed_total: the quote's total before taxes, INCLUDING landed costs/fees "
+    "(e.g. 'Sous-total' plus 'Transport'). Omit or use 0.0 if it cannot be determined."
+)
 
 
 # Fee/charge markers (fr/en). LLM classification of fee lines that appear as
@@ -109,80 +180,56 @@ class PurchaseQuoteAnalysisWizard(models.TransientModel):
     def _price_precision(self):
         return self.env['decimal.precision'].precision_get('Product Price')
 
-    def _get_api_key(self):
-        icp = self.env['ir.config_parameter'].sudo()
-        key = (
-            icp.get_param('purchase_quote_ai_analysis.deepseek_api_key')
-            # Backward compatibility: the key under the original client-module
-            # name keeps working after the migration to this module.
-            or icp.get_param('fitcrew_supply_workflow.deepseek_api_key')
-        )
-        if not key:
+    def _not_configured_error(self):
+        return UserError(_(
+            "The AI quote analysis is not configured or is turned off. "
+            "An administrator can set it up under Settings › Technical › LLM: "
+            "the stream \"Vendor quote analysis\" and its provider, with the API key."
+        ))
+
+    def _call_llm(self, quote_text):
+        """Send the quote to the ``purchase_quote_analysis`` LLM stream.
+
+        :return: the answer, a dict validated against ``QUOTE_SCHEMA``
+        :raise UserError: a plain message, never the provider's raw answer
+        """
+        stream = self.env['bemade.llm.stream'].sudo().get(STREAM_CODE, raise_if_not_found=False)
+        if not stream:
+            raise self._not_configured_error()
+        provider = stream.provider_id
+        if stream._is_ready() and not provider.is_local and not provider._get_api_key():
+            raise self._not_configured_error()
+        try:
+            return stream.complete(SYSTEM_PROMPT, quote_text, QUOTE_SCHEMA)
+        except (LlmNotConfigured, LlmCloudRefused) as error:
+            raise self._not_configured_error() from error
+        except LlmTruncated as error:
             raise UserError(_(
-                "DeepSeek API key not configured. "
-                "Go to Settings → Technical → System Parameters and add "
-                "'purchase_quote_ai_analysis.deepseek_api_key'."
-            ))
-        return key
+                "The AI answer was cut off: the quote is too long for one analysis. "
+                "Paste only the priced lines with \"Paste Text\", or ask an administrator "
+                "to raise the stream's max tokens."
+            )) from error
+        except LlmInvalidOutput as error:
+            _logger.warning("Quote analysis: unusable LLM answer (%s)", type(error).__name__)
+            raise UserError(_(
+                "The AI answer could not be read as a quote analysis. Try again; "
+                "if it keeps failing, use \"Paste Text\" with only the priced lines."
+            )) from error
+        except LlmTransportError as error:
+            raise UserError(_(
+                "The AI service could not be reached or returned an error. "
+                "Try again in a moment. (%(detail)s)",
+                detail=error.args[0] if error.args else type(error).__name__,
+            )) from error
 
     def _call_deepseek(self, quote_text):
-        api_key = self._get_api_key()
-        system_prompt = (
-            "You are a procurement assistant extracting pricing from vendor quotes.\n"
-            "Quotes may be in French or English.\n\n"
-            "CRITICAL PRICING RULE — always use the net unit price after any discount:\n"
-            "  - If the quote has a discount column (Esc., Discount, Rabais, %) AND a net price "
-            "column (Prix net, Net, Prix unitaire net), use the NET price, never the gross/list price.\n"
-            "  - If there is no discount column, use the unit price as shown.\n"
-            "  - Common French column names: Articles=SKU, Qté=qty, Prix=list price, "
-            "Esc.=discount, Prix net=net unit price, Total=line total.\n"
-            "  - Do NOT derive the net price yourself from list price and discount percentage; "
-            "read it directly from the net price column.\n\n"
-            "Return ONLY valid JSON matching this schema — no markdown, no explanation:\n"
-            '{"line_items": [{"po_line_index": 0, "description": "...", "qty": 1.0, "unit_price": 0.0}], '
-            '"landed_costs": [{"description": "...", "amount": 0.0}], '
-            '"untaxed_total": 0.0}\n\n'
-            "line_items MUST include EVERY product line from the vendor quote — do not omit any.\n"
-            "po_line_index is the 0-based index into the PO lines list provided. "
-            "Match by SKU/article code first, then by description if no code match. "
-            "Use -1 for any quote line that cannot be matched to a PO product — "
-            "these are still required in the output so discrepancies can be flagged to the user.\n\n"
-            "landed_costs: include shipping, freight, transport, handling, duties, fuel "
-            "surcharges and similar fees — even if the amount is 0, and EVEN IF the fee appears "
-            "as a regular line item in the quote body (e.g. a 'Surcharge de carburant' article "
-            "line): a fee is a landed cost, not a product line_item, unless it matches an "
-            "existing PO line in the list provided. Do NOT include taxes (TPS, TVQ, GST, QST, "
-            "HST) as landed costs.\n\n"
-            "untaxed_total: the quote's total before taxes, INCLUDING landed costs/fees "
-            "(e.g. 'Sous-total' plus 'Transport'). Omit or use 0.0 if it cannot be determined."
-        )
-        payload = {
-            'model': 'deepseek-chat',
-            'messages': [
-                {'role': 'system', 'content': system_prompt},
-                {'role': 'user', 'content': quote_text},
-            ],
-            'response_format': {'type': 'json_object'},
-            'max_tokens': 4096,
-        }
-        headers = {
-            'Authorization': f'Bearer {api_key}',
-            'Content-Type': 'application/json',
-        }
-        try:
-            resp = requests.post(
-                'https://api.deepseek.com/chat/completions',
-                json=payload,
-                headers=headers,
-                timeout=60,
-            )
-        except requests.RequestException as e:
-            raise UserError(_("Network error calling DeepSeek API: %s", e))
+        """Deprecated alias of ``_call_llm``, kept for one release.
 
-        if not resp.ok:
-            raise UserError(_("DeepSeek API error %s: %s", resp.status_code, resp.text))
-
-        return resp.json()['choices'][0]['message']['content']
+        ``action_analyse`` still goes through this name so that existing
+        overrides and test patches (``patch.object(..., '_call_deepseek')``,
+        returning a JSON string) keep working. Override ``_call_llm`` instead.
+        """
+        return self._call_llm(quote_text)
 
     def action_analyse(self):
         self.ensure_one()
@@ -223,15 +270,17 @@ class PurchaseQuoteAnalysisWizard(models.TransientModel):
                 raise UserError(_("Please paste the quote text."))
             user_content = f"{intro}\n\n{self.quote_text}"
 
-        raw = self._call_deepseek(user_content)
-
-        try:
-            data = json.loads(raw)
-        except json.JSONDecodeError as exc:
+        data = self._call_deepseek(user_content)
+        if isinstance(data, str):
+            # legacy override/patch of _call_deepseek returning the raw JSON text
+            try:
+                data = json.loads(data)
+            except ValueError:
+                data = None
+        if not isinstance(data, dict):
             raise UserError(_(
-                "Could not parse AI response as JSON: %(err)s\n\nResponse was:\n%(raw)s",
-                err=exc,
-                raw=raw,
+                "The AI answer could not be read as a quote analysis. Try again; "
+                "if it keeps failing, use \"Paste Text\" with only the priced lines."
             ))
 
         po_lines_list = list(po_lines)

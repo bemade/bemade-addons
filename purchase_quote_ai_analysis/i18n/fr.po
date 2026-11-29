@@ -1,0 +1,62 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+#	* purchase_quote_ai_analysis
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 00:00+0000\n"
+"PO-Revision-Date: 2026-11-29 00:00+0000\n"
+"Last-Translator: Bemade Inc.\n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: n > 1;\n"
+
+#. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
+msgid ""
+"The AI answer could not be read as a quote analysis. Try again; if it keeps "
+"failing, use \"Paste Text\" with only the priced lines."
+msgstr ""
+"La réponse de l'IA n'a pas pu être lue comme une analyse de soumission. "
+"Réessayez ; si l'erreur persiste, utilisez « Paste Text » avec seulement les "
+"lignes de prix."
+
+#. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
+msgid ""
+"The AI answer was cut off: the quote is too long for one analysis. Paste "
+"only the priced lines with \"Paste Text\", or ask an administrator to raise "
+"the stream's max tokens."
+msgstr ""
+"La réponse de l'IA a été tronquée : la soumission est trop longue pour une "
+"seule analyse. Collez seulement les lignes de prix avec « Paste Text », ou "
+"demandez à un administrateur d'augmenter le nombre maximal de jetons du flux."
+
+#. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
+msgid ""
+"The AI quote analysis is not configured or is turned off. An administrator "
+"can set it up under Settings › Technical › LLM: the stream \"Vendor quote "
+"analysis\" and its provider, with the API key."
+msgstr ""
+"L'analyse des soumissions par l'IA n'est pas configurée ou est désactivée. "
+"Un administrateur peut la configurer sous Paramètres › Technique › LLM : le "
+"flux « Vendor quote analysis » et son fournisseur, avec la clé API."
+
+#. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
+msgid ""
+"The AI service could not be reached or returned an error. Try again in a "
+"moment. (%(detail)s)"
+msgstr ""
+"Le service d'IA est injoignable ou a renvoyé une erreur. Réessayez dans un "
+"instant. (%(detail)s)"
