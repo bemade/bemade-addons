@@ -166,8 +166,7 @@
                  data-pk-section="activities.tabs">
                 <t t-foreach="pk_activity_tabs" t-as="tab">
                     <a t-att-href="tab[2]" role="tab" t-att-data-pk-tab="tab[0]"
-                       t-att-aria-selected="'true' if tab[0] == pk_activity_tab else 'false'"
-                       t-att-aria-pressed="'true' if tab[0] == pk_activity_tab else 'false'">
+                       t-att-aria-selected="'true' if tab[0] == pk_activity_tab else 'false'">
                         <span class="o_pk_tab_label" t-out="tab[1]"/>
                         <span t-attf-class="o_pk_tab_badge o_pk_tab_badge_#{'red' if tab[0] == 'overdue' and pk_activity_counts[tab[0]] else 'neutral'}"
                               t-att-data-pk-activity-tab-count="tab[0]" t-out="pk_activity_counts[tab[0]]"/>

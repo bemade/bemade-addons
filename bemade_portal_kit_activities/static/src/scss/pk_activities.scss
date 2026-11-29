@@ -43,8 +43,13 @@
     }
 
     .o_pk_activity {
-        .o_pk_entity_row {
-            padding-inline: 0;
+        // The head row IS the card's top: no second frame inside the card.
+        .o_pk_activity_head .o_pk_entity_row {
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            padding: 0;
+            min-height: 0;
         }
 
         .o_pk_activity_actions {
