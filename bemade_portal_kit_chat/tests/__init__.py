@@ -18,3 +18,4 @@ from . import test_pk_chat_hoot
 from . import test_pk_chat_tours
 from . import test_pk_chat_tz
 from . import test_pk_chat_can_start
+from . import test_pk_chat_live_join

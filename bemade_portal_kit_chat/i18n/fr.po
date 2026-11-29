@@ -54,6 +54,11 @@ msgid "Choose a person"
 msgstr "Choisir une personne"
 
 #. module: bemade_portal_kit_chat
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit_chat.pk_chat_bubble
+msgid "More contacts exist: refine your search."
+msgstr "D'autres contacts existent : précisez la recherche."
+
+#. module: bemade_portal_kit_chat
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit_chat.pk_chat_window
 msgid "Close"
 msgstr "Fermer"

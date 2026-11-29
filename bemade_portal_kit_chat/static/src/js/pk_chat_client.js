@@ -30,6 +30,7 @@ export const PK_CHAT_EVENT = "pk:chat-changed";
 export const PK_CHAT_PING = "pk_chat.ping";
 export const PK_CHAT_NEW_MESSAGE = "discuss.channel/new_message";
 export const PK_CHAT_JOINED = "discuss.channel/joined";
+export const PK_CHAT_RECORD_INSERT = "mail.record/insert";
 
 /**
  * Task 5520: listen to the bus for the chat. ``onChanged(channelId)`` on a
@@ -37,17 +38,33 @@ export const PK_CHAT_JOINED = "discuss.channel/joined";
  * the kit's ``pk_chat.ping`` for a reader: only its channel id is used),
  * ``onJoined()`` when the user is added to a conversation. Returns the
  * unsubscribe function.
+ *
+ * Task 5606: a NEW direct chat sends no « joined »: Discuss broadcasts the
+ * channel's header to both people (``_broadcast``) as a
+ * ``mail.record/insert`` whose ``discuss.channel`` record carries
+ * ``channel_type``; that also means ``onJoined()``. Every other record
+ * insert is ignored, notably the ``{id, last_interest_dt}`` one each new
+ * message sends to the channel.
  */
 export function subscribeChatBus(bus, { onChanged, onJoined }) {
     const changed = (payload) => onChanged(payload && (payload.channel_id || payload.id));
     const joined = () => onJoined();
+    const inserted = (payload) => {
+        const channels = payload && payload["discuss.channel"];
+        const list = Array.isArray(channels) ? channels : channels ? [channels] : [];
+        if (list.some((channel) => channel && channel.channel_type)) {
+            onJoined();
+        }
+    };
     bus.subscribe(PK_CHAT_NEW_MESSAGE, changed);
     bus.subscribe(PK_CHAT_PING, changed);
     bus.subscribe(PK_CHAT_JOINED, joined);
+    bus.subscribe(PK_CHAT_RECORD_INSERT, inserted);
     return () => {
         bus.unsubscribe(PK_CHAT_NEW_MESSAGE, changed);
         bus.unsubscribe(PK_CHAT_PING, changed);
         bus.unsubscribe(PK_CHAT_JOINED, joined);
+        bus.unsubscribe(PK_CHAT_RECORD_INSERT, inserted);
     };
 }
 

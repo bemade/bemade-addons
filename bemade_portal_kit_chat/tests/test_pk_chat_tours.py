@@ -20,6 +20,12 @@ Acceptance criteria:
 * UC-T6 (task 5520) A reader's open group updates live (the bus's
   ``pk_chat.ping``, then the kit routes): the coach's new announcement and
   another reader's reply show without a reload, the reply as « A member ».
+* UC-T7 (task 5606) B's page is open, its bus connected, when A starts a
+  NEW chat with B (the kit's start) and writes: B's badge and the chat in
+  the open list arrive without a reload; once B opens it, A's next message
+  arrives live in B's window (B is subscribed to the new channel). A's own
+  side (the starter re-subscribes) is covered by the hoot tests and the
+  two-browser UAT.
 Synthetic users only.
 """
 from unittest.mock import patch
@@ -28,7 +34,7 @@ from odoo.tests import HttpCase, tagged
 
 from odoo.addons.bemade_portal_kit.tests.common import pk_frontend_langs
 
-from .common import enter, pk_chat_people, pk_chat_shell
+from .common import enter, everyone, pk_chat_people, pk_chat_shell
 
 
 @tagged('post_install', '-at_install')
@@ -134,3 +140,38 @@ class TestPkChatTours(HttpCase):
         with patch.object(member_cls, '_mark_as_read', mark_as_read):
             self.start_tour('/my/app/more', 'pk_chat_reader_live', login='pkc_avery')
         self.assertTrue(done)
+
+    # UC-T7
+    def test_live_join(self):
+        enter(self, pk_chat_shell(self.env, managed=lambda kit: self.specs, contacts=everyone))
+        websocket_cls = type(self.env['ir.websocket'])
+        member_cls = type(self.env['discuss.channel.member'])
+        original_after = websocket_cls._after_subscribe_data
+        original_read = member_cls._mark_as_read
+        state = {}
+
+        def after_subscribe(websocket, data):
+            res = original_after(websocket, data)
+            # B's (Avery's) page subscribed: its channel list is built; now
+            # A (Blake) starts a NEW chat with B and writes.
+            if websocket.env.user == self.avery and 'chat' not in state:
+                kit = websocket.env['portal.kit'].with_user(self.blake)
+                chat = kit.pk_chat_start(self.avery.partner_id.id)
+                chat.with_user(self.blake).sudo().message_post(
+                    body='Live hello from Blake', message_type='comment', subtype_xmlid='mail.mt_comment')
+                state['chat'] = chat.id
+            return res
+
+        def mark_as_read(member, last_message_id):
+            res = original_read(member, last_message_id)
+            if member.channel_id.id == state.get('chat') and member.partner_id == self.avery.partner_id \
+                    and 'second' not in state:
+                state['second'] = True
+                member.channel_id.with_user(self.blake).sudo().message_post(
+                    body='Second live message', message_type='comment', subtype_xmlid='mail.mt_comment')
+            return res
+
+        with patch.object(websocket_cls, '_after_subscribe_data', after_subscribe), \
+                patch.object(member_cls, '_mark_as_read', mark_as_read):
+            self.start_tour('/my/app/more', 'pk_chat_live_join', login='pkc_avery')
+        self.assertTrue(state.get('second'))
