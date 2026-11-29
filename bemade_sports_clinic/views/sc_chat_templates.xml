@@ -5,7 +5,8 @@
     chat, with a reminder) under the head of the floating window and above
     the thread of the conversation page, in the Fit Crew apps only.
     The e-mails carry no message text (models/sc_app_chat.py,
-    _pk_chat_send); the digest drops its « author: » line's separator.
+    _pk_chat_send: the digest's excerpt is « New message(s) »); the « each »
+    e-mail drops its empty text block.
 -->
 <odoo>
 
@@ -25,16 +26,6 @@
               name="Sports Clinic chat: conversation page, medical reminder">
         <xpath expr="//t[@t-call='bemade_portal_kit_chat.pk_conversation']" position="before">
             <t t-call="bemade_sports_clinic.sc_chat_reminder"/>
-        </xpath>
-    </template>
-
-    <template id="sc_chat_mail_digest_no_text" inherit_id="bemade_portal_kit_chat.pk_chat_mail_digest"
-              name="Sports Clinic chat: digest e-mail without text">
-        <xpath expr="//div[@t-foreach='rows']/div" position="attributes">
-            <attribute name="t-if">not sc_chat_no_text</attribute>
-        </xpath>
-        <xpath expr="//div[@t-foreach='rows']/div" position="after">
-            <div t-if="sc_chat_no_text" style="color: #444;" t-out="row['author']"/>
         </xpath>
     </template>
 

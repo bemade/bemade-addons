@@ -252,7 +252,9 @@ class SportsClinicChat(models.AbstractModel):
             if 'messages' in values:
                 values['messages'] = [dict(msg, text='') for msg in values['messages']]
             if 'rows' in values:
-                values['rows'] = [dict(row, excerpt='') for row in values['rows']]
+                env = self.with_context(lang=user.lang).env
+                values['rows'] = [dict(row, excerpt=env._("New message") if row.get('count') == 1
+                                       else env._("New messages")) for row in values['rows']]
             values['sc_chat_no_text'] = True
         return super()._pk_chat_send(user, subject, template, values, record_name)
 

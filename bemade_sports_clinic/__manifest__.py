@@ -298,6 +298,13 @@ nothing; PDF reports never carry it.
             # with the portal so both surfaces toggle identically.
             "bemade_sports_clinic/static/src/scss/dashboard_digest.scss",
         ],
+        # Task 1796: « back » after a save reloads a stale page even without
+        # the back/forward cache (the chat's bus keeps app pages out of it).
+        # A plain script in the deferred bundle: it must run before the lazy
+        # bundle (the kit's own « pageshow » listener) and any tour step.
+        "web.assets_frontend_minimal": [
+            "bemade_sports_clinic/static/src/js/sc_back_stale.js",
+        ],
         "web.assets_frontend": [
             # Ensure legacy jQuery helpers exist where some website widgets expect them
             "bemade_sports_clinic/static/src/js/jquery_scrolling_polyfill.js",

@@ -13376,6 +13376,12 @@ msgid "New message"
 msgstr "Nouveau message"
 
 #. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_app_chat.py:0
+msgid "New messages"
+msgstr "Nouveaux messages"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_chat_reminder
 msgid "For medical details, use the player's file."
 msgstr "Pour les détails médicaux, utilisez la fiche du joueur."
