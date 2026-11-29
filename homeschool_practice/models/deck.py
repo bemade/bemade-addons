@@ -300,6 +300,31 @@ class PracticeDeck(models.Model):
             units[name].deck_id._generate_choice_cards(units[name], unit_cards)
         return True
 
+    @api.model
+    def _refresh_unit_texts(self, units_path, unit_name, old_hints=()):
+        """Rewrite the intro of every unit named ``unit_name`` (all companies) with the one in
+        ``units_path``, and the hint of its cards that carry the unit's hint (one of
+        ``old_hints``) or none: a card with its own hint keeps it. The loader creates units
+        and cards once, so a changed text reaches loaded decks only this way. Written in every
+        installed language, like the loader's texts (one French source). Idempotent.
+        Returns the units found."""
+        with io.TextIOWrapper(file_open(units_path, "rb"), encoding="utf-8") as f:
+            row = next(r for r in csv.DictReader(f, delimiter=";") if r["unit"] == unit_name)
+        langs = ["en_US"] + [code for code, _name in self.env["res.lang"].get_installed() if code != "en_US"]
+        Unit = self.env["homeschool.practice.unit"].sudo().with_context(active_test=False)
+        units = Unit.browse()
+        for lang in langs:
+            units |= Unit.with_context(lang=lang).search([("name", "=", unit_name)])
+        stale = set(old_hints) | {False, ""}
+        for lang in langs:
+            for unit in units.with_context(lang=lang):
+                if unit.intro != row["intro"]:
+                    unit.intro = row["intro"]
+                items = unit.item_ids.filtered(lambda i: i.hint in stale)
+                if items:
+                    items.hint = row["hint"]
+        return units
+
 
 
 def _nbsp(text):

@@ -29,3 +29,4 @@ from . import test_uc27_learner_today
 from . import test_uc28_bigger_days
 from . import test_uc29_distinct_sessions
 from . import test_uc30_minutes_pick
+from . import test_uc31_ce_se_hint
