@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sessions -->
+    <record id="view_typing_session_list" model="ir.ui.view">
+        <field name="name">homeschool.typing.session.list</field>
+        <field name="model">homeschool.typing.session</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field name="started_at"/><field name="student_id"/><field name="build_id"/><field name="words"/>
+                <field name="presses"/><field name="accuracy"/><field name="active_minutes" sum="Total"/><field name="wpm"/>
+                <field name="state"/><field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_typing_session_search" model="ir.ui.view">
+        <field name="name">homeschool.typing.session.search</field>
+        <field name="model">homeschool.typing.session</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="student_id"/>
+                <group><filter name="by_student" string="Learner" context="{'group_by': 'student_id'}"/>
+                    <filter name="by_week" string="Week" context="{'group_by': 'started_at:week'}"/>
+                    <filter name="by_day" string="Day" context="{'group_by': 'started_at:day'}"/></group>
+            </search>
+        </field>
+    </record>
+    <record id="action_typing_session" model="ir.actions.act_window">
+        <field name="name">Typing sessions</field>
+        <field name="res_model">homeschool.typing.session</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Key statistics -->
+    <record id="view_typing_stat_list" model="ir.ui.view">
+        <field name="name">homeschool.typing.key.stat.list</field>
+        <field name="model">homeschool.typing.key.stat</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-success="faded" decoration-warning="not sure">
+                <field name="student_id"/><field name="char_display"/><field name="presses"/><field name="correct"/>
+                <field name="accuracy_recent"/><field name="accuracy"/><field name="median_latency_ms"/>
+                <field name="sure"/><field name="faded"/><field name="confusions" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_typing_stat" model="ir.actions.act_window">
+        <field name="name">Typing keys</field>
+        <field name="res_model">homeschool.typing.key.stat</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Builds -->
+    <record id="view_typing_build_list" model="ir.ui.view">
+        <field name="name">homeschool.typing.build.list</field>
+        <field name="model">homeschool.typing.build</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-success="state == 'done'">
+                <field name="student_id"/><field name="template_id"/><field name="blocks_placed"/><field name="block_count"/>
+                <field name="state"/><field name="done_on"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_typing_build" model="ir.actions.act_window">
+        <field name="name">Typing builds</field>
+        <field name="res_model">homeschool.typing.build</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Blueprints and words (shared lists) -->
+    <record id="view_typing_template_list" model="ir.ui.view">
+        <field name="name">homeschool.typing.build.template.list</field>
+        <field name="model">homeschool.typing.build.template</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/><field name="name"/><field name="code"/><field name="theme"/>
+                <field name="block_count"/><field name="requires_milestone"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_typing_template_form" model="ir.ui.view">
+        <field name="name">homeschool.typing.build.template.form</field>
+        <field name="model">homeschool.typing.build.template</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group><field name="name"/><field name="code"/><field name="theme"/><field name="sequence"/>
+                        <field name="requires_milestone"/><field name="block_count"/><field name="active"/></group>
+                    <field name="blueprint"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_typing_template" model="ir.actions.act_window">
+        <field name="name">Build blueprints</field>
+        <field name="res_model">homeschool.typing.build.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="view_typing_word_list" model="ir.ui.view">
+        <field name="name">homeschool.typing.word.list</field>
+        <field name="model">homeschool.typing.word</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="text"/><field name="theme"/><field name="letters"/><field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_typing_word_search" model="ir.ui.view">
+        <field name="name">homeschool.typing.word.search</field>
+        <field name="model">homeschool.typing.word</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="text"/><field name="theme"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group><filter name="by_theme" string="Theme" context="{'group_by': 'theme'}"/></group>
+            </search>
+        </field>
+    </record>
+    <record id="action_typing_word" model="ir.actions.act_window">
+        <field name="name">Typing words</field>
+        <field name="res_model">homeschool.typing.word</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- The student form: « Typing » -->
+    <record id="view_student_form_typing" model="ir.ui.view">
+        <field name="name">homeschool.student.form.typing</field>
+        <field name="model">homeschool.student</field>
+        <field name="inherit_id" ref="homeschool.view_student_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Typing" name="typing">
+                    <group>
+                        <group string="Keyboard">
+                            <field name="typing_layout"/>
+                            <button name="action_typing_reset_layout" type="object" string="Redo the keyboard check"
+                                    colspan="2" class="btn-secondary"
+                                    confirm="The learner will be asked for é, è, à, ç and ù again on his next run."/>
+                        </group>
+                        <group string="Progress">
+                            <field name="typing_unlocked_display"/>
+                            <field name="typing_next_keys"/>
+                            <field name="typing_milestone_on"/>
+                        </group>
+                    </group>
+                    <field name="typing_report_html" nolabel="1"/>
+                    <group string="Keys (backend only)">
+                        <field name="typing_stat_ids" nolabel="1" colspan="2" readonly="1">
+                            <list decoration-success="faded" decoration-warning="not sure">
+                                <field name="char_display"/><field name="presses"/><field name="accuracy_recent"/>
+                                <field name="accuracy"/><field name="median_latency_ms"/><field name="sure"/><field name="faded"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Sessions">
+                        <field name="typing_session_ids" nolabel="1" colspan="2" readonly="1">
+                            <list limit="20">
+                                <field name="started_at"/><field name="words"/><field name="accuracy"/>
+                                <field name="active_minutes"/><field name="wpm"/><field name="state"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Builds">
+                        <field name="typing_build_ids" nolabel="1" colspan="2" readonly="1">
+                            <list><field name="template_id"/><field name="blocks_placed"/><field name="block_count"/>
+                                <field name="state"/><field name="done_on"/></list>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_typing" name="Typing" parent="homeschool.menu_root" sequence="26"/>
+    <menuitem id="menu_typing_sessions" name="Sessions" parent="menu_typing" action="action_typing_session" sequence="10"/>
+    <menuitem id="menu_typing_keys" name="Keys" parent="menu_typing" action="action_typing_stat" sequence="20"/>
+    <menuitem id="menu_typing_builds" name="Builds" parent="menu_typing" action="action_typing_build" sequence="30"/>
+    <menuitem id="menu_typing_config" name="Typing" parent="homeschool.menu_config" sequence="55"/>
+    <menuitem id="menu_typing_templates" name="Build blueprints" parent="menu_typing_config" action="action_typing_template" sequence="10"/>
+    <menuitem id="menu_typing_words" name="Words" parent="menu_typing_config" action="action_typing_word" sequence="20"/>
+</odoo>

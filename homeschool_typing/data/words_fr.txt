@@ -1,0 +1,820 @@
+# Homeschool typing: French words and short phrases, hand-written for this addon
+# (Bemade Inc., LGPL-3). One entry per line, lowercase; « # theme » starts a theme.
+# Only the trainer's keys: a-z, é è à ç ù, the apostrophe, the comma and spaces
+# (no ê â î ô û ë ï œ, no hyphen, no capital).
+
+# blocks
+bloc
+blocs
+mine
+mines
+pioche
+pelle
+hache
+épée
+bouclier
+creuser
+creuse
+miner
+mineur
+caverne
+grotte
+tunnel
+lave
+sable
+gravier
+pierre
+roche
+terre
+herbe
+bois
+planche
+planches
+coffre
+porte
+échelle
+torche
+lanterne
+four
+charbon
+fer
+diamant
+diamants
+émeraude
+rubis
+lingot
+minerai
+cristal
+portail
+monde
+biome
+désert
+jungle
+savane
+marais
+océan
+plage
+villageois
+ferme
+blé
+carotte
+patate
+citrouille
+melon
+mouton
+laine
+vache
+cochon
+poule
+abeille
+araignée
+zombie
+squelette
+cabane
+escalier
+dalle
+barrière
+rail
+wagon
+boussole
+arc
+flèche
+armure
+casque
+plastron
+potion
+enclume
+chaudron
+seau
+graine
+pousse
+racine
+champignon
+cactus
+bambou
+corail
+saumon
+tortue
+dauphin
+pieuvre
+éclair
+explosion
+dynamite
+levier
+bouton
+piston
+survie
+créatif
+empiler
+poser
+casser
+ramasser
+fabriquer
+inventaire
+recette
+lit de camp
+je creuse un tunnel
+la lave est chaude
+un coffre plein d'or
+on construit une tour
+j'ai trouvé un diamant
+la pioche en fer
+attention à la lave
+le mouton mange l'herbe
+une torche dans la grotte
+un mur de pierre
+la porte en bois
+le four est chaud
+une épée en diamant
+je pose un bloc
+la vache donne du lait
+une ferme de blé
+le zombie sort la nuit
+une flèche dans le mur
+le village dort
+
+# bricks
+brique
+briques
+pièce
+pièces
+plaque
+plaques
+tuile
+tenon
+tenons
+roue
+roues
+essieu
+engrenage
+moteur
+figurine
+figurines
+cape
+chevalier
+pirate
+navire
+voilier
+voile
+ancre
+trésor
+camion
+voiture
+avion
+hélicoptère
+fusée
+station
+astronaute
+robot
+grue
+pelleteuse
+tracteur
+garage
+pompier
+police
+magasin
+boutique
+boulangerie
+gare
+rampe
+socle
+plan
+notice
+étape
+modèle
+transparent
+assembler
+démonter
+trier
+ranger
+inventer
+imaginer
+chantier
+ouvrier
+outil
+marteau
+clé
+vis
+boulon
+ressort
+aimant
+batterie
+capteur
+programmer
+code
+tourner
+avancer
+reculer
+gauche
+droite
+une brique rouge
+la roue tourne
+je range les pièces
+le robot avance
+une fusée bleue
+le camion de pompier
+on suit le plan
+il manque une pièce
+deux briques jaunes
+le pirate a une carte
+une voiture de course
+le moteur fait du bruit
+la grue soulève le mur
+un garage pour les autos
+le chevalier et sa cape
+une plaque verte
+je construis un navire
+le voilier part en mer
+on démonte et on recommence
+un robot qui recule
+
+# printing
+imprimante
+imprimer
+impression
+buse
+filament
+bobine
+plateau
+couche
+couches
+plastique
+chauffer
+fondre
+refroidir
+ventilateur
+fichier
+écran
+support
+supports
+remplissage
+bordure
+colle
+décoller
+lisse
+solide
+creux
+forme
+cube
+sphère
+cylindre
+pyramide
+vase
+mesure
+millimètre
+dessin
+logiciel
+trancher
+tranche
+aperçu
+lancer
+terminé
+réussi
+raté
+recommencer
+nettoyer
+spatule
+pince
+gabarit
+prototype
+réparer
+créer
+brillant
+souple
+rigide
+résine
+laser
+précis
+température
+degré
+chaleur
+la buse est chaude
+une couche à la fois
+le plateau est propre
+je lance l'impression
+le filament orange
+on attend la fin
+une petite figurine
+la pièce est solide
+il faut des supports
+la bobine est vide
+un cube de plastique
+on imprime un vase
+le ventilateur souffle
+je mesure la pièce
+une forme en spirale
+le dessin est fini
+la colle sur le plateau
+un prototype qui marche
+on répare la buse
+une sphère blanche
+
+# dragons
+dragon
+dragons
+aile
+ailes
+griffe
+griffes
+écaille
+écailles
+queue
+crocs
+dent
+dents
+feu
+flamme
+flammes
+fumée
+souffle
+rugir
+rugissement
+voler
+vol
+planer
+nid
+oeuf
+oeufs
+volcan
+couronne
+roi
+reine
+prince
+princesse
+magie
+magicien
+sorcier
+sorcière
+sort
+baguette
+grimoire
+parchemin
+mission
+aventure
+héros
+courage
+brave
+dompter
+dresseur
+selle
+monture
+orage
+tonnerre
+givre
+légende
+mystère
+ancien
+géant
+féroce
+sage
+rusé
+endormi
+réveil
+réveiller
+cracher
+incendie
+cendre
+braise
+étincelle
+rocher
+falaise
+sommet
+vallée
+serpent
+licorne
+griffon
+phénix
+hydre
+troll
+elfe
+nain
+ogre
+gobelin
+donjon
+le dragon crache du feu
+un oeuf de dragon
+il vole très haut
+les ailes du dragon
+le trésor est caché
+une flamme bleue
+le dragon dort
+j'ai vu un dragon
+il garde son or
+un dragon de glace
+la reine des dragons
+le chevalier a peur
+une griffe noire
+le nid est sur la falaise
+il souffle de la fumée
+un petit dragon gentil
+la licorne court vite
+le sorcier lit son grimoire
+une mission dans la vallée
+le dragon rugit
+
+# everyday
+le
+la
+les
+un
+une
+des
+de
+du
+et
+ou
+où
+à
+au
+aux
+en
+dans
+sur
+sous
+avec
+pour
+par
+mais
+donc
+car
+ne
+pas
+plus
+moins
+très
+trop
+bien
+mal
+oui
+non
+ici
+là
+déjà
+encore
+aussi
+alors
+après
+avant
+pendant
+depuis
+toujours
+jamais
+souvent
+parfois
+demain
+hier
+aujourd'hui
+matin
+midi
+soir
+nuit
+jour
+semaine
+mois
+année
+heure
+temps
+papa
+maman
+frère
+soeur
+ami
+amie
+famille
+bébé
+enfant
+garçon
+fille
+grand
+petit
+gros
+long
+court
+haut
+bas
+beau
+belle
+joli
+jolie
+bon
+bonne
+chaud
+froid
+doux
+dur
+facile
+difficile
+simple
+nouveau
+vieux
+jeune
+content
+triste
+fatigué
+calme
+rigolo
+gentil
+fort
+chat
+chien
+oiseau
+poisson
+lapin
+souris
+cheval
+ours
+loup
+renard
+cerf
+castor
+orignal
+raton laveur
+écureuil
+hibou
+canard
+oie
+maison
+chambre
+cuisine
+salon
+lit
+table
+chaise
+mur
+toit
+cour
+jardin
+arbre
+fleur
+feuille
+pomme
+poire
+banane
+orange
+fraise
+bleuet
+raisin
+citron
+pain
+beurre
+lait
+eau
+jus
+soupe
+riz
+pizza
+fromage
+sucre
+sel
+miel
+biscuit
+tarte
+sirop
+érable
+tire
+neige
+glace
+hiver
+printemps
+été
+automne
+pluie
+soleil
+vent
+nuage
+ciel
+lune
+étoile
+mer
+lac
+rivière
+montagne
+ville
+village
+rue
+auto
+autobus
+vélo
+train
+bateau
+école
+classe
+livre
+cahier
+crayon
+gomme
+règle
+stylo
+papier
+lettre
+mot
+phrase
+histoire
+conte
+chanson
+musique
+jeu
+jouer
+lire
+écrire
+compter
+chanter
+danser
+courir
+sauter
+nager
+marcher
+manger
+boire
+dormir
+rire
+parler
+dire
+faire
+aller
+venir
+voir
+regarder
+écouter
+aimer
+vouloir
+pouvoir
+savoir
+prendre
+donner
+mettre
+ouvrir
+fermer
+chercher
+trouver
+aider
+penser
+apprendre
+comprendre
+finir
+commencer
+rester
+partir
+arriver
+rentrer
+sortir
+attendre
+gagner
+perdre
+essayer
+oublier
+sourire
+patin
+patiner
+hockey
+ski
+glisser
+tuque
+mitaine
+foulard
+manteau
+botte
+bottes
+soulier
+chandail
+pantalon
+robe
+chapeau
+sac
+téléphone
+ordinateur
+clavier
+tablette
+photo
+image
+film
+radio
+lampe
+lumière
+couleur
+rouge
+bleu
+vert
+jaune
+noir
+blanc
+gris
+rose
+brun
+mauve
+deux
+trois
+quatre
+cinq
+six
+sept
+huit
+neuf
+dix
+cent
+mille
+zéro
+nombre
+moitié
+quart
+tiers
+kilo
+litre
+mètre
+carré
+cercle
+ligne
+point
+virgule
+salade
+sa salle
+elle
+il
+nous
+vous
+ils
+elles
+moi
+toi
+lui
+leur
+mon
+ton
+son
+ma
+ta
+mes
+tes
+ses
+ce
+cette
+ces
+qui
+que
+quoi
+quand
+comment
+pourquoi
+combien
+j'ai faim
+j'ai soif
+c'est beau
+il fait froid
+il neige
+bonne nuit
+merci beaucoup
+oui, merci
+non, merci
+le chat dort
+le chien court
+je lis un livre
+on va jouer
+à demain
+bonne journée
+il pleut
+qu'il fait beau
+j'aime le sirop d'érable
+l'eau est froide
+la neige tombe
+je suis content
+tu viens jouer
+elle a un vélo
+nous avons un chat
+le soleil brille
+une tuque rouge
+à la cabane à sucre
+le castor fait un barrage
+l'orignal mange
+je mets mes bottes
+bravo, c'est réussi
+encore un peu
+on recommence
+le hibou chante la nuit
+papa, maman et moi
+j'ai un ami
+c'est l'heure
+on mange une pomme
+la lune est ronde
+il fait beau dehors
+un bol de soupe
+le train arrive
+je fais du vélo
+une glissade dans la neige
+le lac est gelé
+on patine sur le lac
+un match de hockey
+ma soeur rit
+mon frère joue
+le lapin saute
+le canard nage
+un oiseau chante
+la fleur est jolie
+il y a du vent
+on joue dehors
+je dessine un chat
+la classe est finie
+le livre est sur la table
+une lettre pour toi
+un, deux, trois
+j'ouvre la porte
+qu'il est grand

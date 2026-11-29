@@ -1,0 +1,996 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* homeschool_typing
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 15:27+0000\n"
+"PO-Revision-Date: 2026-11-29 15:27+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_session__wpm
+msgid ""
+"(Right characters / 5) per active minute. Backend only: never shown to the "
+"learner."
+msgstr ""
+"(Bons caractères / 5) par minute active. Pour les parents seulement : jamais"
+" montré à l'élève."
+
+#. module: homeschool_typing
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_typing_build_template__theme__printing
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_typing_word__theme__printing
+msgid "3D printing"
+msgstr "Impression 3D"
+
+#. module: homeschool_typing
+#: model:ir.model.constraint,message:homeschool_typing.constraint_homeschool_typing_build_template_code_unique
+msgid "A blueprint code is unique."
+msgstr "Le code d'un plan est unique."
+
+#. module: homeschool_typing
+#: model:ir.model.constraint,message:homeschool_typing.constraint_homeschool_typing_profile_student_unique
+msgid "A learner has one typing profile."
+msgstr "Un élève a un seul profil de clavier."
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__accuracy
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__accuracy
+msgid "Accuracy (%)"
+msgstr "Précision (%)"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build_template__active
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_word__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__active_minutes
+msgid "Active Minutes"
+msgstr "Minutes actives"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__active_seconds
+msgid "Active Seconds"
+msgstr "Secondes actives"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/models/student.py:0
+msgid "Active min"
+msgstr "Min actives"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/models/student.py:0
+msgid "Active minutes per day (last 14 days)"
+msgstr "Minutes actives par jour (14 derniers jours)"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build_template__requires_milestone
+msgid "After the milestone"
+msgstr "Après le jalon"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_student__typing_milestone_on
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_profile__milestone_on
+msgid "Alphabet and accents mastered on"
+msgstr "Alphabet et accents maîtrisés le"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "Another build"
+msgstr "Une autre construction"
+
+#. module: homeschool_typing
+#: model_terms:ir.ui.view,arch_db:homeschool_typing.view_typing_word_search
+msgid "Archived"
+msgstr "Archivé"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_key_stat__sure
+msgid ""
+"At least 95 % right over the last 25 presses (25 presses at least): unlock "
+"gate."
+msgstr ""
+"Au moins 95 % de bonnes frappes sur les 25 dernières (25 frappes au moins) :"
+" condition de déblocage."
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_key_stat__faded
+msgid ""
+"At least 95 % right over the last 40 presses: its label fades on the "
+"drawing."
+msgstr ""
+"Au moins 95 % de bonnes frappes sur les 40 dernières : son étiquette "
+"s'efface sur le dessin."
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "Back"
+msgstr "Retour"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "Back to today"
+msgstr "Retour à aujourd'hui"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/models/student.py:0
+msgid ""
+"Backend only: the learner never sees a speed, an accuracy or a time inside a"
+" session; he sees the day's total minutes at the end of a session."
+msgstr ""
+"Pour les parents seulement : l'élève ne voit jamais de vitesse, de précision"
+" ni de temps pendant une séance ; il voit le total des minutes de la journée"
+" à la fin d'une séance."
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build__block_count
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build_template__block_count
+msgid "Block Count"
+msgstr "Nombre de blocs"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build__blocks_placed
+msgid "Blocks Placed"
+msgstr "Blocs posés"
+
+#. module: homeschool_typing
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_typing_build_template__theme__blocks
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_typing_word__theme__blocks
+msgid "Blocks and mines"
+msgstr "Blocs et mines"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build_template__blueprint
+msgid "Blueprint"
+msgstr "Plan"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/models/build.py:0
+msgid "Blueprint %(name)s: block %(block)s is placed twice or floats."
+msgstr "Plan %(name)s : le bloc %(block)s est posé deux fois ou flotte."
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/models/build.py:0
+msgid ""
+"Blueprint %(name)s: each block is [x, y, z, colour] inside a 12 × 12 × 12 "
+"box."
+msgstr ""
+"Plan %(name)s : chaque bloc est [x, y, z, couleur] dans une boîte de 12 × 12"
+" × 12."
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__build_id
+msgid "Build"
+msgstr "Construction"
+
+#. module: homeschool_typing
+#: model:ir.actions.act_window,name:homeschool_typing.action_typing_template
+#: model:ir.ui.menu,name:homeschool_typing.menu_typing_templates
+msgid "Build blueprints"
+msgstr "Plans de construction"
+
+#. module: homeschool_typing
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_typing_session__state__done
+msgid "Build finished"
+msgstr "Construction terminée"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "Build finished!"
+msgstr "Construction terminée !"
+
+#. module: homeschool_typing
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_typing_build__state__building
+msgid "Building"
+msgstr "En construction"
+
+#. module: homeschool_typing
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_typing_build_template__theme__bricks
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_typing_word__theme__bricks
+msgid "Building bricks"
+msgstr "Briques de construction"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_student__typing_build_ids
+#: model:ir.ui.menu,name:homeschool_typing.menu_typing_builds
+#: model_terms:ir.ui.view,arch_db:homeschool_typing.view_student_form_typing
+msgid "Builds"
+msgstr "Constructions"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_build_template__sequence
+msgid "Builds are offered in this order (small ones first)."
+msgstr "Les constructions sont offertes dans cet ordre (les petites d'abord)."
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/models/student.py:0
+msgid "By week"
+msgstr "Par semaine"
+
+#. module: homeschool_typing
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_student__typing_layout__ca_fr
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_typing_profile__layout__ca_fr
+msgid "Canadian French (« Canadien français »)"
+msgstr "Canadien français"
+
+#. module: homeschool_typing
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_student__typing_layout__ca_csa
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_typing_profile__layout__ca_csa
+msgid "Canadian French – CSA"
+msgstr "Canadien français – CSA"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "Caps Lock is on: press it once to turn it off."
+msgstr ""
+"Les majuscules sont verrouillées : appuie une fois sur la touche Verr. Maj. "
+"pour les enlever."
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__char
+msgid "Character"
+msgstr "Caractère"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build_template__code
+msgid "Code"
+msgstr "Code"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build__company_id
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__company_id
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_profile__company_id
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__confusions
+msgid "Confusions"
+msgstr "Confusions"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "Connection lost: your words are kept, retrying…"
+msgstr "Connexion perdue : tes mots sont gardés, on réessaie…"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build__create_uid
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build_template__create_uid
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__create_uid
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_profile__create_uid
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__create_uid
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_word__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build__create_date
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build_template__create_date
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__create_date
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_profile__create_date
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__create_date
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_word__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: homeschool_typing
+#: model_terms:ir.ui.view,arch_db:homeschool_typing.view_typing_session_search
+msgid "Day"
+msgstr "Jour"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_student__display_name
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build__display_name
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build_template__display_name
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__display_name
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_profile__display_name
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__display_name
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_word__display_name
+#: model:ir.model.fields,field_description:homeschool_typing.field_portal_kit__display_name
+#: model:ir.model.fields,field_description:homeschool_typing.field_portal_kit_dashboard__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: homeschool_typing
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_typing_build_template__theme__dragons
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_typing_word__theme__dragons
+msgid "Dragons"
+msgstr "Dragons"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__ended_at
+msgid "Ended At"
+msgstr "Terminée le"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "Every letter and accent is yours! A special build is waiting for you."
+msgstr ""
+"Toutes les lettres et les accents sont à toi ! Une construction spéciale "
+"t'attend."
+
+#. module: homeschool_typing
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_typing_build_template__theme__everyday
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_typing_word__theme__everyday
+msgid "Everyday"
+msgstr "Tous les jours"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "Fingers on the home row: your index fingers feel the bumps on F and J."
+msgstr ""
+"Les doigts sur la rangée du milieu : tes index sentent les petites bosses "
+"sur F et J."
+
+#. module: homeschool_typing
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_typing_build__state__done
+msgid "Finished"
+msgstr "Terminée"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build__done_on
+msgid "Finished on"
+msgstr "Terminée le"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "First, let's look at your keyboard"
+msgstr "D'abord, regardons ton clavier"
+
+#. module: homeschool_typing
+#: model:ir.model,name:homeschool_typing.model_homeschool_student
+msgid "Home-schooled student"
+msgstr "Élève instruit à la maison"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "I can't find it"
+msgstr "Je ne la trouve pas"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "I'm stopping"
+msgstr "J'arrête"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_student__id
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build__id
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build_template__id
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__id
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_profile__id
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__id
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_word__id
+#: model:ir.model.fields,field_description:homeschool_typing.field_portal_kit__id
+#: model:ir.model.fields,field_description:homeschool_typing.field_portal_kit_dashboard__id
+msgid "ID"
+msgstr "Identifiant"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_word__letters
+msgid "Its distinct characters, the space excluded."
+msgstr "Ses caractères distincts, sans l'espace."
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_build_template__blueprint
+msgid "JSON list of blocks [x, y, z, \"#rrggbb\"], in placing order (bottom up)."
+msgstr ""
+"Liste JSON des blocs [x, y, z, \"#rrggbb\"], dans l'ordre de pose (de bas en"
+" haut)."
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__char_display
+msgid "Key"
+msgstr "Touche"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__presses
+msgid "Key presses"
+msgstr "Frappes"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_student__typing_layout
+#: model_terms:ir.ui.view,arch_db:homeschool_typing.view_student_form_typing
+msgid "Keyboard"
+msgstr "Clavier"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_student__typing_stat_ids
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_profile__stat_ids
+#: model:ir.ui.menu,name:homeschool_typing.menu_typing_keys
+msgid "Keys"
+msgstr "Touches"
+
+#. module: homeschool_typing
+#: model_terms:ir.ui.view,arch_db:homeschool_typing.view_student_form_typing
+msgid "Keys (backend only)"
+msgstr "Touches (parents seulement)"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_student__typing_unlocked_display
+msgid "Keys unlocked"
+msgstr "Touches débloquées"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__faded
+msgid "Label faded"
+msgstr "Étiquette effacée"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__accuracy_recent
+msgid "Last 25 (%)"
+msgstr "25 dernières (%)"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__last_batch_at
+msgid "Last Batch At"
+msgstr "Dernier envoi le"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__last_seq
+msgid "Last Seq"
+msgstr "Dernier numéro"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build__write_uid
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build_template__write_uid
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__write_uid
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_profile__write_uid
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__write_uid
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_word__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build__write_date
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build_template__write_date
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__write_date
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_profile__write_date
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__write_date
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_word__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__latencies
+msgid "Latencies"
+msgstr "Latences"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_key_stat__latencies
+msgid "Latency (ms) of the last right presses (JSON)."
+msgstr "Latence (ms) des dernières bonnes frappes (JSON)."
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_profile__layout
+msgid "Layout"
+msgstr "Disposition"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_profile__layout_codes
+msgid "Layout Codes"
+msgstr "Codes de disposition"
+
+#. module: homeschool_typing
+#: model_terms:ir.ui.view,arch_db:homeschool_typing.view_typing_session_search
+msgid "Learner"
+msgstr "Élève"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_word__letters
+msgid "Letters"
+msgstr "Lettres"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_word__text
+msgid "Lowercase; only the trainer's keys (a–z, é è à ç ù, ' , and spaces)."
+msgstr ""
+"En minuscules ; seulement les touches de l'entraîneur (a–z, é è à ç ù, ' , "
+"et des espaces)."
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__median_latency_ms
+msgid "Median latency (ms)"
+msgstr "Latence médiane (ms)"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "My builds"
+msgstr "Mes constructions"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build__name
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build_template__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "New keys!"
+msgstr "Nouvelles touches !"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_student__typing_next_keys
+msgid "Next keys"
+msgstr "Prochaines touches"
+
+#. module: homeschool_typing
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_student__typing_layout__unknown
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_typing_profile__layout__unknown
+msgid "Not checked yet"
+msgstr "Pas encore vérifié"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_build_template__requires_milestone
+msgid ""
+"Offered only once the learner has mastered the alphabet and the accents (his"
+" celebration), and then first."
+msgstr ""
+"Offerte seulement quand l'élève maîtrise l'alphabet et les accents (sa "
+"célébration), et alors en premier."
+
+#. module: homeschool_typing
+#: model:ir.model.constraint,message:homeschool_typing.constraint_homeschool_typing_key_stat_key_unique
+msgid "One line per key."
+msgstr "Une ligne par touche."
+
+#. module: homeschool_typing
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_typing_session__state__open
+msgid "Open"
+msgstr "Ouverte"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "Open me on the computer: this game needs a real keyboard."
+msgstr "Ouvre-moi sur l'ordinateur : ce jeu a besoin d'un vrai clavier."
+
+#. module: homeschool_typing
+#: model_terms:ir.ui.view,arch_db:homeschool_typing.hs_dash_typing
+msgid "Open the keyboard"
+msgstr "Ouvrir le clavier"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__outcomes
+msgid "Outcomes"
+msgstr "Résultats"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_profile__layout_codes
+msgid "Physical keys seen for é è à ç ù in the keyboard check (JSON)."
+msgstr ""
+"Touches physiques vues pour é è à ç ù dans la vérification du clavier "
+"(JSON)."
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_profile__layout
+msgid ""
+"Picked by the keyboard check on the learner's first run; it only changes the"
+" drawing of the on-screen keyboard (grading uses the typed character)."
+msgstr ""
+"Choisie par la vérification du clavier à la première utilisation ; elle ne "
+"change que le dessin du clavier à l'écran (la correction utilise le "
+"caractère tapé)."
+
+#. module: homeschool_typing
+#: model:ir.model,name:homeschool_typing.model_portal_kit
+msgid "Portal Kit Registries"
+msgstr "Registres de la trousse portail"
+
+#. module: homeschool_typing
+#: model:ir.model,name:homeschool_typing.model_portal_kit_dashboard
+msgid "Portal kit: configurable dashboard"
+msgstr "Trousse portail : tableau de bord configurable"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "Press the key"
+msgstr "Appuie sur la touche"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__presses
+msgid "Presses"
+msgstr "Frappes"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__profile_id
+msgid "Profile"
+msgstr "Profil"
+
+#. module: homeschool_typing
+#: model_terms:ir.ui.view,arch_db:homeschool_typing.view_student_form_typing
+msgid "Progress"
+msgstr "Progrès"
+
+#. module: homeschool_typing
+#: model_terms:ir.ui.view,arch_db:homeschool_typing.view_student_form_typing
+msgid "Redo the keyboard check"
+msgstr "Refaire la vérification du clavier"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__correct
+msgid "Right"
+msgstr "Bonnes"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__correct
+msgid "Right presses"
+msgstr "Bonnes frappes"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build_template__sequence
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_session__last_batch_at
+msgid "Server time of the last word received."
+msgstr "Heure du serveur du dernier mot reçu."
+
+#. module: homeschool_typing
+#: model:ir.ui.menu,name:homeschool_typing.menu_typing_sessions
+#: model_terms:ir.ui.view,arch_db:homeschool_typing.view_student_form_typing
+msgid "Sessions"
+msgstr "Séances"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "Shift"
+msgstr "Maj"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "Show the letters"
+msgstr "Montrer les lettres"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_build_template__code
+msgid "Stable key of a seeded blueprint."
+msgstr "Clé stable d'un plan fourni."
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "Start"
+msgstr "Commencer"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__started_at
+msgid "Started At"
+msgstr "Commencée le"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build__state
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__state
+msgid "State"
+msgstr "État"
+
+#. module: homeschool_typing
+#: model:ir.model.fields.selection,name:homeschool_typing.selection__homeschool_typing_session__state__stopped
+msgid "Stopped"
+msgstr "Arrêtée"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build__student_id
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__student_id
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_profile__student_id
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__student_id
+msgid "Student"
+msgstr "Élève"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_key_stat__sure
+msgid "Sure"
+msgstr "Sûre"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build__template_id
+msgid "Template"
+msgstr "Plan"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_word__text
+msgid "Text"
+msgstr "Texte"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "Thank you! Your keyboard is ready."
+msgstr "Merci ! Ton clavier est prêt."
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_profile__milestone_on
+msgid ""
+"The day every letter a–z and é è à ç ù was unlocked and sure (95 % over its "
+"last 25 presses)."
+msgstr ""
+"Le jour où toutes les lettres a–z et é è à ç ù étaient débloquées et sûres "
+"(95 % sur leurs 25 dernières frappes)."
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_build__company_id
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_key_stat__company_id
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_profile__company_id
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_session__company_id
+msgid "The family this record belongs to."
+msgstr "La famille à qui appartient cet enregistrement."
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_key_stat__sequence
+msgid "The key's place in the unlock order."
+msgstr "La place de la touche dans l'ordre de déblocage."
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_profile__unlocked_keys
+msgid "The keys unlocked, in unlock order (the space bar included)."
+msgstr "Les touches débloquées, dans l'ordre (la barre d'espace comprise)."
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_key_stat__outcomes
+msgid "The last presses, oldest first: 1 right, 0 miss."
+msgstr "Les dernières frappes, la plus ancienne d'abord : 1 bonne, 0 manquée."
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_session__last_seq
+msgid ""
+"The last word batch counted (a retry with the same number counts once)."
+msgstr ""
+"Le dernier envoi de mot compté (un nouvel essai avec le même numéro compte "
+"une fois)."
+
+#. module: homeschool_typing
+#: model_terms:ir.ui.view,arch_db:homeschool_typing.hs_dash_typing
+msgid "The learner opens the trainer from his own account."
+msgstr "L'élève ouvre l'entraîneur depuis son propre compte."
+
+#. module: homeschool_typing
+#: model_terms:ir.ui.view,arch_db:homeschool_typing.view_student_form_typing
+msgid "The learner will be asked for é, è, à, ç and ù again on his next run."
+msgstr "On demandera de nouveau é, è, à, ç et ù à l'élève la prochaine fois."
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_build_template__theme
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_word__theme
+#: model_terms:ir.ui.view,arch_db:homeschool_typing.view_typing_word_search
+msgid "Theme"
+msgstr "Thème"
+
+#. module: homeschool_typing
+#: model:ir.model.constraint,message:homeschool_typing.constraint_homeschool_typing_word_text_unique
+msgid "This word is already in the list for this theme."
+msgstr "Ce mot est déjà dans la liste pour ce thème."
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "Today: %(n)s min at the keyboard"
+msgstr "Aujourd'hui : %(n)s min au clavier"
+
+#. module: homeschool_typing
+#: model_terms:ir.ui.view,arch_db:homeschool_typing.view_typing_session_list
+msgid "Total"
+msgstr "Total"
+
+#. module: homeschool_typing
+#: model_terms:ir.ui.view,arch_db:homeschool_typing.hs_dash_typing
+msgid "Type words, build with blocks. On the computer!"
+msgstr "Tape des mots, construis avec des blocs. Sur l'ordinateur !"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+#: code:addons/homeschool_typing/models/portal_kit.py:0
+#: model:ir.ui.menu,name:homeschool_typing.menu_typing
+#: model:ir.ui.menu,name:homeschool_typing.menu_typing_config
+#: model_terms:ir.ui.view,arch_db:homeschool_typing.portal_home_typing
+#: model_terms:ir.ui.view,arch_db:homeschool_typing.view_student_form_typing
+msgid "Typing"
+msgstr "Clavier"
+
+#. module: homeschool_typing
+#: model:ir.model,name:homeschool_typing.model_homeschool_typing_build_template
+msgid "Typing build (blueprint)"
+msgstr "Construction du clavier (plan)"
+
+#. module: homeschool_typing
+#: model:ir.model,name:homeschool_typing.model_homeschool_typing_build
+msgid "Typing build of a learner"
+msgstr "Construction d'un élève"
+
+#. module: homeschool_typing
+#: model:ir.actions.act_window,name:homeschool_typing.action_typing_build
+msgid "Typing builds"
+msgstr "Constructions du clavier"
+
+#. module: homeschool_typing
+#: model:ir.actions.act_window,name:homeschool_typing.action_typing_stat
+msgid "Typing keys"
+msgstr "Touches du clavier"
+
+#. module: homeschool_typing
+#: model:ir.model,name:homeschool_typing.model_homeschool_typing_profile
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_student__typing_profile_ids
+msgid "Typing profile"
+msgstr "Profil de clavier"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_student__typing_report_html
+msgid "Typing report"
+msgstr "Rapport du clavier"
+
+#. module: homeschool_typing
+#: model:ir.model,name:homeschool_typing.model_homeschool_typing_session
+msgid "Typing session"
+msgstr "Séance de clavier"
+
+#. module: homeschool_typing
+#: model:ir.actions.act_window,name:homeschool_typing.action_typing_session
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_student__typing_session_ids
+msgid "Typing sessions"
+msgstr "Séances de clavier"
+
+#. module: homeschool_typing
+#: model:ir.model,name:homeschool_typing.model_homeschool_typing_key_stat
+msgid "Typing statistics of a key"
+msgstr "Statistiques d'une touche"
+
+#. module: homeschool_typing
+#: model:ir.model,name:homeschool_typing.model_homeschool_typing_word
+msgid "Typing word or phrase"
+msgstr "Mot ou phrase à taper"
+
+#. module: homeschool_typing
+#: model:ir.actions.act_window,name:homeschool_typing.action_typing_word
+msgid "Typing words"
+msgstr "Mots à taper"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_profile__unlocked_keys
+msgid "Unlocked Keys"
+msgstr "Touches débloquées"
+
+#. module: homeschool_typing
+#: model_terms:ir.ui.view,arch_db:homeschool_typing.view_typing_session_search
+msgid "Week"
+msgstr "Semaine"
+
+#. module: homeschool_typing
+#: model:ir.model.fields,help:homeschool_typing.field_homeschool_typing_key_stat__confusions
+msgid "What was typed instead, on a miss (JSON)."
+msgstr "Ce qui a été tapé à la place, quand c'est manqué (JSON)."
+
+#. module: homeschool_typing
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__words
+#: model:ir.ui.menu,name:homeschool_typing.menu_typing_words
+msgid "Words"
+msgstr "Mots"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/models/student.py:0
+#: model:ir.model.fields,field_description:homeschool_typing.field_homeschool_typing_session__wpm
+msgid "Words per minute"
+msgstr "Mots par minute"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "You may look at the keyboard for this part. A grown-up can help."
+msgstr ""
+"Pour cette partie, tu peux regarder le clavier. Un adulte peut t'aider."
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "Your finished builds will be here."
+msgstr "Tes constructions terminées seront ici."
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "left index finger"
+msgstr "index gauche"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "left little finger"
+msgstr "auriculaire gauche"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "left middle finger"
+msgstr "majeur gauche"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "left ring finger"
+msgstr "annulaire gauche"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "right index finger"
+msgstr "index droit"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "right little finger"
+msgstr "auriculaire droit"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "right middle finger"
+msgstr "majeur droit"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "right ring finger"
+msgstr "annulaire droit"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "space"
+msgstr "espace"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "then"
+msgstr "puis"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/controllers/api.py:0
+msgid "thumb"
+msgstr "pouce"
+
+#. module: homeschool_typing
+#. odoo-python
+#: code:addons/homeschool_typing/models/word.py:0
+msgid ""
+"« %(text)s »: only lowercase letters a–z, é è à ç ù, the apostrophe, the "
+"comma and single spaces between words."
+msgstr ""
+"« %(text)s » : seulement des lettres minuscules a–z, é è à ç ù, "
+"l'apostrophe, la virgule et une espace entre les mots."

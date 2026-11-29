@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The seeded blueprints and word list: idempotent (by code / by text and theme);
+         what a parent archived stays archived. -->
+    <function model="homeschool.typing.build.template" name="_seed_default_templates"/>
+    <function model="homeschool.typing.word" name="_seed_default_words"/>
+</odoo>

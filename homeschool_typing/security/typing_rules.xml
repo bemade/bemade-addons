@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Managers: the records of their companies (families). Portal: the learner reads his
+         builds (his gallery) and nothing with a timing; the educators (resource users
+         attached to the learner) read everything typing-related. Nobody on the portal
+         writes: the typing API does it for the learner after checking the student is his.
+         The blueprints and the word list are shared (no company). Not noupdate: the rules
+         refresh on every upgrade. -->
+    <record id="rule_typing_profile_company" model="ir.rule">
+        <field name="name">Typing profile: manager sees his companies</field>
+        <field name="model_id" ref="model_homeschool_typing_profile"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[Command.link(ref('homeschool.group_homeschool_manager'))]"/>
+    </record>
+    <record id="rule_typing_key_stat_company" model="ir.rule">
+        <field name="name">Typing key stat: manager sees his companies</field>
+        <field name="model_id" ref="model_homeschool_typing_key_stat"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[Command.link(ref('homeschool.group_homeschool_manager'))]"/>
+    </record>
+    <record id="rule_typing_session_company" model="ir.rule">
+        <field name="name">Typing session: manager sees his companies</field>
+        <field name="model_id" ref="model_homeschool_typing_session"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[Command.link(ref('homeschool.group_homeschool_manager'))]"/>
+    </record>
+    <record id="rule_typing_build_company" model="ir.rule">
+        <field name="name">Typing build: manager sees his companies</field>
+        <field name="model_id" ref="model_homeschool_typing_build"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[Command.link(ref('homeschool.group_homeschool_manager'))]"/>
+    </record>
+    <record id="rule_typing_profile_portal" model="ir.rule">
+        <field name="name">Typing profile: the learner's educators (never the learner)</field>
+        <field name="model_id" ref="model_homeschool_typing_profile"/>
+        <field name="domain_force">[('student_id.resource_user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[Command.link(ref('base.group_portal'))]"/>
+    </record>
+    <record id="rule_typing_key_stat_portal" model="ir.rule">
+        <field name="name">Typing key stat: the learner's educators (never the learner)</field>
+        <field name="model_id" ref="model_homeschool_typing_key_stat"/>
+        <field name="domain_force">[('student_id.resource_user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[Command.link(ref('base.group_portal'))]"/>
+    </record>
+    <record id="rule_typing_session_portal" model="ir.rule">
+        <field name="name">Typing session: the learner's educators (never the learner)</field>
+        <field name="model_id" ref="model_homeschool_typing_session"/>
+        <field name="domain_force">[('student_id.resource_user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[Command.link(ref('base.group_portal'))]"/>
+    </record>
+    <record id="rule_typing_build_portal" model="ir.rule">
+        <field name="name">Typing build: the learner and his educators</field>
+        <field name="model_id" ref="model_homeschool_typing_build"/>
+        <field name="domain_force">['|', ('student_id.user_id', '=', user.id), ('student_id.resource_user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[Command.link(ref('base.group_portal'))]"/>
+    </record>
+</odoo>
