@@ -117,6 +117,13 @@ EVERYONE = frozenset(role for role in ALL_ROLES if role != 'internal')
 # Notifications »; read with res.users._pk_notification_mode).
 SC_DAILY_SUMMARY_KIND = 'sc_daily_summary'
 
+def sc_chat_nav_enabled(ctx):
+    """Task 1796: the « Conversations » entry shows while the kit's chat
+    answers for the current app (``portal.kit._pk_chat_active``)."""
+    from odoo.http import request
+    return bool(request) and request.env['portal.kit']._pk_chat_active()
+
+
 # Placements (constants, not inline literals: babel's term extractor picks up
 # stray string literals that follow an _lt() call in the same argument list).
 TAB_RAIL = ('tab', 'rail')
@@ -222,6 +229,10 @@ class SportsClinicPortalKit(models.AbstractModel):
             pk_nav('timesheets', _lt('Timesheets'), 'timesheet', '/my/sc/timesheets', TP, 70,
                    RAIL_PLUS, subtitle=_lt('Event coverage')),
             pk_nav('more', _lt('More'), 'more', '/my/app/more', EVERYONE, 90, TAB_RAIL),
+            # Task 1796 (owner UAT 2026-11-29): the kit chat's page, first of
+            # « Plus », while the chat is on.
+            pk_nav('conversations', _lt('Conversations'), 'pk_chat', '/my/app/conversations', EVERYONE,
+                   45, PLUS_ONLY, requires=sc_chat_nav_enabled),
             # « Plus » only.
             pk_nav('digests', _lt('Daily summaries'), 'summary', '/my/teams', STAFF, 140,
                    PLUS_ONLY, subtitle=_lt('History per team, from the team page')),
