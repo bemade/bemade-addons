@@ -336,6 +336,12 @@ class User(models.Model):
         # follower lists and future event assignments, even though their
         # contact may legitimately stay active (task 399).
         archiving = 'active' in vals and not vals.get('active')
+        # Task 1671: who is a treatment professional before the write, so the
+        # ones who stop being one lose their event coverage at once.
+        tp_before = (
+            self.env['sports.event']._sc_tp_users(self.ids)
+            if 'group_ids' in vals or archiving else None
+        )
 
         # Check if groups_id is being modified (portal access being granted/revoked)
         if 'group_ids' in vals:
@@ -373,6 +379,7 @@ class User(models.Model):
                 # Task 1415: organization lines re-evaluate eligibility.
                 self.env['sports.organization.staff'].sudo()._sync_for_partners(
                     self.mapped('partner_id'))
+            self._sc_revoke_lost_coverage(tp_before, archiving)
 
             return result
         else:
@@ -387,7 +394,22 @@ class User(models.Model):
             # Task 1415: organization lines re-evaluate eligibility.
             self.env['sports.organization.staff'].sudo()._sync_for_partners(
                 self.mapped('partner_id'))
+        self._sc_revoke_lost_coverage(tp_before, archiving)
         return res
+
+    def _sc_revoke_lost_coverage(self, tp_before, archiving=False):
+        """Task 1671: re-sync the event coverage of the users in ``self``
+        who were treatment professionals in ``tp_before`` and no longer are
+        (or are being archived), so their event rows go at once rather than
+        at the next hourly reconcile. No-op when ``tp_before`` is None."""
+        if tp_before is None or not tp_before:
+            return
+        Event = self.env['sports.event']
+        lost = tp_before - Event._sc_tp_users(tp_before.ids)
+        if archiving:
+            lost |= tp_before & self.sudo().with_context(active_test=False)
+        if lost:
+            Event._sc_resync_coverage_for_users(lost)
     
     @api.model_create_multi
     def create(self, vals_list):

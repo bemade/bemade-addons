@@ -418,8 +418,17 @@ class TestOrganizationStaff1415(TransactionCase):
     def test_org_line_removed_hands_adopted_row_back_to_open_event(self):
         """Review (1415): an adopted event-coverage row whose event is still
         open goes back to the event when the line is archived — the TP keeps
-        the coverage instead of losing it until the event changes."""
-        self.tp_user.write({"group_ids": [Command.link(self.tp_group_internal.id)]})
+        the coverage instead of losing it until the event changes.
+
+        Task 1671: the TP status must outlive the line for the row to stay —
+        a direct TP group is dropped with the line's last therapist row, and
+        a non-TP loses event coverage at once. A group implying TP (not
+        reconciled from staff rows) keeps it here."""
+        wrapper = self.env["res.groups"].create({
+            "name": "Synthetic TP wrapper 1415",
+            "implied_ids": [Command.link(self.tp_group_internal.id)],
+        })
+        self.tp_user.write({"group_ids": [Command.link(wrapper.id)]})
         event = self.env["sports.event"].create({
             "name": "Synthetic game",
             "date_start": datetime.now() + timedelta(hours=1),
