@@ -26,6 +26,12 @@ Acceptance criteria:
   arrives live in B's window (B is subscribed to the new channel). A's own
   side (the starter re-subscribes) is covered by the hoot tests and the
   two-browser UAT.
+* UC-T8 (task 5589) Chat on (the bus's live connection keeps the pages out
+  of the back/forward cache): « More » → « Settings », a save there (the
+  « Done » buttons switch, a shell POST), « back »: Settings as first drawn
+  reloads and shows the save, the nav stack steps back (not reset); its
+  back arrow → « More » reloads too and shows the save. A page restored
+  from the back/forward cache fails the tour (not the path under test).
 Synthetic users only.
 """
 from unittest.mock import patch
@@ -175,3 +181,9 @@ class TestPkChatTours(HttpCase):
                 patch.object(member_cls, '_mark_as_read', mark_as_read):
             self.start_tour('/my/app/more', 'pk_chat_live_join', login='pkc_avery')
         self.assertTrue(state.get('second'))
+
+    # UC-T8
+    def test_back_after_save_reloads(self):
+        self.assertFalse(self.avery.pk_show_done_buttons)
+        self.start_tour('/my/app/more', 'pk_chat_back_after_save', login='pkc_avery')
+        self.assertTrue(self.avery.pk_show_done_buttons)

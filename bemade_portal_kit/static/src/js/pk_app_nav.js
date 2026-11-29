@@ -25,7 +25,8 @@ export const NAV_STACK_KEY = "pk_nav_stack:v1";
 const POST_KEY = "pk_nav_post:v1";
 const UP_KEY = "pk_nav_up:v1";
 // Set by pk_fragments.js when a back/forward step reloads a
-// stale page: import it, never repeat the string.
+// stale page: import it, never repeat the string (task 5589: the plain
+// script pk_back_stale.js carries it too; a unit test guards the pair).
 export const NAV_BF_RELOAD_KEY = "pk_nav_bf_reload:v1";
 const MAX_DEPTH = 50;
 
@@ -229,7 +230,9 @@ function inShell() {
 }
 
 function init() {
-    if (!inShell()) {
+    // Task 5589: pk_back_stale.js is reloading this page (back to a stale
+    // page): the page drawn again steps the stack back (its flag), not this.
+    if (!inShell() || (window.pkBackStale && window.pkBackStale.reloading)) {
         return;
     }
     syncStack(navigationType());
