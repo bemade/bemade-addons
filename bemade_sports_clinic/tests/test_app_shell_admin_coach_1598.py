@@ -81,7 +81,7 @@ class TestAppShellAdminCoach1598(AppShellCommon):
             'first_name': 'Pia', 'last_name': 'Pending',
             'team_ids': [Command.set([cls.team_a.id])],
         })
-        cls.player_pending.sudo().write({'pending_removal': True})
+        cls.player_pending.sudo().write({'pending_removal': True, 'pending_removal_team_id': cls.team_a.id})
         cls.team_url = '/my/team?team_id=%s' % cls.team_a.id
         cls.player_url = '/my/player?player_id=%s&team_id=%s' % (cls.player.id, cls.team_a.id)
 

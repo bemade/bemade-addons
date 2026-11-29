@@ -298,8 +298,8 @@ class TestPlayerRemoval(TransactionCase):
         # Add player to another team first
         self.team2.patient_ids = [(4, self.player1.id)]
         
-        # Set pending_removal flag and clear it during removal
-        self.player1.pending_removal = True
+        # Set pending_removal flag (task 1800: about team1) and clear it during removal
+        self.player1.write({'pending_removal': True, 'pending_removal_team_id': self.team1.id})
         self.player1.with_user(self.admin_user).remove_from_team(
             self.team1.id, clear_pending=True
         )
@@ -313,8 +313,10 @@ class TestPlayerRemoval(TransactionCase):
         # Add player to another team first
         self.team2.patient_ids = [(4, self.player1.id)]
         
-        # Set pending_removal flag and don't clear it during removal
-        self.player1.pending_removal = True
+        # Set pending_removal flag and don't clear it during removal. Task 1800:
+        # the request is about team2, so removing the player from team1 keeps
+        # it (a request about team1 would be answered by any removal).
+        self.player1.write({'pending_removal': True, 'pending_removal_team_id': self.team2.id})
         self.player1.with_user(self.admin_user).remove_from_team(
             self.team1.id, clear_pending=False
         )

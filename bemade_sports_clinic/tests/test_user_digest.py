@@ -99,7 +99,7 @@ class TestUserMorningDigest(TransactionCase):
             first=cls.SENTINEL_FIRST, last=cls.SENTINEL_LAST,
         )
         now = fields.Datetime.now()
-        cls.sentinel.pending_removal = True
+        cls.sentinel.write({'pending_removal': True, 'pending_removal_team_id': cls.team_a.id})
 
         # Two new injuries drive the role-scoped counts authentically: the TP
         # sees both (count 2), the coach only the visible one (count 1). Their

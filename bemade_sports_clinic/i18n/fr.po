@@ -46,16 +46,6 @@ msgstr ""
 #: code:addons/bemade_sports_clinic/models/patient.py:0
 msgid ""
 "\n"
-"Pending removal flag was set for the removal request workflow."
-msgstr ""
-"\n"
-"L'indicateur de retrait en attente a été défini pour le processus de demande de retrait."
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/patient.py:0
-msgid ""
-"\n"
 "Reason: %s"
 msgstr ""
 "\n"
@@ -1510,6 +1500,11 @@ msgstr ""
 "renseignement médical confidentiel au sujet d'un joueur."
 
 #. module: bemade_sports_clinic
+#: model:ir.model.constraint,message:bemade_sports_clinic.constraint_sports_patient_pending_removal_has_team
+msgid "A removal request must name the team it is about."
+msgstr "Une demande de retrait doit préciser l'équipe visée."
+
+#. module: bemade_sports_clinic
 #: model:ir.model.constraint,message:bemade_sports_clinic.constraint_sports_patient_unique_patient
 msgid "A patient with this contact already exists."
 msgstr "Un patient avec ce contact existe déjà."
@@ -2945,6 +2940,18 @@ msgstr "Fermer"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_players
 msgid "Close results"
 msgstr "Résultats approchants"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/patient.py:0
+msgid "Removal request closed: it did not name its team."
+msgstr "Demande de retrait close : elle ne précisait pas l'équipe."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/patient.py:0
+msgid "Removal request closed: the player is no longer on team %s."
+msgstr "Demande de retrait close : le joueur n'est plus dans l'équipe %s."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -8095,14 +8102,6 @@ msgstr "Joueur ou équipe introuvable."
 #: code:addons/bemade_sports_clinic/models/patient.py:0
 msgid "Player successfully removed from team."
 msgstr "Joueur retiré de l'équipe avec succès."
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/patient.py:0
-msgid ""
-"Player successfully removed from team. A removal request has been created."
-msgstr ""
-"Joueur retiré de l'équipe avec succès. Une demande de retrait a été créée."
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient_merge_wizard__dst_patient_id

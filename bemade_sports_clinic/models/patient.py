@@ -152,6 +152,13 @@ class Patient(models.Model):
     # therapist gets the To-Do (_cron_handle_pending_removals).
     pending_removal_team_id = fields.Many2one(
         'sports.team', string='Removal Requested From', ondelete='set null', copy=False)
+    # Task 1800: a request always names its team (owner 2026-11-29). Team
+    # deletion clears the request first (sports.team.unlink), so the FK's
+    # SET NULL never meets this check.
+    _pending_removal_has_team = models.Constraint(
+        'CHECK (NOT pending_removal OR pending_removal_team_id IS NOT NULL)',
+        "A removal request must name the team it is about.",
+    )
     _order = "sort_order, last_name, first_name"
     
     active = fields.Boolean(
@@ -681,6 +688,9 @@ class Patient(models.Model):
         if "jersey_number" in vals or "team_ids" in vals:
             self._notify_jersey_duplicates()
         if "team_ids" in vals:
+            # Task 1800: leaving the requested team, by any path, answers
+            # the removal request.
+            self._sc_resolve_removal_requests()
             self.sudo().recompute_followers()
             # sudo(), like recompute_followers above: removing a player from
             # their last team makes them teamless, and the per-record ir.rule
@@ -3409,13 +3419,16 @@ class Patient(models.Model):
         Scheduled action to handle players pending removal.
         Creates mail activities for head therapists to review the removal requests.
         """
-        # Find all active players with pending removal that still have teams
+        # Task 1800: a request whose team the player has left (a row from
+        # before the hooks existed) is answered, never re-routed to another
+        # team. What is left is still on its requested team.
         players_pending_removal = self.search([
             ('active', '=', True),
             ('pending_removal', '=', True),
-            ('team_ids', '!=', False)
         ])
-        
+        players_pending_removal._sc_resolve_removal_requests()
+        players_pending_removal = players_pending_removal.filtered('pending_removal')
+
         if not players_pending_removal:
             return
             
@@ -3439,13 +3452,12 @@ class Patient(models.Model):
             if existing_activity:
                 continue
                 
-            # Task 1678: the team the request is about (still one of the
-            # player's teams); older requests, stored without it, fall back
-            # to the player's first team. Its head therapist with a user,
-            # else a therapist of that team, else the superuser.
+            # Task 1678: the team the request is about. Task 1800: always
+            # set (constraint) and still one of the player's teams (resolved
+            # above), so there is no fallback to another team. Its head
+            # therapist with a user, else a therapist of that team, else the
+            # superuser.
             team = player.pending_removal_team_id
-            if team not in player.team_ids:
-                team = player.team_ids[0]
             staff = team.staff_ids
             head_therapist = staff.filtered(lambda s: s.role == 'head_therapist' and s.user_ids)
             if not head_therapist:
@@ -3477,19 +3489,51 @@ class Patient(models.Model):
             Domain.OR([[('summary', 'ilike', summary)] for summary in REMOVAL_REQUEST_SUMMARIES]),
         ]))
 
-    def _sc_close_removal_requests(self):
+    def _sc_close_removal_requests(self, feedback_method='_sc_removal_closed_feedback'):
         """Mark the open removal-request activities of these players done,
-        with « Closed: the player is no longer on the team. » as feedback (in
-        the assignee's language). Returns the number closed."""
+        with « Closed: the player is no longer on the team. » (or the text of
+        ``feedback_method``) as feedback, in the assignee's language. Returns
+        the number closed."""
         activities = self._sc_removal_request_activities()
         for activity in activities:
             lang = activity.user_id.lang or self.env.lang
-            feedback = self.with_context(lang=lang)._sc_removal_closed_feedback()
+            feedback = getattr(self.with_context(lang=lang), feedback_method)()
             activity.with_context(lang=lang).action_feedback(feedback=feedback)
         return len(activities)
 
     def _sc_removal_closed_feedback(self):
         return _("Closed: the player is no longer on the team.")
+
+    def _sc_removal_untargeted_feedback(self):
+        """Task 1800 migration: a legacy request that named no team and
+        could not be given one (the player had no team, or several)."""
+        return _("Removal request closed: it did not name its team.")
+
+    def _sc_resolve_removal_requests(self):
+        """Task 1800: answer the removal requests of these players whose
+        requested team they are no longer on (they left it by any path, or it
+        is gone). Membership counts archived teams: archiving a team is not
+        leaving it. Returns the players cleared."""
+        players = self.sudo().with_context(active_test=False).filtered(
+            lambda p: p.pending_removal and p.pending_removal_team_id
+            and p.pending_removal_team_id not in p.team_ids)
+        players._sc_clear_removal_requests()
+        return players
+
+    def _sc_clear_removal_requests(self):
+        """Task 1800: clear the removal request of these players, close its
+        open to-dos and post a note naming the team. Bookkeeping, run sudo."""
+        players = self.sudo().filtered('pending_removal')
+        if not players:
+            return
+        team_names = {p.id: p.pending_removal_team_id.name for p in players}
+        players.write({'pending_removal': False, 'pending_removal_team_id': False})
+        players._sc_close_removal_requests()
+        for player in players:
+            player.message_post(
+                body=_("Removal request closed: the player is no longer on team %s.",
+                       team_names[player.id]),
+                subtype_xmlid='mail.mt_note')
 
     @api.model
     def _sc_clear_stale_removal_flags(self):
@@ -3609,7 +3653,8 @@ class Patient(models.Model):
           teams where they are a therapist or head therapist (REMOVAL_ROLES).
 
         :param int team_id: ID of the team to remove the players from
-        :param bool clear_pending: Whether to clear the pending_removal flag (default: True)
+        :param bool clear_pending: kept for compatibility; since task 1800 the
+            request about this team is always answered, and no request is created
         :param str reason: Optional reason for removal (for audit purposes)
         :return: dict: Action result with success notification
         :raises ValidationError: If team is not found or a player is not a member
@@ -3661,7 +3706,8 @@ class Patient(models.Model):
         chatter. Branches on ``len(self)``.
 
         :param int team_id: ID of the team to remove the players from
-        :param bool clear_pending: Whether to clear the pending_removal flag (default: True)
+        :param bool clear_pending: kept for compatibility; since task 1800 the
+            request about this team is always answered, and no request is created
         :param str reason: Optional reason for removal (for audit purposes)
         :return: dict: Action result with success notification
         """
@@ -3670,23 +3716,23 @@ class Patient(models.Model):
         team_name = team.sudo().name
         user_name = current_user.sudo().name
 
-        # Which players actually had the flag: writing pending_removal=False for
-        # the whole recordset is a no-op for the rest, but only these get the
-        # "flag was cleared" line in their chatter.
-        had_pending = (
-            self.sudo().filtered('pending_removal') if clear_pending
-            else self.browse()
-        )
+        # Task 1800: the official removal answers the request about THIS team
+        # only; a request about another team stays. ``clear_pending`` is kept
+        # for the signature: leaving the requested team answers its request by
+        # any path (the write hook would clear it anyway), so the flag is
+        # cleared here, in the roster write, whatever its value. Only these
+        # players get the "flag was cleared" line in their chatter.
+        had_pending = self.sudo().filtered(
+            lambda p: p.pending_removal and p.pending_removal_team_id == team)
 
         # Prepare and execute the removal (one write for every player)
         update_vals = {'team_ids': [Command.unlink(team.id)]}
         if had_pending:
             update_vals.update(pending_removal=False, pending_removal_team_id=False)
         self.write(update_vals)
-        if clear_pending:
-            # Task 1600: the official removal closes the open « Player Removal
-            # Request » activities of these players (the request is answered).
-            self._sc_close_removal_requests()
+        # Task 1600: the official removal closes the open « Player Removal
+        # Request » activities of the players whose request it answers.
+        had_pending._sc_close_removal_requests()
 
         # Chatter branches on recordset size:
         #  - a SINGLE-record call keeps its per-player audit note on the player's
@@ -3729,13 +3775,11 @@ class Patient(models.Model):
                 log_message += "\n" + patient_sudo._removal_log_message(team_name, user_name)
                 success_message = _('Player successfully removed from team.')
             else:
-                # Only set pending_removal if clear_pending is False and not already set
-                if not clear_pending and not patient.pending_removal:
-                    patient.write({'pending_removal': True})
-                    log_message += _("\nPending removal flag was set for the removal request workflow.")
-                    success_message = _('Player successfully removed from team. A removal request has been created.')
-                else:
-                    success_message = _('Player successfully removed from team.')
+                # Task 1800: ``clear_pending=False`` used to set a team-less
+                # pending_removal here. No caller passes it, and a request
+                # about the team just left would be answered at once, so no
+                # request is created any more.
+                success_message = _('Player successfully removed from team.')
             success_messages.append(success_message)
 
             # Per-player chatter -- single-record path only (see note above).

@@ -232,7 +232,8 @@ class TestIdentityGuardLegacy1600(IdentityCommon):
     # ----- AC-f -----
     def test_untick_team_is_official_removal(self):
         self.player.team_ids = [Command.set([self.team_a.id, self.team_b.id, self.team_c.id])]
-        self.player.pending_removal = True
+        # Task 1800: the request names its team; unticking that team answers it.
+        self.player.write({'pending_removal': True, 'pending_removal_team_id': self.team_c.id})
         activity = self.env['mail.activity'].create({
             'res_model_id': self.env['ir.model']._get('sports.patient').id,
             'res_id': self.player.id,
@@ -349,10 +350,15 @@ class TestRemovalCleanupMigration1600(IdentityCommon):
     # ----- AC-g -----
     def test_migration_closes_only_teamless_pending(self):
         Patient = self.env['sports.patient']
-        teamless = Patient.create({'first_name': 'Hal', 'last_name': 'Synthetic', 'pending_removal': True})
-        archived = Patient.create({'first_name': 'Ivy', 'last_name': 'Synthetic', 'pending_removal': True})
+        # Task 1800: a request always names its team (stale rows: the
+        # players are no longer on it).
+        teamless = Patient.create({'first_name': 'Hal', 'last_name': 'Synthetic', 'pending_removal': True,
+                                   'pending_removal_team_id': self.team_a.id})
+        archived = Patient.create({'first_name': 'Ivy', 'last_name': 'Synthetic', 'pending_removal': True,
+                                   'pending_removal_team_id': self.team_a.id})
         archived.active = False
         teamed = Patient.create({'first_name': 'Jo', 'last_name': 'Synthetic', 'pending_removal': True,
+                                 'pending_removal_team_id': self.team_a.id,
                                  'team_ids': [Command.set([self.team_a.id])]})
         acts = {
             'teamless': self._removal_activity(teamless),

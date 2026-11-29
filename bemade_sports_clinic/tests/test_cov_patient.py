@@ -236,7 +236,7 @@ class TestCovPatient(TransactionCase):
     def test_cron_handle_pending_removals(self):
         p = self._patient()
         p.team_ids = [Command.set([self.team.id])]
-        p.write({'pending_removal': True})
+        p.write({'pending_removal': True, 'pending_removal_team_id': self.team.id})
         self.env['sports.patient']._cron_handle_pending_removals()
         acts = self.env['mail.activity'].search([
             ('res_model', '=', 'sports.patient'), ('res_id', '=', p.id),

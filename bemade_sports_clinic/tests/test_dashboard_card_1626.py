@@ -94,7 +94,8 @@ class TestDashboardCard1626(Dashboard1626Common):
             self.assertEqual(len(row.xpath('.//button[@data-pk-row-expand]')), 1)
 
     def test_recent_change_card_removal_pending(self):
-        self.player.sudo().write({'pending_removal': True})
+        self.player.sudo().write({'pending_removal': True,
+                                  'pending_removal_team_id': self.player.team_ids[:1].id})
         self._switch(True)
         self._login_tp()
         with self._presence():
