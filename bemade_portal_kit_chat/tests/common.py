@@ -8,7 +8,8 @@ SYNTHETIC people only.
 ``pk_chat_shell(env, contacts=, managed=)``: ``pk_kit_shell`` + a synthetic
 app ``pkchat`` with the chat on (portal users hold its role), the contacts
 hook ``contacts(kit, user) -> partners`` and the managed channels hook
-``managed(kit) -> [...]`` (default: nobody, none)."""
+``managed(kit) -> [...]`` (default: nobody, none); ``digest_held(kit,
+user, now) -> bool`` patches the digest hold hook (task 5590)."""
 from contextlib import ExitStack, contextmanager
 from unittest.mock import patch
 
@@ -21,7 +22,7 @@ ROLES = {'pkchat_member': {'groups': ('base.group_portal',), 'app': APP}}
 
 
 @contextmanager
-def pk_chat_shell(env, contacts=None, managed=None, chat=True, check_post=None):
+def pk_chat_shell(env, contacts=None, managed=None, chat=True, check_post=None, digest_held=None):
     kit_cls = type(env['portal.kit'])
     with ExitStack() as stack:
         stack.enter_context(pk_kit_shell(env, roles=ROLES))
@@ -34,6 +35,9 @@ def pk_chat_shell(env, contacts=None, managed=None, chat=True, check_post=None):
         if check_post:
             stack.enter_context(patch.object(
                 kit_cls, '_pk_chat_check_post', lambda self, channel, parent: check_post(self, channel, parent)))
+        if digest_held:
+            stack.enter_context(patch.object(
+                kit_cls, '_pk_chat_digest_held', lambda self, user, now: digest_held(self, user, now)))
         env.registry.clear_cache()
         stack.callback(env.registry.clear_cache)
         yield
