@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit',
-    'version': '19.0.1.18.0',
+    'version': '19.0.1.18.1',
     'category': 'Website/Portal',
     'summary': 'Reusable portal app shell toolkit: roles, navigation, visibility and page registries.',
     'description': """
@@ -25,7 +25,8 @@ user menu and shell components; version 1.12 the app's switch, its
 preferences, settings, « More », account and security pages, help,
 search, calendar and picker; version 1.15 scopes every registry per app
 (several consumers in one database, below); version 1.17 the
-notification preferences; version 1.18 their phone switch.
+notification preferences; version 1.18 their phone switch; version 1.18.1
+runs the « back » check early (below, « Screen refresh »).
 
 Registries
 ----------
@@ -328,6 +329,17 @@ Markers: ``data-pk-fragment``, ``-fragment-mode="list"``,
 ``data-pk-rendered-at`` (shell root) and ``data-pk-no-dirty`` (a POST form
 that changes no data). Events: ``pk:saved`` (a save's ``result``),
 ``pk:refresh`` and ``pk:refresh-now``; storage key ``pk_dirty_at:v1``.
+
+A page shown again by « back » / « forward » that was drawn before the last
+save reloads (and the nav stack treats the reload as the back step). Version
+1.18.1: the check runs EARLY, in the plain script ``pk_back_stale.js`` of
+``web.assets_frontend_minimal`` (deferred, before the lazy bundle), whatever
+keeps the page out of the browser's back/forward cache (the chat's live
+connection, ``Cache-Control: no-store``, an unload handler); ``pk_fragments``
+keeps its ``pageshow`` check for a page restored from that cache. A page it
+reloads carries ``data-pk-stale-reload`` on the shell root. Consumers ask
+``window.pkBackStale`` (``{DIRTY_KEY, NAV_BF_RELOAD_KEY, isStale(),
+reloading}``) and delete their own copies of the check.
 
 Form guard
 ----------
@@ -767,10 +779,18 @@ neutral slots; ``?theme=dark`` shows the dark theme.
             'bemade_portal_kit/static/src/js/pk_calendar.xml',
             'bemade_portal_kit/static/src/js/pk_account.js',
         ],
+        # Task 5589 (1.18.1): the early « back » check, a PLAIN script: the
+        # deferred minimal bundle runs it before the lazy one (pageshow of a
+        # page loaded again by « back » fires before the lazy bundle).
+        'web.assets_frontend_minimal': [
+            'bemade_portal_kit/static/src/js/pk_back_stale.js',
+        ],
         # The hoot unit tests (tests/test_pk_hoot.py runs them headless).
         # The modules they test are only DEFINED in the test page and run
         # per test file (hoot's lazy module loader).
         'web.assets_unit_tests_setup': [
+            # Task 5589: runs once on load (no shell there): window.pkBackStale.
+            'bemade_portal_kit/static/src/js/pk_back_stale.js',
             'bemade_portal_kit/static/src/js/pk_fetch.js',
             'bemade_portal_kit/static/src/js/pk_draft_store.js',
             'bemade_portal_kit/static/src/js/pk_confirm.js',

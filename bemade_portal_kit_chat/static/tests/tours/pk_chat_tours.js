@@ -207,3 +207,118 @@ tours.add("pk_chat_live_join", {
         },
     ],
 });
+
+// Task 5589: « back » after a save, chat on. The bus's live connection keeps
+// the pages out of the back/forward cache, so « back » loads them again (from
+// the HTTP cache) and the kit's early check (pk_back_stale.js, in the minimal
+// bundle) must reload a page drawn before the save. A page that WAS restored
+// from the back/forward cache records it: the tour then fails, it would not
+// test the path it is about. A page the early check is reloading carries
+// data-pk-stale-reload: the tour waits for the page drawn again.
+const DONE_SWITCH = "#pk_done_buttons input[name=pk_show_done_buttons]";
+const LEFT = "data-pk-tour-left";
+
+function assert(condition, message) {
+    if (!condition) {
+        throw new Error(message);
+    }
+}
+
+function watchRestore() {
+    window.addEventListener("pageshow", (ev) => {
+        if (ev.persisted) {
+            window.sessionStorage.setItem("pk_tour_bfcache", window.location.pathname);
+        }
+    });
+}
+
+function leave() {
+    document.body.setAttribute(LEFT, "1");
+}
+
+function stackKeys() {
+    const stack = JSON.parse(window.sessionStorage.getItem("pk_nav_stack:v1") || "[]");
+    return stack.map((entry) => entry.k).join(" > ");
+}
+
+function notRestored() {
+    const restored = window.sessionStorage.getItem("pk_tour_bfcache");
+    assert(!restored, `restored from the back/forward cache: ${restored} (not the path under test)`);
+}
+
+tours.add("pk_chat_back_after_save", {
+    steps: () => [
+        {
+            content: "« More », the bus connected; the « Done » buttons are hidden",
+            trigger: "[data-pk-chat-bubble][data-pk-chat-live]",
+            run() {
+                assert(document.querySelector(".o_pk_app[data-pk-hide-done]"), "« Done » buttons already on");
+                window.sessionStorage.removeItem("pk_tour_bfcache");
+                watchRestore();
+                leave();
+                document.querySelector(".o_pk_app a[href='/my/app/settings']").click();
+            },
+            expectUnloadPage: true,
+        },
+        {
+            content: "Settings, the bus connected: turn the « Done » buttons on (a shell POST)",
+            trigger: `body:not([${LEFT}]) [data-pk-chat-bubble][data-pk-chat-live]`,
+            run() {
+                watchRestore();
+                const input = document.querySelector(DONE_SWITCH);
+                assert(input && !input.checked, "the switch is already on");
+                leave();
+                input.click();
+            },
+            expectUnloadPage: true,
+        },
+        {
+            content: "Saved: Settings drawn again shows them on; « back »",
+            trigger: `body:not([${LEFT}]) .o_pk_app:not([data-pk-hide-done]) #pk_done_buttons`,
+            run() {
+                assert(document.querySelector(DONE_SWITCH).checked, "the switch is off");
+                leave();
+                window.history.back();
+            },
+            expectUnloadPage: true,
+        },
+        {
+            content: "Settings as first drawn, shown again by « back »: it reloaded and shows the save",
+            trigger: `body:not([${LEFT}]) .o_pk_app[data-pk-rendered-at]:not([data-pk-stale-reload]) #pk_done_buttons`,
+            run() {
+                notRestored();
+                assert(
+                    document.querySelector(".o_pk_app:not([data-pk-hide-done])") &&
+                        document.querySelector(DONE_SWITCH).checked,
+                    "the page shown by « back » is the one drawn before the save"
+                );
+                assert(
+                    window.sessionStorage.getItem("pk_nav_bf_reload:v1") === null,
+                    "the nav stack did not take its back-step flag"
+                );
+                assert(
+                    stackKeys() === "/my/app/more > /my/app/settings",
+                    `the nav stack stepped back (not reset): ${stackKeys()}`
+                );
+                const back = document.querySelector(".o_pk_app a[data-pk-back]");
+                assert(back, "no back arrow");
+                leave();
+                back.click();
+            },
+            expectUnloadPage: true,
+        },
+        {
+            content: "« More », shown again by the back arrow: it reloaded and shows the save",
+            trigger: `body:not([${LEFT}]) .o_pk_app[data-pk-rendered-at]:not([data-pk-stale-reload])`,
+            run() {
+                notRestored();
+                assert(window.location.pathname === "/my/app/more", `on ${window.location.pathname}`);
+                assert(
+                    document.querySelector(".o_pk_app:not([data-pk-hide-done])"),
+                    "« More » shown by « back » is the one drawn before the save"
+                );
+                assert(stackKeys() === "/my/app/more", `the nav stack: ${stackKeys()}`);
+            },
+        },
+    ],
+});

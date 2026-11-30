@@ -56,6 +56,8 @@ import { NAV_BF_RELOAD_KEY } from "@bemade_portal_kit/js/pk_app_nav";
 
 export const FRAGMENTS_HEADER = "X-Pk-Fragments";
 const DEBOUNCE_MS = 300;
+// Task 5589: the plain script pk_back_stale.js carries it too (no import
+// there); a unit test guards the pair.
 export const DIRTY_KEY = "pk_dirty_at:v1";
 // The stamp stored before task 5199: read once, then moved under DIRTY_KEY.
 const OLD_DIRTY_KEY = "sc_dirty_at:v1";
@@ -446,8 +448,18 @@ function navigationType() {
     }
 }
 
+/** Task 5589: pk_back_stale.js (minimal bundle) is reloading this page. */
+export function earlyReloading() {
+    return Boolean(window.pkBackStale && window.pkBackStale.reloading);
+}
+
+// The real bfcache restore (ev.persisted) and the live counts. A page loaded
+// again by « back » is checked EARLY by pk_back_stale.js (task 5589, the
+// minimal bundle: this listener may come too late there); the non-persisted
+// back_forward path below stays a second guard (after the early reload the
+// navigation type is « reload »: no loop).
 window.addEventListener("pageshow", (ev) => {
-    if (!app()) {
+    if (!app() || earlyReloading()) {
         return;
     }
     if (!ev.persisted && navigationType() !== "back_forward") {

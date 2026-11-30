@@ -30,6 +30,10 @@
   ``sc_app_shell.js`` is gone: no module imported it); P4c3's component
   alias is past its release: the consumer's ``sc_autosave_field.js`` is
   gone.
+* task 5589: ``pk_back_stale.js``, the early « back » check, is a PLAIN
+  script (no module), listed by the kit in ``web.assets_frontend_minimal``
+  only: it must run before the lazy bundle. It is the kit's one file
+  outside ``web.assets_frontend``.
 """
 import fnmatch
 import glob
@@ -61,6 +65,8 @@ KIT_JS = (
     # calendar, « My account ».
     'match', 'picker', 'search', 'help', 'guide_video', 'calendar', 'account',
 )
+# Task 5589: plain scripts of the deferred minimal bundle.
+KIT_MINIMAL_JS = ('back_stale',)
 SHIM_MARKER = 'bemade_portal_kit shim'
 # The clinic's aliases removed by task 5198 (P3a).
 CLINIC_SHIMS = (
@@ -101,7 +107,7 @@ class TestPkAssets(TransactionCase):
     def test_kit_js_files_are_the_twenty_five(self):
         root = os.path.join(get_module_path(KIT), 'static', 'src', 'js')
         found = sorted(os.path.basename(p)[3:-3] for p in glob.glob(os.path.join(root, 'pk_*.js')))
-        self.assertEqual(found, sorted(KIT_JS))
+        self.assertEqual(found, sorted(KIT_JS + KIT_MINIMAL_JS))
 
     def test_each_kit_file_in_exactly_one_bundle(self):
         listings = {name: [] for name in KIT_JS}
@@ -117,6 +123,25 @@ class TestPkAssets(TransactionCase):
                             listings[name].append((module, bundle))
         for name, where in listings.items():
             self.assertEqual(where, [(KIT, 'web.assets_frontend')], f'pk_{name}.js')
+
+    def test_back_stale_in_the_minimal_bundle_only(self):
+        """Task 5589: the early « back » check is listed once, by the kit, in
+        the deferred minimal bundle (before the lazy one), and is a plain
+        script (no module: it runs as soon as the page is parsed)."""
+        for name in KIT_MINIMAL_JS:
+            target = f'{KIT}/static/src/js/pk_{name}.js'
+            where = []
+            for module in get_modules():
+                manifest = get_manifest(module)
+                if not manifest:
+                    continue
+                for bundle, entries in _runtime_bundles(manifest):
+                    where += [(module, bundle) for path in _asset_paths(entries) if fnmatch.fnmatch(target, path)]
+            self.assertEqual(where, [(KIT, 'web.assets_frontend_minimal')], target)
+            with file_open(target) as f:
+                source = f.read()
+            self.assertTrue(source.startswith('/** @odoo-module ignore **/'), target)
+            self.assertNotIn('import ', source)
 
     def test_unit_tests_are_bundled(self):
         tests = get_manifest(KIT)['assets']['web.assets_unit_tests']
