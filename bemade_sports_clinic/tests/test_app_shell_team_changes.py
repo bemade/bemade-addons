@@ -119,7 +119,8 @@ class TestAppShellTeamChanges(AppShellCommon):
 
     # -- UC-RC2 ----------------------------------------------------------
     def test_changed_row_shows_pending_removal(self):
-        self.player.sudo().write({'pending_removal': True})
+        self.player.sudo().write({'pending_removal': True,
+                                  'pending_removal_team_id': self.player.team_ids[:1].id})
         self._switch(True)
         self._login_tp()
         with self._presence():

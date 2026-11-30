@@ -6,9 +6,10 @@ Acceptance criteria:
 * AC-1 Routing: a removal request stores the team it is about
   (``pending_removal_team_id``); the cron gives the To-Do to that team's
   head therapist (with a user), else a therapist of that team, else the
-  superuser. A request stored without a team (older rows) falls back to
-  the player's first team; a stored team the player has left too. The
-  official removal clears the stored team with the flag.
+  superuser. Task 1800 replaced the fallbacks: a request always names its
+  team (constraint), and a request whose team the player has left is
+  answered, never re-routed to the player's first team. The official
+  removal clears the stored team with the flag.
 * AC-2 Wording: the coach's confirmation says the request goes to the
   team's head therapist — in French « … sera traitée par le thérapeute en
   chef de l'équipe. » (website-aware render).
@@ -84,15 +85,13 @@ class TestRemovalRouting1678(TransactionCase):
         self.player._request_team_removal(self.team_b.id)
         self.assertEqual(self._todo().user_id.id, SUPERUSER_ID)
 
-    def test_old_row_without_team_uses_first_team(self):
-        self.player.write({'pending_removal': True, 'pending_removal_team_id': False})
-        self.assertEqual(self._todo().user_id, self.player.team_ids[0].staff_ids.filtered(
-            lambda s: s.role == 'head_therapist').user_ids[:1])
-
-    def test_stored_team_left_falls_back(self):
+    def test_stored_team_left_answers_request(self):
+        # Task 1800: was test_stored_team_left_falls_back (to-do routed to
+        # team A). Leaving the requested team now answers the request.
         self.player._request_team_removal(self.team_b.id)
         self.player.write({'team_ids': [Command.unlink(self.team_b.id)]})
-        self.assertEqual(self._todo().user_id, self.head_a)
+        self.assertFalse(self._todo())
+        self.assertFalse(self.player.pending_removal)
 
     def test_official_removal_clears_team(self):
         self.player._request_team_removal(self.team_b.id)

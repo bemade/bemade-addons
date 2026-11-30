@@ -78,7 +78,10 @@ class TestIdentityGuardI18n1600(TestAppShellI18n1538):
         self.assertIn("Correction d'identité confirmée par PC TP", bodies)
         # Removal request closed in the assignee's (French) language.
         teamless = self.env['sports.patient'].create({
-            'first_name': 'Hal', 'last_name': 'Synthetic', 'pending_removal': True})
+            'first_name': 'Hal', 'last_name': 'Synthetic', 'pending_removal': True,
+            # Task 1800: a request always names its team (a stale row: the
+            # player is no longer on it).
+            'pending_removal_team_id': self.team_c.id})
         self.env['mail.activity'].create({
             'res_model_id': self.env['ir.model']._get('sports.patient').id,
             'res_id': teamless.id,

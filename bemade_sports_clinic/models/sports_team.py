@@ -292,6 +292,9 @@ class SportsTeam(models.Model):
                 # teamless with a NULL clock (never anonymized) and let a stale
                 # clock survive a rejoin (anonymized early).
                 (current_patients | previous_patients)._sync_date_left_last_team()
+                # Task 1800: a player who left the team a removal was
+                # requested for has the request answered.
+                self._sc_removal_requesters()._sc_resolve_removal_requests()
         if "announcement" in vals:
             self._log_announcement_history(old_announcements)
         return res
@@ -418,8 +421,18 @@ class SportsTeam(models.Model):
             rec.write({"announcement": False, "announcement_deadline": False})
         return True
 
+    def _sc_removal_requesters(self):
+        """Task 1800: the players (active or not) with a removal request
+        about these teams."""
+        return self.env["sports.patient"].sudo().with_context(active_test=False).search(
+            [("pending_removal_team_id", "in", self.ids)])
+
     def unlink(self):
         to_recompute = self._roster()
+        # Task 1800: a deleted team answers the removal requests about it.
+        # Before super(): the FK's SET NULL would otherwise leave a request
+        # without a team, which the database refuses.
+        self._sc_removal_requesters()._sc_clear_removal_requests()
         res = super().unlink()
         to_recompute.recompute_followers()
         # The team is gone; players left teamless by its deletion need their

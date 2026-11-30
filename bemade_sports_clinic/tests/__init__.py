@@ -343,3 +343,4 @@ from . import test_client_account_country_1795
 from . import test_app_logout_1795
 from . import test_client_redirects_1795
 from . import test_coverage_revoke_1671
+from . import test_removal_request_1800
