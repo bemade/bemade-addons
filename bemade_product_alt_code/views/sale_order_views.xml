@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_order_form_alt_code" model="ir.ui.view">
+        <field name="name">sale.order.form.alt.code</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form" />
+        <field name="arch" type="xml">
+            <xpath
+        expr="//field[@name='order_line']/list/field[@name='product_template_id']"
+        position="before"
+      >
+                <field
+          name="alt_code_id"
+          string="Part Number"
+          optional="show"
+          readonly="id and not product_updatable"
+          options="{'no_create': True}"
+        />
+            </xpath>
+            <xpath
+        expr="//field[@name='order_line']/form//label[@for='product_id']"
+        position="before"
+      >
+                <field
+          name="alt_code_id"
+          string="Part Number"
+          invisible="display_type"
+          readonly="id and not product_updatable"
+          options="{'no_create': True}"
+        />
+            </xpath>
+        </field>
+    </record>
+</odoo>

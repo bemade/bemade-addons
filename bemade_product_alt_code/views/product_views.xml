@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Product (template) form: only when the product has a single variant. -->
+    <record id="product_template_only_form_view_alt_code" model="ir.ui.view">
+        <field name="name">product.template.form.alt.code</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view" />
+        <field name="arch" type="xml">
+            <notebook position="inside">
+                <page
+          string="Alternate Part Numbers"
+          name="alt_codes"
+          invisible="product_variant_count &gt; 1"
+        >
+                    <field name="alt_code_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle" />
+                            <field name="code" />
+                            <field name="label" />
+                            <field name="description" />
+                        </list>
+                    </field>
+                </page>
+            </notebook>
+        </field>
+    </record>
+
+    <!-- Product variant form. -->
+    <record id="product_normal_form_view_alt_code" model="ir.ui.view">
+        <field name="name">product.product.form.alt.code</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_normal_form_view" />
+        <field name="arch" type="xml">
+            <notebook position="inside">
+                <page string="Alternate Part Numbers" name="alt_codes">
+                    <field name="alt_code_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle" />
+                            <field name="code" />
+                            <field name="label" />
+                            <field name="description" />
+                        </list>
+                    </field>
+                </page>
+            </notebook>
+        </field>
+    </record>
+
+    <!-- Search views (the variant search view inherits this one). -->
+    <record id="product_template_search_view_alt_code" model="ir.ui.view">
+        <field name="name">product.template.search.alt.code</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view" />
+        <field name="arch" type="xml">
+            <field name="categ_id" position="before">
+                <field
+          name="alt_code_ids"
+          string="Alternate Part Number"
+          filter_domain="[('alt_code_ids.code', 'ilike', self)]"
+        />
+            </field>
+        </field>
+    </record>
+</odoo>
