@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: Chat',
-    'version': '19.0.1.6.1',
+    'version': '19.0.1.6.2',
     'category': 'Website/Portal',
     'summary': 'Portal conversations on Discuss: direct chats and managed announcement groups, '
                'a floating window and e-mail notices each user chooses.',
@@ -59,7 +59,11 @@ and sets their role (``discuss.channel.member.pk_role``). It is SILENT: no
 path), and a new member starts with the history read and never e-mailed.
 A channel whose key the hook no longer returns is archived, never deleted.
 A nightly cron runs it; a consumer calls it when its data changes (with
-``key`` for one channel).
+``key`` for one channel). Its memberships are the sync's alone (version
+1.6.2): Discuss never joins anyone to a managed group or to a sub-channel
+of one (posting, typing, « Join »; Odoo 19.0 joins a post's author since
+243f5a4cb4). A non-member internal user still posts there; mute, call and
+notification settings on that group answer « not found » to them.
 
 Roles: a ``poster`` posts; a ``reader`` may only REPLY (a ``comment``
 whose parent is a message of the same channel). The rule is on the models,
