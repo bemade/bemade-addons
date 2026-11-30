@@ -1,3 +1,5 @@
+import email
+import email.policy
 import logging
 
 from odoo import api, fields, models
@@ -318,6 +320,36 @@ class ConversationTransport(models.Model):
         (message-id on the transport), ``date``."""
         self.ensure_one()
         raise NotImplementedError
+
+    def _capture_attachment_payloads(self, external_id):
+        """The files of one message, for filing it in Odoo: a list of
+        ``{"filename", "content", "mimetype", "cid"}`` dicts (``content``
+        is the decoded bytes, ``cid`` the Content-ID an inline image is
+        referred to by in the body, empty for a plain attachment).
+
+        Read from the raw RFC822 message the transport's ``_fetch`` hands
+        back (the shape IMAP-speaking providers share), so a transport
+        with another envelope shape overrides this. Empty when the message
+        has no files or the transport keeps no raw message. Never raises:
+        the mail is filed either way."""
+        self.ensure_one()
+        try:
+            raw = self._fetch(external_id)
+            rfc822 = raw.get("rfc822") if isinstance(raw, dict) else None
+            if not rfc822:
+                return []
+            message = email.message_from_bytes(rfc822, policy=email.policy.default)
+            return mime.extract_attachment_payloads(message, inline=True)
+        except NotImplementedError:
+            return []
+        except Exception:  # noqa: BLE001 - filing never fails on attachments
+            _logger.warning(
+                "Could not read the attachments of %s on %s",
+                external_id,
+                self.display_name,
+                exc_info=True,
+            )
+            return []
 
     def _match_inbound(self, raw):
         """Within-transport correlation: return the existing

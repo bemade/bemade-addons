@@ -1,0 +1,18 @@
+{
+  "stepsFile": "../../static/tests/tours/conversation_filed_attachments_tour.steps.js",
+  "startPath": "/odoo/action-conversation_base.mail_conversation_action",
+  "lang": "fr_CA",
+  "login": {
+    "path": "/web/login",
+    "formSelector": ".oe_login_form"
+  },
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "voice": "fr_FR-siwis-medium",
+  "title": "Un courriel classé garde ses pièces jointes",
+  "introNarration": "Dans cette démonstration, nous ouvrons une conversation dans laquelle un courriel a été classé depuis la boîte de réception : ses pièces jointes y sont.",
+  "outroTitle": "À vous de jouer",
+  "outroNarration": "Quand vous classez un courriel, ses pièces jointes le suivent : elles se téléchargent depuis le message, et les images intégrées au texte s'affichent toujours. Classer deux fois le même courriel n'ajoute rien."
+}

@@ -730,6 +730,16 @@ class MailConversation(models.Model):
                     _("Pick an existing conversation to add this item to.")
                 )
             conversation = target
+            # Filing the same mail into the same conversation again adds
+            # nothing: it is already there, files and all.
+            if stub.get("message_id") and self.env["mail.message"].search_count(
+                [
+                    ("model", "=", self._name),
+                    ("res_id", "=", conversation.id),
+                    ("message_id", "=", stub["message_id"]),
+                ]
+            ):
+                return conversation
         else:
             # mail_create_nolog: a captured conversation's timeline should
             # show the captured item, not Odoo's generic "Conversation
@@ -771,6 +781,18 @@ class MailConversation(models.Model):
             "subject": stub.get("subject"),
             "subtype_xmlid": "mail.mt_note",
         }
+        # The mail's files are filed with it, as a mail received through
+        # Odoo's gateway would carry them: ``cid`` ties an inline image to
+        # its ``cid:`` reference in the body, which message_post rewrites
+        # to the stored attachment.
+        attachments = [
+            (payload["filename"], payload["content"], {"cid": payload["cid"]})
+            if payload.get("cid")
+            else (payload["filename"], payload["content"])
+            for payload in self._stub_attachment_payloads(transport, stub)
+        ]
+        if attachments:
+            post_kwargs["attachments"] = attachments
         author_id = stub.get("author_id")
         if author_id:
             post_kwargs["author_id"] = author_id
@@ -815,6 +837,16 @@ class MailConversation(models.Model):
             values["date"] = sent_date
         message.write(values)
         return conversation
+
+    @api.model
+    def _stub_attachment_payloads(self, transport, stub):
+        """The files of the mail ``stub`` stands for, read from its
+        transport. A stub without an ``external_id`` has no source to read
+        them from."""
+        external_id = stub.get("external_id")
+        if not transport or not external_id:
+            return []
+        return transport._capture_attachment_payloads(external_id)
 
     @api.model
     def _stub_sent_date(self, value):
