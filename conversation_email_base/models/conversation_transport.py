@@ -9,7 +9,7 @@ import time
 from contextlib import contextmanager
 from email.message import EmailMessage
 from datetime import datetime, timezone
-from email.utils import format_datetime, make_msgid
+from email.utils import format_datetime, formataddr, make_msgid
 
 from odoo import fields, models
 from odoo.addons.conversation_base.tools import mime
@@ -824,7 +824,7 @@ class ConversationTransport(models.Model):
             )
         outgoing = EmailMessage(policy=_OUTGOING_POLICY)
         outgoing["Subject"] = subject or ""
-        outgoing["From"] = self.login
+        outgoing["From"] = self._email_from_header()
         # Without a Date the message is delivered and APPENDed to Sent
         # dateless: clients show it oddly and the inbox cannot date it.
         outgoing["Date"] = format_datetime(datetime.now(timezone.utc))
@@ -860,6 +860,24 @@ class ConversationTransport(models.Model):
             connection.send_message(outgoing, to_addrs=to_emails + cc + bcc)
         self._imap_append_to_sent(outgoing)
         return native_message_id
+
+    def _email_sender_name(self):
+        """The display name the account sends under: the mailbox owner for a
+        personal account. Empty means "send the bare address"."""
+        self.ensure_one()
+        return (self.user_id.sudo().name or "").strip()
+
+    def _email_from_header(self, address=None):
+        """The From header value: ``address`` (default the login) carrying
+        the sender's display name when there is one, RFC 2047 encoded so
+        accented names stay readable. The address itself, and so the SMTP
+        envelope sender, is untouched."""
+        self.ensure_one()
+        address = address or self.login
+        name = self._email_sender_name()
+        if not name or not address:
+            return address
+        return formataddr((name, address), charset="utf-8")
 
     def _email_attachment_payloads(self, attachments):
         """``ir.attachment`` recordset -> the plain dicts ``_send_raw``

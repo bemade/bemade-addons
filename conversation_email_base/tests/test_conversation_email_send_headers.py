@@ -10,6 +10,8 @@
 #      anchored on the latest transport-borne message's Message-Id).
 #   3. The message's own long Message-Id is plain as well.
 
+import email.header
+import email.utils
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -178,3 +180,39 @@ class TestConversationEmailSendHeaders(TransactionCase):
         self.assertTrue(appended[0]["Date"])
         self.assertEqual(appended[0]["Date"], self.sent[0]["Date"])
         self.assertEqual(appended[0]["Message-Id"], self.sent[0]["Message-Id"])
+
+    def _from_header(self):
+        self.assertEqual(len(self.sent), 1)
+        return str(
+            email.header.make_header(email.header.decode_header(self.sent[0]["From"]))
+        )
+
+    def _send_plain(self):
+        self.transport._send_raw(
+            subject="Hello", body="<p>x</p>", to_emails=["a@example.com"]
+        )
+
+    def test_from_carries_the_mailbox_owner_name(self):
+        self.transport.user_id = self.env["res.users"].create(
+            {"name": "Hélène Côté", "login": "helene.cote.from"}
+        )
+        self._send_plain()
+        self.assertEqual(
+            email.utils.parseaddr(self._from_header()),
+            ("Hélène Côté", "me@example.com"),
+        )
+        # accents travel RFC 2047 encoded, never as raw 8-bit.
+        self.assertIn(b"=?utf-8?", b"\r\n".join(self._wire_headers()))
+
+    def test_from_is_the_bare_address_without_an_owner(self):
+        self.transport.user_id = False
+        self._send_plain()
+        self.assertEqual(self.sent[0]["From"], "me@example.com")
+
+    def test_envelope_sender_stays_the_bare_address(self):
+        self.transport.user_id = self.env.user
+        self._send_plain()
+        from_header = self.sent[0]["From"]
+        self.assertEqual(
+            email.utils.getaddresses([from_header])[0][1], "me@example.com"
+        )

@@ -19,7 +19,7 @@
 #
 {
     "name": "Conversation Email Base",
-    "version": "19.0.1.5.1",
+    "version": "19.0.1.5.2",
     "category": "Discuss",
     "summary": "Shared IMAP/SMTP engine for email conversation transport "
     "providers (browse/fetch/normalize/match/send).",

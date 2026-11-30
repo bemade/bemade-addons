@@ -49,6 +49,13 @@ class ConversationTransport(models.Model):
             if email and tools.email_normalize(email) not in own
         ]
 
+    def _email_sender_name(self):
+        """A team inbox sends under the team's name, not the transport's
+        ("<team> (team inbox)")."""
+        if self.provider != "team_smtp":
+            return super()._email_sender_name()
+        return (self.team_ids.sudo()[:1].name or "").strip()
+
     def _team_reply_to_message_id(self, conversation, message):
         """The Message-Id the outgoing mail answers: the latest message of
         the conversation a correspondent has actually seen (an inbound email
@@ -129,7 +136,7 @@ class ConversationTransport(models.Model):
         if in_reply_to:
             headers["In-Reply-To"] = in_reply_to
         msg = IrMailServer._build_email__(
-            email_from=email_from,
+            email_from=self._email_from_header(email_from),
             email_to=", ".join(to_emails),
             email_cc=", ".join(cc),
             email_bcc=", ".join(bcc),
