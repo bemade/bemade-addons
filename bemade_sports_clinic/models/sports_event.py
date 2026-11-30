@@ -1029,6 +1029,41 @@ class SportsEvent(models.Model):
                         staff.unlink()
 
     @api.model
+    def _sc_resync_coverage_for_users(self, users, now=None):
+        """Task 1671: re-sync, at once, the event coverage of ``users`` who
+        just stopped being treatment professionals (or were archived),
+        instead of leaving their event rows until the hourly
+        ``_reconcile_timed_rows``. ``_sync_event_auto_staff`` already drops
+        a non-TP / archived assignee from ``desired``, so re-running it on
+        their open events removes the rows; every other row of those events
+        is reconciled exactly as the hourly job would.
+
+        Events re-synced: the ones linked to the users' event-sourced rows,
+        plus the not-cancelled events they are assigned to whose coverage
+        window is open. sudo: bookkeeping on staff rows (task 1536)."""
+        users = users.sudo().with_context(active_test=False).exists()
+        partners = users.partner_id
+        if not partners:
+            return
+        now = now or fields.Datetime.now()
+        Event = self.env['sports.event'].sudo().with_context(active_test=False)
+        Staff = self.env['sports.team.staff'].sudo().with_context(active_test=False)
+        linked = Staff.search([
+            ('partner_id', 'in', partners.ids), ('source', '=', 'event'),
+        ]).temporary_event_ids
+        floor = now - timedelta(days=1)
+        assigned = Event.search([
+            ('assigned_staff_ids', 'in', users.ids),
+            ('state', '!=', 'cancelled'),
+            '|', ('therapist_end', '>=', floor),
+            '&', ('therapist_end', '=', False),
+            '|', ('date_end', '>=', floor), ('date_end', '=', False),
+        ]).filtered(lambda e: e._is_active_for_access(now))
+        events = linked | assigned
+        if events:
+            events._sync_event_auto_staff(now)
+
+    @api.model
     def _cron_cleanup_auto_event_staff(self):
         """Kept for callers of the pre-1416 name: the hourly job is now the
         single timed-staff reconcile (event coverage + temporary access
