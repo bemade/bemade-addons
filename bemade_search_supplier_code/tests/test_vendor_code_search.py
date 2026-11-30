@@ -11,11 +11,11 @@ Acceptance criteria
 4. The generic product name search (``display_name`` / ``name_search``, i.e. the
    Products search box and every product many2one dropdown, quote lines included)
    finds a product by any vendor's product code, on variants and templates, when
-   the ``partner_id`` in the context (if any) is not a vendor — a quotation line
-   passes its customer there.
-5. With a vendor as ``partner_id`` in the context (a purchase order line: the
-   partner has vendor price lines), core's vendor-specific behaviour is
-   unchanged: the code of that vendor matches, the code of another vendor does not.
+   even with a ``partner_id`` in the context (a quotation line passes its customer,
+   who may also be one of our vendors).
+5. On purchase order lines (the view adds ``supplier_code_vendor_only``), core's
+   vendor-specific behaviour is unchanged: the code of that vendor matches, the
+   code of another vendor does not.
 6. Changing or removing a vendor line's code updates ``supplier_codes``.
 7. The « Product » search field of the variant and template search views also
    matches supplier codes.
@@ -201,23 +201,37 @@ class TestVendorCodeSearch(TransactionCase):
 
     # --- 5: purchase context keeps core behaviour -----------------------
     def test_partner_context_same_vendor_matches(self):
-        Product = self.Product.with_context(partner_id=self.vendor_a.id)
+        Product = self.Product.with_context(partner_id=self.vendor_a.id, supplier_code_vendor_only=True)
         self.assertIn(self.fitting, Product.search([("display_name", "ilike", "TT-4-QXZM-4")]))
         self.assertIn(self.fitting.id, [pid for pid, _n in Product.name_search("TT-4-QXZM-4")])
 
     def test_partner_context_other_vendor_does_not_match(self):
-        Product = self.Product.with_context(partner_id=self.vendor_b.id)
+        Product = self.Product.with_context(partner_id=self.vendor_b.id, supplier_code_vendor_only=True)
         self.assertNotIn(self.fitting, Product.search([("display_name", "ilike", "TT-4-QXZM-4")]))
         self.assertNotIn(self.fitting.id, [pid for pid, _n in Product.name_search("TT-4-QXZM-4")])
 
     def test_customer_context_matches_any_vendor_code(self):
-        """A quote line passes the customer as partner_id: vendor codes still match."""
-        customer = self.env["res.partner"].create({"name": "Qxzy customer"})
+        """A quote line passes the customer as partner_id: vendor codes still match,
+        even when that customer is also a vendor (Vendor Beta here)."""
+        customer = self.vendor_b
         Product = self.Product.with_context(partner_id=customer.id)
         self.assertIn(self.fitting, Product.search([("display_name", "ilike", "TT-4-QXZM-4")]))
         self.assertIn(self.fitting.id, [pid for pid, _n in Product.name_search("TT-4-QXZM-4")])
         Template = self.Template.with_context(partner_id=customer.id)
         self.assertIn(self.fitting_tmpl.id, [tid for tid, _n in Template.name_search("TT-4-QXZM-4")])
+
+    def test_purchase_order_view_sets_the_flag(self):
+        arch = self.env["purchase.order"].get_view(
+            self.env.ref("purchase.purchase_order_form").id
+        )["arch"]
+        from lxml import etree
+
+        fields = etree.fromstring(arch).xpath(
+            "//field[@name='order_line']//field[@name='product_id'][@context]"
+        )
+        self.assertTrue(fields)
+        for field in fields:
+            self.assertIn("supplier_code_vendor_only", field.get("context"))
 
     # --- 6: recompute -----------------------------------------------------
     def test_changing_code_updates_supplier_codes(self):

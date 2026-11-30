@@ -68,21 +68,14 @@ class ProductProduct(models.Model):
 
     @api.model
     def _supplier_code_vendor_context(self):
-        """True when the ``partner_id`` in context is a vendor (purchase lines).
+        """True on purchase order lines, where core matches only the codes of the
+        vendor in context.
 
-        Quote lines pass the customer as ``partner_id`` too, so the key alone does
-        not tell a purchase line from a sales line: a partner with vendor price
-        lines is treated as a vendor, and core's vendor-specific matching applies.
+        The flag comes from this module's purchase order view: quotation lines
+        also pass a ``partner_id`` (the customer), so that key cannot tell them
+        apart.
         """
-        partner_id = self.env.context.get("partner_id")
-        if not partner_id:
-            return False
-        partner = self.env["res.partner"].browse(partner_id).commercial_partner_id
-        return bool(
-            self.env["product.supplierinfo"].sudo().search_count(
-                [("partner_id", "child_of", partner.id)], limit=1
-            )
-        )
+        return bool(self.env.context.get("supplier_code_vendor_only"))
 
     @api.model
     def _search_display_name(self, operator, value):

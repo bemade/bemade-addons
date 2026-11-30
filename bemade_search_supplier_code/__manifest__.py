@@ -28,6 +28,7 @@ creating a duplicate.
     "depends": ["purchase", "product"],
     "data": [
         "views/product_product_views.xml",
+        "views/purchase_order_views.xml",
     ],
     "demo": [],
     "installable": True,
