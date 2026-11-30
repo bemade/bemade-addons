@@ -6,10 +6,13 @@ modules can import them without depending on each other -- only on
 ``conversation_base``, which they already do.
 """
 
+import logging
 import re
 from email.utils import getaddresses, parsedate_to_datetime
 
 from odoo.tools.mail import html_sanitize, plaintext2html, unfold_references
+
+_logger = logging.getLogger(__name__)
 
 
 def addresses(header_value):
@@ -95,20 +98,37 @@ def extract_attachments(message):
     return attachments
 
 
-def extract_attachment_payloads(message):
+def extract_attachment_payloads(message, inline=False):
     """Like ``extract_attachments``, but with the decoded bytes -- for
     re-attaching an original's files to a forward. Kept separate rather
     than a flag on ``extract_attachments`` because the two have opposite
     costs: listing metadata for an inbox page must stay cheap, while this
     materializes every payload in memory and is only ever wanted for the
-    one message a human chose to forward. Never raises on an unusual MIME
-    layout; a part that cannot be decoded is skipped rather than
-    replaced with a corrupt attachment."""
+    one message a human chose to forward or file. ``cid`` is the part's
+    Content-ID without its angle brackets (empty for a plain attachment):
+    what an inline image's ``cid:`` reference in the body points at. Never
+    raises on an unusual MIME layout; a part that cannot be decoded is skipped rather than
+    replaced with a corrupt attachment.
+
+    ``inline=True`` also returns the images embedded in the body (parts of
+    the body's ``multipart/related`` that carry a Content-ID), which the
+    stdlib counts as part of the body rather than as attachments. Filing a
+    mail wants them, to show the body's ``cid:`` images; a forward does
+    not."""
     if not message.is_multipart():
         return []
     payloads = []
     try:
         parts = list(message.iter_attachments())
+        if inline:
+            parts += [
+                part
+                for part in message.walk()
+                if not part.is_multipart()
+                and part.get("Content-ID")
+                and part.get_content_maintype() != "text"
+                and not any(part is known for known in parts)
+            ]
     except Exception:  # noqa: BLE001 - never raise on an unusual MIME layout
         return []
     for part in parts:
@@ -124,6 +144,7 @@ def extract_attachment_payloads(message):
                 "filename": part.get_filename() or "attachment",
                 "content": content,
                 "mimetype": part.get_content_type(),
+                "cid": (part.get("Content-ID") or "").strip().strip("<>"),
             }
         )
     return payloads
@@ -200,5 +221,5 @@ def odoo_header_candidates(message_id, in_reply_to, references, x_odoo_objects):
                     (match.group(1), int(match.group(2))),
                 )
     except Exception:  # noqa: BLE001 - malformed headers never raise
-        pass
+        _logger.debug("Malformed Odoo header candidates", exc_info=True)
     return candidates

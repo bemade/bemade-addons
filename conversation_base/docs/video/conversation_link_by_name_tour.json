@@ -1,0 +1,23 @@
+{
+  "stepsFile": "../../static/tests/tours/conversation_link_by_name_tour.steps.js",
+  "startPath": "/odoo/action-conversation_base.mail_conversation_action",
+  "lang": "fr_CA",
+  "login": {
+    "path": "/web/login",
+    "formSelector": ".oe_login_form"
+  },
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "voice": "fr_FR-siwis-medium",
+  "title": "Relier une conversation à une fiche en choisissant son type puis son nom",
+  "introNarration": "Dans cette démonstration, nous relions une conversation à une fiche : nous choisissons d'abord le type de fiche, puis la fiche elle-même par son nom.",
+  "outroTitle": "À vous de jouer",
+  "outroNarration": "Dans l'onglet des enregistrements liés, la liste affiche désormais le nom de chaque fiche, sans aucun nom technique, et un clic sur ce nom ouvre la fiche.",
+  "stepOverrides": {
+    "no-technical-name": {
+      "containsText": "Type d'enregistrement"
+    }
+  }
+}
