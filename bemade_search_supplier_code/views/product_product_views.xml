@@ -1,9 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_product_product_search" model="ir.ui.view">
         <field name="name">product.product.search.inherit</field>
         <field name="model">product.product</field>
         <field name="inherit_id" ref="product.product_search_form_view"/>
         <field name="arch" type="xml">
+            <field name="name" position="attributes">
+                <attribute name="filter_domain">['|', '|', '|', ('default_code', 'ilike', self), ('name', 'ilike', self), ('barcode', 'ilike', self), ('supplier_codes', 'ilike', self)]</attribute>
+            </field>
+            <field name="name" position="after">
+                <field name="supplier_codes"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_product_template_search" model="ir.ui.view">
+        <field name="name">product.template.search.inherit.supplier.codes</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <field name="name" position="attributes">
+                <attribute name="filter_domain">['|', '|', '|', '|', ('default_code', 'ilike', self), ('product_variant_ids.default_code', 'ilike', self), ('name', 'ilike', self), ('barcode', 'ilike', self), ('supplier_codes', 'ilike', self)]</attribute>
+            </field>
             <field name="name" position="after">
                 <field name="supplier_codes"/>
             </field>
