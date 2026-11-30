@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-23 16:51+0000\n"
+"POT-Creation-Date: 2026-11-30 16:00+0000\n"
 "PO-Revision-Date: 2026-10-19 21:32+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -514,6 +514,7 @@ msgstr "Direct"
 
 #. module: conversation_base
 #: model:ir.model.fields,field_description:conversation_base.field_conversation_transport__display_name
+#: model:ir.model.fields,field_description:conversation_base.field_ir_filters__display_name
 #: model:ir.model.fields,field_description:conversation_base.field_mail_conversation__display_name
 #: model:ir.model.fields,field_description:conversation_base.field_mail_conversation_link__display_name
 #: model:ir.model.fields,field_description:conversation_base.field_mail_conversation_member__display_name
@@ -571,6 +572,11 @@ msgid "File Replies in Odoo by Default"
 msgstr "Classer les réponses dans Odoo par défaut"
 
 #. module: conversation_base
+#: model:ir.model,name:conversation_base.model_ir_filters
+msgid "Filters"
+msgstr "Filtres"
+
+#. module: conversation_base
 #: model:ir.model.fields,field_description:conversation_base.field_mail_conversation__message_follower_ids
 msgid "Followers"
 msgstr "Abonnés"
@@ -608,6 +614,7 @@ msgstr "Retirer de ma liste (vos collègues la voient toujours)"
 
 #. module: conversation_base
 #: model:ir.model.fields,field_description:conversation_base.field_conversation_transport__id
+#: model:ir.model.fields,field_description:conversation_base.field_ir_filters__id
 #: model:ir.model.fields,field_description:conversation_base.field_mail_conversation__id
 #: model:ir.model.fields,field_description:conversation_base.field_mail_conversation_link__id
 #: model:ir.model.fields,field_description:conversation_base.field_mail_conversation_member__id
@@ -845,6 +852,12 @@ msgstr ""
 "défaut de l'équipe; changer d'équipe le réinitialise."
 
 #. module: conversation_base
+#. odoo-python
+#: code:addons/conversation_base/models/ir_filters.py:0
+msgid "Mine (saved filter)"
+msgstr "Assignées à moi"
+
+#. module: conversation_base
 #: model_terms:ir.ui.view,arch_db:conversation_base.conversation_transport_view_search
 msgid "My Accounts"
 msgstr "Mes boîtes courriel"
@@ -955,6 +968,12 @@ msgid "Off"
 msgstr "Désactivé"
 
 #. module: conversation_base
+#. odoo-python
+#: code:addons/conversation_base/models/ir_filters.py:0
+msgid "Oldest unanswered first (saved filter)"
+msgstr "Sans réponse, les plus anciennes d'abord"
+
+#. module: conversation_base
 #: model:ir.model.fields.selection,name:conversation_base.selection__conversation_transport__record_link_mode__auto
 msgid "One-click filing"
 msgstr "Classement en un clic"
@@ -963,8 +982,8 @@ msgstr "Classement en un clic"
 #. odoo-python
 #: code:addons/conversation_base/models/conversation_transport.py:0
 msgid ""
-"Only a Conversations manager can assign an owner to a shared mail account "
-"(%(transport)s)."
+"Only a Conversations manager can assign an owner to a shared mail account (%"
+"(transport)s)."
 msgstr ""
 "Seul un gestionnaire de Conversations peut assigner un propriétaire à une "
 "boîte courriel partagée (%(transport)s)."
@@ -977,8 +996,8 @@ msgid ""
 "mark read) on a shared mail account (%(transport)s)."
 msgstr ""
 "Seul un gestionnaire de Conversations peut activer les actions sur la boîte "
-"(archiver, supprimer, marquer comme lu) d'une boîte courriel partagée "
-"(%(transport)s)."
+"(archiver, supprimer, marquer comme lu) d'une boîte courriel partagée (%"
+"(transport)s)."
 
 #. module: conversation_base
 #: model:ir.model.fields.selection,name:conversation_base.selection__mail_conversation__state__open
@@ -1096,8 +1115,8 @@ msgid ""
 "- followers: only followers of the related document or members of following "
 "channels\n"
 msgstr ""
-"Politique de publication d'un message sur le document via la passerelle "
-"de courriels.\n"
+"Politique de publication d'un message sur le document via la passerelle de "
+"courriels.\n"
 "- tout le monde : tout le monde peut publier\n"
 "- partenaires : seulement les partenaires authentifiés\n"
 "- abonnés : seulement les abonnés aux canaux suivis\n"
@@ -1152,19 +1171,29 @@ msgid "Reason"
 msgstr "Motif"
 
 #. module: conversation_base
+#: model:ir.model.fields,field_description:conversation_base.field_mail_conversation_link__res_id
+msgid "Record"
+msgstr "Enregistrement"
+
+#. module: conversation_base
+#: model:ir.model.fields,field_description:conversation_base.field_mail_conversation_link__res_model
+msgid "Record Model"
+msgstr "Type d'enregistrement"
+
+#. module: conversation_base
 #: model:ir.model.fields,field_description:conversation_base.field_mail_conversation__alias_force_thread_id
 msgid "Record Thread ID"
 msgstr "ID de l'enregistrement du fil"
 
 #. module: conversation_base
+#: model:ir.model.fields,field_description:conversation_base.field_mail_conversation_link__record_type
+msgid "Record Type"
+msgstr "Type d'enregistrement"
+
+#. module: conversation_base
 #: model:ir.model.fields.selection,name:conversation_base.selection__mail_conversation_link__reason__reference
 msgid "Reference"
 msgstr "Référence"
-
-#. module: conversation_base
-#: model:ir.model.fields,field_description:conversation_base.field_mail_conversation_link__res_id
-msgid "Related Record ID"
-msgstr "ID de l'enregistrement lié"
 
 #. module: conversation_base
 #. odoo-javascript
@@ -1200,11 +1229,6 @@ msgstr "Rouvre les conversations sélectionnées pour toute l'équipe."
 #: model:ir.model.fields.selection,name:conversation_base.selection__mail_conversation_participant__role__requester
 msgid "Requester"
 msgstr "Demandeur"
-
-#. module: conversation_base
-#: model:ir.model.fields,field_description:conversation_base.field_mail_conversation_link__res_model
-msgid "Res Model"
-msgstr "Modèle de ressource"
 
 #. module: conversation_base
 #: model:ir.model.fields,field_description:conversation_base.field_mail_conversation__activity_user_id
@@ -1385,6 +1409,16 @@ msgstr ""
 "reste natif dans mail.message."
 
 #. module: conversation_base
+#: model:ir.model.fields,help:conversation_base.field_mail_conversation_link__record_type
+msgid ""
+"The kind of record this conversation is linked to. Picked from the same list "
+"as the Inbox's Link to a Record window."
+msgstr ""
+"Le type d'enregistrement auquel cette conversation est liée. Choisi dans la "
+"même liste que la fenêtre « Lier à un enregistrement » de la boîte de "
+"réception."
+
+#. module: conversation_base
 #: model:ir.model.fields,help:conversation_base.field_mail_conversation__alias_model_id
 msgid ""
 "The model (Odoo Document Kind) to which this alias corresponds. Any incoming "
@@ -1508,6 +1542,12 @@ msgid "Unanswered"
 msgstr "Sans réponse"
 
 #. module: conversation_base
+#. odoo-python
+#: code:addons/conversation_base/models/ir_filters.py:0
+msgid "Unanswered (saved filter)"
+msgstr "Sans réponse"
+
+#. module: conversation_base
 #: model:ir.model.fields,field_description:conversation_base.field_mail_conversation__unanswered_since
 msgid "Unanswered Since"
 msgstr "Sans réponse depuis"
@@ -1533,6 +1573,12 @@ msgstr "Remettre dans ma liste (seulement vous)"
 #: model_terms:ir.ui.view,arch_db:conversation_base.mail_conversation_view_search
 msgid "Unread"
 msgstr "Non lue"
+
+#. module: conversation_base
+#. odoo-python
+#: code:addons/conversation_base/models/ir_filters.py:0
+msgid "Unread (saved filter)"
+msgstr "Non lues"
 
 #. module: conversation_base
 #: model:ir.model.fields,field_description:conversation_base.field_mail_conversation__my_unread
@@ -1585,10 +1631,10 @@ msgid ""
 "preselects. Off: do nothing."
 msgstr ""
 "Que faire quand un message entrant de cette boîte est une réponse à un "
-"courriel qu'Odoo a lui-même envoyé (ses en-têtes désignent un enregistrement"
-" Odoo). S'applique aux boîtes personnelles seulement : une boîte partagée "
-"est toujours à Désactivé. Suggérer : présélectionne cet enregistrement dans "
-"la fenêtre de classement; vous confirmez quand même. Classement en un clic : "
+"courriel qu'Odoo a lui-même envoyé (ses en-têtes désignent un enregistrement "
+"Odoo). S'applique aux boîtes personnelles seulement : une boîte partagée est "
+"toujours à Désactivé. Suggérer : présélectionne cet enregistrement dans la "
+"fenêtre de classement; vous confirmez quand même. Classement en un clic : "
 "classe et lie le message sans la fenêtre, mais seulement si « Classer les "
 "réponses dans Odoo par défaut » est aussi activé (sinon il se comporte comme "
 "Suggérer); le classement exige tout de même un clic sur Nouvelle "
@@ -1643,35 +1689,11 @@ msgstr "Vous ne pouvez retirer que vos propres boîtes courriel."
 msgid "e.g. Support Inbox"
 msgstr "p. ex. Boîte du soutien"
 
-#. module: conversation_base
-#: model:ir.model,name:conversation_base.model_ir_filters
-msgid "Filters"
-msgstr "Filtres"
+#~ msgid "Related Record ID"
+#~ msgstr "ID de l'enregistrement lié"
 
-#. module: conversation_base
-#. odoo-python
-#: code:addons/conversation_base/models/ir_filters.py:0
-msgid "Mine (saved filter)"
-msgstr "Assignées à moi"
-
-#. module: conversation_base
-#. odoo-python
-#: code:addons/conversation_base/models/ir_filters.py:0
-msgid "Oldest unanswered first (saved filter)"
-msgstr "Sans réponse, les plus anciennes d'abord"
-
-#. module: conversation_base
-#. odoo-python
-#: code:addons/conversation_base/models/ir_filters.py:0
-msgid "Unanswered (saved filter)"
-msgstr "Sans réponse"
-
-#. module: conversation_base
-#. odoo-python
-#: code:addons/conversation_base/models/ir_filters.py:0
-msgid "Unread (saved filter)"
-msgstr "Non lues"
-
+#~ msgid "Res Model"
+#~ msgstr "Modèle de ressource"
 
 #~ msgid "Automatic"
 #~ msgstr "Automatique"

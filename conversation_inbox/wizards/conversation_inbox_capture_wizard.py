@@ -50,18 +50,10 @@ class ConversationInboxCaptureWizard(models.TransientModel):
 
     @api.model
     def _selection_res_model(self):
-        """Business models a user may link a captured item to: chatter
-        (``mail.thread``) models the current user can read. ``ir.model`` is
-        read with sudo because ordinary internal users have no access to
-        it; readability of each model is still checked as the user."""
-        models = self.env["ir.model"].sudo().search(
-            [("transient", "=", False), ("is_mail_thread", "=", True)]
-        )
-        return [
-            (model.model, model.name)
-            for model in models.sorted("name")
-            if model.model in self.env and self.env[model.model].has_access("read")
-        ]
+        """Business models a user may link a captured item to. The list is
+        owned by ``mail.conversation.link``, so a conversation's Linked
+        Records tab offers exactly the same types."""
+        return self.env["mail.conversation.link"]._selection_res_model()
 
     @api.onchange("res_model")
     def _onchange_res_model(self):

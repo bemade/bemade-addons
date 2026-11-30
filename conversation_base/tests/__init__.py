@@ -27,3 +27,5 @@ from . import test_triage_fields_js
 from . import test_delivery_icon_tour
 from . import test_own_address_tour
 from . import test_neutralize
+from . import test_linked_records
+from . import test_link_by_name_tour

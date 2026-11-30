@@ -117,3 +117,11 @@ class TestConversationInboxLinkPicker(InboxWizardTestMixin, TransactionCase):
         self.assertFalse(wizard.res_display_name)
         with self.assertRaisesRegex(UserError, "could not be found"):
             wizard._get_link_target()
+
+    def test_types_offered_are_the_linked_records_tab_list(self):
+        # One list: a conversation's Linked Records tab offers the same
+        # types as this window, for a plain internal user too.
+        wizard = self.env["conversation.inbox.capture.wizard"].with_user(self.user)
+        link = self.env["mail.conversation.link"].with_user(self.user)
+        self.assertTrue(wizard._selection_res_model())
+        self.assertEqual(wizard._selection_res_model(), link._selection_res_model())
