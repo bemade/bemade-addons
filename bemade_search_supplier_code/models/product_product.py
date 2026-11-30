@@ -67,13 +67,31 @@ class ProductProduct(models.Model):
         return self._supplier_lines_domain(_supplierinfo_code_domain(operator, value))
 
     @api.model
+    def _supplier_code_vendor_context(self):
+        """True when the ``partner_id`` in context is a vendor (purchase lines).
+
+        Quote lines pass the customer as ``partner_id`` too, so the key alone does
+        not tell a purchase line from a sales line: a partner with vendor price
+        lines is treated as a vendor, and core's vendor-specific matching applies.
+        """
+        partner_id = self.env.context.get("partner_id")
+        if not partner_id:
+            return False
+        partner = self.env["res.partner"].browse(partner_id).commercial_partner_id
+        return bool(
+            self.env["product.supplierinfo"].sudo().search_count(
+                [("partner_id", "child_of", partner.id)], limit=1
+            )
+        )
+
+    @api.model
     def _search_display_name(self, operator, value):
         domain = super()._search_display_name(operator, value)
         if (
             operator in Domain.NEGATIVE_OPERATORS
             or not value
             # core matches the codes of the vendor in context (purchase lines)
-            or self.env.context.get("partner_id")
+            or self._supplier_code_vendor_context()
         ):
             return domain
         return Domain.OR([domain, [("supplier_codes", operator, value)]])
@@ -84,7 +102,7 @@ class ProductProduct(models.Model):
         if (
             not name
             or operator in Domain.NEGATIVE_OPERATORS
-            or self.env.context.get("partner_id")
+            or self._supplier_code_vendor_context()
             or (limit and len(result) >= limit)
         ):
             return result

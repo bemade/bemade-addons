@@ -11,10 +11,11 @@ Acceptance criteria
 4. The generic product name search (``display_name`` / ``name_search``, i.e. the
    Products search box and every product many2one dropdown, quote lines included)
    finds a product by any vendor's product code, on variants and templates, when
-   no ``partner_id`` is in the context.
-5. With ``partner_id`` in the context (a purchase order line), core's
-   vendor-specific behaviour is unchanged: the code of that vendor matches, the
-   code of another vendor does not.
+   the ``partner_id`` in the context (if any) is not a vendor — a quotation line
+   passes its customer there.
+5. With a vendor as ``partner_id`` in the context (a purchase order line: the
+   partner has vendor price lines), core's vendor-specific behaviour is
+   unchanged: the code of that vendor matches, the code of another vendor does not.
 6. Changing or removing a vendor line's code updates ``supplier_codes``.
 7. The « Product » search field of the variant and template search views also
    matches supplier codes.
@@ -63,6 +64,12 @@ class TestVendorCodeSearch(TransactionCase):
         })
         cls.valve_small, cls.valve_large = cls.valve_tmpl.product_variant_ids
         cls.unrelated = cls.Product.create({"name": "Unrelated widget", "type": "consu"})
+        # Vendor Beta sells something else: it is a vendor, not a customer
+        cls.SupplierInfo.create({
+            "partner_id": cls.vendor_b.id,
+            "product_tmpl_id": cls.Template.create({"name": "Qxzy beta gasket", "type": "consu"}).id,
+            "product_code": "QXBV-OTHER-1",
+        })
 
     def _codes(self, product):
         return sorted(c.strip() for c in (product.supplier_codes or "").split(",") if c.strip())
@@ -202,6 +209,15 @@ class TestVendorCodeSearch(TransactionCase):
         Product = self.Product.with_context(partner_id=self.vendor_b.id)
         self.assertNotIn(self.fitting, Product.search([("display_name", "ilike", "TT-4-QXZM-4")]))
         self.assertNotIn(self.fitting.id, [pid for pid, _n in Product.name_search("TT-4-QXZM-4")])
+
+    def test_customer_context_matches_any_vendor_code(self):
+        """A quote line passes the customer as partner_id: vendor codes still match."""
+        customer = self.env["res.partner"].create({"name": "Qxzy customer"})
+        Product = self.Product.with_context(partner_id=customer.id)
+        self.assertIn(self.fitting, Product.search([("display_name", "ilike", "TT-4-QXZM-4")]))
+        self.assertIn(self.fitting.id, [pid for pid, _n in Product.name_search("TT-4-QXZM-4")])
+        Template = self.Template.with_context(partner_id=customer.id)
+        self.assertIn(self.fitting_tmpl.id, [tid for tid, _n in Template.name_search("TT-4-QXZM-4")])
 
     # --- 6: recompute -----------------------------------------------------
     def test_changing_code_updates_supplier_codes(self):
