@@ -19,7 +19,9 @@ Acceptance criteria
 7. The « Product » search field of the variant and template search views also
    matches supplier codes.
 
-Fixtures are synthetic: bemade-addons is a public repository.
+Fixtures are synthetic (bemade-addons is a public repository) and use codes and
+names unlikely to exist in a real database, so the tests also pass on a copy of
+production data.
 """
 
 from odoo.tests import TransactionCase, tagged
@@ -37,12 +39,12 @@ class TestVendorCodeSearch(TransactionCase):
         cls.vendor_b = cls.env["res.partner"].create({"name": "Vendor Beta"})
 
         # Single-variant template with a template-level vendor line.
-        cls.fitting_tmpl = cls.Template.create({"name": "Straight fitting 1/4", "type": "consu"})
+        cls.fitting_tmpl = cls.Template.create({"name": "Qxzy straight fitting", "type": "consu"})
         cls.fitting = cls.fitting_tmpl.product_variant_id
         cls.tmpl_line = cls.SupplierInfo.create({
             "partner_id": cls.vendor_a.id,
             "product_tmpl_id": cls.fitting_tmpl.id,
-            "product_code": "SS-4-DTTM-4",
+            "product_code": "TT-4-QXZM-4",
         })
 
         # Multi-variant template.
@@ -67,34 +69,34 @@ class TestVendorCodeSearch(TransactionCase):
 
     # --- 1, 2: stored supplier_codes -------------------------------------
     def test_template_level_line_in_supplier_codes(self):
-        self.assertEqual(self._codes(self.fitting), ["SS-4-DTTM-4"])
+        self.assertEqual(self._codes(self.fitting), ["TT-4-QXZM-4"])
 
     def test_template_level_line_applies_to_all_variants(self):
         self.SupplierInfo.create({
             "partner_id": self.vendor_a.id,
             "product_tmpl_id": self.valve_tmpl.id,
-            "product_code": "BV-ALL-100",
+            "product_code": "QXBV-ALL-100",
         })
-        self.assertEqual(self._codes(self.valve_small), ["BV-ALL-100"])
-        self.assertEqual(self._codes(self.valve_large), ["BV-ALL-100"])
+        self.assertEqual(self._codes(self.valve_small), ["QXBV-ALL-100"])
+        self.assertEqual(self._codes(self.valve_large), ["QXBV-ALL-100"])
 
     def test_variant_level_line_applies_to_that_variant_only(self):
         self.SupplierInfo.create({
             "partner_id": self.vendor_b.id,
             "product_tmpl_id": self.valve_tmpl.id,
             "product_id": self.valve_small.id,
-            "product_code": "BV-SMALL-7",
+            "product_code": "QXBV-SMALL-7",
         })
-        self.assertEqual(self._codes(self.valve_small), ["BV-SMALL-7"])
+        self.assertEqual(self._codes(self.valve_small), ["QXBV-SMALL-7"])
         self.assertEqual(self._codes(self.valve_large), [])
 
     # --- 3: supplier_codes search ---------------------------------------
     def test_search_supplier_codes_template_level(self):
-        found = self.Product.search([("supplier_codes", "=", "SS-4-DTTM-4")])
+        found = self.Product.search([("supplier_codes", "=", "TT-4-QXZM-4")])
         self.assertEqual(found, self.fitting)
 
     def test_search_supplier_codes_ilike_partial(self):
-        found = self.Product.search([("supplier_codes", "ilike", "dttm")])
+        found = self.Product.search([("supplier_codes", "ilike", "qxzm")])
         self.assertIn(self.fitting, found)
         self.assertNotIn(self.unrelated, found)
 
@@ -103,23 +105,23 @@ class TestVendorCodeSearch(TransactionCase):
             "partner_id": self.vendor_b.id,
             "product_tmpl_id": self.valve_tmpl.id,
             "product_id": self.valve_large.id,
-            "product_code": "BV-LARGE-9",
+            "product_code": "QXBV-LARGE-9",
         })
-        found = self.Product.search([("supplier_codes", "ilike", "BV-LARGE-9")])
+        found = self.Product.search([("supplier_codes", "ilike", "QXBV-LARGE-9")])
         self.assertEqual(found, self.valve_large)
 
     def test_search_supplier_codes_template_level_all_variants(self):
         self.SupplierInfo.create({
             "partner_id": self.vendor_a.id,
             "product_tmpl_id": self.valve_tmpl.id,
-            "product_code": "BV-ALL-100",
+            "product_code": "QXBV-ALL-100",
         })
-        found = self.Product.search([("supplier_codes", "ilike", "BV-ALL")])
+        found = self.Product.search([("supplier_codes", "ilike", "QXBV-ALL")])
         self.assertEqual(found, self.valve_small | self.valve_large)
 
     def test_search_supplier_codes_negative(self):
         found = self.Product.search([
-            ("supplier_codes", "not ilike", "DTTM"),
+            ("supplier_codes", "not ilike", "QXZM"),
             ("id", "in", (self.fitting | self.unrelated).ids),
         ])
         self.assertEqual(found, self.unrelated)
@@ -135,21 +137,21 @@ class TestVendorCodeSearch(TransactionCase):
             "partner_id": self.vendor_b.id,
             "product_tmpl_id": self.valve_tmpl.id,
             "product_id": self.valve_small.id,
-            "product_code": "BV-SMALL-7",
+            "product_code": "QXBV-SMALL-7",
         })
-        self.assertEqual(self.Template.search([("supplier_codes", "ilike", "DTTM")]), self.fitting_tmpl)
-        self.assertEqual(self.Template.search([("supplier_codes", "ilike", "BV-SMALL")]), self.valve_tmpl)
+        self.assertEqual(self.Template.search([("supplier_codes", "ilike", "QXZM")]), self.fitting_tmpl)
+        self.assertEqual(self.Template.search([("supplier_codes", "ilike", "QXBV-SMALL")]), self.valve_tmpl)
 
     # --- 4: name search everywhere --------------------------------------
     def test_variant_display_name_search_finds_vendor_code(self):
-        found = self.Product.search([("display_name", "ilike", "SS-4-DTTM-4")])
+        found = self.Product.search([("display_name", "ilike", "TT-4-QXZM-4")])
         self.assertIn(self.fitting, found)
         self.assertNotIn(self.unrelated, found)
 
     def test_variant_name_search_finds_vendor_code(self):
-        ids = [pid for pid, _name in self.Product.name_search("SS-4-DTTM-4")]
+        ids = [pid for pid, _name in self.Product.name_search("TT-4-QXZM-4")]
         self.assertIn(self.fitting.id, ids)
-        ids = [pid for pid, _name in self.Product.name_search("dttm")]
+        ids = [pid for pid, _name in self.Product.name_search("qxzm")]
         self.assertIn(self.fitting.id, ids)
 
     def test_variant_name_search_keeps_name_matches(self):
@@ -157,19 +159,19 @@ class TestVendorCodeSearch(TransactionCase):
         self.SupplierInfo.create({
             "partner_id": self.vendor_b.id,
             "product_tmpl_id": self.unrelated.product_tmpl_id.id,
-            "product_code": "FITTING-X",
+            "product_code": "QXZY-X",
         })
-        ids = [pid for pid, _name in self.Product.name_search("fitting")]
+        ids = [pid for pid, _name in self.Product.name_search("qxzy")]
         self.assertIn(self.fitting.id, ids)
         self.assertIn(self.unrelated.id, ids)
 
     def test_template_display_name_search_finds_vendor_code(self):
-        found = self.Template.search([("display_name", "ilike", "SS-4-DTTM-4")])
+        found = self.Template.search([("display_name", "ilike", "TT-4-QXZM-4")])
         self.assertIn(self.fitting_tmpl, found)
 
     def test_template_name_search_finds_vendor_code(self):
         """The quote line product field searches product.template."""
-        ids = [tid for tid, _name in self.Template.name_search("SS-4-DTTM-4")]
+        ids = [tid for tid, _name in self.Template.name_search("TT-4-QXZM-4")]
         self.assertIn(self.fitting_tmpl.id, ids)
 
     def test_template_name_search_variant_level_code(self):
@@ -177,15 +179,15 @@ class TestVendorCodeSearch(TransactionCase):
             "partner_id": self.vendor_b.id,
             "product_tmpl_id": self.valve_tmpl.id,
             "product_id": self.valve_small.id,
-            "product_code": "BV-SMALL-7",
+            "product_code": "QXBV-SMALL-7",
         })
-        ids = [tid for tid, _name in self.Template.name_search("BV-SMALL-7")]
+        ids = [tid for tid, _name in self.Template.name_search("QXBV-SMALL-7")]
         self.assertIn(self.valve_tmpl.id, ids)
 
     def test_negative_name_search_unchanged(self):
         """A negative operator does not get the supplier-code OR."""
         found = self.Product.search([
-            ("display_name", "not ilike", "SS-4-DTTM-4"),
+            ("display_name", "not ilike", "TT-4-QXZM-4"),
             ("id", "in", (self.fitting | self.unrelated).ids),
         ])
         self.assertEqual(found, self.fitting | self.unrelated)
@@ -193,29 +195,29 @@ class TestVendorCodeSearch(TransactionCase):
     # --- 5: purchase context keeps core behaviour -----------------------
     def test_partner_context_same_vendor_matches(self):
         Product = self.Product.with_context(partner_id=self.vendor_a.id)
-        self.assertIn(self.fitting, Product.search([("display_name", "ilike", "SS-4-DTTM-4")]))
-        self.assertIn(self.fitting.id, [pid for pid, _n in Product.name_search("SS-4-DTTM-4")])
+        self.assertIn(self.fitting, Product.search([("display_name", "ilike", "TT-4-QXZM-4")]))
+        self.assertIn(self.fitting.id, [pid for pid, _n in Product.name_search("TT-4-QXZM-4")])
 
     def test_partner_context_other_vendor_does_not_match(self):
         Product = self.Product.with_context(partner_id=self.vendor_b.id)
-        self.assertNotIn(self.fitting, Product.search([("display_name", "ilike", "SS-4-DTTM-4")]))
-        self.assertNotIn(self.fitting.id, [pid for pid, _n in Product.name_search("SS-4-DTTM-4")])
+        self.assertNotIn(self.fitting, Product.search([("display_name", "ilike", "TT-4-QXZM-4")]))
+        self.assertNotIn(self.fitting.id, [pid for pid, _n in Product.name_search("TT-4-QXZM-4")])
 
     # --- 6: recompute -----------------------------------------------------
     def test_changing_code_updates_supplier_codes(self):
-        self.tmpl_line.product_code = "SS-6-DTTM-6"
-        self.assertEqual(self._codes(self.fitting), ["SS-6-DTTM-6"])
-        self.assertEqual(self.Product.search([("supplier_codes", "=", "SS-6-DTTM-6")]), self.fitting)
-        self.assertFalse(self.Product.search([("supplier_codes", "=", "SS-4-DTTM-4")]))
+        self.tmpl_line.product_code = "TT-6-QXZM-6"
+        self.assertEqual(self._codes(self.fitting), ["TT-6-QXZM-6"])
+        self.assertEqual(self.Product.search([("supplier_codes", "=", "TT-6-QXZM-6")]), self.fitting)
+        self.assertFalse(self.Product.search([("supplier_codes", "=", "TT-4-QXZM-4")]))
 
     def test_moving_line_to_variant_updates_supplier_codes(self):
         line = self.SupplierInfo.create({
             "partner_id": self.vendor_a.id,
             "product_tmpl_id": self.valve_tmpl.id,
-            "product_code": "BV-ALL-100",
+            "product_code": "QXBV-ALL-100",
         })
         line.product_id = self.valve_small
-        self.assertEqual(self._codes(self.valve_small), ["BV-ALL-100"])
+        self.assertEqual(self._codes(self.valve_small), ["QXBV-ALL-100"])
         self.assertEqual(self._codes(self.valve_large), [])
 
     def test_removing_line_updates_supplier_codes(self):
