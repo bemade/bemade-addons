@@ -1,0 +1,61 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+#	* bemade_llm
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 00:00+0000\n"
+"PO-Revision-Date: 2026-11-29 00:00+0000\n"
+"Last-Translator: Bemade Inc.\n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: n > 1;\n"
+
+#. module: bemade_llm
+#: model_terms:ir.ui.view,arch_db:bemade_llm.bemade_llm_stream_view_search
+msgid "Disabled"
+msgstr "Désactivés"
+
+#. module: bemade_llm
+#: model:ir.model.fields,field_description:bemade_llm.field_bemade_llm_stream__enabled
+msgid "Enabled"
+msgstr "Activé"
+
+#. module: bemade_llm
+#. odoo-python
+#: code:addons/bemade_llm/models/bemade_llm_stream.py:0
+msgid "LLM stream %(code)s is disabled."
+msgstr "Le flux LLM %(code)s est désactivé."
+
+#. module: bemade_llm
+#: model:ir.model.fields,help:bemade_llm.field_bemade_llm_stream__timeout
+msgid "Seconds to wait for an answer. 0 = the provider's timeout."
+msgstr ""
+"Secondes d'attente d'une réponse. 0 = le délai d'attente du fournisseur."
+
+#. module: bemade_llm
+#: model_terms:ir.ui.view,arch_db:bemade_llm.bemade_llm_stream_view_form
+msgid "This stream is disabled: every call is refused."
+msgstr "Ce flux est désactivé : tout appel est refusé."
+
+#. module: bemade_llm
+#: model:ir.model.fields,field_description:bemade_llm.field_bemade_llm_provider__timeout
+#: model:ir.model.fields,field_description:bemade_llm.field_bemade_llm_stream__timeout
+msgid "Timeout (s)"
+msgstr "Délai d'attente (s)"
+
+#. module: bemade_llm
+#: model:ir.model.fields,help:bemade_llm.field_bemade_llm_stream__enabled
+msgid ""
+"Unticked: every call of the stream is refused with a clear message, before "
+"anything is sent. The stream stays visible to the calling module, unlike an "
+"archived one."
+msgstr ""
+"Décoché : tout appel du flux est refusé avec un message clair, avant tout "
+"envoi. Le flux reste visible pour le module appelant, contrairement à un "
+"flux archivé."

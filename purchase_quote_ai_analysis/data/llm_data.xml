@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="llm_provider_deepseek" model="bemade.llm.provider">
+            <field name="name">DeepSeek</field>
+            <field name="code">deepseek</field>
+            <field name="base_url">https://api.deepseek.com</field>
+            <field name="structured_output">json_object</field>
+            <field name="is_local" eval="False"/>
+            <field name="timeout">60</field>
+        </record>
+
+        <record id="llm_stream_purchase_quote_analysis" model="bemade.llm.stream">
+            <field name="name">Vendor quote analysis</field>
+            <field name="code">purchase_quote_analysis</field>
+            <field name="provider_id" ref="llm_provider_deepseek"/>
+            <field name="model">deepseek-chat</field>
+            <field name="max_tokens">4096</field>
+            <field name="timeout">60</field>
+            <!-- vendor quotes hold no personal data -->
+            <field name="allow_cloud" eval="True"/>
+            <field name="pseudonymizer">none</field>
+            <field name="description">Reads a vendor quote (PDF text or pasted text) and returns its line items, landed costs and untaxed total for the RFQ quote analysis wizard (purchase_quote_ai_analysis).</field>
+        </record>
+    </data>
+</odoo>

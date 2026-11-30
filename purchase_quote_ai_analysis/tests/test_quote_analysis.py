@@ -1,20 +1,16 @@
-import json
-from unittest.mock import patch
-
 from odoo import Command
 from odoo.exceptions import UserError
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import tagged
 
-from odoo.addons.purchase_quote_ai_analysis.wizard.quote_analysis_wizard import (
-    PurchaseQuoteAnalysisWizard,
-)
+from .common import QuoteLlmCase
 
 
 @tagged("-at_install", "post_install")
-class TestQuoteAnalysis(TransactionCase):
-    """Quote-analysis wizard against a mocked DeepSeek response, modelled on a
-    real vendor quote (net prices after discount, a fuel-surcharge fee line,
-    and a transport amount in the footer)."""
+class TestQuoteAnalysis(QuoteLlmCase):
+    """Quote-analysis wizard against a mocked DeepSeek answer (bemade_llm's
+    ``mock_post``), shaped like a typical vendor quote (net prices after
+    discount, a fuel-surcharge fee line, and a transport amount in the
+    footer). All fixtures are synthetic."""
 
     @classmethod
     def setUpClass(cls):
@@ -65,10 +61,7 @@ class TestQuoteAnalysis(TransactionCase):
             'input_mode': 'text',
             'quote_text': 'mocked quote text',
         })
-        with patch.object(
-            PurchaseQuoteAnalysisWizard, '_call_deepseek',
-            return_value=json.dumps(response or self.RESPONSE),
-        ):
+        with self.mock_post(self.ok(response or self.RESPONSE)):
             wizard.action_analyse()
         wizard.action_apply_prices()
         if wizard.state == 'review_landed' and apply_landed:
@@ -147,10 +140,7 @@ class TestQuoteAnalysis(TransactionCase):
             'input_mode': 'text',
             'quote_text': 'mocked',
         })
-        with patch.object(
-            PurchaseQuoteAnalysisWizard, '_call_deepseek',
-            return_value=json.dumps(self.RESPONSE),
-        ):
+        with self.mock_post(self.ok(self.RESPONSE)):
             wizard.action_analyse()
         wizard.action_apply_prices()
         surcharge_lc = wizard.landed_cost_ids.filtered(
@@ -199,10 +189,7 @@ class TestQuoteAnalysis(TransactionCase):
         wizard = self.env['purchase.quote.analysis.wizard'].create({
             'purchase_order_id': self.po.id, 'input_mode': 'text', 'quote_text': 'x',
         })
-        with patch.object(
-            PurchaseQuoteAnalysisWizard, '_call_deepseek',
-            return_value=json.dumps(response),
-        ):
+        with self.mock_post(self.ok(response)):
             wizard.action_analyse()
         lc_descriptions = wizard.landed_cost_ids.mapped('description')
         self.assertIn('T3-00 Surcharge de carburant', lc_descriptions)
@@ -230,10 +217,7 @@ class TestQuoteAnalysis(TransactionCase):
         wizard = self.env['purchase.quote.analysis.wizard'].create({
             'purchase_order_id': self.po.id, 'input_mode': 'text', 'quote_text': 'x',
         })
-        with patch.object(
-            PurchaseQuoteAnalysisWizard, '_call_deepseek',
-            return_value=json.dumps(self.RESPONSE),
-        ):
+        with self.mock_post(self.ok(self.RESPONSE)):
             wizard.action_analyse()
         wizard.action_apply_prices()
         # Map BOTH charges to the same product (the foot-gun).
@@ -260,10 +244,7 @@ class TestQuoteAnalysis(TransactionCase):
         wizard = self.env['purchase.quote.analysis.wizard'].create({
             'purchase_order_id': self.po.id, 'input_mode': 'text', 'quote_text': 'x',
         })
-        with patch.object(
-            PurchaseQuoteAnalysisWizard, '_call_deepseek',
-            return_value=json.dumps(self.RESPONSE),
-        ):
+        with self.mock_post(self.ok(self.RESPONSE)):
             wizard.action_analyse()
         missing = wizard.discrepancy_ids.filtered(
             lambda d: d.discrepancy_type == 'missing')
@@ -280,10 +261,7 @@ class TestQuoteAnalysis(TransactionCase):
         wizard = self.env['purchase.quote.analysis.wizard'].create({
             'purchase_order_id': self.po.id, 'input_mode': 'text', 'quote_text': 'x',
         })
-        with patch.object(
-            PurchaseQuoteAnalysisWizard, '_call_deepseek',
-            return_value=json.dumps(self.RESPONSE),
-        ):
+        with self.mock_post(self.ok(self.RESPONSE)):
             wizard.action_analyse()
         by_desc = {lc.description: lc.product_id for lc in wizard.landed_cost_ids}
         self.assertEqual(by_desc.get('Transport'), self.fee_transport)
@@ -304,10 +282,7 @@ class TestQuoteAnalysis(TransactionCase):
             'input_mode': 'text',
             'quote_text': 'mocked',
         })
-        with patch.object(
-            PurchaseQuoteAnalysisWizard, '_call_deepseek',
-            return_value=json.dumps(response),
-        ):
+        with self.mock_post(self.ok(response)):
             wizard.action_analyse()
         types = wizard.discrepancy_ids.mapped('discrepancy_type')
         self.assertIn('missing', types)   # product_b absent from quote

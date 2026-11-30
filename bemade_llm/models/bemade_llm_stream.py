@@ -36,6 +36,16 @@ class BemadeLlmStream(models.Model):
     name = fields.Char(required=True)
     code = fields.Char(required=True, help="Code the calling module looks the stream up by.")
     active = fields.Boolean(default=True)
+    enabled = fields.Boolean(
+        default=True,
+        help="Unticked: every call of the stream is refused with a clear "
+        "message, before anything is sent. The stream stays visible to the "
+        "calling module, unlike an archived one.",
+    )
+    timeout = fields.Integer(
+        string="Timeout (s)",
+        help="Seconds to wait for an answer. 0 = the provider's timeout.",
+    )
     provider_id = fields.Many2one("bemade.llm.provider", string="Provider", ondelete="restrict")
     provider_is_local = fields.Boolean(related="provider_id.is_local", string="Provider on our infrastructure")
     model = fields.Char(help="Model name as the provider knows it (e.g. qwen2.5:7b).")
@@ -74,10 +84,10 @@ class BemadeLlmStream(models.Model):
         return stream
 
     def _is_ready(self):
-        """True when the stream can be called: active, with an active provider
-        and a model. Says nothing about the local-only gate."""
+        """True when the stream can be called: active, enabled, with an active
+        provider and a model. Says nothing about the local-only gate."""
         self.ensure_one()
-        return bool(self.active and self.provider_id.active and self.model)
+        return bool(self.active and self.enabled and self.provider_id.active and self.model)
 
     # ------------------------------------------------------------------
     # Pseudonymization (extension point)
@@ -112,6 +122,10 @@ class BemadeLlmStream(models.Model):
     # ------------------------------------------------------------------
     def _check_callable(self):
         self.ensure_one()
+        if not self.enabled:
+            raise LlmNotConfigured(
+                self.env._("LLM stream %(code)s is disabled.", code=self.code)
+            )
         if not self._is_ready():
             raise LlmNotConfigured(
                 self.env._("LLM stream %(code)s has no active provider or no model.", code=self.code)
@@ -186,11 +200,14 @@ class BemadeLlmStream(models.Model):
             text, mapping = self._pseudonymize(text)
             provider = self.provider_id
             mode = provider.structured_output
-            status, body = provider._post_chat_completions(self._build_payload(system, text, schema, mode))
+            timeout = self.timeout or None
+            status, body = provider._post_chat_completions(
+                self._build_payload(system, text, schema, mode), timeout=timeout
+            )
             if status == 400 and schema is not None and mode != "prompt":
                 # the server refused response_format: retry with the prompt only
                 status, body = provider._post_chat_completions(
-                    self._build_payload(system, text, schema, "prompt")
+                    self._build_payload(system, text, schema, "prompt"), timeout=timeout
                 )
             if status == 400:
                 raise LlmInvalidOutput(self.env._("The LLM provider refused the request (HTTP 400)."))

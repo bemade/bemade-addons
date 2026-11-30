@@ -10,6 +10,7 @@
                 <field name="provider_id"/>
                 <field name="model"/>
                 <field name="allow_cloud"/>
+                <field name="enabled" widget="boolean_toggle"/>
                 <field name="active" column_invisible="True"/>
             </list>
         </field>
@@ -25,6 +26,9 @@
                     <div class="oe_title">
                         <h1><field name="name"/></h1>
                     </div>
+                    <div class="alert alert-warning" role="alert" invisible="enabled">
+                        This stream is disabled: every call is refused.
+                    </div>
                     <div class="alert alert-warning" role="alert"
                          invisible="allow_cloud or not provider_id or provider_is_local">
                         This stream is local only and its provider is not on our infrastructure: every call is refused.
@@ -39,6 +43,8 @@
                         <group>
                             <field name="temperature"/>
                             <field name="max_tokens"/>
+                            <field name="timeout"/>
+                            <field name="enabled" widget="boolean_toggle"/>
                             <field name="allow_cloud"/>
                             <field name="pseudonymizer"/>
                             <field name="active" invisible="1"/>
@@ -58,6 +64,7 @@
                 <field name="name"/>
                 <field name="code"/>
                 <field name="provider_id"/>
+                <filter name="disabled" string="Disabled" domain="[('enabled', '=', False)]"/>
                 <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
             </search>
         </field>

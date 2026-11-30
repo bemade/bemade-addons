@@ -102,8 +102,10 @@ class BemadeLlmProvider(models.Model):
         self.ensure_one()
         return f"{self.base_url.rstrip('/')}/{path.lstrip('/')}"
 
-    def _post_chat_completions(self, payload):
+    def _post_chat_completions(self, payload, timeout=None):
         """POST ``payload`` to ``/chat/completions`` and return the decoded body.
+
+        :param timeout: seconds to wait; ``None`` = the provider's timeout
 
         :return: ``(status_code, body)``; ``body`` is the decoded JSON for a 2xx
             or 400 answer (the caller may retry a 400 without
@@ -117,7 +119,7 @@ class BemadeLlmProvider(models.Model):
                 self._endpoint("chat/completions"),
                 json=payload,
                 headers=self._get_headers(),
-                timeout=self.timeout or 120,
+                timeout=timeout or self.timeout or 120,
             )
         except requests.RequestException as error:
             raise LlmTransportError(

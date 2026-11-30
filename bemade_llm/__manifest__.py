@@ -1,6 +1,6 @@
 {
     "name": "Bemade LLM Backend",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "license": "LGPL-3",
     "author": "Bemade Inc.",
     "website": "https://www.bemade.org",
@@ -43,6 +43,9 @@ identified by a ``code`` that calling modules look up::
   (``response_format`` ``json_schema`` when the server supports it, plus a JSON
   instruction in every case), parses the answer and validates it against the
   schema. The validated object is returned.
+* **Enabled** (default): untick it to switch a stream off. ``complete()``
+  then raises ``LlmNotConfigured`` ("disabled") before anything is sent.
+* **Timeout**: when set, it overrides the provider's timeout for this stream.
 * **Local only by default**: a stream with *Allow cloud providers* unticked
   refuses, before anything is sent, a provider that is not on our
   infrastructure.
