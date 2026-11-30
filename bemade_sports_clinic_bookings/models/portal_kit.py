@@ -25,6 +25,8 @@ from odoo.addons.bemade_sports_clinic.models.sc_app_nav import SC_APP, SC_CLIENT
 from odoo.addons.bemade_sports_clinic.models.sc_app_roles import EVERYONE, RAIL_PLUS
 from odoo.addons.bemade_sports_clinic.models.sc_client_app import CLIENT, TAB_RAIL
 
+from .res_users import SC_BOOKING_EMAILS_KIND
+
 _lt = LazyTranslate(__name__)
 
 BOOKINGS_PAGE = 'sc_app_bookings'
@@ -33,6 +35,13 @@ CLIENT_BOOKINGS_PAGE = 'sc_client_bookings'
 # follows an _lt() call in the same tuple for a term).
 _PAGE_LABELS = (_lt('Edit booking'), _lt('Cancel booking'))
 _PAGE_KEYS = (('sc_app_booking_edit', 'edit'), ('sc_app_booking_cancel', 'cancel'))
+
+
+def _booking_emails_enabled(kit, app):
+    """Task 1796: « Booking emails » is listed for the staff the choice
+    applies to (``res.users._sc_booking_prefs_apply``)."""
+    user = kit.env.user
+    return not user._is_public() and user._sc_booking_prefs_apply()
 
 
 def _booking_card_enabled(ctx):
@@ -53,6 +62,32 @@ class SportsClinicBookingsPortalKit(models.AbstractModel):
             pk_nav('bookings', _lt('Appointments'), 'bookings', '/my/bookings', CLIENT, 20,
                    TAB_RAIL, app=SC_CLIENT_APP),
         ]
+
+    @api.model
+    def _pk_notification_kinds(self):
+        """Task 1796: « Booking emails » (task 1734) on the kit's registry:
+        each = every booking mail, digest = the morning summary (default),
+        off = none. The staff app's, for booking staff only."""
+        return list(super()._pk_notification_kinds()) + [
+            {'key': SC_BOOKING_EMAILS_KIND, 'label': _lt("Booking emails"),
+             'modes': ('each', 'digest', 'off'), 'default': 'digest', 'default_internal': 'digest',
+             'app': SC_APP, 'sequence': 20, 'enabled': _booking_emails_enabled},
+        ]
+
+    @api.model
+    def _sc_chat_client_contacts(self, user):
+        """Task 1796: a client may start a chat with the staff of the
+        appointments they booked (Odoo's customer domain, task 1795: an
+        attendee, not the organizer, of an event with an appointment type;
+        cancelled and archived bookings included)."""
+        contacts = super()._sc_chat_client_contacts(user)
+        events = self.env['calendar.event'].sudo().with_context(active_test=False).search([
+            ('user_id', '!=', user.id),
+            ('user_id', '!=', False),
+            ('partner_ids', 'in', user.partner_id.ids),
+            ('appointment_type_id', '!=', False),
+        ])
+        return contacts | self._sc_chat_has_account(events.user_id.partner_id)
 
     @api.model
     def _pk_pages(self):

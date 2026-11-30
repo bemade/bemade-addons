@@ -160,18 +160,12 @@ class BookingShellPortal(BookingPortal, AppShellMixin):
     # ------------------------------------------------------------------
 
     @http.route('/my/app/pref/booking-emails', type='http', auth='user', website=True,
-                methods=['POST'], multilang=False)
-    def sc_booking_email_pref(self, sc_booking_email_pref=None, **kwargs):
-        """The CALLER's own booking-email preference (all / digest /
-        none); anything else is refused, nothing written. CSRF enforced by
-        the http POST route."""
-        allowed = dict(request.env['res.users']._fields['sc_booking_email_pref'].selection)
-        if sc_booking_email_pref not in allowed:
-            return request.make_json_response({'error': 'bad_request'}, status=400)
-        request.env.user.write({'sc_booking_email_pref': sc_booking_email_pref})
-        if 'application/json' in request.httprequest.headers.get('Accept', ''):
-            return request.make_json_response({'sc_booking_email_pref': sc_booking_email_pref})
-        return request.redirect('/my/app/settings#sc_booking_emails', code=303)
+                methods=['GET', 'POST'], multilang=False, csrf=False)
+    def sc_booking_email_pref(self, **kwargs):
+        """Task 1796: the choice moved to « Settings › Notifications » (the
+        kit's « sc_booking_emails » kind, ``POST /my/app/notify-pref``). The
+        old route writes nothing any more and sends to that section."""
+        return request.redirect('/my/app/settings#pk_notifications', code=303)
 
     @staticmethod
     def _sc_booking_segments(list_params=None):

@@ -1,6 +1,6 @@
 {
     'name': 'Sports Clinic Bookings on the App Shell',
-    'version': '19.0.1.9.0',
+    'version': '19.0.1.10.0',
     'summary': "Glue: the portal bookings pages (appointment_portal_staff) on the Sports Clinic app shell.",
     'description': """
 Sports Clinic Bookings on the App Shell
@@ -79,7 +79,6 @@ itself is unchanged; the routes, domains and record rules are its own.
     'data': [
         'data/ir_cron.xml',
         'views/sc_app_bookings.xml',
-        'views/sc_app_settings_booking_emails.xml',
         'views/sc_booking_mails.xml',
         'views/sc_client_bookings.xml',
     ],

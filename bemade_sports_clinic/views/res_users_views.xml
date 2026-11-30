@@ -70,8 +70,7 @@
             <xpath expr="//page[@name='preferences']//group[@name='other_preferences']" position="after">
                 <group string="Sports Clinic — Morning Briefing">
                     <field name="digest_daily_enabled"/>
-                    <field name="digest_send_when_empty"
-                           invisible="not digest_daily_enabled"/>
+                    <field name="digest_send_when_empty"/>
                 </group>
             </xpath>
         </field>
@@ -86,8 +85,7 @@
             <xpath expr="//page[@name='preferences_page']//group[@name='other_preferences']" position="after">
                 <group string="Sports Clinic — Morning Briefing">
                     <field name="digest_daily_enabled"/>
-                    <field name="digest_send_when_empty"
-                           invisible="not digest_daily_enabled"/>
+                    <field name="digest_send_when_empty"/>
                 </group>
             </xpath>
         </field>

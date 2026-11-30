@@ -344,3 +344,9 @@ from . import test_app_logout_1795
 from . import test_client_redirects_1795
 from . import test_coverage_revoke_1671
 from . import test_removal_request_1800
+from . import test_chat_contacts_1796
+from . import test_chat_team_channels_1796
+from . import test_chat_no_text_1796
+from . import test_notification_kinds_1796
+from . import test_chat_morning_digest_1796
+from . import test_chat_nav_1796

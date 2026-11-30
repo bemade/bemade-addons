@@ -42,6 +42,7 @@ from odoo.tools.translate import LazyTranslate
 from odoo.addons.bemade_portal_kit.tools import pk_nav, pk_static_page
 
 from .sc_app_nav import SC_APP, SC_CLIENT_APP, SC_CLIENT_ROLE
+from .sc_app_roles import sc_chat_nav_enabled
 
 _lt = LazyTranslate(__name__)
 
@@ -77,6 +78,8 @@ class SportsClinicClientApp(models.AbstractModel):
             # /my/home (bemade_portal_kit_dashboard): the client home,
             # controllers/app_client.py.
             'home_render': '_sc_client_home_render',
+            # Task 1796: the kit's chat (models/sc_app_chat.py).
+            'chat': True,
             # The same installed app as the staff one (one icon): same id and
             # start URL; the manifest URL is the default one
             # (_pk_pwa_manifest_url below).
@@ -113,6 +116,10 @@ class SportsClinicClientApp(models.AbstractModel):
         return [
             pk_nav('home', _lt('Home'), 'home', CLIENT_HOME_URL, CLIENT, 10, TAB_RAIL),
             pk_nav('more', _lt('More'), 'more', '/my/app/more', CLIENT, 90, TAB_RAIL),
+            # Task 1796 (owner UAT 2026-11-29): the kit chat's page, first of
+            # « Plus », while the chat is on.
+            pk_nav('conversations', _lt('Conversations'), 'pk_chat', '/my/app/conversations', CLIENT, 100,
+                   PLUS_ONLY, requires=sc_chat_nav_enabled),
             # « Plus »: the kit's account pages, then install and sign out.
             pk_nav('account', _lt('My account'), 'account', '/my/account', CLIENT, 110, PLUS_ONLY,
                    subtitle=_lt('Your name, email and phone')),

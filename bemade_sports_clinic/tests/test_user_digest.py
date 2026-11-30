@@ -395,7 +395,9 @@ class TestUserMorningDigest(TransactionCase):
         self.assertEqual(len(self._notified(self.coach_empty_optin.partner_id)), 1)
 
     def test_master_toggle_off_skips(self):
-        self.coach_a.digest_daily_enabled = False
+        # Task 1796 (deliberate update): the choice is the notification kind.
+        self.env['portal.kit.notification.pref'].create(
+            {'user_id': self.coach_a.id, 'kind': 'sc_daily_summary', 'mode': 'off'})
         self._run_cron(self._now())
         self.assertFalse(self._notified(self.coach_a.partner_id))
         self.assertFalse(self.coach_a.digest_last_sent_date)

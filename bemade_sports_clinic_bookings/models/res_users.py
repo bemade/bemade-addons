@@ -17,6 +17,11 @@ SC_BOOKING_EMAIL_PREFS = [
     ('digest', 'Daily summary'),
     ('none', 'None'),
 ]
+# Task 1796: the preference is the kit's notification kind « sc_booking_emails »
+# (« Settings › Notifications »). Its modes and the old values, both ways.
+SC_BOOKING_EMAILS_KIND = 'sc_booking_emails'
+SC_BOOKING_MODE_BY_PREF = {'all': 'each', 'digest': 'digest', 'none': 'off'}
+SC_BOOKING_PREF_BY_MODE = {mode: pref for pref, mode in SC_BOOKING_MODE_BY_PREF.items()}
 # The summary goes out from this local time (the staff member's time zone).
 SC_DIGEST_TIME = time(6, 30)
 SC_DEFAULT_TZ = 'America/Toronto'
@@ -26,11 +31,13 @@ MAIL_FROM_PARAM = 'appointment_portal_staff.mail_from'
 class ResUsers(models.Model):
     _inherit = 'res.users'
 
+    # Task 1796: superseded by the notification kind « sc_booking_emails »;
+    # read-only, kept one release for the migration (migrations/19.0.1.10.0).
     sc_booking_email_pref = fields.Selection(
-        SC_BOOKING_EMAIL_PREFS, string="Booking emails", default='digest', required=True,
-        help="Emails about the bookings this person is staff on: every email, "
-             "one summary each morning (plus same-day changes), or none (the app only). "
-             "Clients' emails are not affected.")
+        SC_BOOKING_EMAIL_PREFS, string="Booking emails (old)", default='digest', required=True,
+        readonly=True,
+        help="Former choice, moved to Settings › Notifications in the app. "
+             "Read-only; it no longer decides anything.")
     sc_booking_digest_last_run = fields.Datetime(
         string="Last booking summary", copy=False, readonly=True,
         help="When the daily booking summary last ran for this person (sent or empty).")
@@ -38,10 +45,6 @@ class ResUsers(models.Model):
     @property
     def SELF_READABLE_FIELDS(self):
         return super().SELF_READABLE_FIELDS + ['sc_booking_email_pref']
-
-    @property
-    def SELF_WRITEABLE_FIELDS(self):
-        return super().SELF_WRITEABLE_FIELDS + ['sc_booking_email_pref']
 
     # ------------------------------------------------------------------
     # Helpers
@@ -72,9 +75,13 @@ class ResUsers(models.Model):
         return self._sc_booking_is_staff()
 
     def _sc_booking_effective_pref(self):
-        """``sc_booking_email_pref`` where it applies, else ``'all'``."""
+        """The user's « Booking emails » choice where it applies, else
+        ``'all'``: ``'all'`` / ``'digest'`` / ``'none'`` (task 1796: read
+        from the notification kind « sc_booking_emails »)."""
         self.ensure_one()
-        return self.sc_booking_email_pref if self._sc_booking_prefs_apply() else 'all'
+        if not self._sc_booking_prefs_apply():
+            return 'all'
+        return SC_BOOKING_PREF_BY_MODE.get(self._pk_notification_mode(SC_BOOKING_EMAILS_KIND), 'digest')
 
     def _sc_booking_tz(self):
         self.ensure_one()

@@ -48,3 +48,4 @@ from . import sc_client_app
 from . import patient_duplicate
 from . import sc_dashboard
 from . import sc_follow
+from . import sc_app_chat

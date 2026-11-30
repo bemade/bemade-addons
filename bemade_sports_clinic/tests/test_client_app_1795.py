@@ -99,7 +99,9 @@ class TestClientApp1795(AppShellCommon):
         for key in ('teams', 'players', 'events', 'timesheets', 'digests', 'backend', 'clinic'):
             self.assertNotIn(key, keys)
         _text, tree = self._get('/my/app/settings')
-        self.assertFalse(tree.xpath('//*[@id="sc_morning_summary"]'))
+        # Task 1796 (deliberate update): the daily summary is a notification
+        # kind of the staff app only.
+        self.assertNotIn('sc_daily_summary', tree.xpath('//input[@name="kind"]/@value'))
         for url in ('/my/account', '/my/security', '/my/app/install', '/my/app/dashboard/configure'):
             _text, tree = self._get(url)
             self.assertIsNotNone(self._shell(tree), url)
@@ -107,7 +109,8 @@ class TestClientApp1795(AppShellCommon):
     def test_staff_settings_keep_the_daily_summary(self):
         self._login_tp()
         _text, tree = self._get('/my/app/settings')
-        self.assertTrue(tree.xpath('//*[@id="sc_morning_summary"]'))
+        # Task 1796 (deliberate update): a row of « Notifications ».
+        self.assertIn('sc_daily_summary', tree.xpath('//input[@name="kind"]/@value'))
 
     # -- UC-C3 -----------------------------------------------------------
     def test_staff_never_client(self):

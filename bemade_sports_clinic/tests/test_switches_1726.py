@@ -125,12 +125,13 @@ class TestSwitches1726(Switch1726Common):
     # -- UC-3 -------------------------------------------------------------
     def test_settings_preferences_are_switches(self):
         self._theme_choice(True)
-        self.tp.write({'pk_theme': 'dark', 'digest_daily_enabled': True, 'pk_show_done_buttons': False})
+        self.tp.write({'pk_theme': 'dark', 'pk_show_done_buttons': False})
         self._login_tp()
         _text, tree = self._get('/my/app/settings')
         for section_id, name, on_value, off_value, on in (
                 ('pk_appearance', 'pk_theme', 'dark', 'light', True),
-                ('sc_morning_summary', 'digest_daily_enabled', '1', '0', True),
+                # Task 1796 (deliberate update): the morning summary is a
+                # « Notifications » row now (test_notification_kinds_1796).
                 ('pk_done_buttons', 'pk_show_done_buttons', '1', '0', False)):
             section = tree.xpath('//section[@id="%s"]' % section_id)[0]
             self.assertFalse(section.xpath('.//*[contains(@class, "o_pk_segmented")]'), section_id)
@@ -150,7 +151,6 @@ class TestSwitches1726(Switch1726Common):
         self._login_tp()
         for name, value, field, expected in (('pk_theme', 'light', 'pk_theme', 'light'),
                                              ('pk_theme', 'dark', 'pk_theme', 'dark'),
-                                             ('digest_daily_enabled', '0', 'digest_daily_enabled', False),
                                              ('pk_show_done_buttons', '1', 'pk_show_done_buttons', True)):
             resp = self.url_open('/my/app/pref', data={'csrf_token': self._csrf(), name: value,
                                                        'redirect': '/my/app/settings'}, allow_redirects=False)

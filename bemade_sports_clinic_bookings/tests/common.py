@@ -74,3 +74,15 @@ class BookingsShellCommon(HttpCase):
     def _calendar_props(tree):
         node = tree.xpath('//owl-component[@name="bemade_portal_kit.pk_calendar"]')[0]
         return json.loads(node.get('props'))
+
+
+def set_booking_pref(user, pref):
+    """Task 1796: set ``user``'s « Booking emails » choice (old vocabulary:
+    all / digest / none) on the kit's « sc_booking_emails » kind."""
+    from ..models.res_users import SC_BOOKING_EMAILS_KIND, SC_BOOKING_MODE_BY_PREF
+    Pref = user.env['portal.kit.notification.pref'].sudo()
+    row = Pref.search([('user_id', '=', user.id), ('kind', '=', SC_BOOKING_EMAILS_KIND)])
+    if row:
+        row.mode = SC_BOOKING_MODE_BY_PREF[pref]
+    else:
+        Pref.create({'user_id': user.id, 'kind': SC_BOOKING_EMAILS_KIND, 'mode': SC_BOOKING_MODE_BY_PREF[pref]})

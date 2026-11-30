@@ -3,7 +3,10 @@ from odoo.exceptions import ValidationError
 from odoo.tools import format_datetime
 
 from . import sc_app_nav, sc_app_roles
-from datetime import time, timedelta
+from .sc_app_roles import SC_DAILY_SUMMARY_KIND
+from datetime import datetime, time, timedelta
+
+from markupsafe import Markup
 import logging
 
 import colorsys
@@ -18,6 +21,9 @@ _logger = logging.getLogger(__name__)
 # slice C and used when a user (and their partner) has no tz on file.
 DIGEST_MORNING_SEND_TIME_PARAM = "bemade_sports_clinic.digest_morning_send_time"
 DIGEST_MORNING_SEND_TIME_DEFAULT = "07:00"
+# Task 1796 round 2: how long after the summary's send time the kit's chat
+# digest waits for the summary (which carries it) before going out alone.
+SC_SUMMARY_GRACE = timedelta(hours=2)
 DIGEST_DEFAULT_TZ_PARAM = "bemade_sports_clinic.digest_default_timezone"
 # A most-recent snapshot captured within this window of the send moment is "too
 # close to send" to be a 24h baseline; the delta falls back to the prior one.
@@ -89,11 +95,15 @@ class User(models.Model):
     )
 
     # Per-user morning-briefing preferences (task 1268, digest epic slice D).
+    # Task 1796: superseded by the notification kind « sc_daily_summary »
+    # (« Settings › Notifications »); read-only, kept one release for the
+    # migration (migrations/19.0.2.3.0), then dropped.
     digest_daily_enabled = fields.Boolean(
-        string="Daily Morning Briefing",
+        string="Daily Morning Briefing (old)",
         default=True,
-        help="Receive a daily PHI-free morning summary email for your teams "
-        "(counts, 24h deltas and dashboard links — no medical data).",
+        readonly=True,
+        help="Former choice, moved to Settings › Notifications in the app. "
+        "Read-only; it no longer decides anything.",
     )
     digest_send_when_empty = fields.Boolean(
         string="Send Briefing Even When Empty",
@@ -228,8 +238,9 @@ class User(models.Model):
 
     @property
     def SELF_WRITEABLE_FIELDS(self):
+        # Task 1796: digest_daily_enabled is no longer the user's to write
+        # (the choice is the « sc_daily_summary » notification kind).
         return super().SELF_WRITEABLE_FIELDS + [
-            "digest_daily_enabled",
             "digest_send_when_empty",
             "teams_sort_mode",
             "roster_sort_mode",
@@ -874,7 +885,7 @@ class User(models.Model):
         return Markup("").join(parts)
 
     def _digest_send_one(self, team_lines, events, lang, template, window_hours=None,
-                         events_days=None):
+                         events_days=None, chat_rows=None):
         """Render and deliver the morning briefing to this user's partner.
 
         ``window_hours`` (task 1392) is the current dashboard activity window the
@@ -908,6 +919,8 @@ class User(models.Model):
             body = self.with_context(lang=lang)._digest_fallback_body(
                 team_lines, events, window_hours, events_days
             )
+        if chat_rows:
+            body = Markup(body) + self.with_context(lang=lang)._sc_digest_chat_section(chat_rows)
         subject = self.with_context(lang=lang).env._(
             "Le Fit Crew — daily briefing / sommaire quotidien"
         )
@@ -922,6 +935,51 @@ class User(models.Model):
             _logger.exception(
                 "Morning-briefing send failed for partner %s", partner.id
             )
+
+    def _sc_digest_chat_section(self, rows):
+        """Task 1796 round 2: « Conversations non lues / Unread
+        conversations » in the morning summary — the kit's chat digest rows
+        (title, count, author, link), never a message text. Hard-coded
+        FR / EN pairs, like the rest of the summary (owner 2026-11-29)."""
+        items = Markup("").join(
+            Markup('<li style="margin:0 0 4px 0;"><a href="%s">%s</a> · %s non lu(s) / unread%s</li>') % (
+                row["url"], row["title"], row["count"],
+                Markup(" · de / from %s") % row["author"] if row.get("author") else "")
+            for row in rows)
+        url = self.env["portal.kit"]._pk_chat_url()
+        return Markup(
+            '<div style="margin-bottom:12px;" data-sc-digest-chat="1">'
+            '<p><strong>Conversations non lues / Unread conversations</strong></p><ul>%s</ul>'
+            '<p><a href="%s">Ouvrir mes conversations / Open my conversations</a></p></div>'
+        ) % (items, url)
+
+    @api.model
+    def _sc_morning_summary_holds(self, users, now):
+        """Task 1796 round 2: the users of ``users`` the morning summary is
+        still to be sent to today (eligible, summary on, the clinic has not
+        decided for their local day yet, and their local time is before the
+        send time + ``SC_SUMMARY_GRACE``). The kit's chat digest waits for
+        them: the summary will carry it. Past the grace (the cron is off, no
+        team today…) the kit's digest goes out as usual."""
+        users = users & self._digest_eligible_users()
+        if not users:
+            return users
+        send_time = self._digest_morning_send_time()
+        held = self.browse()
+        for user in users:
+            if user._pk_notification_mode(SC_DAILY_SUMMARY_KIND) == "off":
+                continue
+            try:
+                tz = pytz.timezone(user._digest_resolve_timezone())
+            except Exception:  # pragma: no cover - _resolve guards this
+                tz = pytz.UTC
+            local = pytz.utc.localize(now).astimezone(tz)
+            if user.digest_last_sent_date == local.date():
+                continue  # decided today: sent (pk_digest_date set) or suppressed
+            deadline = datetime.combine(local.date(), send_time) + SC_SUMMARY_GRACE
+            if local.replace(tzinfo=None) < deadline:
+                held |= user
+        return held
 
     @api.model
     def _digest_eligible_users(self):
@@ -993,8 +1051,11 @@ class User(models.Model):
             raise_if_not_found=False,
         )
         default_lang = self.env.lang or "en_US"
+        kit = self.env["portal.kit"].sudo()
         for user in self._digest_eligible_users():
-            if not user.digest_daily_enabled:
+            # Task 1796: « Settings › Notifications » (the kit's registry);
+            # digest_daily_enabled is read-only, kept one release.
+            if user._pk_notification_mode(SC_DAILY_SUMMARY_KIND) == 'off':
                 continue
             tz_name = user._digest_resolve_timezone()
             try:
@@ -1018,10 +1079,15 @@ class User(models.Model):
                 has_content = user._digest_has_content(team_lines, events)
                 if has_content or user.digest_send_when_empty:
                     lang = user.partner_id.lang or user.lang or default_lang
+                    # Task 1796 round 2: the kit's chat digest rides along
+                    # (no separate kit digest today: sc_chat_digest_done).
+                    chat_members = kit._pk_chat_mail_members()
                     user._digest_send_one(
                         team_lines, events, lang, template, window_hours,
                         events_days,
+                        chat_rows=kit.sc_chat_digest_rows(user, chat_members),
                     )
+                    kit.sc_chat_digest_done(user, now, chat_members)
                 # Record the daily decision (sent OR suppressed-empty) so the
                 # briefing fires at most once per user per local date.
                 user.sudo().write({"digest_last_sent_date": local_date})

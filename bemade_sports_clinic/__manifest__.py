@@ -10,7 +10,7 @@
 #
 {
     'name': 'Sports Clinic Management',
-    'version': "19.0.2.2.2",
+    'version': "19.0.2.3.1",
     'summary': 'Comprehensive sports medicine clinic management with portal access and activity tracking.',
     'description': """
 Sports Clinic Management System
@@ -157,6 +157,7 @@ nothing; PDF reports never carry it.
         "bemade_portal_kit",  # Task 5196: the app shell registries (roles, nav, pages)
         "bemade_portal_kit_pwa",  # Task 5201: the installable app (manifest, worker, offline / install pages)
         "bemade_portal_kit_dashboard",  # Task 5202: the configurable dashboard (engine, page frame, configure sheet)
+        "bemade_portal_kit_chat",  # Task 1796: staff and client conversations, team channels
         "contacts",
         "base_setup",  # For res.config.settings base view inheritance
         "phone_validation",  # For phone number formatting in patient contacts
@@ -277,6 +278,8 @@ nothing; PDF reports never carry it.
         "views/sc_app_clinic.xml",
         "views/sc_app_events.xml",
         "views/sc_app_tools.xml",
+        # Task 1796: the kit's chat (reminder, e-mails without text).
+        "views/sc_chat_templates.xml",
     ],
     "demo": [
         "data/demo/sports_clinic_demo_data.xml",
@@ -294,6 +297,13 @@ nothing; PDF reports never carry it.
             # Task 1272 (round 3): « voir plus »/« voir moins » de-dup — shared
             # with the portal so both surfaces toggle identically.
             "bemade_sports_clinic/static/src/scss/dashboard_digest.scss",
+        ],
+        # Task 1796: « back » after a save reloads a stale page even without
+        # the back/forward cache (the chat's bus keeps app pages out of it).
+        # A plain script in the deferred bundle: it must run before the lazy
+        # bundle (the kit's own « pageshow » listener) and any tour step.
+        "web.assets_frontend_minimal": [
+            "bemade_sports_clinic/static/src/js/sc_back_stale.js",
         ],
         "web.assets_frontend": [
             # Ensure legacy jQuery helpers exist where some website widgets expect them
