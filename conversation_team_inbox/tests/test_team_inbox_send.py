@@ -6,7 +6,9 @@
 #        threads back into the same conversation through the gateway.
 #   AC8  Full path: raw RFC822 in -> action_reply out -> customer reply in.
 
+from email import header as email_header
 from email import message_from_string
+from email import utils as email_utils
 
 from odoo.exceptions import UserError
 from odoo.tests import tagged
@@ -32,7 +34,7 @@ class TestTeamInboxSend(TeamInboxCommon):
         # exactly the customer: never the team's own alias, never the Cc.
         self.assertEqual(self.emails[0]["smtp_to_list"], ["customer@client.example"])
         sent = self._sent_message()
-        self.assertEqual(sent["From"], "sales@team.example.com")
+        self.assertEqual(sent["From"], "Sales Desk <sales@team.example.com>")
         self.assertEqual(sent["Reply-To"], "sales@team.example.com")
         self.assertEqual(sent["Message-Id"], message.message_id)
         self.assertEqual(sent["In-Reply-To"], "<ti-s1@client.example>")
@@ -46,6 +48,22 @@ class TestTeamInboxSend(TeamInboxCommon):
             self.connect_mocked.call_args.kwargs.get("mail_server_id"),
             self.team_server.id,
         )
+
+    def test_team_name_with_accents_is_encoded_in_from(self):
+        self.team.name = "Service à la clientèle"
+        conversation = self._inbound("<ti-s4@client.example>")
+        with self.mock_smtplib_connection():
+            conversation.action_reply("<p>Bonjour</p>")
+        sent = self._sent_message()
+        self.assertIn("=?utf-8?", sent["From"])
+        self.assertEqual(
+            email_utils.parseaddr(
+                str(email_header.make_header(email_header.decode_header(sent["From"])))
+            ),
+            ("Service à la clientèle", "sales@team.example.com"),
+        )
+        self.assertEqual(self.emails[0]["smtp_from"], "sales@team.example.com")
+        self.assertEqual(sent["Reply-To"], "sales@team.example.com")
 
     def test_reply_to_all_excludes_the_team_itself(self):
         conversation = self._inbound(
@@ -81,7 +99,8 @@ class TestTeamInboxSend(TeamInboxCommon):
         self.assertEqual(again, conversation)
         self.assertEqual(self.env["mail.conversation"].search_count([]), count)
         self.assertIn(
-            "<ti-s4-answer@client.example>", conversation.message_ids.mapped("message_id")
+            "<ti-s4-answer@client.example>",
+            conversation.message_ids.mapped("message_id"),
         )
 
         other = self._inbound("<ti-s4-other@client.example>", subject="Something else")
@@ -93,7 +112,9 @@ class TestTeamInboxSend(TeamInboxCommon):
         with self.mock_smtplib_connection():
             first = conversation.action_reply("<p>One</p>")
         self._inbound(
-            "<ti-s5b@client.example>", subject="Re: Quote request", in_reply_to=first.message_id
+            "<ti-s5b@client.example>",
+            subject="Re: Quote request",
+            in_reply_to=first.message_id,
         )
         self.emails = []
         with self.mock_smtplib_connection():
