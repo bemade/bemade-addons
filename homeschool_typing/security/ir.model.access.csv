@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_typing_profile_manager,typing profile manager,model_homeschool_typing_profile,homeschool.group_homeschool_manager,1,1,1,1
+access_typing_stat_manager,typing key stat manager,model_homeschool_typing_key_stat,homeschool.group_homeschool_manager,1,0,0,1
+access_typing_session_manager,typing session manager,model_homeschool_typing_session,homeschool.group_homeschool_manager,1,0,0,1
+access_typing_build_manager,typing build manager,model_homeschool_typing_build,homeschool.group_homeschool_manager,1,1,0,1
+access_typing_template_manager,typing template manager,model_homeschool_typing_build_template,homeschool.group_homeschool_manager,1,1,1,1
+access_typing_word_manager,typing word manager,model_homeschool_typing_word,homeschool.group_homeschool_manager,1,1,1,1
+access_typing_profile_portal,typing profile portal,model_homeschool_typing_profile,base.group_portal,1,0,0,0
+access_typing_stat_portal,typing key stat portal,model_homeschool_typing_key_stat,base.group_portal,1,0,0,0
+access_typing_session_portal,typing session portal,model_homeschool_typing_session,base.group_portal,1,0,0,0
+access_typing_build_portal,typing build portal,model_homeschool_typing_build,base.group_portal,1,0,0,0
+access_typing_template_portal,typing template portal,model_homeschool_typing_build_template,base.group_portal,1,0,0,0
+access_typing_word_portal,typing word portal,model_homeschool_typing_word,base.group_portal,1,0,0,0

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The trainer: a full-screen page of its own (no portal header), for a laptop
+         keyboard. One hidden textarea catches the typed characters (grading on the
+         typed text, composed accents included); nothing else is an input. -->
+    <template id="typing_app" name="Homeschool: typing trainer">
+        <html t-att-lang="html_lang">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+                <meta name="theme-color" content="#14213d"/>
+                <title>Clavier</title>
+                <link rel="stylesheet" t-attf-href="/homeschool_typing/static/src/css/typing.css?v=#{asset_version}"/>
+            </head>
+            <body t-att-data-exit-url="exit_url">
+                <main id="app" aria-live="polite"><div class="ht-loading">…</div></main>
+                <textarea id="ht-capture" class="ht-capture" autocomplete="off" autocorrect="off" autocapitalize="off"
+                          spellcheck="false" aria-hidden="true" tabindex="-1"></textarea>
+                <script t-attf-src="/homeschool_typing/static/src/js/typing.js?v=#{asset_version}"/>
+            </body>
+        </html>
+    </template>
+
+    <!-- « Typing » (our own keyboard drawing). -->
+    <template id="hs_typing_icon" inherit_id="bemade_portal_kit.pk_icon_extra" name="Homeschool typing: icon">
+        <xpath expr="//t[@t-else]" position="before">
+            <t t-elif="icon == 'hs_typing'"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></t>
+        </xpath>
+    </template>
+
+    <!-- « Today »'s tile: the way into the trainer, for the learner. -->
+    <template id="hs_dash_typing" name="Homeschool typing: today's tile">
+        <div t-if="section.get('hs_typing_url')" class="o_ht_dash">
+            <p class="mb-2">Type words, build with blocks. On the computer!</p>
+            <a t-att-href="section['hs_typing_url']" class="o_pk_btn o_pk_btn_primary" data-ht-open="1">Open the keyboard</a>
+        </div>
+        <t t-else="" t-call="bemade_portal_kit.pk_empty_state">
+            <t t-set="message">The learner opens the trainer from his own account.</t>
+        </t>
+    </template>
+
+    <!-- The stock portal home: a way in for the learner himself. -->
+    <template id="portal_home_typing" inherit_id="homeschool_portal.portal_home" name="Homeschool: typing link">
+        <xpath expr="//div[hasclass('o_hs_card_links')]" position="inside">
+            <a t-if="s.user_id == request.env.user" href="/my/homeschool/typing" class="btn btn-info">Typing</a>
+        </xpath>
+    </template>
+</odoo>
