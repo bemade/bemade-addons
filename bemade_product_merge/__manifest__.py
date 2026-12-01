@@ -1,6 +1,6 @@
 {
     "name": "Move Stock to Another Product / Merge Duplicates",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "summary": "Move the stock of a product to another product at its cost, "
     "and optionally merge the duplicate into it",
     "description": """

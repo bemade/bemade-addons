@@ -157,6 +157,13 @@ class ProductStockMoveWizard(models.TransientModel):
 
     # ------------------------------------------------------------------
     # Action
+    @api.onchange("merge")
+    def _onchange_merge_full_quantity(self):
+        """Merge moves all the stock: show the full quantity on every line."""
+        if self.merge:
+            for line in self.line_ids:
+                line.quantity_to_move = line.quant_id.quantity
+
     # ------------------------------------------------------------------
 
     def action_confirm(self):
@@ -171,8 +178,10 @@ class ProductStockMoveWizard(models.TransientModel):
             quant = line.quant_id
             if quant.product_id != source:
                 raise UserError(_("The stock list is out of date; open the tool again."))
-            qty = line.quantity_to_move
             uom = source.uom_id
+            # A merge always moves everything. The column is read-only in that mode and the
+            # web client doesn't send read-only values back, so don't trust the line there.
+            qty = quant.quantity if self.merge else line.quantity_to_move
             if uom.compare(qty, 0) < 0:
                 raise UserError(_("A quantity to move can't be negative."))
             available = quant.quantity - quant.reserved_quantity
@@ -181,10 +190,6 @@ class ProductStockMoveWizard(models.TransientModel):
                     "Only %(available)s %(uom)s can be moved from %(location)s "
                     "(the rest is reserved or no longer there).",
                     available=available, uom=uom.name, location=quant.location_id.display_name))
-            if self.merge and uom.compare(qty, quant.quantity) != 0:
-                raise UserError(_(
-                    "A merge moves all the stock: move the full quantity from %(location)s.",
-                    location=quant.location_id.display_name))
             lines.append((quant, qty))
         if self.merge:
             blocking = self._blocking_references()

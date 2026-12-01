@@ -14,13 +14,14 @@ Acceptance criteria
   alternate part numbers of the target (description = source name).
 * The source variant is archived, and its template when it was the only
   variant; a done stock move stays on the source.
-* All the stock is moved: merge does not allow a partial quantity.
+* All the stock is moved: merge ignores a partial quantity, including through the
+  dialog where the quantity column is read-only (#5609 review).
 * An archived source (Data Cleaning leftover) can be merged: its stock and
   putaway rule follow the merge rules.
 """
 from odoo import Command
 from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from .common import ProductMergeCommon
 
@@ -159,11 +160,30 @@ class TestMerge(ProductMergeCommon):
         self.assertTrue(large.active)
 
     def test_merge_moves_everything(self):
+        """Merge ignores a partial quantity on the line: all the stock moves."""
         self._receive(self.source, 4, 10)
         wizard = self._wizard(self.source, self.target, merge=True)
         wizard.line_ids.quantity_to_move = 1
-        with self.assertRaises(UserError):
-            wizard.action_confirm()
+        wizard.action_confirm()
+        self.assertEqual(self._qty(self.source), 0)
+        self.assertEqual(self._qty(self.target), 4)
+
+    def test_merge_through_the_form(self):
+        """Regression (#5609 review): ticking Merge in the dialog made the quantity read-only
+        and the web client saved it as 0, so the merge was refused. Form drops read-only
+        values on save exactly like the web client."""
+        self._receive(self.source, 3, 10)
+        self.source.product_tmpl_id.active = False
+        form = Form(self.Wizard.with_context(
+            active_model="product.product", active_id=self.source.id, active_ids=self.source.ids))
+        form.target_product_id = self.target
+        form.merge = True
+        with form.line_ids.edit(0) as line:
+            self.assertEqual(line.quantity_to_move, 3)
+        form.save().action_confirm()
+        self.assertEqual(self._qty(self.source), 0)
+        self.assertEqual(self._qty(self.target), 3)
+        self.assertFalse(self.source.active)
 
     def test_archived_source_leftover(self):
         """Data Cleaning leftover: archived duplicate with stock and a putaway rule."""
