@@ -138,10 +138,7 @@ class TestSearchSupplierCode(TransactionCase):
         self.assertIn(product, found)
 
     def test_search_supplier_codes_empty_value(self):
-        """Empty search value short-circuits to an empty domain (no filtering)."""
-        # Directly exercise the `if not value: return []` branch: a falsy value
-        # must yield an empty (match-all) domain leaf.
-        domain = self.Product._search_supplier_codes("=", False)
-        self.assertEqual(domain, [])
-        # Through the ORM: searching on a falsy value must not raise.
-        self.Product.search([("supplier_codes", "=", False)])
+        """An empty ilike value does not filter; searching on False must not raise."""
+        product = self.Product.create({"name": "No code", "type": "consu"})
+        self.assertIn(product, self.Product.search([("supplier_codes", "ilike", "")]))
+        self.assertIn(product, self.Product.search([("supplier_codes", "=", False)]))
