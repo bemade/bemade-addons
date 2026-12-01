@@ -13,9 +13,8 @@ Acceptance criteria
    finds a product by any vendor's product code, on variants and templates, when
    even with a ``partner_id`` in the context (a quotation line passes its customer,
    who may also be one of our vendors).
-5. On purchase order lines (the view adds ``supplier_code_vendor_only``), core's
-   vendor-specific behaviour is unchanged: the code of that vendor matches, the
-   code of another vendor does not.
+5. On purchase order lines (vendor as ``partner_id``), the code of that vendor
+   matches, and so does the code of another vendor (owner decision 2026-11-30).
 6. Changing or removing a vendor line's code updates ``supplier_codes``.
 7. The « Product » search field of the variant and template search views also
    matches supplier codes.
@@ -201,14 +200,14 @@ class TestVendorCodeSearch(TransactionCase):
 
     # --- 5: purchase context keeps core behaviour -----------------------
     def test_partner_context_same_vendor_matches(self):
-        Product = self.Product.with_context(partner_id=self.vendor_a.id, supplier_code_vendor_only=True)
+        Product = self.Product.with_context(partner_id=self.vendor_a.id)
         self.assertIn(self.fitting, Product.search([("display_name", "ilike", "TT-4-QXZM-4")]))
         self.assertIn(self.fitting.id, [pid for pid, _n in Product.name_search("TT-4-QXZM-4")])
 
-    def test_partner_context_other_vendor_does_not_match(self):
-        Product = self.Product.with_context(partner_id=self.vendor_b.id, supplier_code_vendor_only=True)
-        self.assertNotIn(self.fitting, Product.search([("display_name", "ilike", "TT-4-QXZM-4")]))
-        self.assertNotIn(self.fitting.id, [pid for pid, _n in Product.name_search("TT-4-QXZM-4")])
+    def test_partner_context_other_vendor_also_matches(self):
+        Product = self.Product.with_context(partner_id=self.vendor_b.id)
+        self.assertIn(self.fitting, Product.search([("display_name", "ilike", "TT-4-QXZM-4")]))
+        self.assertIn(self.fitting.id, [pid for pid, _n in Product.name_search("TT-4-QXZM-4")])
 
     def test_customer_context_matches_any_vendor_code(self):
         """A quote line passes the customer as partner_id: vendor codes still match,
@@ -219,19 +218,6 @@ class TestVendorCodeSearch(TransactionCase):
         self.assertIn(self.fitting.id, [pid for pid, _n in Product.name_search("TT-4-QXZM-4")])
         Template = self.Template.with_context(partner_id=customer.id)
         self.assertIn(self.fitting_tmpl.id, [tid for tid, _n in Template.name_search("TT-4-QXZM-4")])
-
-    def test_purchase_order_view_sets_the_flag(self):
-        arch = self.env["purchase.order"].get_view(
-            self.env.ref("purchase.purchase_order_form").id
-        )["arch"]
-        from lxml import etree
-
-        fields = etree.fromstring(arch).xpath(
-            "//field[@name='order_line']//field[@name='product_id'][@context]"
-        )
-        self.assertTrue(fields)
-        for field in fields:
-            self.assertIn("supplier_code_vendor_only", field.get("context"))
 
     # --- 6: recompute -----------------------------------------------------
     def test_changing_code_updates_supplier_codes(self):

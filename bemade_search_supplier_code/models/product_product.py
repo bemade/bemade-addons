@@ -67,24 +67,11 @@ class ProductProduct(models.Model):
         return self._supplier_lines_domain(_supplierinfo_code_domain(operator, value))
 
     @api.model
-    def _supplier_code_vendor_context(self):
-        """True on purchase order lines, where core matches only the codes of the
-        vendor in context.
-
-        The flag comes from this module's purchase order view: quotation lines
-        also pass a ``partner_id`` (the customer), so that key cannot tell them
-        apart.
-        """
-        return bool(self.env.context.get("supplier_code_vendor_only"))
-
-    @api.model
     def _search_display_name(self, operator, value):
         domain = super()._search_display_name(operator, value)
         if (
             operator in Domain.NEGATIVE_OPERATORS
             or not value
-            # core matches the codes of the vendor in context (purchase lines)
-            or self._supplier_code_vendor_context()
         ):
             return domain
         return Domain.OR([domain, [("supplier_codes", operator, value)]])
@@ -95,7 +82,6 @@ class ProductProduct(models.Model):
         if (
             not name
             or operator in Domain.NEGATIVE_OPERATORS
-            or self._supplier_code_vendor_context()
             or (limit and len(result) >= limit)
         ):
             return result

@@ -19,8 +19,8 @@ creating a duplicate.
 * The generic product search (the « Product » search field, and every
   product dropdown such as quotation and sales order lines) also matches
   vendor product codes, whichever vendor they belong to.
-* With a vendor in context (purchase order lines), the standard behaviour is
-  kept: only that vendor's codes match.
+* Purchase order lines too: a product is found by any vendor's code, not only
+  the code of the order's vendor (owner decision 2026-11-30).
 """,
     "category": "Inventory/Purchase",
     "author": "Bemade",
@@ -28,7 +28,6 @@ creating a duplicate.
     "depends": ["purchase", "product"],
     "data": [
         "views/product_product_views.xml",
-        "views/purchase_order_views.xml",
     ],
     "demo": [],
     "installable": True,
