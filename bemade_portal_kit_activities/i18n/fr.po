@@ -108,6 +108,12 @@ msgid "Done"
 msgstr "Terminé"
 
 #. module: bemade_portal_kit_activities
+#. odoo-python
+#: code:addons/bemade_portal_kit_activities/models/mail_activity.py:0
+msgid "Due %(date)s"
+msgstr "Échéance %(date)s"
+
+#. module: bemade_portal_kit_activities
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_card
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_page_new
 msgid "Due date"
@@ -117,6 +123,12 @@ msgstr "Date d'échéance"
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_mail_assigned
 msgid "Due: %s"
 msgstr "Échéance : %s"
+
+#. module: bemade_portal_kit_activities
+#. odoo-python
+#: code:addons/bemade_portal_kit_activities/models/mail_activity.py:0
+msgid "From %(assigner)s · due %(date)s"
+msgstr "De %(assigner)s · échéance %(date)s"
 
 #. module: bemade_portal_kit_activities
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_mail_assigned
@@ -274,7 +286,7 @@ msgstr "Vous ne pouvez pas assigner cette activité à cet utilisateur."
 #. module: bemade_portal_kit_activities
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_mail_assigned
 msgid "You choose these e-mails in the app: Settings › Notifications."
-msgstr ""
+msgstr "Vous choisissez ces courriels dans l'application : Paramètres › Notifications."
 "Vous choisissez ces courriels dans l'application : Paramètres › "
 "Notifications."
 

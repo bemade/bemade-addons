@@ -141,7 +141,26 @@ class PortalKit(models.AbstractModel):
         return super()._pk_notification_kinds() + [{
             'key': KIND_ASSIGNED, 'label': _lt("To-dos assigned to me"), 'modes': ('each', 'off'),
             'default': 'each', 'default_internal': 'each', 'sequence': 60, 'enabled': _activities_enabled,
+            'push': True,
         }]
+
+    @api.model
+    def _pk_activity_push_backfill(self):
+        """Task 5647: switch the to-dos' phone switch on for every user who
+        already gets phone notifications (a ``mail.push.device`` and at
+        least one other kind's phone switch on). Install and upgrade; a
+        no-op without devices; idempotent. Returns the users switched on."""
+        Pref = self.env['portal.kit.notification.pref'].sudo()
+        users = Pref.search([('push', '=', True), ('kind', '!=', KIND_ASSIGNED)]).user_id
+        if not users:
+            return users
+        with_device = self.env['mail.push.device'].sudo().search(
+            [('partner_id', 'in', users.partner_id.ids)]).partner_id
+        users = users.filtered(lambda user: user.partner_id in with_device)
+        already = Pref.search([('user_id', 'in', users.ids), ('kind', '=', KIND_ASSIGNED), ('push', '=', True)]).user_id
+        users -= already
+        users._pk_notification_set_push([KIND_ASSIGNED], True)
+        return users
 
     @api.model
     def _pk_app_badge_count(self, user=None):

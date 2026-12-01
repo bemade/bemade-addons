@@ -3,10 +3,11 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: To-dos',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Website/Portal',
     'summary': "The user's to-dos (mail.activity) in the portal app: a list with tabs, "
-               'cards to edit, finish or delete them, a create form and an e-mail that opens the card.',
+               'cards to edit, finish or delete them, a create form, an e-mail and a phone notification '
+               'that open the card.',
     'description': """
 Bemade Portal Kit: To-dos
 =========================
@@ -16,8 +17,9 @@ The user's to-dos (``mail.activity``) in the portal app: « To-dos » under
 list with the tabs All / Overdue / Today / Upcoming and their counts, one
 card per to-do (edit in place, mark done with an optional comment, delete
 with « Undo »), « New to-do », a badge with the overdue and today count on
-the nav entry and on the installed app's icon, and an e-mail to a portal
-assignee whose button opens the to-do's card in the app.
+the nav entry and on the installed app's icon, and an e-mail (and, with
+the phone switch on, a phone notification) to a portal assignee that
+opens the to-do's card in the app.
 
 The to-dos are OFF until a consumer turns them on for its app. Who sees
 which to-dos, who may act and to whom one may be assigned are the
@@ -92,16 +94,33 @@ the creation date. A non-actor sees a read-only card. The pages are
 Script ``pk_activities.js``: the done and delete sheets post for the card
 that opened them (``data-pk-activity-done`` / ``data-pk-activity-delete``).
 
-E-mail
-------
+Notifications (e-mail and phone)
+--------------------------------
 A notification kind ``activity.assigned`` (« To-dos assigned to me »,
-« Each » or « Never »; kit 1.17). When a to-do goes to a PORTAL user whose
+« Each » or « Never »; kit 1.17), with a phone switch (``'push': True``,
+kit 1.18). When a to-do goes to a PORTAL user whose
 app has the to-dos on (created for them, or reassigned), the kit sends its
 own short e-mail instead of Odoo's « assigned to you » one: the same
 subject, who assigned it, the due date, the note and one button to
 ``/my/app/activities/<id>``. « Never »: no e-mail at all. Internal users,
 and portal users outside such an app, keep Odoo's e-mail; Odoo still makes
 the assignee a follower of the record.
+
+Phone (Web Push, task 5647): in mode « Each », when push is available
+(``portal.kit._pk_push_available()``, true with ``bemade_portal_kit_pwa``
+and the kit's switch on; no dependency on that addon) and the assignee's
+phone switch of the kind is on (« Settings › Notifications »), one
+notification goes to each of their registered devices: the to-do's
+summary as the title (its type's name when blank), « From <assigner> ·
+due <date> » as the text, in their language, the app's icon, one tag per
+to-do (a reassignment replaces it); a tap opens
+``/my/app/activities/<id>``. The note never shows on the lock screen.
+« Never », the switch off, no device or no push: no notification; the
+e-mail is unchanged. At install and on upgrade to 1.1, the users who
+already get phone notifications (a device and another kind's phone switch
+on) get this switch on (``portal.kit._pk_activity_push_backfill()``);
+the others turn it on in « Settings » (the first « turn on » switches on
+every phone kind of the app).
 
 Access
 ------
@@ -137,6 +156,7 @@ consumer's own rules. Another user's to-do never shows; its card answers
         ],
     },
     'pre_init_hook': 'pre_init_hook',
+    'post_init_hook': 'post_init_hook',
     'installable': True,
     'application': False,
 }

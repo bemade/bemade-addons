@@ -8,7 +8,12 @@ button (``res.partner`` is not a ``portal.mixin``). For an assignee who is a
 SHARE user in an app with the to-dos on, the kit sends its own short e-mail
 instead (same subject, a button to the card in the app), or nothing when
 their « To-dos assigned to me » mode is « Never ». Every other assignee goes
-through ``super()``. The context key ``pk_activity_quiet`` (the undo's
+through ``super()``.
+
+Task 5647: in mode « Each », the assignee's phone too (Web Push) when push
+is available (``portal.kit._pk_push_available()``, the pwa addon) and their
+phone switch of the kind is on: the summary, who assigned it and the due
+date, never the note; a tap opens the card. The context key ``pk_activity_quiet`` (the undo's
 restore) sends nothing at all.
 """
 from odoo import models
@@ -16,6 +21,10 @@ from odoo.tools import format_date, html2plaintext, is_html_empty
 from odoo.tools.misc import get_lang
 
 from .portal_kit import KIND_ASSIGNED
+
+# The installed app's icon (bemade_portal_kit_pwa serves it; push is only
+# available with that addon).
+PK_PUSH_ICON = '/my/app/icon/icon-192.png'
 
 
 class MailActivity(models.Model):
@@ -45,6 +54,7 @@ class MailActivity(models.Model):
             user = activity.sudo().user_id
             if user._pk_notification_mode(KIND_ASSIGNED) == 'each':
                 activity._pk_activity_mail_assigned(user)
+                activity._pk_activity_push_assigned(user)
         rest = self - kit_acts
         if rest:
             return super(MailActivity, rest).action_notify()
@@ -92,3 +102,46 @@ class MailActivity(models.Model):
             'recipient_ids': [(4, user.partner_id.id)],
             'auto_delete': True,
         })
+
+    def _pk_activity_push_payload(self, user):
+        """The Web Push payload for ``user`` (their language): the
+        summary, who assigned it and the due date; never the note."""
+        self.ensure_one()
+        assigner = self._pk_activity_assigner()
+        env = self.with_context(lang=user.lang).env
+        activity = self.with_env(env).sudo()
+        deadline = format_date(env, activity.date_deadline, lang_code=get_lang(env).code)
+        if assigner:
+            body = env._("From %(assigner)s · due %(date)s", assigner=assigner, date=deadline)
+        else:
+            body = env._("Due %(date)s", date=deadline)
+        return {
+            'title': activity.summary or activity.activity_type_id.name or env._("To-do"),
+            'options': {
+                'body': body,
+                'icon': PK_PUSH_ICON,
+                'tag': 'pk-activity-%s' % activity.id,
+                'data': {
+                    'pk_url': '/my/app/activities/%s' % activity.id,
+                    'model': 'mail.activity',
+                    'res_id': activity.id,
+                },
+            },
+        }
+
+    def _pk_activity_push_assigned(self, user):
+        """Push this activity to ``user``'s devices when push is
+        available and their phone switch of the kind is on. Returns whether
+        a push went out."""
+        self.ensure_one()
+        if not self.env['portal.kit'].sudo()._pk_push_available():
+            return False
+        if not user._pk_notification_push(KIND_ASSIGNED):
+            return False
+        thread = self.env['mail.thread'].sudo()
+        devices, private_key, public_key = thread._web_push_get_partners_parameters(user.partner_id.ids)
+        if not devices:
+            return False
+        payload = thread._web_push_truncate_payload(self._pk_activity_push_payload(user))
+        thread._web_push_send_notification(devices, private_key, public_key, payload=payload)
+        return True
