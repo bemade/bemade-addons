@@ -119,7 +119,9 @@ class TestLlmBackend(QuoteLlmCase):
         with self.mock_post(self.ok(answer)):
             wizard.action_analyse()
         self.assertEqual(wizard.state, 'review_prices')
-        self.assertEqual(wizard.quote_untaxed_total, 0.0)
+        # no printed total or taxes: the lines + fees sum, 2 x 12.00 + 5.00 (#1801)
+        self.assertEqual(wizard.quote_untaxed_total, 29.0)
+        self.assertEqual(wizard.quote_total_source, 'lines')
 
     def test_schema_invalid_answer(self):
         bad = {'line_items': [{'po_line_index': 0, 'unit_price': 'TWELVE-SECRET-TEXT'}]}
@@ -221,5 +223,8 @@ class TestLlmBackend(QuoteLlmCase):
 
     def test_schema_matches_prompt(self):
         self.assertEqual(
-            set(QUOTE_SCHEMA['properties']), {'line_items', 'landed_costs', 'untaxed_total'},
+            set(QUOTE_SCHEMA['properties']),
+            {'line_items', 'landed_costs', 'untaxed_total', 'grand_total', 'taxes'},
         )
+        for key in QUOTE_SCHEMA['properties']:
+            self.assertIn(f'"{key}"', SYSTEM_PROMPT)

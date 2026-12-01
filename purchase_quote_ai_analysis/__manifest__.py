@@ -1,6 +1,6 @@
 {
     'name': 'Purchase Quote AI Analysis',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Inventory/Purchase',
     'license': 'LGPL-3',
     'author': 'Bemade Inc.',
@@ -28,9 +28,15 @@ items, then review and apply.
 - **Discrepancy review**: products missing from the quote, extra quote lines,
   and quantity mismatches are surfaced before anything is applied.
 
-- **Total sanity check**: when the quote's untaxed total can be extracted, it
-  is compared to the RFQ total after apply and the difference is posted to
-  the RFQ chatter.
+- **Total sanity check**: after apply, the RFQ's untaxed total is compared to
+  the quote's and the verdict is posted to the RFQ chatter. The quote's
+  untaxed total is computed, not read: its printed grand total minus its
+  printed taxes (TPS/TVQ, GST/HST…), or, when the quote prints no taxes or no
+  total, the sum of every quote line (matched or not) and fee. The chatter
+  line names the method used.
+
+- **French**: the wizard and its chatter messages are translated
+  (``i18n/fr.po``, used for every French locale).
 
 Extension hook: ``_post_apply_landed_costs`` runs after fee lines are applied,
 letting downstream modules mirror the charges elsewhere (e.g. onto a linked

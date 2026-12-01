@@ -1,4 +1,4 @@
-from odoo import models
+from odoo import _, models
 
 
 class PurchaseOrder(models.Model):
@@ -8,6 +8,7 @@ class PurchaseOrder(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
+            'name': _("Analyse Vendor Quote"),
             'res_model': 'purchase.quote.analysis.wizard',
             'view_mode': 'form',
             'target': 'new',
