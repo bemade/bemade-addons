@@ -8,7 +8,12 @@ on every device (the kill switch). Stable URLs: ``multilang=False``.
 
 Task 5391: ``/my/app.webmanifest``, the worker and the offline page are the
 database's default app's (``portal.kit._pk_default_app()``; one worker per
-site); ``/my/app/<app>.webmanifest`` is each app's manifest."""
+site); ``/my/app/<app>.webmanifest`` is each app's manifest.
+
+Task 5586: a manifest served to a signed-in user lists the shortcuts of
+THEIR app (``portal.kit._pk_app(user)``; no app: the requested app's) and is
+``Cache-Control: private, no-cache``; the page links it with
+``crossorigin="use-credentials"`` so the browser sends the session."""
 import json
 
 from markupsafe import Markup
@@ -23,6 +28,7 @@ from ..models.portal_kit import pk_pwa_style
 
 PK_SW_SOURCE = 'bemade_portal_kit_pwa/static/src/sw/pk_service_worker.js'
 _NO_CACHE = ('Cache-Control', 'no-cache')
+_PRIVATE_NO_CACHE = ('Cache-Control', 'private, no-cache')
 
 
 class PortalKitPwa(PortalKitShell):
@@ -51,9 +57,16 @@ class PortalKitPwa(PortalKitShell):
     @staticmethod
     def _pk_pwa_manifest_response(app):
         kit = request.env['portal.kit']
-        manifest = kit._pk_pwa_manifest(kit._pk_pwa(app))
+        pwa = kit._pk_pwa(app)
+        user = request.env.user
+        cache = _NO_CACHE
+        if not user._is_public():
+            # Task 5586: the signed-in user's own app's shortcuts.
+            pwa['shortcuts'] = kit._pk_pwa_shortcuts(kit._pk_app(user) or app, user=user)
+            cache = _PRIVATE_NO_CACHE
+        manifest = kit._pk_pwa_manifest(pwa)
         return request.make_response(json.dumps(manifest), headers=[
-            ('Content-Type', 'application/manifest+json'), _NO_CACHE])
+            ('Content-Type', 'application/manifest+json'), cache, ('Vary', 'Cookie')])
 
     @http.route(['/my/service-worker.js'], type='http', auth='public', methods=['GET'],
                 multilang=False, sitemap=False)

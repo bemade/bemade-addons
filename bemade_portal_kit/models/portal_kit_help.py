@@ -10,7 +10,9 @@ else the help home — in a new tab. A page whose key is in
 ``portal.kit._pk_help_tabbed()`` refines it with its active tab
 (« <key>.<tab> »; ``pk_help.js`` follows the tab switches). The user
 menu's « Help » and « More »'s « User guide » open the help home
-(``bemade_portal_kit.help_home_url``, Settings › Portal App).
+(``bemade_portal_kit.help_home_url``, Settings › Portal App; task 5586: an
+app's ``help_home`` in ``portal.kit._pk_apps()`` replaces it, ``False``
+turns the help off for that app).
 
 URLs: an absolute ``https://`` address or a site-relative path (``/…``,
 never ``//…``). ``portal.kit._pk_help_url(url)`` resolves each one (a
@@ -60,24 +62,29 @@ class PortalKitHelp(models.Model):
         return self.env['portal.kit']._pk_help_url(url) or False
 
     @api.model
-    def pk_help_links(self):
+    def pk_help_links(self, app=None):
         """``{'home': url|False, 'map': {key: url}}`` — the links that open
         here only (sudo: the mapping is configuration, read by every app
-        user through this helper only)."""
+        user through this helper only). Task 5586: ``app`` (default: the
+        current app) gives the home (``portal.kit.pk_help_home(app)``); an
+        app without help (``help_home: False``) gets no link at all."""
+        kit = self.env['portal.kit']
+        if not kit.pk_help_enabled(app):
+            return {'home': False, 'map': {}}
         links = {}
         for rec in self.sudo().search([]):
             url = self._pk_resolve(rec.url)
             if url:
                 links[rec.key] = url
-        return {'home': self._pk_resolve(self.env['portal.kit'].pk_help_home()), 'map': links}
+        return {'home': self._pk_resolve(kit.pk_help_home(app)), 'map': links}
 
     @api.model
-    def pk_help_for(self, page, tab=None):
-        """The help of an app page: ``{'key', 'base', 'url', 'home',
-        'map_json', 'tabbed'}``; ``url`` False when nothing applies (no
-        « ? » then)."""
+    def pk_help_for(self, page, tab=None, app=None):
+        """The help of an app page of ``app`` (default: the current app):
+        ``{'key', 'base', 'url', 'home', 'map_json', 'tabbed'}``; ``url``
+        False when nothing applies (no « ? » then)."""
         kit = self.env['portal.kit']
-        links = self.pk_help_links()
+        links = self.pk_help_links(app)
         base = kit._pk_help_page_key(page)
         tabbed = base in kit._pk_help_tabbed()
         key = '%s.%s' % (base, tab) if tab and tabbed else base

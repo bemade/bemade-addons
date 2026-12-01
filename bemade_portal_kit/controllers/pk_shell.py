@@ -249,7 +249,7 @@ class PortalKitShell(PortalKitApp):
             'pk_crumbs': nav['crumbs'],
             'pk_context': nav['context'],
             'pk_help': env['portal.kit.help'].pk_help_for(
-                page_key, tab=request.params.get('tab') or shell.get('pk_help_tab')),
+                page_key, tab=request.params.get('tab') or shell.get('pk_help_tab'), app=app),
         })
         return shell
 

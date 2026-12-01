@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: Installable App',
-    'version': '19.0.1.2.1',
+    'version': '19.0.1.3.0',
     'category': 'Website/Portal',
     'summary': 'The portal app as an installable app: web manifest, service worker, offline page, install page.',
     'description': """
@@ -61,8 +61,9 @@ app):
 * ``_pk_pwa_manifest_id(app)``: ``pwa.manifest_id`` (default: the start
   URL). Never change it on a live app: an installed app with another id is
   a second app (two apps of one database: give each its own);
-* ``_pk_pwa_shortcuts(app)``: ``pwa.shortcuts``, ``[{name, url}]`` or
-  ``callable(kit)`` (default: none);
+* ``_pk_pwa_shortcuts(app, user=None)``: ``pwa.shortcuts``, ``[{name,
+  url}]``, ``callable(kit)`` or ``callable(kit, user)`` (version 1.3;
+  default: none);
 * ``_pk_pwa_offline_style(pwa)``: the offline page's colours and fonts,
   ``{bg, fg, muted, accent, accent-fg, font, title-font, title-transform,
   title-spacing}`` (CSS custom properties ``--pk-offline-<key>``), with the
@@ -75,6 +76,24 @@ keeps its manifest URL, id and start URL. Each app also has
 ``/my/app/<app>.webmanifest``; a shell page links its viewer's app's
 manifest (``_pk_pwa_manifest_url(app)``). The service worker and the offline
 page are the default app's (one worker per site).
+
+Several apps, one installed app (version 1.3):
+
+* ``'pwa': {'share': 'staffapp'}``: the app uses that app's installed app
+  (``_pk_pwa_identity(app)``): its manifest URL, id, start URL, name, icons
+  and offline style. No override of ``_pk_pwa_manifest_url`` needed. The
+  target must be another app that does not itself share (``ValueError``
+  when the registry is built).
+* Shortcuts follow the signed-in user: a manifest served to a signed-in
+  user lists their own app's shortcuts (``_pk_app(user)``; no app: the
+  requested app's), with ``Cache-Control: private, no-cache``; logged out,
+  the requested app's. The page links the manifest with
+  ``crossorigin="use-credentials"`` (same origin: the session cookie is
+  sent, no CORS change). A phone refreshes an installed app's manifest on
+  its own schedule: on a shared phone, the shortcuts are the last user's.
+* The offline page is one per site, shared by every app (the worker's): its
+  wording stays app-neutral (« You are offline », « Try again »); its style
+  is the default app's.
 
 Service worker
 --------------
