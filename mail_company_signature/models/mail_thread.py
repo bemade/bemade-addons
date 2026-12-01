@@ -22,11 +22,24 @@ class MailThread(models.AbstractModel):
     # ------------------------------------------------------------------
     def _mail_sender_override(self, user):
         """The address ``user`` sends from on this record, imposed by the
-        record whoever writes (bridges override it: a helpdesk ticket returns
-        its team's inbox).
+        record whoever writes: the team inbox the company maps to this
+        document type (Settings › Emails), the company being the record's,
+        else the current one. Bridges override it first (a helpdesk ticket
+        returns its team's inbox) and fall back to this.
 
         :return: dict ``email`` and ``label`` (team name), or None.
         """
+        if len(self) != 1:
+            return None
+        record = self.sudo()
+        company = self.env["res.company"]
+        field = record._fields.get("company_id")
+        if field and field.type == "many2one" and field.comodel_name == "res.company":
+            company = record.company_id
+        company = company[:1] or self.env.company
+        alias = self.env["mail.signature.model.alias"]._mail_sender_alias(self._name, company)
+        if alias and alias.alias_full_name:
+            return {"email": alias.alias_full_name, "label": alias._mail_send_as_label()}
         return None
 
     # ------------------------------------------------------------------

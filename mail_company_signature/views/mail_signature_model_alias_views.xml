@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="mail_signature_model_alias_view_list" model="ir.ui.view">
+        <field name="name">mail.signature.model.alias.list</field>
+        <field name="model">mail.signature.model.alias</field>
+        <field name="arch" type="xml">
+            <list string="Team inbox by document type" editable="bottom">
+                <field name="sequence" widget="handle" />
+                <field name="model_id" options="{'no_create': True}" />
+                <field name="alias_id" options="{'no_create': True}" />
+                <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" />
+            </list>
+        </field>
+    </record>
+</odoo>

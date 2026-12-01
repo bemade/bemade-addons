@@ -55,6 +55,29 @@
         >
                     <field name="mail_send_from_signature_address" />
                 </setting>
+                <setting
+          id="mail_sender_model_alias_setting"
+          string="Team inbox by document type"
+          help="Documents of these types show their team inbox in the signature, whoever writes on them (and send from it when « Send from the signature address » is on). It wins over the writer's own sending address."
+          company_dependent="1"
+          groups="base.group_system"
+        >
+                    <div class="content-group mt8 w-100">
+                        <field name="mail_sender_model_alias_ids" nolabel="1" class="w-100">
+                            <list create="0" delete="0" no_open="1">
+                                <field name="model_id" />
+                                <field name="alias_id" />
+                            </list>
+                        </field>
+                        <button
+              name="action_open_mail_sender_model_aliases"
+              type="object"
+              string="Edit document types"
+              icon="oi-arrow-right"
+              class="btn-link"
+            />
+                    </div>
+                </setting>
             </xpath>
         </field>
     </record>

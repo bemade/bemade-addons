@@ -19,3 +19,21 @@ class ResConfigSettings(models.TransientModel):
     mail_send_from_signature_address = fields.Boolean(
         related="company_id.mail_send_from_signature_address", readonly=False
     )
+    mail_sender_model_alias_ids = fields.One2many(
+        related="company_id.mail_sender_model_alias_ids"
+    )
+
+    def action_open_mail_sender_model_aliases(self):
+        """The company's team inboxes by document type, editable."""
+        self.ensure_one()
+        company = self.company_id
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Team inbox by document type"),
+            "res_model": "mail.signature.model.alias",
+            "view_mode": "list",
+            "views": [(False, "list")],
+            "domain": [("company_id", "=", company.id)],
+            "context": {"default_company_id": company.id},
+            "target": "current",
+        }

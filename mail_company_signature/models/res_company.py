@@ -93,6 +93,16 @@ class ResCompany(models.Model):
         "an inbox that creates other records (a helpdesk alias).",
     )
 
+    mail_sender_model_alias_ids = fields.One2many(
+        "mail.signature.model.alias",
+        "company_id",
+        string="Team inbox by document type",
+        groups="base.group_system",
+        help="Documents of these types show their team inbox in the "
+        "signature (and send from it with « Send from the signature "
+        "address »), whoever writes on them.",
+    )
+
     def _company_signature_notice_value(self):
         """The notice as ``Markup`` while it is shown, else an empty string."""
         self.ensure_one()

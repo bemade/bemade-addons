@@ -7,7 +7,8 @@ class HelpdeskTicket(models.Model):
     def _mail_sender_override(self, user):
         """A ticket's emails show (and, with the company setting, go out
         from) its team's sending address, whoever writes. A team without an
-        inbox: no override (the user's own rule applies)."""
+        inbox: the company's « Ticket » team inbox by document type, if any
+        (super), else the user's own rule."""
         self.ensure_one()
         team = self.sudo().team_id
         alias = team._mail_send_as_alias() if team else None
