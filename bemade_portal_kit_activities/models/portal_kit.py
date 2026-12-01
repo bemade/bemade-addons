@@ -1,0 +1,244 @@
+# Copyright 2026 Bemade Inc. (<https://www.bemade.org>)
+# Author: Denis Durepos <denis@bemade.org>
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
+"""Task 5588: the to-dos' hooks on ``portal.kit`` (off by default) and their
+accessors.
+
+Hooks (the manifest documents them): ``_pk_activities_enabled(app)``,
+``_pk_activity_domain(user)``, ``_pk_activity_record_link(activity)``,
+``_pk_activity_create_on(user, model, res_id)``, and this addon's defaults
+of the kit's ``_pk_activity_can_act(activity)`` and
+``_pk_activity_assignable_users(activity)``, in an app with the to-dos on.
+
+Every read is ``sudo()`` over ``_pk_activity_domain``: the addon grants no
+access right or record rule on ``mail.activity``.
+"""
+from datetime import datetime
+
+import pytz
+
+from odoo import api, models
+from odoo.tools.translate import LazyTranslate
+
+from odoo.addons.bemade_portal_kit.tools import Page, pk_nav, pk_role_app, pk_static_page
+
+_lt = LazyTranslate(__name__)
+
+KIND_ASSIGNED = 'activity.assigned'
+TABS = ('all', 'overdue', 'today', 'upcoming')
+NAV_KEY = 'pk_activities'
+
+
+def _activities_enabled(kit, app):
+    return kit._pk_activities_enabled(app)
+
+
+def _card_from_url(env, match, args):
+    activity = env['portal.kit'].pk_activity_get(int(match.group(1)))
+    return {'pk_activity': activity} if activity else None
+
+
+class PortalKit(models.AbstractModel):
+    _inherit = 'portal.kit'
+
+    # ------------------------------------------------------------------
+    # Hooks
+    # ------------------------------------------------------------------
+    @api.model
+    def _pk_activities_enabled(self, app=None):
+        """Are the to-dos on for ``app`` (default: the current app)?
+        Default: the app's registration says ``'activities': True``."""
+        return bool(self.pk_app_spec(app).get('activities'))
+
+    @api.model
+    def _pk_activity_domain(self, user):
+        """The domain of the to-dos ``user`` sees. Default: their own."""
+        return [('user_id', '=', user.id)]
+
+    @api.model
+    def _pk_activity_record_link(self, activity):
+        """``{'url', 'label', 'icon'}`` or None: the card's linked record.
+        Default: a ``portal.mixin`` record the user can read, by its
+        ``access_url``."""
+        activity = activity.sudo()
+        if not activity.res_model or not activity.res_id or activity.res_model not in self.env:
+            return None
+        record = self.env[activity.res_model].browse(activity.res_id).exists()
+        if not record or 'access_url' not in record._fields or not record.has_access('read'):
+            return None
+        return {'url': record.access_url, 'label': record.display_name, 'icon': 'documents'}
+
+    @api.model
+    def _pk_activity_create_on(self, user, model, res_id):
+        """The record a new to-do of ``user`` attaches to, or None (refused).
+        Default: no model, the user's own partner; any model refused."""
+        if not model:
+            return user.partner_id
+        return None
+
+    @api.model
+    def _pk_activity_can_act(self, activity):
+        """In an app with the to-dos on: the assignee or the creator may act;
+        else the kit's rule."""
+        act = activity.sudo().exists()
+        if act and self._pk_activities_on_for(self.env.user) and self.env.user in (act.user_id | act.create_uid):
+            return True
+        # The kit's rule, as the user (never a caller's sudo).
+        return super()._pk_activity_can_act(activity.with_env(self.env(su=False)))
+
+    @api.model
+    def _pk_activity_assignable_users(self, activity):
+        """In an app with the to-dos on, a share user may assign to
+        themself only; else the kit's set."""
+        user = self.env.user
+        if user.share and self._pk_activities_on_for(user):
+            return user
+        return super()._pk_activity_assignable_users(activity)
+
+    # ------------------------------------------------------------------
+    # Shell wiring
+    # ------------------------------------------------------------------
+    @api.model
+    def _pk_activity_pages(self):
+        """This addon's pages (``_pk_pages`` adds them)."""
+        return [
+            pk_static_page('pk_activity_page_list', '/my/app/activities', _lt("To-dos"),
+                           parent=lambda v: ('pk_app_more', {})),
+            Page('pk_activity_page_card',
+                 label=lambda v: v.get('pk_title') or '',
+                 url=lambda v: '/my/app/activities/%s' % v['pk_activity'].id,
+                 path=r'/my/app/activities/(\d+)', from_url=_card_from_url,
+                 parent=lambda v: ('pk_activity_page_list', {})),
+            Page('pk_activity_page_new', label=_lt("New to-do"),
+                 parent=lambda v: ('pk_activity_page_list', {})),
+        ]
+
+    @api.model
+    def _pk_activity_nav(self):
+        """« To-dos » under « More », for each app with the to-dos on
+        (``_pk_nav`` adds it; a consumer re-declares the key to move it)."""
+        entries = []
+        roles = self._pk_roles()
+        for app in self._pk_apps():
+            if not self._pk_activities_enabled(app):
+                continue
+            include = [role for role, spec in roles.items() if pk_role_app(spec.get('app', True)) == app]
+            if include:
+                entries.append(pk_nav(NAV_KEY, _lt("To-dos"), 'activities', '/my/app/activities', include,
+                                      60, ('plus',), app=app))
+        return entries
+
+    @api.model
+    def _pk_pages(self):
+        return super()._pk_pages() + self._pk_activity_pages()
+
+    @api.model
+    def _pk_nav(self):
+        return super()._pk_nav() + self._pk_activity_nav()
+
+    @api.model
+    def _pk_notification_kinds(self):
+        return super()._pk_notification_kinds() + [{
+            'key': KIND_ASSIGNED, 'label': _lt("To-dos assigned to me"), 'modes': ('each', 'off'),
+            'default': 'each', 'default_internal': 'each', 'sequence': 60, 'enabled': _activities_enabled,
+        }]
+
+    @api.model
+    def _pk_app_badge_count(self, user=None):
+        """The overdue + today to-dos, while the to-dos are on for the
+        user's app."""
+        count = super()._pk_app_badge_count(user=user)
+        user = user or self.env.user
+        if self._pk_activities_on_for(user):
+            count += self.pk_activity_count(user)
+        return count
+
+    # ------------------------------------------------------------------
+    # Accessors
+    # ------------------------------------------------------------------
+    @api.model
+    def _pk_activities_on_for(self, user):
+        """The kit's switch is on, ``user`` is in an app and the to-dos are
+        on for it."""
+        if not user or user._is_public() or not self._pk_shell_enabled():
+            return False
+        app = self._pk_app(user)
+        return bool(app) and self._pk_activities_enabled(app)
+
+    @api.model
+    def _pk_activities_active(self):
+        """The routes and pages answer for the current user (else 404)."""
+        return self._pk_activities_on_for(self.env.user)
+
+    @api.model
+    def pk_activity_today(self, user):
+        """``user``'s today: their time zone, else the company's, else UTC."""
+        name = user.sudo().tz or self.env.company.sudo().partner_id.tz or 'UTC'
+        try:
+            tz = pytz.timezone(name)
+        except pytz.UnknownTimeZoneError:
+            tz = pytz.utc
+        return datetime.now(tz).date()
+
+    @api.model
+    def pk_activity_search(self, user=None, extra=None):
+        """The to-dos ``user`` sees (sudo), the earliest due first."""
+        user = user or self.env.user
+        domain = list(self._pk_activity_domain(user)) + list(extra or [])
+        return self.env['mail.activity'].sudo().search(domain, order='date_deadline, id')
+
+    @api.model
+    def pk_activity_get(self, activity_id, user=None):
+        """The to-do ``activity_id`` (sudo) when ``user`` sees it, else an
+        empty recordset."""
+        try:
+            activity_id = int(activity_id)
+        except (TypeError, ValueError):
+            return self.env['mail.activity'].sudo()
+        return self.pk_activity_search(user, [('id', '=', activity_id)])[:1]
+
+    @api.model
+    def pk_activity_state(self, activity, today):
+        if activity.date_deadline < today:
+            return 'overdue'
+        return 'today' if activity.date_deadline == today else 'upcoming'
+
+    @api.model
+    def pk_activity_groups(self, user=None):
+        """``{tab: to-dos}`` for the tabs (sudo)."""
+        user = user or self.env.user
+        today = self.pk_activity_today(user)
+        everything = self.pk_activity_search(user)
+        groups = {'all': everything}
+        for state in TABS[1:]:
+            groups[state] = everything.filtered(lambda a, s=state: self.pk_activity_state(a, today) == s)
+        return groups
+
+    @api.model
+    def pk_activity_count(self, user=None):
+        """The badge: ``user``'s overdue + today to-dos."""
+        user = user or self.env.user
+        today = self.pk_activity_today(user)
+        domain = list(self._pk_activity_domain(user)) + [('date_deadline', '<=', today)]
+        return self.env['mail.activity'].sudo().search_count(domain)
+
+    @api.model
+    def pk_activity_created_by(self, activity):
+        """Who created ``activity``: their name, or « Created automatically »
+        for the superuser, OdooBot or the public user."""
+        creator = activity.sudo().create_uid
+        automatic = (self.env.ref('base.user_root'), self.env.ref('base.public_user'))
+        bot = self.env.ref('base.partner_root', raise_if_not_found=False)
+        if not creator or creator in automatic or (bot and creator.partner_id == bot):
+            return self.env._("Created automatically")
+        return creator.name or ''
+
+    @api.model
+    def pk_activity_assignable(self, activity=None):
+        """The assignable users for ``activity`` (empty: the create form),
+        sorted by name, the current user first."""
+        activity = activity if activity is not None else self.env['mail.activity']
+        users = self._pk_activity_assignable_users(activity).sudo()
+        me = users.filtered(lambda u: u == self.env.user)
+        return me + (users - me).sorted(lambda u: (u.name or '').lower())
+

@@ -1,0 +1,142 @@
+# Copyright 2026 Bemade Inc. (<https://www.bemade.org>)
+# Author: Denis Durepos <denis@bemade.org>
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
+{
+    'name': 'Bemade Portal Kit: To-dos',
+    'version': '19.0.1.0.0',
+    'category': 'Website/Portal',
+    'summary': "The user's to-dos (mail.activity) in the portal app: a list with tabs, "
+               'cards to edit, finish or delete them, a create form and an e-mail that opens the card.',
+    'description': """
+Bemade Portal Kit: To-dos
+=========================
+
+The user's to-dos (``mail.activity``) in the portal app: « To-dos » under
+« More » (a consumer may move it to a tab like any ``pk_nav`` entry), a
+list with the tabs All / Overdue / Today / Upcoming and their counts, one
+card per to-do (edit in place, mark done with an optional comment, delete
+with « Undo »), « New to-do », a badge with the overdue and today count on
+the nav entry and on the installed app's icon, and an e-mail to a portal
+assignee whose button opens the to-do's card in the app.
+
+The to-dos are OFF until a consumer turns them on for its app. Who sees
+which to-dos, who may act and to whom one may be assigned are the
+consumer's policy (hooks); the defaults keep each user to their own.
+
+Hooks (``portal.kit``, extend with ``super()``)
+-----------------------------------------------
+* ``_pk_activities_enabled(app)``: the to-dos are on for ``app``.
+  Default: the app's registration ``_pk_apps()[app]['activities']``
+  (``'activities': True``).
+* ``_pk_activity_domain(user)``: the domain of the to-dos ``user`` sees
+  (the list, the counts, the badge, the card). Per user, never cached.
+  Default: ``[('user_id', '=', user.id)]``, the user's own. A consumer
+  widens it (e.g. a team's to-dos).
+* ``_pk_activity_can_act(activity)`` (the kit's hook): who may edit, finish
+  or delete it. This addon's default, in an app with the to-dos on: its
+  assignee or its creator, else ``super()`` (the kit: the write right).
+* ``_pk_activity_assignable_users(activity)`` (the kit's hook): the users a
+  to-do may go to (reassign, the create form; ``activity`` is empty on the
+  create form). This addon's default, for a SHARE (portal) user in an app
+  with the to-dos on: themself only, so a portal user never sees the staff
+  list; internal users keep ``super()``. Reassign shows only when the set
+  holds someone else.
+* ``_pk_activity_record_link(activity)``: ``{'url', 'label', 'icon'}`` or
+  ``None``, the card's « linked record » row. Default: the record's
+  ``access_url`` when it is a ``portal.mixin`` the user can read, else
+  ``None``.
+* ``_pk_activity_create_on(user, model, res_id)``: the record a new to-do
+  attaches to, or ``None`` to refuse. No ``model``: the user's own partner
+  (a personal to-do). With a ``model``: ``None`` unless a consumer allows
+  it. Every new to-do is the To-Do type (``mail.mail_activity_data_todo``).
+
+Routes (``auth='user'``; 404 while the to-dos are off for the viewer's app)
+---------------------------------------------------------------------------
+* ``GET /my/app/activities?tab=all|overdue|today|upcoming``: the list;
+* ``GET /my/app/activities/<id>``: the card (the e-mail's link); a to-do
+  outside the viewer's domain answers 404;
+* ``GET /my/app/activities/new?model=&res_id=&return_url=``: the create
+  form; ``POST /my/app/activities/create`` (``summary``, ``date_deadline``,
+  ``user_id``, ``note``, ``model``, ``res_id``, ``return_url``): a past
+  date, an assignee outside the set or a refused record is refused; a
+  to-do for oneself sends no e-mail (``mail_activity_quick_update``);
+* ``POST /my/app/activities/<id>/done`` (``feedback``, optional):
+  ``action_feedback``; 403 for a non-actor;
+* ``POST /my/app/activities/<id>/delete``: deleted, with « Undo »
+  (``_pk_offer_undo``); ``POST /my/app/activities/restore/<token>`` puts it
+  back with the same fields, quietly (no e-mail);
+* ``GET /my/app/activities/count``: ``{count}`` (overdue + today), JSON,
+  never cached: the live badge;
+* the inline edits use the kit's ``POST /my/app/save/mail.activity/<id>``
+  (``pk_activity_save_spec``: summary, due date, note, assignee).
+
+The POST routes take the CSRF token and answer a redirect (the kit's form
+guard, fetch mode) with a toast; a refusal comes back as an error toast.
+
+UI
+--
+« To-dos » (``pk_nav`` key ``pk_activities``, placement ``plus``) with a
+live badge (``data-pk-activity-badge``, overdue + today) on the rail, the
+tabs and « More ». The list (``pk_page_tabs``: counts per tab) holds one
+edit card per to-do: its head (``pk_link_row`` + ``pk_card_icons``: the
+state chip, the trash while editing, the pencil) is a read fragment
+(``mail.activity:<id>:head``); the lazy edit view holds
+``pk_field_autosave`` fields for the summary, the due date (no new date in
+the past), the note and, when allowed, the assignee; « Done » opens the
+done sheet (an optional comment). The card page adds the note, the linked
+record, who created it (« Created automatically » for the system's) and
+the creation date. A non-actor sees a read-only card. The pages are
+``pk_activity_page_list``, ``pk_activity_page_card`` and
+``pk_activity_page_new`` (a consumer re-declares them to move them).
+
+Script ``pk_activities.js``: the done and delete sheets post for the card
+that opened them (``data-pk-activity-done`` / ``data-pk-activity-delete``).
+
+E-mail
+------
+A notification kind ``activity.assigned`` (« To-dos assigned to me »,
+« Each » or « Never »; kit 1.17). When a to-do goes to a PORTAL user whose
+app has the to-dos on (created for them, or reassigned), the kit sends its
+own short e-mail instead of Odoo's « assigned to you » one: the same
+subject, who assigned it, the due date, the note and one button to
+``/my/app/activities/<id>``. « Never »: no e-mail at all. Internal users,
+and portal users outside such an app, keep Odoo's e-mail; Odoo still makes
+the assignee a follower of the record.
+
+Access
+------
+No access right and no record rule is added on ``mail.activity``: every
+read goes through ``sudo()`` with ``_pk_activity_domain``, every write
+through ``sudo()`` after ``_pk_activity_can_act``. Record rules of
+different groups add up, so a generic portal rule would widen a
+consumer's own rules. Another user's to-do never shows; its card answers
+404.
+""",
+    'author': 'Bemade Inc.',
+    'maintainers': ['dureposd'],
+    'website': 'https://www.bemade.org',
+    'license': 'LGPL-3',
+    'depends': ['bemade_portal_kit', 'mail'],
+    'data': [
+        'data/mail_templates.xml',
+        'views/pk_activity_templates.xml',
+    ],
+    'assets': {
+        'web.assets_frontend': [
+            'bemade_portal_kit_activities/static/src/scss/pk_activities.scss',
+            'bemade_portal_kit_activities/static/src/js/pk_activities.js',
+        ],
+        'web.assets_unit_tests_setup': [
+            'bemade_portal_kit_activities/static/src/js/pk_activities.js',
+        ],
+        'web.assets_unit_tests': [
+            'bemade_portal_kit_activities/static/tests/*.test.js',
+        ],
+        'web.assets_tests': [
+            'bemade_portal_kit_activities/static/tests/tours/*.js',
+        ],
+    },
+    'pre_init_hook': 'pre_init_hook',
+    'installable': True,
+    'application': False,
+}
