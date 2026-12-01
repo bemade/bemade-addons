@@ -1482,6 +1482,19 @@ class CalendarEvent(models.Model):
 
         # Get attendees regardless of creation/update
         attendee_ids = self._get_attendee_partners(component, user.partner_id.email)
+        # The calendar polled is the user's own: their address on the server is
+        # their own partner. Matched by email only, it could resolve to another
+        # partner (or user) sharing that email, and the user was then removed
+        # from their own event, which left their calendar view.
+        own_partner = user.partner_id
+        own_email = own_partner.email_normalized
+        if own_email:
+            attendee_ids = (
+                attendee_ids.filtered(
+                    lambda partner: partner.email_normalized != own_email
+                )
+                | own_partner
+            )
 
         videocall_url = self._get_ical_videocall_url(component)
         description = self._strip_videocall_line(
