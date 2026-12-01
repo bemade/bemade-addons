@@ -8,10 +8,11 @@ anything is written.
 
 After install (task 5647): the to-dos' phone switch on for the users who
 already get phone notifications (``post_init_hook``)."""
-from odoo.addons.bemade_portal_kit.tools.version_guard import require_kit
+from odoo.addons.bemade_portal_kit.tools.version_guard import PK_SHELL_MIN_VERSION, require_kit
 
 ACTIVITIES = 'bemade_portal_kit_activities'
-ACTIVITIES_MIN_KIT = '19.0.1.18.0'
+# Task 5585: the slim shell's bundles (kit 1.21); upgrades check it too.
+ACTIVITIES_MIN_KIT = PK_SHELL_MIN_VERSION
 
 
 def pre_init_hook(env):

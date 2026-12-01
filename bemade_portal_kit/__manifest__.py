@@ -237,6 +237,29 @@ A brand may list its self-hosted web fonts in ``font_preloads`` (preloaded
 in the head). ``pk_frontend_layout`` stays for compatibility, without the
 kit's styles and scripts.
 
+A file listed in ``web.assets_frontend`` only does NOT load on the app
+pages, silently. The kit's test ``test_pk_shell_assets_guard`` fails when an
+installed module depending on the kit (directly or not) lists a JS, SCSS,
+CSS or XML file in ``web.assets_frontend`` (or ``_minimal``) that no shell
+bundle lists. A file meant for the website's or the stock portal's pages
+only (a public Knowledge guide's script, a website widget patch) is
+declared in the module's manifest key ``pk_frontend_only_assets``, a list
+of paths or globs::
+
+    'pk_frontend_only_assets': [
+        'my_module/static/src/js/website_only.js',
+    ],
+
+A file listed in both bundles on purpose (the PWA's service-worker kill
+switch, which must also run on stock portal pages) needs no declaration.
+The check is ``tools.pk_frontend_only_leaks(manifests)``.
+
+Minimum kit version: a dependent that lists files in
+``bemade_portal_kit.assets_shell*`` passes ``PK_SHELL_MIN_VERSION``
+(19.0.1.21.0) to ``require_kit`` in its install hook and its upgrade guard
+(see « Version guard »): on an older kit its files would land in a bundle
+no page loads.
+
 Scripts
 -------
 ES modules in ``bemade_portal_kit.assets_shell`` (``web.assets_frontend``

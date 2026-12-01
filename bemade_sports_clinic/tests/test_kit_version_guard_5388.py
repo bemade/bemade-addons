@@ -13,6 +13,9 @@ Acceptance criteria:
   ``PkKitVersionError``, naming this addon; on a new enough kit it is a
   no-op.
 * UC-C3 The check is the script's first statement.
+* UC-C4 (toolkit #5585) The minimum is the slim shell's, 19.0.1.21.0: a
+  kit 19.0.1.20.0 stops the upgrade (the clinic's app files are in
+  ``bemade_portal_kit.assets_shell``).
 """
 import ast
 import importlib.util
@@ -22,7 +25,7 @@ from odoo.modules.module import get_module_path
 from odoo.tests import TransactionCase, tagged
 from odoo.tools.misc import mute_logger
 
-from odoo.addons.bemade_portal_kit.tools.version_guard import PkKitVersionError
+from odoo.addons.bemade_portal_kit.tools.version_guard import PK_SHELL_MIN_VERSION, PkKitVersionError
 
 SCRIPT = os.path.join(
     get_module_path('bemade_sports_clinic'), 'migrations', '0.0.0', 'pre-kit-version-guard.py')
@@ -66,3 +69,16 @@ class TestKitVersionGuard5388(TransactionCase):
                 if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant))]
         call = body[0].value
         self.assertEqual(call.func.id if isinstance(call.func, ast.Name) else call.func.attr, 'require_kit')
+
+    # UC-C4
+    @mute_logger('odoo.addons.bemade_portal_kit.tools.version_guard')
+    def test_minimum_is_the_slim_shell(self):
+        script = load_script()
+        self.assertEqual(script.SC_KIT_MIN_VERSION, PK_SHELL_MIN_VERSION)
+        self.assertEqual(PK_SHELL_MIN_VERSION, '19.0.1.21.0')
+        self._set_kit('19.0.1.20.0')
+        with self.assertRaises(PkKitVersionError) as ctx:
+            script.migrate(self.env.cr, '19.0.2.3.5')
+        self.assertIn('bemade_sports_clinic needs bemade_portal_kit >= 19.0.1.21.0', str(ctx.exception))
+        self._set_kit('19.0.1.21.0')
+        self.assertIsNone(script.migrate(self.env.cr, '19.0.2.3.5'))

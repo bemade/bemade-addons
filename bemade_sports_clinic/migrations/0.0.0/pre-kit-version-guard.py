@@ -12,11 +12,15 @@ passes. Not run on a fresh install.
 
 Task 1802: kit >= 19.0.1.18.1, whose ``pk_back_stale.js`` replaces the
 clinic's own early « back » check (deleted).
-"""
-from odoo.addons.bemade_portal_kit.tools.version_guard import require_kit
 
-# Task 1802: the kit's early « back » check (toolkit #5589).
-SC_KIT_MIN_VERSION = '19.0.1.18.1'
+Toolkit task 5585: kit >= 19.0.1.21.0 (``PK_SHELL_MIN_VERSION``), whose slim
+shell bundles carry the clinic's app styles and scripts.
+"""
+from odoo.addons.bemade_portal_kit.tools.version_guard import PK_SHELL_MIN_VERSION, require_kit
+
+# Task 1802: the kit's early « back » check (toolkit #5589), 19.0.1.18.1;
+# toolkit #5585: the slim shell bundles, 19.0.1.21.0.
+SC_KIT_MIN_VERSION = PK_SHELL_MIN_VERSION
 
 
 def migrate(cr, version):

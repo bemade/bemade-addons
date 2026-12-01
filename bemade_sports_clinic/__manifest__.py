@@ -290,6 +290,14 @@ nothing; PDF reports never carry it.
     "auto_install": False,
     "application": True,
     'post_init_hook': 'post_init_hook',
+    # Kit task 5585: the web.assets_frontend files meant for the website's
+    # pages only (not the app shell), declared for the kit's guard test
+    # (test_pk_shell_assets_guard).
+    "pk_frontend_only_assets": [
+        "bemade_sports_clinic/static/src/js/jquery_scrolling_polyfill.js",
+        "bemade_sports_clinic/static/src/js/website_toc_safety_patch.js",
+        "bemade_sports_clinic/static/src/js/sc_guide_video.js",
+    ],
     "assets": {
         "web.assets_backend": [
             # Task 1272: single-column full-width team-dashboard digest kanban.

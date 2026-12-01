@@ -39,3 +39,5 @@ from .display import pk_contact_href, pk_display, pk_display_key
 from .field_props import pk_draft_props, pk_field_props, pk_form_props, pk_options
 # Task 5200 (P5): the search's / pickers' name matching and the data moves.
 from .match import pk_fold, pk_name_matches, pk_words
+# Task 5585: the slim shell's guard against app files left in web.assets_frontend.
+from .shell_assets import pk_frontend_only_leaks, pk_kit_dependents
