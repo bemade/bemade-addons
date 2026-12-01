@@ -90,19 +90,34 @@ class TestAccountCreditHold(common.TransactionCase, MailCase):
             form.record.action_credit_hold()
         self.assertTrue(self.partner.on_hold)
 
-        # Set postpone date to tomorrow
-        tomorrow = date.today() + timedelta(days=1)
+        # Set postpone date to tomorrow, in the partner's own day
+        today = self.partner._credit_hold_today()
+        tomorrow = today + timedelta(days=1)
         self.partner.postpone_hold_until = tomorrow
 
         # Partner should not be on hold due to postponement
         self.assertFalse(self.partner.on_hold)
 
         # Set postpone date to yesterday
-        yesterday = date.today() - timedelta(days=1)
+        yesterday = today - timedelta(days=1)
         self.partner.postpone_hold_until = yesterday
 
         # Partner should be on hold again
         self.assertTrue(self.partner.on_hold)
+
+    @freezegun.freeze_time("2026-11-30 23:30:00")
+    def test_postpone_hold_late_evening_utc(self):
+        """At 23:30 UTC it is already the next day in Brussels. The
+        postponement is read against the partner's local day, so "tomorrow"
+        must be built from that day too, not from the UTC date."""
+        partner = self.partner.with_context(tz="Europe/Brussels")
+        partner.action_credit_hold()
+        today = partner._credit_hold_today()
+        partner.postpone_hold_until = today + timedelta(days=1)
+        self.assertFalse(partner.on_hold)
+        # A postponement ends at local midnight: "until today" is over.
+        partner.postpone_hold_until = today
+        self.assertTrue(partner.on_hold)
 
     def test_commercial_partner_hold_inheritance(self):
         """Test that child contacts inherit hold status from commercial partner"""
