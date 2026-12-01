@@ -6,10 +6,10 @@
  * <a data-pk-tab="<key>" [data-pk-tab-aliases="<name> …"]>, the panels
  * <section data-pk-tab-panel="<key>">. Without JS each tab is a plain link
  * (the server renders the active panel). With it, a tab whose panel is on
- * the page switches in place (aria-selected / aria-pressed, the other
- * panels hidden) and its href replaces the address (?tab=). On load, a
- * #hash naming a tab or one of its aliases (e.g. the #fragment of a POST
- * round-trip) opens that tab.
+ * the page switches in place (aria-selected, the other panels hidden;
+ * task 5584: no aria-pressed on a link) and its href replaces the address
+ * (?tab=). On load, a #hash naming a tab or one of its aliases (e.g. the
+ * #fragment of a POST round-trip) opens that tab.
  *
  * Exports activateTab(root, key) and bootTabs() (what runs on load).
  */
@@ -23,7 +23,6 @@ function show(root, tab, panel) {
     for (const other of tab.parentElement.querySelectorAll("a[data-pk-tab]")) {
         const on = other === tab;
         other.setAttribute("aria-selected", on ? "true" : "false");
-        other.setAttribute("aria-pressed", on ? "true" : "false");
     }
     for (const pane of root.querySelectorAll("[data-pk-tab-panel]")) {
         pane.hidden = pane !== panel;

@@ -17,6 +17,12 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: bemade_portal_kit
+#. odoo-javascript
+#: code:addons/bemade_portal_kit/static/src/js/pk_calendar.js:0
+msgid "$0 view"
+msgstr "Vue $0"
+
+#. module: bemade_portal_kit
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide
 msgid "1 Jan 2026"
 msgstr "1 janv. 2026"
@@ -475,6 +481,11 @@ msgstr "Adresse"
 
 #. module: bemade_portal_kit
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide
+msgid "All"
+msgstr "Tout"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide
 msgid "An entity row"
 msgstr "Une ligne d'entité"
 
@@ -589,6 +600,7 @@ msgstr "Effacée"
 
 #. module: bemade_portal_kit
 #. odoo-javascript
+#: code:addons/bemade_portal_kit/static/src/js/pk_calendar.js:0
 #: code:addons/bemade_portal_kit/static/src/js/pk_calendar.xml:0
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_app_security
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_search_sheet
@@ -887,6 +899,11 @@ msgstr "Associez une page de l'application à son article d'aide."
 
 #. module: bemade_portal_kit
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide
+msgid "Mine"
+msgstr "Les miens"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide
 msgid "Monday · Room B · 45 min"
 msgstr "Lundi · Salle B · 45 min"
 
@@ -947,6 +964,12 @@ msgstr "Nouveau mot de passe"
 #: code:addons/bemade_portal_kit/static/src/js/pk_autosave_field.js:0
 msgid "New text"
 msgstr "Nouveau texte"
+
+#. module: bemade_portal_kit
+#. odoo-javascript
+#: code:addons/bemade_portal_kit/static/src/js/pk_calendar.js:0
+msgid "Next $0"
+msgstr "Suivant ($0)"
 
 #. module: bemade_portal_kit
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_app_account
@@ -1033,6 +1056,12 @@ msgstr "Application portail"
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_res_config_settings_view_form
 msgid "Portal app"
 msgstr "Application portail"
+
+#. module: bemade_portal_kit
+#. odoo-javascript
+#: code:addons/bemade_portal_kit/static/src/js/pk_calendar.js:0
+msgid "Previous $0"
+msgstr "Précédent ($0)"
 
 #. module: bemade_portal_kit
 #: model:ir.ui.menu,name:bemade_portal_kit.pk_help_menu
@@ -1201,6 +1230,12 @@ msgstr "Paramètres"
 #. module: bemade_portal_kit
 #. odoo-javascript
 #: code:addons/bemade_portal_kit/static/src/js/pk_calendar.js:0
+msgid "Show %s more events"
+msgstr "Afficher %s autres événements"
+
+#. module: bemade_portal_kit
+#. odoo-javascript
+#: code:addons/bemade_portal_kit/static/src/js/pk_calendar.js:0
 msgid "Show all"
 msgstr "Tout afficher"
 
@@ -1240,6 +1275,11 @@ msgstr "Affichée, non modifiable"
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_app_security
 msgid "Signs you out everywhere you are signed in, this device included."
 msgstr "Vous déconnecte partout où vous êtes connecté, cet appareil compris."
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_frontend_layout
+msgid "Skip to content"
+msgstr "Aller au contenu"
 
 #. module: bemade_portal_kit
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide
@@ -1504,6 +1544,12 @@ msgstr "Ce champ a été modifié ailleurs pendant votre saisie."
 
 #. module: bemade_portal_kit
 #. odoo-javascript
+#: code:addons/bemade_portal_kit/static/src/js/pk_calendar.js:0
+msgid "Time"
+msgstr "Heure"
+
+#. module: bemade_portal_kit
+#. odoo-javascript
 #: code:addons/bemade_portal_kit/static/src/js/pk_autosave_field.js:0
 msgid "To confirm"
 msgstr "À confirmer"
@@ -1545,6 +1591,12 @@ msgstr "Effacer"
 #: code:addons/bemade_portal_kit/static/src/js/pk_status_pills.js:0
 msgid "Error — not saved"
 msgstr "Erreur — non enregistré"
+
+#. module: bemade_portal_kit
+#. odoo-javascript
+#: code:addons/bemade_portal_kit/static/src/js/pk_calendar.js:0
+msgid "Event"
+msgstr "Événement"
 
 #. module: bemade_portal_kit
 #. odoo-javascript
@@ -1642,6 +1694,18 @@ msgstr "Texte actuel"
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_app_layout
 msgid "Finish editing"
 msgstr "Terminer la modification"
+
+#. module: bemade_portal_kit
+#. odoo-javascript
+#: code:addons/bemade_portal_kit/static/src/js/pk_calendar.js:0
+msgid "Go to $0"
+msgstr "Aller au $0"
+
+#. module: bemade_portal_kit
+#. odoo-javascript
+#: code:addons/bemade_portal_kit/static/src/js/pk_calendar.js:0
+msgid "Go to today"
+msgstr "Aller à aujourd'hui"
 
 #. module: bemade_portal_kit
 #. odoo-javascript

@@ -50,14 +50,14 @@ class TestPlayersFollowedFilter1738(Dashboard1624Common):
         _text, tree = self._get('/my/players')
         chip = self._chip(tree)
         self.assertEqual(len(chip), 1)
-        self.assertEqual(chip[0].get('aria-pressed'), 'false')
+        self.assertEqual(chip[0].get('aria-current'), 'false')
         self.assertIn(self.shared.id, self._row_ids(tree))
         _text, tree = self._get('/my/players?followed=1')
         self.assertEqual(self._row_ids(tree), sorted((self.red | self.yellow).ids))
-        self.assertEqual(self._chip(tree)[0].get('aria-pressed'), 'true')
+        self.assertEqual(self._chip(tree)[0].get('aria-current'), 'true')
         # Not remembered: the bare list is unfiltered again.
         _text, tree = self._get('/my/players')
-        self.assertEqual(self._chip(tree)[0].get('aria-pressed'), 'false')
+        self.assertEqual(self._chip(tree)[0].get('aria-current'), 'false')
         self.assertIn(self.shared.id, self._row_ids(tree))
 
     # -- UC2 -----------------------------------------------------------------

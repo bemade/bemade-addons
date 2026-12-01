@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit',
-    'version': '19.0.1.19.0',
+    'version': '19.0.1.19.1',
     'category': 'Website/Portal',
     'summary': 'Reusable portal app shell toolkit: roles, navigation, visibility and page registries.',
     'description': """
@@ -277,7 +277,10 @@ Version 1.5 adopts the first generic templates of the shell (QWeb, called
 with ``t-call="bemade_portal_kit.<name>"``):
 
 * ``pk_frontend_layout``: ``web.frontend_layout`` with one viewport meta
-  (``viewport-fit=cover``);
+  (``viewport-fit=cover``); since version 1.19.1 its wrapper is a ``div``
+  (the page's own ``main`` is the only one) and its first element is the
+  kit's skip link, « Skip to content », to ``#pk_content`` (or the
+  ``pk_skip_to`` id), for every user, in place of the portal's;
 * ``pk_icon``: an inline SVG icon (24 x 24, stroke ``currentColor``),
   variable ``icon`` (e.g. ``plus``, ``edit``, ``trash``, ``search``,
   ``calendar``); an unknown name renders three dots. A consumer adds its own
@@ -628,6 +631,25 @@ The first consumer's one-release adoption (its mappings, the kit's install
 hook, the old parameter keys and browser storage keys read as a fallback)
 was removed in version 1.19. A database older than kit 1.16 cannot upgrade
 to 1.19 directly: upgrade it through kit 1.18.1 first.
+
+Accessibility conventions (version 1.19.1)
+------------------------------------------
+* A link never carries ``aria-pressed`` (a button's state). The page tabs
+  are marked ``aria-selected``; a segmented or chip LINK that shows the
+  current choice is marked ``aria-current="true"`` (``"false"`` on the
+  others), a segmented BUTTON keeps ``aria-pressed``. The styles key on
+  those: ``.o_pk_page_tabs > a[aria-selected="true"]``,
+  ``.o_pk_segmented > a[aria-current="true"]`` and
+  ``> button[aria-pressed="true"]``.
+* One ``main`` per page (``main#pk_content``, ``tabindex="-1"``), reached
+  by the skip link, the first Tab stop.
+* An accessible name starts with the visible text: the list header's
+  « Add — <add_label> », the user menu's « <initials> — User menu ».
+* The calendar's hints and list headers are translated (``_t``), its icons
+  hidden from assistive technology, its active button and event texts on
+  the ``-fg`` tokens.
+* The link row's title and the compact status-pill select are at least
+  24 px targets.
 
 Version guard (version 1.14.1)
 ------------------------------

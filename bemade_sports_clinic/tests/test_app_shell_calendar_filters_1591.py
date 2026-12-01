@@ -116,7 +116,7 @@ class TestCalendarFilters1591(Calendar1591Common):
         _text, tree = self._get(
             '/my/events/calendar?event_type=game&team_id=%s&show_cancelled=1&search=lighthouse'
             '&date_from=2000-01-01&date_to=2000-01-31&sortby=name&view_type=all' % self.team_a.id)
-        chips = tree.xpath('//*[@data-pk-section="events.types"]//a[@aria-pressed="true"]/@data-sc-event-type')
+        chips = tree.xpath('//*[@data-pk-section="events.types"]//a[@aria-current="true"]/@data-sc-event-type')
         self.assertEqual(chips, ['game'])
         views = tree.xpath('//*[@data-pk-section="events.views"]//a/@data-sc-view')
         self.assertEqual(views, ['all', 'my', 'unassigned', 'missing_timesheets'])

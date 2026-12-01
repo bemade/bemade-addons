@@ -130,14 +130,14 @@
     // the pill opens the player.
     // Task 1652: the card pill is a button, as tall as the status pills
     // beside it (same padding, border, font metrics; the compact
-    // quick-change pills' 22 px).
+    // quick-change pills' 24 px since toolkit #5584, the minimum target).
     .o_sc_med_pill.o_sc_med_card_pill {
         // Above the card's stretched link (.o_pk_link_row_main::after), so
         // a tap lands on the pill, not on the card.
         position: relative;
         z-index: 1;
         appearance: none;
-        min-height: 22px;
+        min-height: 24px;
         padding: 1px 8px;
         gap: 3px;
         font-weight: 600;

@@ -190,10 +190,16 @@
                                 <button type="button" aria-pressed="false">Week</button>
                                 <button type="button" aria-pressed="false">Month</button>
                             </div>
+                            <!-- Task 5584: segmented LINKS mark the current one with
+                                 aria-current (aria-pressed is a button's). -->
+                            <nav class="o_pk_segmented o_pk_segmented_full" aria-label="Scope">
+                                <a href="#pk_sg_rows" aria-current="true">All</a>
+                                <a href="#pk_sg_rows" aria-current="false">Mine</a>
+                            </nav>
                             <nav class="o_pk_segmented o_pk_segmented_full o_pk_page_tabs" role="tablist">
-                                <a href="#pk_sg_rows" role="tab" aria-selected="true" aria-pressed="true"><span class="o_pk_tab_label">Overview</span></a>
-                                <a href="#pk_sg_rows" role="tab" aria-selected="false" aria-pressed="false"><span class="o_pk_tab_badge o_pk_tab_badge_red">2</span><span class="o_pk_tab_label">Tasks</span></a>
-                                <a href="#pk_sg_rows" role="tab" aria-selected="false" aria-pressed="false"><span class="o_pk_tab_label">Files</span></a>
+                                <a href="#pk_sg_rows" role="tab" aria-selected="true"><span class="o_pk_tab_label">Overview</span></a>
+                                <a href="#pk_sg_rows" role="tab" aria-selected="false"><span class="o_pk_tab_badge o_pk_tab_badge_red">2</span><span class="o_pk_tab_label">Tasks</span></a>
+                                <a href="#pk_sg_rows" role="tab" aria-selected="false"><span class="o_pk_tab_label">Files</span></a>
                             </nav>
                         </section>
 

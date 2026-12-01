@@ -24,7 +24,7 @@ function selectedTeam() {
 }
 
 function activeType() {
-    const chip = document.querySelector('[data-pk-section="events.types"] a[aria-pressed="true"]');
+    const chip = document.querySelector('[data-pk-section="events.types"] a[aria-current="true"]');
     return chip && chip.dataset.scEventType;
 }
 

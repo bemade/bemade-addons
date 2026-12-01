@@ -36,7 +36,9 @@ describe("pk_tabs", () => {
         root.querySelector(".pk_t_notes").click();
         expect(shown(root)).toEqual(["notes"]);
         expect(root.querySelector(".pk_t_notes").getAttribute("aria-selected")).toBe("true");
-        expect(root.querySelector(".pk_t_notes").getAttribute("aria-pressed")).toBe("true");
+        // Task 5584: a tab link carries aria-selected only (no aria-pressed on a link).
+        expect(root.querySelector(".pk_t_notes").hasAttribute("aria-pressed")).toBe(false);
+        expect(root.querySelector(".pk_t_overview").hasAttribute("aria-pressed")).toBe(false);
         expect(root.querySelector(".pk_t_overview").getAttribute("aria-selected")).toBe("false");
         expect(new URL(browser.location.href).searchParams.get("tab")).toBe("notes");
     });

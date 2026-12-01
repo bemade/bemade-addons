@@ -36,7 +36,7 @@
         <div class="o_pk_chips" data-pk-section="events.types">
             <t t-foreach="sc_event_chips" t-as="chip">
                 <a t-att-href="chip[2]" t-attf-class="o_pk_chip #{'o_pk_chip_secondary' if chip[3] else 'o_pk_chip_ghost'}"
-                   t-att-aria-pressed="'true' if chip[3] else 'false'" t-att-data-sc-event-type="chip[0] or 'all'" t-out="chip[1]"/>
+                   t-att-aria-current="'true' if chip[3] else 'false'" t-att-data-sc-event-type="chip[0] or 'all'" t-out="chip[1]"/>
             </t>
         </div>
         <!-- Owner review 2026-10-11: the legacy portal's views and
@@ -44,7 +44,7 @@
         <div class="o_pk_chips" data-pk-section="events.views">
             <t t-foreach="sc_event_views" t-as="view">
                 <a t-att-href="view[2]" t-attf-class="o_pk_chip #{'o_pk_chip_secondary' if view[3] else 'o_pk_chip_ghost'}"
-                   t-att-aria-pressed="'true' if view[3] else 'false'" t-att-data-sc-view="view[0]" t-out="view[1]"/>
+                   t-att-aria-current="'true' if view[3] else 'false'" t-att-data-sc-view="view[0]" t-out="view[1]"/>
             </t>
         </div>
         <!-- Owner review 2026-10-14: the filters apply as soon as they change

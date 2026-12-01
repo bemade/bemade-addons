@@ -103,7 +103,7 @@ tours.add("sc_1581_notes_fresh", {
         },
         {
             content: "The notes history, all scopes",
-            trigger: `${NOTES_SHEET}[open] nav[data-pk-section="history.scope"] a[href$="scope=all"][aria-pressed="true"]`,
+            trigger: `${NOTES_SHEET}[open] nav[data-pk-section="history.scope"] a[href$="scope=all"][aria-current="true"]`,
             run() {
                 window.__sc1581Count = entries("sc_note_history_sheet").length;
                 assert(window.__sc1581Count === 3, `entries: ${window.__sc1581Count}`);
@@ -116,7 +116,7 @@ tours.add("sc_1581_notes_fresh", {
         },
         {
             content: "Only internal entries",
-            trigger: `${NOTES_SHEET}[open] a[href$="scope=internal"][aria-pressed="true"]`,
+            trigger: `${NOTES_SHEET}[open] a[href$="scope=internal"][aria-current="true"]`,
             run() {
                 const scopes = entries("sc_note_history_sheet").map((li) => li.dataset.pkScope);
                 assert(scopes.length === 1 && scopes[0] === "internal", `scopes: ${scopes}`);

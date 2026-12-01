@@ -10,6 +10,25 @@ body.o_pk_app_body {
     background: var(--pk-bg);
 }
 
+// Task 5584: the skip link (pk_frontend_layout), the first Tab stop of every
+// page: hidden until focused (visually-hidden-focusable), then pinned over
+// the app bar's top-left corner, in the accent colour.
+body.o_pk_app_body .o_pk_skip_link:focus {
+    position: fixed;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    left: 8px;
+    z-index: 2000;
+    padding: 10px 16px;
+    min-height: 24px;
+    border-radius: var(--pk-radius-sm);
+    background: var(--pk-accent);
+    color: var(--pk-accent-fg);
+    font-weight: 600;
+    text-decoration: none;
+    outline: 2px solid var(--pk-focus);
+    outline-offset: 2px;
+}
+
 // Task 1643: in the mobile BROWSER (not the installed app) the app bar and
 // the tabs must stay pinned while the address bar collapses / expands. The
 // window is the only scroller: the frontend layout's html / body
@@ -705,14 +724,30 @@ body.o_pk_app_body > #wrapwrap {
         }
     }
 
+    // Task 5584: a row's title link is a 24 px target (axe target-size
+    // measures the link's own box, not a stretched ::after; a 17.5 px line
+    // failed). Inline padding grows the box, not the line: no layout change.
+    .o_pk_link_row_main {
+        padding-block: 4px;
+    }
+
     // Task 1595 — link row (sc_link_row): the title is the main link, its
     // ::after stretched over the row so a tap anywhere opens it; every
     // other interactive element is layered above it (own tap target).
     .o_pk_link_row {
         position: relative;
 
+        // Task 5584: the empty main link of a split title covers the row
+        // (a target of the row's size; see .o_pk_link_row_main below).
         .o_pk_link_row_main {
             color: inherit;
+
+            &:empty {
+                position: absolute;
+                inset: 0;
+                z-index: 0;
+                padding: 0;
+            }
 
             &::after {
                 content: "";
@@ -1140,11 +1175,15 @@ body.o_pk_app_body > #wrapwrap {
             justify-content: center;
             text-align: center;
             min-width: 0;
+        }
 
-            &[aria-pressed="true"] {
-                background: var(--pk-accent);
-                color: var(--pk-accent-fg);
-            }
+        // Task 5584: the active one: a button is pressed (aria-pressed), a
+        // link is current (aria-current="true"; aria-pressed is not allowed
+        // on a link).
+        > a[aria-current="true"],
+        > button[aria-pressed="true"] {
+            background: var(--pk-accent);
+            color: var(--pk-accent-fg);
         }
 
         > * + a,
@@ -1543,8 +1582,9 @@ body.o_pk_app_body > #wrapwrap {
     // (.o_pk_status_pill) plus a small chevron; the hit area grows past the
     // drawn pill (::before) so a phone tap still lands without crowding the
     // card's status line.
+    // Task 5584: 24 px tall (was 22), the minimum target size (WCAG 2.5.8).
     .o_pk_pill_select_compact .o_pk_pill_select {
-        min-height: 22px;
+        min-height: 24px;
         padding: 1px 5px 1px 8px;
         gap: 3px;
 

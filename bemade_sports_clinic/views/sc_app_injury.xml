@@ -158,11 +158,11 @@
             <nav t-if="is_treatment_prof" class="o_pk_segmented o_pk_segmented_full" role="group"
                  aria-label="Scope filter" data-pk-section="history.scope">
                 <a t-att-href="sc_scope_urls['all']" data-pk-sheet-refetch="1"
-                   t-att-aria-pressed="'true' if scope == 'all' else 'false'">All notes</a>
+                   t-att-aria-current="'true' if scope == 'all' else 'false'">All notes</a>
                 <a t-att-href="sc_scope_urls['internal']" data-pk-sheet-refetch="1"
-                   t-att-aria-pressed="'true' if scope == 'internal' else 'false'">Internal notes</a>
+                   t-att-aria-current="'true' if scope == 'internal' else 'false'">Internal notes</a>
                 <a t-att-href="sc_scope_urls['external']" data-pk-sheet-refetch="1"
-                   t-att-aria-pressed="'true' if scope == 'external' else 'false'">External notes</a>
+                   t-att-aria-current="'true' if scope == 'external' else 'false'">External notes</a>
             </nav>
         </t>
     </template>

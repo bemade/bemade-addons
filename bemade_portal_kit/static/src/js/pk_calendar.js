@@ -31,6 +31,40 @@ import { pkContactHref } from "@bemade_portal_kit/js/pk_contact_href";
 const PHONE = 700;
 const ASSIGNEE = "assignee";
 
+/**
+ * Task 5584 (accessibility): FullCalendar's hints (the buttons' and links'
+ * titles, which name the icon buttons) and the list view's hidden column
+ * headers, through _t: its bundled French locales have none, so they stayed
+ * English. « $0 » is FullCalendar's placeholder (the unit, view or date).
+ */
+export function pkCalendarA11yOptions() {
+    return {
+        buttonHints: {
+            prev: _t("Previous $0"),
+            next: _t("Next $0"),
+            today: _t("Go to today"),
+        },
+        viewHint: _t("$0 view"),
+        navLinkHint: _t("Go to $0"),
+        moreLinkHint: (count) => _t("Show %s more events", count),
+        closeHint: _t("Close"),
+        timeHint: _t("Time"),
+        eventHint: _t("Event"),
+    };
+}
+
+/**
+ * Task 5584: FullCalendar draws its arrows as <span class="fc-icon"
+ * role="img"> without a name (axe role-img-alt); the button around each is
+ * named by its hint, so the icon is hidden from assistive technology.
+ */
+export function pkHideCalendarIcons(el) {
+    for (const icon of el.querySelectorAll(".fc-icon")) {
+        icon.removeAttribute("role");
+        icon.setAttribute("aria-hidden", "true");
+    }
+}
+
 /** CSS background of a staff dot: one colour, or equal conic slices. */
 export function staffDotBackground(colors) {
     if (colors.length === 1) {
@@ -232,13 +266,21 @@ export class PkCalendar extends Component {
                       this.state.legendReady = true;
                       this.refreshLegend();
                   },
-                  datesSet: () => this.refreshLegend(),
                   ...this.initialPosition(views),
               }
             : {};
-        this.calendar = new FullCalendar.Calendar(this.calRef.el, {
+        const el = this.calRef.el;
+        this.calendar = new FullCalendar.Calendar(el, {
             initialView: phone ? "listWeek" : "dayGridMonth",
             ...staffOptions,
+            ...pkCalendarA11yOptions(),
+            // The toolbar is drawn again on each view / date change.
+            datesSet: () => {
+                pkHideCalendarIcons(el);
+                if (this.props.staffColors) {
+                    this.refreshLegend();
+                }
+            },
             locale: this.props.locale || "en",
             height: "auto",
             firstDay: 1,
@@ -257,6 +299,7 @@ export class PkCalendar extends Component {
             },
         });
         this.calendar.render();
+        pkHideCalendarIcons(el);
         this.state.ready = true;
     }
 

@@ -42,8 +42,9 @@
         z-index: 10;
 
         // Owner review 2026-10-11: the active page tab takes the secondary
-        // colour, not the accent of the other toggles.
-        > a[aria-pressed="true"] {
+        // colour, not the accent of the other toggles. Task 5584: a tab
+        // link is marked by aria-selected (aria-pressed is a button's).
+        > a[aria-selected="true"] {
             background: var(--pk-secondary);
             color: var(--pk-secondary-fg);
         }

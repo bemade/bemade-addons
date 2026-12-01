@@ -35,7 +35,7 @@
             </t>
             <div class="o_pk_app o_sc_no_access" t-att-data-pk-theme="sc_page_theme" data-sc-no-access-page="1"
                  t-att-data-sc-theme-auto="sc_theme_auto and '1'">
-                <main class="o_sc_no_access_main">
+                <main class="o_sc_no_access_main" id="pk_content" tabindex="-1">
                     <div class="o_sc_no_access_brand">
                         <t t-call="bemade_sports_clinic.sc_logo_mark"/>
                         <span class="o_sc_no_access_name">Le Fit Crew</span>

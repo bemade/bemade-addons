@@ -127,12 +127,14 @@ class TestAppShellPrefs1538(AppShellCommon):
 
     def test_more_role_scoped_entries(self):
         self._switch(True)
+        # Toolkit #5584: the page's only <main> is the content; the nav
+        # entries of the rail and tabs are read from the whole page.
         self._login_coach()
-        keys = self._more().xpath('//main//a/@data-pk-nav-key')
+        keys = self._more().xpath('//a/@data-pk-nav-key')
         self.assertNotIn('notepad', keys)
         self.assertNotIn('timesheets', keys)
         self._login_tp()
-        keys = self._more().xpath('//main//a/@data-pk-nav-key')
+        keys = self._more().xpath('//a/@data-pk-nav-key')
         self.assertIn('notepad', keys)
         self.assertIn('timesheets', keys)
 
