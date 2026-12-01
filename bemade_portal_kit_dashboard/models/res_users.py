@@ -11,7 +11,7 @@ class ResUsers(models.Model):
     # models/portal_kit_dashboard.py). Not self-writable: only the validated
     # configure path (portal.kit.dashboard._pk_dash_layout_save, sudo)
     # writes it. Task 5202: the first consumer's former column, moved in
-    # place (tools/adopt.py, DASH_MOVED_COLUMNS).
+    # place by a one-release move (removed by task 5543).
     pk_dashboard_layout = fields.Json(
         string="Dashboard Layout",
         groups="base.group_system",

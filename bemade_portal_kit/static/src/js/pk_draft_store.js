@@ -9,14 +9,10 @@
  * Never used for health data read from the server — only what the user typed
  * and has not sent.
  *
- * Task 5198 (P3a): the prefix was « sc_draft: » before. A draft stored under
- * the old prefix is read once, moved under the new one and removed, so a draft
- * typed before the upgrade survives it.
- * Old-prefix fallback: remove once Fit Crew has run P3a for a release.
+ * Task 5543: the one-release move of the drafts stored under the first
+ * consumer's old prefix (task 5198) is gone; only « pk_draft: » is read.
  */
 export const DRAFT_PREFIX = "pk_draft:";
-const OLD_DRAFT_PREFIX = "sc_draft:"; // old-prefix fallback (task 5198)
-const PREFIXES = [DRAFT_PREFIX, OLD_DRAFT_PREFIX];
 
 function storage() {
     try {
@@ -35,12 +31,12 @@ function scope() {
     return `${app.dataset.pkDb || ""}:${app.dataset.pkUid}:`;
 }
 
-/** Every draft key on this device (both prefixes). */
+/** Every draft key on this device. */
 function allKeys(store) {
     const keys = [];
     for (let i = 0; i < store.length; i++) {
         const key = store.key(i);
-        if (key && PREFIXES.some((prefix) => key.startsWith(prefix))) {
+        if (key && key.startsWith(DRAFT_PREFIX)) {
             keys.push(key);
         }
     }
@@ -55,20 +51,6 @@ function remove(store, key) {
     }
 }
 
-/** Old-prefix fallback: move one old draft under the new key (new one wins). */
-function migrate(store, ownScope, recordKey) {
-    const oldKey = OLD_DRAFT_PREFIX + ownScope + recordKey;
-    const raw = store.getItem(oldKey);
-    if (raw === null) {
-        return;
-    }
-    const newKey = DRAFT_PREFIX + ownScope + recordKey;
-    if (store.getItem(newKey) === null) {
-        store.setItem(newKey, raw);
-    }
-    store.removeItem(oldKey);
-}
-
 export function readDraft(recordKey) {
     const store = storage();
     const ownScope = scope();
@@ -76,7 +58,6 @@ export function readDraft(recordKey) {
         return null;
     }
     try {
-        migrate(store, ownScope, recordKey);
         const raw = store.getItem(DRAFT_PREFIX + ownScope + recordKey);
         return raw ? JSON.parse(raw) : null;
     } catch {
@@ -92,7 +73,6 @@ export function writeDraft(recordKey, draft) {
     }
     try {
         store.setItem(DRAFT_PREFIX + ownScope + recordKey, JSON.stringify({ ...draft, at: Date.now() }));
-        remove(store, OLD_DRAFT_PREFIX + ownScope + recordKey);
         return true;
     } catch {
         return false;
@@ -103,16 +83,11 @@ export function removeDraft(recordKey) {
     const store = storage();
     const ownScope = scope();
     if (store && ownScope) {
-        for (const prefix of PREFIXES) {
-            remove(store, prefix + ownScope + recordKey);
-        }
+        remove(store, DRAFT_PREFIX + ownScope + recordKey);
     }
 }
 
-/**
- * Drop every draft that does not belong to the current db + user; this
- * user's old-prefix drafts are moved under the new prefix.
- */
+/** Drop every draft that does not belong to the current db + user. */
 export function purgeForeignDrafts() {
     const store = storage();
     const ownScope = scope();
@@ -121,14 +96,6 @@ export function purgeForeignDrafts() {
     }
     for (const key of allKeys(store)) {
         if (key.startsWith(DRAFT_PREFIX + ownScope)) {
-            continue;
-        }
-        if (key.startsWith(OLD_DRAFT_PREFIX + ownScope)) {
-            try {
-                migrate(store, ownScope, key.slice((OLD_DRAFT_PREFIX + ownScope).length));
-            } catch {
-                remove(store, key);
-            }
             continue;
         }
         remove(store, key);
@@ -157,7 +124,7 @@ export function removeDraftsWithPrefix(keyPrefix) {
         return;
     }
     for (const key of allKeys(store)) {
-        if (PREFIXES.some((prefix) => key.startsWith(prefix + ownScope + keyPrefix))) {
+        if (key.startsWith(DRAFT_PREFIX + ownScope + keyPrefix)) {
             remove(store, key);
         }
     }

@@ -4,8 +4,8 @@
 """Task 5200 (kit P5): the app's switch, the theme choice, the preferences.
 
 * UC-S1 ``portal.kit._pk_shell_enabled()`` reads ``bemade_portal_kit.enabled``
-  (truthy strings only); unset, it reads the old key it was moved from
-  (``tools/data_moves.MOVED_PARAMS``) for one release; set, the new key wins.
+  (truthy strings only). Task 5543: only that key; the clinic's old key
+  (moved by the kit 1.12 migration, one release) is no longer read.
 * UC-S2 ``_pk_shell_active(user)``: the switch AND an app role; a public
   user or a user without an app role is out.
 * UC-S3 The theme: the kit's default is light; without the theme choice
@@ -17,13 +17,13 @@ Synthetic users only.
 """
 from odoo.tests import TransactionCase, new_test_user, tagged
 
-from odoo.addons.bemade_portal_kit.tools.data_moves import MOVED_PARAMS
-
 from .common import pk_hooks
 
 ROLES = {'member': {'groups': ('base.group_portal',)}, 'staff': {'groups': ('base.group_user',), 'app': False}}
 NEW = 'bemade_portal_kit.enabled'
-OLD = next(old for old, new in MOVED_PARAMS if new == NEW)
+# The first consumer's key before the kit (task 5543: no longer read).
+OLD = 'bemade_sports_clinic.app_shell_enabled'
+OLD_HELP = 'bemade_sports_clinic.help_home_url'
 
 
 @tagged('post_install', '-at_install')
@@ -41,20 +41,25 @@ class TestPkSwitch(TransactionCase):
         hooks = pk_hooks(self.env, _pk_roles=lambda _orig: ROLES)
         hooks.__enter__()
         self.addCleanup(hooks.__exit__, None, None, None)
-        for key in (NEW, OLD, 'bemade_portal_kit.theme_choice_enabled'):
+        for key in (NEW, OLD, OLD_HELP, 'bemade_portal_kit.theme_choice_enabled', 'bemade_portal_kit.help_home_url'):
             self.params.search([('key', '=', key)]).unlink()
         self.kit = self.env['portal.kit']
 
-    def test_switch_and_fallback(self):
+    def test_switch(self):
         self.assertFalse(self.kit._pk_shell_enabled())
         for raw, expected in (('True', True), ('1', True), ('on', True), ('False', False), ('0', False)):
             self.params.set_param(NEW, raw)
             self.assertEqual(self.kit._pk_shell_enabled(), expected, raw)
-        self.params.search([('key', '=', NEW)]).unlink()
+
+    def test_old_keys_are_not_read(self):
+        """Task 5543: the old key set and the new one unset: the shell is off
+        (and the help home is empty)."""
         self.params.set_param(OLD, 'True')
-        self.assertTrue(self.kit._pk_shell_enabled(), 'the old key is read while the new one is unset')
-        self.params.set_param(NEW, 'False')
-        self.assertFalse(self.kit._pk_shell_enabled(), 'the new key wins once set')
+        self.params.set_param(OLD_HELP, '/pk/old-help')
+        self.assertFalse(self.kit._pk_shell_enabled())
+        self.assertEqual(self.kit.pk_help_home(), '')
+        self.params.set_param(NEW, 'True')
+        self.assertTrue(self.kit._pk_shell_enabled())
 
     def test_active_needs_an_app_role(self):
         self.params.set_param(NEW, 'True')

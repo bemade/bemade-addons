@@ -165,7 +165,7 @@ class User(models.Model):
 
     # Task 1624 / 5202 (kit P7): the app dashboard's layout is the kit's
     # ``pk_dashboard_layout`` (bemade_portal_kit_dashboard; the former column
-    # moved in place by the 19.0.1.148.0 pre-migration).
+    # moved in place by the 19.0.1.148.0 pre-migration, removed by task 5543).
 
     # Task 1624, review round 1 (owner 2026-10-29): the players this user
     # follows (« Suivre », the dashboard's « Joueurs que je suis »). A

@@ -33,8 +33,9 @@ the path is skipped, so on a kit-only install only the kit is scanned.
 
 Task 5369 (P3c1) retires the ``t-call`` names of the templates the kit
 adopted: ``bemade_sports_clinic.sc_<moved>`` -> ``bemade_portal_kit.pk_<moved>``
-(``tools/adopt.py``, ``ADOPTED_VIEWS``), as exact names
-(``bemade_sports_clinic.sc_card_icons`` stays a clinic template).
+(the adoption mapping, removed by task 5543: this test keeps its own frozen
+copy, ``ADOPTED_OLD``), as exact names (``bemade_sports_clinic.sc_card_icons``
+stays a clinic template).
 
 Task 5199 (P4a) retires the save engine's and the screen refresh's
 clinic names, moved to the kit under ``pk`` names:
@@ -82,7 +83,7 @@ undo's clinic names, moved to the kit under ``pk`` names:
   ``-notify-id``, ``-toast-action``, ``-toast-message``, ``-toast-tone`` and
   ``-toast-room`` (``dataset.scToast*`` too);
 * the event ``sc:toast`` (``pk:toast`` only), the storage key
-  ``sc_notify_shown:v1`` (read once by ``pk_toast.js`` as a fallback);
+  ``sc_notify_shown:v1`` (task 5543: no longer read, even once);
 * the undo forms' old marker ``data-sc-form="<kind>.undo"`` (``sc.undo``,
   ``injury.undo``…): an undo form is ``form[data-pk-undo]`` (the session
   undo) or ``form[data-pk-undo-offer="<kind>"]``; ``data-sc-form`` itself
@@ -106,7 +107,7 @@ clamps' clinic names, moved to the kit under ``pk`` names:
   ``data-sc-edit-card-body`` and the clinic's other names stay;
 * the event ``sc:edit-open`` (``pk:edit-open``);
 * the templates ``sc_edit_card_head``, ``sc_display_row``, ``sc_sheet``
-  and ``sc_page_tabs`` (``ADOPTED_VIEWS``), the render helpers
+  and ``sc_page_tabs`` (``ADOPTED_OLD``), the render helpers
   ``sc_display``, ``sc_display_key`` and ``sc_contact_href`` (the kit's
   ``tools/display.py``: ``pk_display``, ``pk_display_key``,
   ``pk_contact_href``) and the class ``o_sc_contact_link``.
@@ -130,7 +131,7 @@ kit under ``pk`` names:
   (``o_pk_confirm_banner``, ``_change``, ``_ok``, ``_cancel``) and
   ``o_sc_replace_*`` (``current``, ``current_text``, ``caption``,
   ``new_head``, ``reuse``, ``hint``);
-* the template ``sc_field_autosave`` (``ADOPTED_VIEWS``), the component's
+* the template ``sc_field_autosave`` (``ADOPTED_OLD``), the component's
   key ``bemade_sports_clinic.sc_autosave_field`` (allowed in the
   consumer's one-release alias only), its class and template names, the
   props builders ``sc_field_props``, ``sc_draft_props``, ``sc_form_props``
@@ -157,7 +158,7 @@ components' clinic names, moved to the kit under ``pk`` names:
   ``sc_card_icons``, ``sc_history_entry``, ``sc_history_list``,
   ``sc_banner``, ``sc_flash_banners``, ``sc_switch``, ``sc_confirm_sheet``,
   ``sc_link_row``, ``sc_row_links``, ``sc_entity_row``, ``sc_field_static``
-  and ``sc_return_overdue_flag`` (``ADOPTED_VIEWS``);
+  and ``sc_return_overdue_flag`` (``ADOPTED_OLD``);
 * the layout values the kit reads under ``pk`` names now (``sc_title``,
   ``sc_active_nav``, ``sc_page_key``, ``sc_content_class``, ``sc_tabs``,
   ``sc_rail``, ``sc_parent_url``, ``sc_crumbs``, ``sc_context``,
@@ -187,13 +188,13 @@ calendar and picker clinic names, moved to the kit under ``pk`` names:
 * the stored names ``bemade_sports_clinic.app_shell_enabled``,
   ``.sc_theme_choice_enabled``, ``.help_home_url``, the model
   ``sc.help.article`` and the fields ``sc_theme`` /
-  ``sc_show_done_buttons`` (allowed in the data moves and the migrations
-  that run them);
+  ``sc_show_done_buttons`` (task 5543: the data moves and the migrations
+  that ran them are gone, so no exception is left);
 * the Python / QWeb names of the switch, the language guard, the
   preferences, help and search (``_sc_app_shell_active`` …, ``sc_langs``,
   ``sc_plus``, ``sc_help``, ``sc_search_url``, ``sc_fold`` …), the page keys
   ``sc_app_settings`` / ``_more`` / ``_account`` / ``_security``
-  (``pk_app_*``) and the templates of ``ADOPTED_VIEWS``;
+  (``pk_app_*``) and the adopted templates (``ADOPTED_OLD``);
 * the module paths ``@bemade_sports_clinic/js/sc_picker``, ``sc_search``,
   ``sc_help``, ``sc_account``, ``sc_calendar`` (nothing imports them any
   more: no alias) and the component key
@@ -249,18 +250,17 @@ uses it), next to ``o_pk_video``: it is not retired.
 Dataset destructuring (``const { scModel, scField } = el.dataset``) is
 matched too.
 
-The one exception is the documented draft fallback of the kit
-(``pk_draft_store.js`` still reads ``sc_draft:`` once, and its hoot test
-checks that), and the dirty-stamp fallback of ``pk_fragments.js`` (it reads
-``sc_dirty_at:v1`` once).
+Task 5543 removes the last one-release fallbacks: the draft prefix
+``sc_draft:``, the dirty stamp ``sc_dirty_at:v1``, the notification list
+``sc_notify_shown:v1``, the clinic's old parameter keys, and the adoption
+mappings and migrations. It also retires the confirm sheet's title id
+``sc_confirm_title`` (``pk_confirm_title``).
 """
 import os
 import re
 
 from odoo.modules.module import get_module_path
 from odoo.tests import TransactionCase, tagged
-
-from odoo.addons.bemade_portal_kit.tools.adopt import ADOPTED_VIEWS
 
 KIT = 'bemade_portal_kit'
 PWA = 'bemade_portal_kit_pwa'
@@ -346,6 +346,8 @@ STORAGE_KEYS = (
     'bemade_sports_clinic.sc_lazy_edit',
     # Task 5371 (P4c1).
     'sc_notify_shown:v1',
+    # Task 5543: the confirm sheet's title id.
+    'sc_confirm_title',
     # Task 5382 (P4c3): the component's key and template.
     'bemade_sports_clinic.sc_autosave_field', 'bemade_sports_clinic.ScAutosaveField',
     # Task 5345 (P3c2): the theme preference script.
@@ -520,70 +522,37 @@ TOKEN_SLOTS = (
 
 # The draft fallback: (path relative to the addon, retired names allowed).
 ALLOWED = {
-    (KIT, '__manifest__.py'): {'sc_draft:', 'sc_notify_shown:v1'},  # documents the fallbacks
-    (KIT, 'static/src/js/pk_draft_store.js'): {'sc_draft:'},
     (KIT, 'static/tests/pk_draft_store.test.js'): {'sc_draft:', 'data-sc-db', 'data-sc-uid', 'o_sc_app'},
     # Task 5344: these hoot tests check that an old o_sc_app root is not read.
     (KIT, 'static/tests/pk_app_nav.test.js'): {'o_sc_app'},
     (KIT, 'tests/test_pk_retired_names.py'): None,  # this file: every name
-    # Task 5199: the dirty-stamp fallback (read once) and its hoot test.
-    (KIT, 'static/src/js/pk_fragments.js'): {'sc_dirty_at:v1'},
-    # (and it checks that the old markers are not read any more).
+    # Task 5199: this hoot test checks that the old markers are not read.
     (KIT, 'static/tests/pk_fragments.test.js'): {'sc_dirty_at:v1', 'data-sc-fragment', 'data-sc-rendered-at'},
     (KIT, 'tests/test_pk_guard.py'): {'X-Sc-Guard'},  # the old header is not read
-    # Task 5370: the clinic's migration that removes the old attributes from
-    # the translations names them.
-    ('bemade_sports_clinic', 'migrations/19.0.1.141.0/post-migrate.py'): None,
     # Task 5370: these hoot tests check that the old names are not read.
     (KIT, 'static/tests/pk_form_guard.test.js'): {'data-sc-required', 'data-sc-flash-error', 'data-sc-error-for',
                                                   'data-sc-notify', 'data-sc-notify-tone'},
     (KIT, 'static/tests/pk_status_pills.test.js'): {'sc:pill-action', 'sc:toast'},
-    # Task 5371: the notification fallback (read once) and the hoot tests
-    # that check the old names are not read.
-    (KIT, 'static/src/js/pk_toast.js'): {'sc_notify_shown:v1'},
+    # Task 5371: the hoot tests that check the old names are not read.
     (KIT, 'static/tests/pk_toast.test.js'): {
         'sc_notify_shown:v1', 'sc:toast', 'data-sc-notify', 'data-sc-notify-id', 'data-sc-toast-action',
         'data-sc-toast-message', 'data-sc-form="sc.undo"', 'data-sc-form="injury.undo"'},
     (KIT, 'static/tests/pk_lazy_edit.test.js'): {'bemade_sports_clinic.sc_lazy_edit', 'sc:edit-view-open'},
-    # Task 5381: the clinic's migration that removes the old attributes from
-    # the translations names them; the hoot tests check the old names are
-    # not read.
-    ('bemade_sports_clinic', 'migrations/19.0.1.143.0/post-migrate.py'): None,
+    # Task 5381: the hoot tests check the old names are not read.
     (KIT, 'static/tests/pk_edit_cards.test.js'): {'data-sc-edit-toggle', 'data-sc-edit-view', 'sc:edit-open',
                                                   'data-sc-display'},
     (KIT, 'static/tests/pk_sheets.test.js'): {'data-sc-sheet-open'},
     (KIT, 'static/tests/pk_tabs.test.js'): {'data-sc-tabs', 'data-sc-tab', 'data-sc-tab-panel'},
     (KIT, 'static/tests/pk_shell.test.js'): {'data-sc-draft-clear'},
-    # Task 5382: the clinic's migration that removes the old attributes from
-    # the translations names them.
-    ('bemade_sports_clinic', 'migrations/19.0.1.144.0/post-migrate.py'): None,
-    # Task 5345: the same for P3c2's renamed attributes; the theme
-    # preference's hoot test checks that the old markers are not read.
-    ('bemade_sports_clinic', 'migrations/19.0.1.145.0/post-migrate.py'): None,
+    # Task 5345: the theme preference's hoot test checks that the old
+    # markers are not read.
     (KIT, 'static/tests/pk_theme_pref.test.js'): {'data-sc-pref', 'data-sc-theme-switch'},
-    # Task 5200 (P5): the data moves name the old stored names; the
-    # migrations that run them and remove the old markers; the calendar's
-    # one-release alias of its component key.
-    (KIT, 'tools/data_moves.py'): None,
-    (KIT, 'tools/adopt.py'): {'sc_app_more', 'sc_app_settings', 'sc_app_account', 'sc_app_security'},
-    (KIT, 'tests/test_pk_adopt.py'): {'sc_app_more', 'sc_app_settings', 'sc_app_account', 'sc_app_security'},
-    (KIT, 'tests/test_pk_data_moves.py'): None,
-    (KIT, 'migrations/19.0.1.12.0/post-migrate.py'): None,
-    ('bemade_sports_clinic', 'migrations/19.0.1.146.0/pre-migrate.py'): None,
-    ('bemade_sports_clinic', 'migrations/19.0.1.146.0/post-migrate.py'): None,
-    ('bemade_sports_clinic', 'static/src/js/sc_calendar_alias.js'): {'bemade_sports_clinic.sc_calendar'},
-    # Task 5201 (P6): the adoption mapping and the migration that runs it;
-    # the new worker deletes the former caches (and says so).
-    (PWA, 'tools/adopt.py'): {'sc_app_install', 'sc_app_offline'},
-    ('bemade_sports_clinic', 'migrations/19.0.1.147.0/pre-migrate.py'): None,
+    # Task 5201 (P6): the new worker deletes the former caches (and says so).
     (PWA, 'static/src/sw/pk_service_worker.js'): {'sc-app-shell-'},
     (PWA, '__manifest__.py'): {'sc-app-shell-'},
     (PWA, 'tests/test_pk_pwa.py'): {'sc-app-shell-'},
-    # Task 5202 (P7): the adoption / data move mapping, its test and the
-    # clinic's migration that runs it.
-    (DASH, 'tools/adopt.py'): {'sc_dw_section', 'sc_app_dashboard_configure', 'sc_dashboard_layout'},
-    (DASH, 'tests/test_pk_dashboard_migration.py'): {'sc_dashboard_layout'},
-    ('bemade_sports_clinic', 'migrations/19.0.1.148.0/pre-migrate.py'): None,
+    # Task 5543: the switch test checks that the old keys are not read.
+    (KIT, 'tests/test_pk_switch.py'): {'bemade_sports_clinic.app_shell_enabled', 'bemade_sports_clinic.help_home_url'},
 }
 
 
@@ -609,8 +578,20 @@ KEY_RE = re.compile(_alternation(STORAGE_KEYS))
 CLASS_RE = re.compile(r'(?<![\w-])o_sc_(%s)(?![\w-])' % _alternation(GENERIC_CLASSES))
 TOKEN_RE = re.compile(r'(?<![\w-])--sc-(%s)(?![\w-])' % _alternation(TOKEN_SLOTS))
 THEME_RE = re.compile(r'(?<![\w])data-sc-theme(?![\w-])')
-# Task 5369 (P3c1): the adopted templates' old full names.
-ADOPTED_OLD_NAMES = tuple('%s.%s' % (module, old) for module, old, _new in ADOPTED_VIEWS)
+# Task 5369 (P3c1): the adopted templates' old names. Task 5543: a frozen
+# copy (the kit's adoption mapping, ``ADOPTED_VIEWS``, is gone), so the guard
+# still fails if one of them comes back.
+ADOPTED_OLD = (
+    'sc_icon', 'sc_frontend_layout', 'sc_status_chip', 'sc_stat_tile', 'sc_card', 'sc_section_header',
+    'sc_list_add_cancel', 'sc_edit_card_done', 'sc_empty_state', 'sc_status_pill_select',
+    'sc_form_guard_slots', 'sc_edit_card_head', 'sc_display_row', 'sc_sheet', 'sc_page_tabs',
+    'sc_field_autosave', 'sc_user_menu_popup', 'sc_list_header', 'sc_card_icons', 'sc_history_entry',
+    'sc_history_list', 'sc_banner', 'sc_flash_banners', 'sc_switch', 'sc_confirm_sheet', 'sc_link_row',
+    'sc_row_links', 'sc_entity_row', 'sc_field_static', 'sc_return_overdue_flag', 'sc_app_more',
+    'sc_app_settings', 'sc_account_input', 'sc_account_state', 'sc_account_card_actions', 'sc_app_account',
+    'sc_security_password', 'sc_app_security', 'sc_app_search_sheet', 'sc_app_search_results', 'sc_calendar',
+)
+ADOPTED_OLD_NAMES = tuple('bemade_sports_clinic.%s' % old for old in ADOPTED_OLD)
 TEMPLATE_RE = re.compile(r'(?<![\w.])(%s)(?![\w])' % _alternation(ADOPTED_OLD_NAMES))
 SAVE_RE = re.compile(r'(?<![\w])(%s)(?![\w])' % _alternation(SAVE_NAMES))
 # Task 5202 (P7): the dashboard's model / fragment keys, markers, classes

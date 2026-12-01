@@ -30,3 +30,4 @@ from . import test_pk_lang_guard
 from . import test_pk_home
 from . import test_pk_notification_prefs
 from . import test_pk_notification_push
+from . import test_pk_upgrade_floor

@@ -1,34 +1,29 @@
 # Copyright 2026 Bemade Inc. (<https://www.bemade.org>)
 # Author: Denis Durepos <denis@bemade.org>
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
-"""Stored data that moves from a consumer to the kit (task 5200, kit P5).
+"""Stored data that moves from one module to another, in place.
 
-``tools/adopt.py`` moves VIEWS (same records, new external ids). This module
-moves the other stored names of P5, with their data:
+Task 5200 (kit P5) moved the first consumer's stored names to the kit with
+these helpers; task 5543 removed that one-release move (its mappings and
+``move_data``). The helpers stay as public API for a kit addon or a consumer
+that moves its own stored names (``tools/adopt.py`` moves VIEWS):
 
-* user columns (``MOVED_COLUMNS``): a ``res.users`` column is renamed in
-  place, so every user keeps their value; its ``ir_model_fields`` row, its
-  selection rows and their external ids take the new name and the kit's
-  module;
-* system parameters (``MOVED_PARAMS``): each old key's value is copied to
-  the new key (an absent old key stays absent: an absent parameter keeps its
-  meaning), then the old key is deleted (a settings field saved « off »
-  deletes its parameter; a leftover old key would turn it back on through
-  the one-release fallback, ``portal.kit._pk_shell_enabled``);
-* models (``MOVED_MODELS``): the model's table, its ``ir_model`` row, its
-  fields, constraints, access rights and external ids are renamed in place:
-  the same rows, the same ids.
+* ``move_columns(cr, mapping, target)``: a column is renamed in place, so
+  every row keeps its value; its ``ir_model_fields`` row, its selection rows
+  and their external ids take the new name and module ``target``;
+* ``move_params(cr, mapping)``: each old system parameter's value is copied
+  to the new key (a set new key wins; an absent old key stays absent), then
+  the old key is deleted;
+* ``move_models(cr, mapping)``: the model's table, its ``ir_model`` row, its
+  fields, constraints, access rights and external ids are renamed in place
+  (the same rows, the same ids) under the kit. When the new table exists
+  already, the old rows a help-article-shaped table lacks (by ``key``) are
+  copied into it.
 
-Same three entry points as ``adopt_views``, for the same reasons: the kit's
-install hook (a database that has the consumer but not the kit yet), the
-kit's pre-migration (the kit upgraded) and the consumer's pre-migration
-(the consumer upgraded alone: Odoo then re-initialises ``res.users`` from
-the code, which already declares the kit's fields, and would create the new
-columns empty BEFORE the kit's migration copied the old values). Each runs
-BEFORE the models are initialised (plain SQL), and each helper is
-idempotent: whichever entry point runs first does the work, the others find
-nothing to do. When the old AND the new name both exist (the new one created
-empty), the values are copied over and the old one is dropped.
+Call them BEFORE the models are initialised (plain SQL: an install hook or a
+pre-migration). Each is idempotent: a second run finds nothing to do. When
+the old AND the new name both exist (the new one created empty), the values
+are copied over and the old one is dropped.
 """
 import logging
 
@@ -37,30 +32,6 @@ from psycopg2 import sql
 _logger = logging.getLogger(__name__)
 
 KIT = 'bemade_portal_kit'
-CLINIC = 'bemade_sports_clinic'
-
-# (table, old column, new column, model, old module) — task 5200.
-MOVED_COLUMNS = (
-    ('res_users', 'sc_theme', 'pk_theme', 'res.users', CLINIC),
-    ('res_users', 'sc_show_done_buttons', 'pk_show_done_buttons', 'res.users', CLINIC),
-)
-
-# (old key, new key) — task 5200.
-MOVED_PARAMS = (
-    ('%s.app_shell_enabled' % CLINIC, '%s.enabled' % KIT),
-    ('%s.sc_theme_choice_enabled' % CLINIC, '%s.theme_choice_enabled' % KIT),
-    ('%s.help_home_url' % CLINIC, '%s.help_home_url' % KIT),
-)
-
-# (old model, new model, old module, ((old constraint, new constraint), …),
-#  ((old access xmlid, new access xmlid), …)) — task 5200. A listed access right
-# becomes the kit's (the kit's data declares it), the others stay the
-# consumer's (they point at the renamed model).
-MOVED_MODELS = (
-    ('sc.help.article', 'portal.kit.help', CLINIC,
-     (('key_unique', 'key_unique'),),
-     (('access_sc_help_article_system', 'access_portal_kit_help_system'),)),
-)
 
 
 def _table(model):
@@ -97,11 +68,11 @@ def _drop_field_rows(cr, model, name):
     cr.execute("DELETE FROM ir_model_fields WHERE id = %s", (row[0],))
 
 
-def move_columns(cr, mapping=MOVED_COLUMNS, target=KIT):
+def move_columns(cr, mapping, target=KIT):
     """Rename each old column (and its field metadata) to its new name; the
-    field's external ids go to module ``target`` (the kit by default; task
-    5202: a kit addon such as ``bemade_portal_kit_dashboard`` moves its own
-    columns with the same helper). Returns the ``(table, old, new)`` moved
+    field's external ids go to module ``target`` (the kit by default).
+    ``mapping``: ``(table, old column, new column, model, old module)``
+    tuples. Returns the ``(table, old, new)`` moved
     or merged by this call."""
     moved = []
     for table, old, new, model, old_module in mapping:
@@ -148,9 +119,10 @@ def move_columns(cr, mapping=MOVED_COLUMNS, target=KIT):
     return moved
 
 
-def move_params(cr, mapping=MOVED_PARAMS):
+def move_params(cr, mapping):
     """Copy each old system parameter to its new key (the new key, if set,
-    wins), then delete the old one. Returns the old keys moved."""
+    wins), then delete the old one. ``mapping``: ``(old key, new key)``
+    pairs. Returns the old keys moved."""
     moved = []
     for old, new in mapping:
         cr.execute("SELECT value FROM ir_config_parameter WHERE key = %s", (old,))
@@ -171,9 +143,12 @@ def move_params(cr, mapping=MOVED_PARAMS):
     return moved
 
 
-def move_models(cr, mapping=MOVED_MODELS):
+def move_models(cr, mapping):
     """Rename each old model in place (table, metadata, external ids).
-    Returns the old models moved or merged by this call."""
+    ``mapping``: ``(old model, new model, old module, ((old constraint, new
+    constraint), …), ((old access xmlid, new access xmlid), …))`` tuples; a
+    listed access right becomes the kit's, the others stay the old
+    module's. Returns the old models moved or merged by this call."""
     moved = []
     for old, new, old_module, constraints, accesses in mapping:
         old_table, new_table = _table(old), _table(new)
@@ -250,11 +225,3 @@ def move_models(cr, mapping=MOVED_MODELS):
         _logger.info("portal kit: model %s renamed %s", old, new)
     return moved
 
-
-def move_data(cr):
-    """Every P5 data move (columns, parameters, models), idempotent."""
-    return {
-        'columns': move_columns(cr),
-        'params': move_params(cr),
-        'models': move_models(cr),
-    }

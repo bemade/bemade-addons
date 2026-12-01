@@ -129,13 +129,12 @@ describe("pk_toast", () => {
         expect(toast.hidden).toBe(true);
     });
 
-    test("a notification already shown under the old key is not shown again", () => {
+    test("task 5543: the old key's list is not read any more", () => {
         window.sessionStorage.setItem(OLD_SHOWN_KEY, JSON.stringify(["old1"]));
         const toast = mount("", 'data-pk-notify="Archived" data-pk-notify-id="old1"');
         bootToasts();
-        expect(toast.hidden).toBe(true);
-        // The old list moved under the kit's key, read once.
-        expect(window.sessionStorage.getItem(OLD_SHOWN_KEY)).toBe(null);
+        expect(toast.hidden).toBe(false);
+        expect(window.sessionStorage.getItem(OLD_SHOWN_KEY)).toBe(JSON.stringify(["old1"]));
         expect(JSON.parse(window.sessionStorage.getItem(NOTIFY_SHOWN_KEY))).toEqual(["old1"]);
     });
 

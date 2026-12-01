@@ -23,9 +23,16 @@ so the check passes. A fresh install (the kit absent, not installed yet, or
 ``PK_MIN_VERSION`` is the single source of the minimum: the kit version
 that the current dependents (this repository's kit addons and consumers)
 need. A kit phase that its dependents start to rely on bumps it.
+
+Task 5543: ``require_upgraded_from`` is the other floor: the installed
+version of the module being upgraded. When a module drops one-release
+migrations, a database still below them cannot upgrade directly any more;
+the module's next pre-migration calls it to stop with the release to
+upgrade through first.
 """
 import logging
 
+from odoo.exceptions import UserError
 from odoo.tools import config, parse_version
 
 _logger = logging.getLogger(__name__)
@@ -74,3 +81,22 @@ def require_kit(cr, minimum=PK_MIN_VERSION, caller='a kit dependent'):
     }
     _logger.error(message)
     raise PkKitVersionError(message)
+
+
+def require_upgraded_from(version, floor, module, through):
+    """Raise ``UserError`` if the installed ``version`` of ``module`` is
+    older than ``floor``; no-op at or above it, or without a version (a
+    fresh install). ``through``: the release(s) to upgrade through first.
+
+    For a pre-migration (``migrate(cr, version)`` passes the installed
+    version); reads nothing, writes nothing. A developer message, not
+    translated."""
+    if not version or parse_version(version) >= parse_version(floor):
+        return None
+    message = (
+        '%(module)s %(version)s cannot be upgraded to this version directly: the migrations '
+        'below %(floor)s were removed. Upgrade through %(through)s first, then to this version. '
+        'This run stopped before %(module)s changed anything.'
+    ) % {'module': module, 'version': version, 'floor': floor, 'through': through}
+    _logger.error(message)
+    raise UserError(message)

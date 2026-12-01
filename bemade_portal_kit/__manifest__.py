@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit',
-    'version': '19.0.1.18.1',
+    'version': '19.0.1.19.0',
     'category': 'Website/Portal',
     'summary': 'Reusable portal app shell toolkit: roles, navigation, visibility and page registries.',
     'description': """
@@ -220,8 +220,7 @@ theme attribute since version 1.3):
 * storage keys ``pk_draft:``, ``pk_pending_toast:v1``
   (``PENDING_TOAST_KEY``), ``pk_nav_*:v1`` (``NAV_STACK_KEY``,
   ``NAV_BF_RELOAD_KEY``) and ``pk_filters_open:``. A consumer imports the
-  exported constants, never repeats the strings. A device draft stored
-  under the old ``sc_draft:`` prefix is moved under ``pk_draft:`` when read.
+  exported constants, never repeats the strings.
 
 * classes ``o_pk_*``, the shell's generic components: the shell root
   ``o_pk_app`` (outside of which the scripts are inert), the app bar, rail,
@@ -287,11 +286,8 @@ with ``t-call="bemade_portal_kit.<name>"``):
 * ``pk_card``, ``pk_section_header``, ``pk_stat_tile``, ``pk_status_chip``,
   ``pk_empty_state``, ``pk_list_add_cancel`` and ``pk_edit_card_done``.
 
-They were the first consumer's templates: their records keep their ids
-(inheriting views and translations stay) and only their external ids
-change, in a pre-migration of the kit and of the consumer, and in the
-kit's ``pre_init_hook`` when the kit is installed into a database that has
-the consumer already (version 1.6.1; ``tools/adopt.py``, ``ADOPTED_VIEWS``).
+They were the first consumer's templates (adopted with their records and
+translations by a one-release migration, removed in version 1.19).
 
 The glyphs are taken from, or drawn after, Feather Icons 4.29 (MIT License,
 copyright Cole Bemis): ``static/src/icons/LICENSE-feather.txt``.
@@ -374,9 +370,6 @@ an edit view's fields kept in ``<template data-pk-lazy-edit>`` inside
 ``[data-pk-lazy-edit-host]`` are mounted on ``pk:edit-view-open``, once
 (``data-pk-lazy-mounted``).
 
-Both templates were the first consumer's (adopted like the 1.5 templates,
-``ADOPTED_VIEWS``).
-
 Toast, notification and undo
 ----------------------------
 Version 1.8 (``pk_toast``): the page's one toast, hosted by
@@ -394,8 +387,7 @@ The pk_fetch errors and offline / back online are toasts too.
   ``PortalKitApp._pk_pop_notification()`` as ``pk_notification`` (popped,
   a one-time id, the page not stored by the browser; a fragment request
   leaves it, a guard probe peeks). On load it shows once (never on back /
-  forward, never twice for one id: storage key ``pk_notify_shown:v1``; a
-  list under the former ``sc_notify_shown:v1`` key is moved once). Markers
+  forward, never twice for one id: storage key ``pk_notify_shown:v1``). Markers
   ``data-pk-notify``, ``-notify-title``, ``-notify-tone``, ``-notify-id``.
 * Archive undo: ``PortalKitApp._pk_offer_undo(message, undo_url)`` (a
   same-site POST route that restores): the toast's « Undo » posts the
@@ -616,18 +608,26 @@ The app's pages and services (version 1.12)
   ``data-pk-picker-hint``; ``data-pk-picker-scope``,
   ``data-pk-picker-empty`` (autosave field props ``pickerNarrow`` /
   ``pickerHint``).
-* Data moves (``tools/data_moves.py``): the first consumer's user columns,
-  parameters and help model are renamed in place by the install hook and
-  both pre-migrations.
 
-Kit addons (version 1.13)
--------------------------
-``tools/adopt.adopt_views(cr, mapping, target)`` adopts views into another
-module than the kit (``target``): a kit addon that takes over a consumer's
-templates (e.g. ``bemade_portal_kit_pwa``, the installable app) uses it
-from its own install hook. Version 1.14: ``tools/data_moves.move_columns(cr,
-mapping, target)`` likewise moves a consumer's user column to a kit addon
-(``bemade_portal_kit_dashboard``, the configurable dashboard).
+Moving stored names (version 1.19)
+----------------------------------
+Helpers for an install hook or a pre-migration (plain SQL, before the models
+are initialised; each idempotent) that moves a module's stored names to
+another module in place, the records and their ids kept:
+
+* ``tools/adopt.adopt_views(cr, mapping, target)``: views (``(old module,
+  old name, new name)`` triples) take ``target``'s external id and key, so
+  their inheriting views and translations stay;
+* ``tools/adopt.strip_translated_attributes(cr, attributes)``: renamed
+  attributes are removed from the views' translations;
+* ``tools/data_moves.move_columns(cr, mapping, target)``: columns renamed
+  in place with their field metadata; ``move_params(cr, mapping)``: system
+  parameters; ``move_models(cr, mapping)``: models renamed in place.
+
+The first consumer's one-release adoption (its mappings, the kit's install
+hook, the old parameter keys and browser storage keys read as a fallback)
+was removed in version 1.19. A database older than kit 1.16 cannot upgrade
+to 1.19 directly: upgrade it through kit 1.18.1 first.
 
 Version guard (version 1.14.1)
 ------------------------------
@@ -830,7 +830,6 @@ neutral slots; ``?theme=dark`` shows the dark theme.
             'bemade_portal_kit/static/tests/**/*',
         ],
     },
-    'pre_init_hook': 'pre_init_hook',
     'installable': True,
     'application': False,
 }

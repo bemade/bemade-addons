@@ -32,8 +32,7 @@
  * - « pk:refresh-now »: what is queued (and what waited) goes at once;
  * - back / forward: the shell root carries its server render time
  *   (data-pk-rendered-at); a save stores its server time (``saved_at``) in
- *   sessionStorage (pk_dirty_at:v1; the old sc_dirty_at:v1 stamp is read once
- *   and moved); a page shown again from the back / forward cache (or the HTTP
+ *   sessionStorage (pk_dirty_at:v1); a page shown again from the back / forward cache (or the HTTP
  *   cache) reloads only when something was saved after it was rendered;
  *   a POST form of the shell marks the session dirty too, unless it carries
  *   data-pk-no-dirty (e.g. a preferences form).
@@ -59,8 +58,6 @@ const DEBOUNCE_MS = 300;
 // Task 5589: the plain script pk_back_stale.js carries it too (no import
 // there); a unit test guards the pair.
 export const DIRTY_KEY = "pk_dirty_at:v1";
-// The stamp stored before task 5199: read once, then moved under DIRTY_KEY.
-const OLD_DIRTY_KEY = "sc_dirty_at:v1";
 const MAX_KEYS = 200;
 // Client clock when this page was parsed (server time ≈ rendered-at + elapsed).
 const LOADED_AT = Date.now();
@@ -396,16 +393,8 @@ export function serverNow() {
     return rendered ? rendered + (Date.now() - LOADED_AT) : Date.now();
 }
 
-/** The stored dirty stamp; the old key's stamp is moved once (task 5199). */
+/** The stored dirty stamp (task 5543: the old key is not read any more). */
 function readDirty(store) {
-    const old = store.getItem(OLD_DIRTY_KEY);
-    if (old !== null) {
-        store.removeItem(OLD_DIRTY_KEY);
-        const merged = Math.max(Number(store.getItem(DIRTY_KEY) || 0), Number(old) || 0);
-        if (merged) {
-            store.setItem(DIRTY_KEY, String(merged));
-        }
-    }
     return Number(store.getItem(DIRTY_KEY) || 0);
 }
 

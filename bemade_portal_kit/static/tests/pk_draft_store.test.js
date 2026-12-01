@@ -1,7 +1,8 @@
 /*
  * Task 5197 (P2) — pk_draft_store: drafts scoped by database and user.
- * Task 5198 (P3a) — the pk_draft: prefix, data-pk-db / data-pk-uid, and the
- * read-old fallback for the drafts stored before P3a (sc_draft:).
+ * Task 5198 (P3a) — the pk_draft: prefix, data-pk-db / data-pk-uid.
+ * Task 5543 — the one-release fallback for the drafts stored before P3a
+ * (sc_draft:) is gone: an old draft is not read any more.
  * Synthetic fixtures only.
  */
 import { describe, expect, getFixture, test } from "@odoo/hoot";
@@ -101,63 +102,14 @@ describe("pk_draft_store", () => {
     });
 });
 
-describe("pk_draft_store: the old-prefix fallback (task 5198)", () => {
-    test("an old sc_draft: draft is read once, moved under pk_draft: and removed", () => {
-        window.localStorage.setItem(
-            "sc_draft:db_a:7:note:new",
-            JSON.stringify({ value: "typed before the upgrade", at: 1 })
-        );
-        mountShell("db_a", "7");
-        expect(readDraft("note:new").value).toBe("typed before the upgrade");
-        const keys = storedKeys();
-        expect(keys).toInclude("pk_draft:db_a:7:note:new");
-        expect(keys).not.toInclude("sc_draft:db_a:7:note:new");
-        expect(JSON.parse(window.localStorage.getItem("pk_draft:db_a:7:note:new")).value).toBe(
-            "typed before the upgrade"
-        );
-        // Read again: from the new key.
-        expect(readDraft("note:new").value).toBe("typed before the upgrade");
-    });
-
-    test("a new-key draft wins over an old one, and the old one is dropped", () => {
+describe("pk_draft_store: no old-prefix fallback (task 5543)", () => {
+    test("an old sc_draft: draft is not read, moved or written", () => {
         window.localStorage.setItem("sc_draft:db_a:7:note:new", JSON.stringify({ value: "old" }));
         mountShell("db_a", "7");
+        expect(readDraft("note:new")).toBe(null);
+        expect(storedKeys()).not.toInclude("pk_draft:db_a:7:note:new");
         writeDraft("note:new", { value: "new" });
         expect(readDraft("note:new").value).toBe("new");
-        expect(storedKeys()).not.toInclude("sc_draft:db_a:7:note:new");
-    });
-
-    test("another user's old draft is not read", () => {
-        window.localStorage.setItem("sc_draft:db_a:8:note:new", JSON.stringify({ value: "theirs" }));
-        mountShell("db_a", "7");
-        expect(readDraft("note:new")).toBe(null);
-        expect(storedKeys()).toInclude("sc_draft:db_a:8:note:new");
-    });
-
-    test("purgeForeignDrafts moves this user's old drafts and drops the others", () => {
-        window.localStorage.setItem("sc_draft:db_a:7:note:1", JSON.stringify({ value: "mine" }));
-        window.localStorage.setItem("sc_draft:db_a:8:note:1", "{}");
-        window.localStorage.setItem("sc_draft:db_b:7:note:1", "{}");
-        mountShell("db_a", "7");
-        purgeForeignDrafts();
-        const keys = storedKeys();
-        expect(keys.filter((k) => k.startsWith("sc_draft:"))).toEqual([]);
-        expect(keys).toInclude("pk_draft:db_a:7:note:1");
-        expect(readDraft("note:1").value).toBe("mine");
-    });
-
-    test("removeDraft, removeDraftsWithPrefix and clearAllDrafts drop the old keys too", () => {
-        window.localStorage.setItem("sc_draft:db_a:7:a", "{}");
-        window.localStorage.setItem("sc_draft:db_a:7:injury:new:1", "{}");
-        window.localStorage.setItem("sc_draft:db_a:7:note:new", "{}");
-        window.localStorage.setItem("sc_draft:db_a:8:other", "{}");
-        mountShell("db_a", "7");
-        removeDraft("a");
-        expect(storedKeys()).not.toInclude("sc_draft:db_a:7:a");
-        removeDraftsWithPrefix("injury:new");
-        expect(storedKeys()).not.toInclude("sc_draft:db_a:7:injury:new:1");
-        expect(storedKeys()).toInclude("sc_draft:db_a:7:note:new");
-        clearAllDrafts();
-        expect(storedKeys().filter((k) => k.startsWith("sc_draft:"))).toEqual([]);
+        expect(window.localStorage.getItem("sc_draft:db_a:7:note:new")).toBe(JSON.stringify({ value: "old" }));
     });
 });
