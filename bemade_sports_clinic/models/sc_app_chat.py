@@ -57,34 +57,24 @@ A staff user who receives the clinic's morning summary that day
 (``res.users._cron_send_morning_digests``) gets the kit's chat digest rows
 in it, as a « Conversations non lues / Unread conversations » section
 (hard-coded FR / EN like the summary; title, count, author, link;
-no text), and no separate kit digest that day:
+no text), and no separate kit digest that day. Task 1802: through the
+kit's public digest API (kit chat 1.6, toolkit #5590), no kit internals:
 
-* ``sc_chat_digest_rows(user)``: the rows the kit's digest would build for
-  ``user`` (conversations with unread messages whose kind is in « digest »
-  mode, closed-channel rule included). It relies on the kit's internals
-  ``_pk_chat_mail_members``, ``_pk_chat_user``, ``_pk_chat_digest_count``,
-  ``_pk_chat_member_kinds``, ``_pk_chat_comments``, ``_pk_chat_title``,
-  ``_pk_chat_author_for`` and ``_pk_chat_url`` (kit chat 1.5);
-* once the summary is SENT, every chat member of the user gets
-  ``pk_digest_date`` = today (the kit's own « done today » mark): the kit's
+* ``_pk_chat_digest_held(user, now)`` (the kit's hook): True while the
+  summary is still due for ``user`` today
+  (``res.users._sc_morning_summary_holds``: eligible, summary not « off »,
+  not decided for the user's local day, before the send time + the grace).
+  The kit's hourly digest cron skips a held user without marking them and
+  asks again on its next run;
+* the summary reads the rows with ``pk_chat_digest_rows(user, text=False)``
+  and, once SENT, calls ``pk_chat_digest_done(user, now)``: the kit's
   digest skips the user for the day;
-* until the clinic has decided for the day, the kit's digest cron
-  (``_pk_chat_cron_digest``) leaves out the users the summary will be
-  sent to (``res.users._sc_morning_summary_holds``), through the members
-  list it reads (``_pk_chat_mail_members``, filtered only inside that
-  cron). A user whose summary is off, a client, an empty briefing that is
-  suppressed, or a user past the summary's window: the kit's digest,
-  unchanged.
-
-Toolkit item (filed by the coordinator): a kit hook by which a consumer
-claims a user's digest rows for its own e-mail would replace both
-overrides.
+* a user whose summary is off, a client, an empty briefing that is
+  suppressed, or a user past the summary's window is not held: the kit's
+  digest, unchanged. The section keeps the clinic's own bilingual markup
+  (the kit's ``pk_chat_digest_section`` has no FR / EN pairs).
 """
-import pytz
-
-from odoo import api, fields, models
-
-from odoo.addons.bemade_portal_kit_chat.models.pk_chat_data import pk_chat_tz
+from odoo import api, models
 
 from .sc_app_nav import SC_APP, SC_CLIENT_APP
 from .sc_app_roles import _TP_GROUPS
@@ -100,8 +90,6 @@ OFFICE_GROUP = 'bemade_sports_clinic.group_sports_clinic_admin'
 COACH_GROUP = 'bemade_sports_clinic.group_portal_team_coach'
 # Context key: the team ids whose channel spec is wanted (a targeted sync).
 CTX_TEAM_IDS = 'sc_chat_team_ids'
-# Context key: set while the kit's digest cron runs (its « now »).
-CTX_DIGEST_NOW = 'sc_chat_digest_now'
 
 
 def sc_team_key(team_id):
@@ -293,63 +281,15 @@ class SportsClinicChat(models.AbstractModel):
             values['sc_chat_no_text'] = True
         return super()._pk_chat_send(user, subject, template, values, record_name)
 
-
     # -----------------------------------------------------------------------
     # One morning e-mail: the chat digest inside the clinic's summary
     # -----------------------------------------------------------------------
     @api.model
-    def _sc_chat_user_members(self, user, members=None):
-        """``user``'s chat members as the kit's digest groups them."""
-        members = self._pk_chat_mail_members() if members is None else members
-        return members.filtered(lambda m: self._pk_chat_user(m) == user)
-
-    @api.model
-    def sc_chat_digest_rows(self, user, members=None):
-        """``[{title, count, author, url}]``: the kit's digest rows for
-        ``user`` (no excerpt, no text), in the user's language."""
-        kit = self.sudo().with_context(lang=user.lang)
-        rows = []
-        for member in kit._sc_chat_user_members(user, members):
-            count = kit._pk_chat_digest_count(member)
-            if count <= 0:
-                continue
-            if not any(user._pk_notification_mode(kind) == 'digest' for kind in kit._pk_chat_member_kinds(member)):
-                continue
-            channel = member.channel_id.sudo()
-            before_close = [('id', '<=', channel.pk_closed_message_id.id or 0)] if channel.pk_closed else []
-            last = kit._pk_chat_comments(channel, before_close, limit=1)
-            rows.append({
-                'title': kit._pk_chat_title(member),
-                'count': count,
-                'author': kit._pk_chat_author_for(member, last.author_id)[0] if last else '',
-                'url': kit._pk_chat_url(channel),
-            })
-        return rows
-
-    @api.model
-    def sc_chat_digest_done(self, user, now, members=None):
-        """The summary carried the chat digest: every chat member of
-        ``user`` is marked done today (the kit's ``pk_digest_date``, in the
-        kit's time zone for the user), so the kit's digest skips them."""
-        today = pytz.utc.localize(now).astimezone(pk_chat_tz(self.env, user)).date()
-        self.sudo()._sc_chat_user_members(user, members).write({'pk_digest_date': today})
-
-    @api.model
-    def _pk_chat_cron_digest(self, now=None):
-        now = now or fields.Datetime.now()
-        return super(SportsClinicChat, self.with_context(**{CTX_DIGEST_NOW: now}))._pk_chat_cron_digest(now=now)
-
-    @api.model
-    def _pk_chat_mail_members(self):
-        members = super()._pk_chat_mail_members()
-        now = self.env.context.get(CTX_DIGEST_NOW)
-        if not now or not members:
-            return members
-        held = self.env['res.users'].sudo()._sc_morning_summary_holds(
-            members.partner_id.user_ids.filtered('active'), now)
-        if not held:
-            return members
-        return members.filtered(lambda m: self._pk_chat_user(m) not in held)
+    def _pk_chat_digest_held(self, user, now):
+        """Task 1802: the kit's digest waits while the morning summary is
+        still due for ``user`` today: the summary will carry the rows."""
+        return super()._pk_chat_digest_held(user, now) or bool(
+            self.env['res.users'].sudo()._sc_morning_summary_holds(user, now))
 
 
 class DiscussChannel(models.Model):

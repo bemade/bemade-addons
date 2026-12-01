@@ -9,9 +9,15 @@ pre-migrations (Odoo's ``MigrationManager``), so the versioned ones that
 adopt views and move columns into the kit never run against an old kit.
 When the kit is upgraded in the same run, it loads first and the check
 passes. Not run on a fresh install.
+
+Task 1802: kit >= 19.0.1.18.1, whose ``pk_back_stale.js`` replaces the
+clinic's own early « back » check (deleted).
 """
 from odoo.addons.bemade_portal_kit.tools.version_guard import require_kit
 
+# Task 1802: the kit's early « back » check (toolkit #5589).
+SC_KIT_MIN_VERSION = '19.0.1.18.1'
+
 
 def migrate(cr, version):
-    require_kit(cr, caller='bemade_sports_clinic')
+    require_kit(cr, minimum=SC_KIT_MIN_VERSION, caller='bemade_sports_clinic')

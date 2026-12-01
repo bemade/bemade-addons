@@ -959,8 +959,10 @@ class User(models.Model):
         still to be sent to today (eligible, summary on, the clinic has not
         decided for their local day yet, and their local time is before the
         send time + ``SC_SUMMARY_GRACE``). The kit's chat digest waits for
-        them: the summary will carry it. Past the grace (the cron is off, no
-        team today…) the kit's digest goes out as usual."""
+        them: the summary will carry it (task 1802: the kit asks
+        ``portal.kit._pk_chat_digest_held`` on each hourly run). Past the
+        grace (the cron is off, no team today…) the kit's digest goes out as
+        usual."""
         users = users & self._digest_eligible_users()
         if not users:
             return users
@@ -975,7 +977,7 @@ class User(models.Model):
                 tz = pytz.UTC
             local = pytz.utc.localize(now).astimezone(tz)
             if user.digest_last_sent_date == local.date():
-                continue  # decided today: sent (pk_digest_date set) or suppressed
+                continue  # decided today: sent (pk_chat_digest_done) or suppressed
             deadline = datetime.combine(local.date(), send_time) + SC_SUMMARY_GRACE
             if local.replace(tzinfo=None) < deadline:
                 held |= user
@@ -1079,15 +1081,16 @@ class User(models.Model):
                 has_content = user._digest_has_content(team_lines, events)
                 if has_content or user.digest_send_when_empty:
                     lang = user.partner_id.lang or user.lang or default_lang
-                    # Task 1796 round 2: the kit's chat digest rides along
-                    # (no separate kit digest today: sc_chat_digest_done).
-                    chat_members = kit._pk_chat_mail_members()
+                    # Task 1796 round 2 / 1802: the kit's chat digest rows
+                    # ride along, no message text; once sent, the kit's own
+                    # digest is done for the user's day (the kit's public
+                    # digest API, chat 1.6).
                     user._digest_send_one(
                         team_lines, events, lang, template, window_hours,
                         events_days,
-                        chat_rows=kit.sc_chat_digest_rows(user, chat_members),
+                        chat_rows=kit.pk_chat_digest_rows(user, text=False),
                     )
-                    kit.sc_chat_digest_done(user, now, chat_members)
+                    kit.pk_chat_digest_done(user, now)
                 # Record the daily decision (sent OR suppressed-empty) so the
                 # briefing fires at most once per user per local date.
                 user.sudo().write({"digest_last_sent_date": local_date})

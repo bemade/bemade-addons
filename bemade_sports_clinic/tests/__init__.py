@@ -350,3 +350,4 @@ from . import test_chat_no_text_1796
 from . import test_notification_kinds_1796
 from . import test_chat_morning_digest_1796
 from . import test_chat_nav_1796
+from . import test_kit_digest_api_1802
