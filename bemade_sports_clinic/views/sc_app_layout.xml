@@ -35,12 +35,16 @@
          staff app's sc_app_layout and the client app's sc_client_layout):
          the rail name, the home (/my/home: each person's own home), the
          browser bar colour of each theme (task 1602) and the logo mark.
+         Task 5585: Teko / DM Sans are preloaded (their late swap was the
+         pages' only layout shift).
          Value: sc_home_label (the home's label, set by the calling layout).
          Body (0): the calling layout's slots and the page. -->
     <template id="sc_brand_layout" name="Sports Clinic App: Fit Crew brand layout">
         <t t-call="bemade_portal_kit.pk_app_layout">
             <t t-set="pk_brand" t-value="{'name': 'Le Fit Crew', 'home_url': '/my/home', 'home_label': sc_home_label,
-                                          'theme_colors': {'dark': '#120e12', 'light': '#243925'}}"/>
+                                          'theme_colors': {'dark': '#120e12', 'light': '#243925'},
+                                          'font_preloads': ['/bemade_sports_clinic/static/src/fonts/Teko-Variable-latin.woff2',
+                                                            '/bemade_sports_clinic/static/src/fonts/DMSans-Variable-latin.woff2']}"/>
             <t t-set="pk_brand_mark"><t t-call="bemade_sports_clinic.sc_logo_mark"/></t>
             <t t-out="0"/>
         </t>
