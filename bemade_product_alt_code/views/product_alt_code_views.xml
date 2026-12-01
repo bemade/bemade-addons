@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="product_alt_code_view_list" model="ir.ui.view">
+        <field name="name">product.alt.code.list</field>
+        <field name="model">product.alt.code</field>
+        <field name="arch" type="xml">
+            <list string="Alternate Part Numbers" editable="bottom">
+                <field name="code" />
+                <field name="label" />
+                <field name="description" />
+                <field name="product_id" />
+                <field
+          name="company_id"
+          groups="base.group_multi_company"
+          optional="hide"
+        />
+                <field name="active" widget="boolean_toggle" optional="hide" />
+            </list>
+        </field>
+    </record>
+
+    <record id="product_alt_code_view_form" model="ir.ui.view">
+        <field name="name">product.alt.code.form</field>
+        <field name="model">product.alt.code</field>
+        <field name="arch" type="xml">
+            <form string="Alternate Part Number">
+                <sheet>
+                    <widget
+            name="web_ribbon"
+            title="Archived"
+            bg_color="text-bg-danger"
+            invisible="active"
+          />
+                    <group>
+                        <group>
+                            <field name="code" />
+                            <field name="label" />
+                            <field name="product_id" />
+                            <field name="active" invisible="1" />
+                            <field
+                name="company_id"
+                groups="base.group_multi_company"
+              />
+                        </group>
+                    </group>
+                    <field
+            name="description"
+            placeholder="Description put on quotation lines"
+          />
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="product_alt_code_view_search" model="ir.ui.view">
+        <field name="name">product.alt.code.search</field>
+        <field name="model">product.alt.code</field>
+        <field name="arch" type="xml">
+            <search string="Alternate Part Numbers">
+                <field name="code" />
+                <field name="label" />
+                <field name="product_id" />
+                <filter
+          name="archived"
+          string="Archived"
+          domain="[('active', '=', False)]"
+        />
+                <filter
+          name="group_label"
+          string="Label"
+          context="{'group_by': 'label'}"
+        />
+            </search>
+        </field>
+    </record>
+
+    <record id="product_alt_code_action" model="ir.actions.act_window">
+        <field name="name">Alternate Part Numbers</field>
+        <field name="res_model">product.alt.code</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+    id="product_alt_code_menu"
+    action="product_alt_code_action"
+    parent="sale.prod_config_main"
+    sequence="50"
+  />
+</odoo>
