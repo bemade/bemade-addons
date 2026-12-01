@@ -157,8 +157,9 @@ class TestQuoteAnalysis(QuoteLlmCase):
         self.assertTrue(note, "ignored landed costs must be listed in chatter")
 
     def test_total_sanity_check_mismatch_flagged(self):
-        """A quote total that doesn't match the PO after apply posts a warning."""
-        bad_total = dict(self.RESPONSE, untaxed_total=999.99)
+        """A quote total that doesn't match the PO after apply posts a warning.
+        The quote's untaxed total is its grand total minus its taxes (#1801)."""
+        bad_total = dict(self.RESPONSE, grand_total=999.99, taxes=[{'label': 'TPS', 'amount': 5.0}])
         self._run_wizard(response=bad_total)
         warning = self.po.message_ids.filtered(
             lambda m: 'differs from the vendor' in (m.body or ''))
@@ -166,7 +167,9 @@ class TestQuoteAnalysis(QuoteLlmCase):
 
     def test_total_sanity_check_match(self):
         """A matching total posts the confirmation note. PO total after apply:
-        2×12.33 + 66.60 + 1.00 + 16.25 = 108.51."""
+        2×12.33 + 66.60 + 1.00 + 16.25 = 108.51. Since #1801 the quote total
+        without printed taxes is the sum of the lines and fees, at the net
+        price rounded as applied (12.334 → 12.33)."""
         good_total = dict(self.RESPONSE, untaxed_total=108.51)
         self._run_wizard(response=good_total)
         ok_note = self.po.message_ids.filtered(

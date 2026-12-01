@@ -5,7 +5,7 @@ import re
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
-from odoo.tools import float_compare, float_round
+from odoo.tools import float_compare, float_round, format_amount
 
 from odoo.addons.bemade_llm.exceptions import (
     LlmCloudRefused,
@@ -39,12 +39,23 @@ _LANDED_COST_SCHEMA = {
     },
     'required': ['description'],
 }
+_TAX_SCHEMA = {
+    'type': 'object',
+    'properties': {
+        'label': {'type': ['string', 'null']},
+        'amount': {'type': ['number', 'null']},
+    },
+}
 QUOTE_SCHEMA = {
     'type': 'object',
     'properties': {
         'line_items': {'type': 'array', 'items': _LINE_ITEM_SCHEMA},
         'landed_costs': {'type': 'array', 'items': _LANDED_COST_SCHEMA},
+        # The AI's own reading, kept for the record. The total check uses
+        # grand_total minus taxes instead (#1801).
         'untaxed_total': {'type': ['number', 'null']},
+        'grand_total': {'type': ['number', 'null']},
+        'taxes': {'type': ['array', 'null'], 'items': _TAX_SCHEMA},
     },
     'required': ['line_items'],
 }
@@ -63,7 +74,7 @@ SYSTEM_PROMPT = (
     "Return ONLY valid JSON matching this schema — no markdown, no explanation:\n"
     '{"line_items": [{"po_line_index": 0, "description": "...", "qty": 1.0, "unit_price": 0.0}], '
     '"landed_costs": [{"description": "...", "amount": 0.0}], '
-    '"untaxed_total": 0.0}\n\n'
+    '"untaxed_total": 0.0, "grand_total": 0.0, "taxes": [{"label": "...", "amount": 0.0}]}\n\n'
     "line_items MUST include EVERY product line from the vendor quote — do not omit any.\n"
     "po_line_index is the 0-based index into the PO lines list provided. "
     "Match by SKU/article code first, then by description if no code match. "
@@ -76,7 +87,10 @@ SYSTEM_PROMPT = (
     "existing PO line in the list provided. Do NOT include taxes (TPS, TVQ, GST, QST, "
     "HST) as landed costs.\n\n"
     "untaxed_total: the quote's total before taxes, INCLUDING landed costs/fees "
-    "(e.g. 'Sous-total' plus 'Transport'). Omit or use 0.0 if it cannot be determined."
+    "(e.g. 'Sous-total' plus 'Transport'). Omit or use 0.0 if it cannot be determined.\n\n"
+    "grand_total: the final total including taxes as printed; null if not printed.\n"
+    "taxes: each tax line as printed (TPS/GST, TVQ/QST, HST…), amounts only; "
+    "an empty list if the quote prints no taxes."
 )
 
 
@@ -145,8 +159,15 @@ class PurchaseQuoteAnalysisWizard(models.TransientModel):
     )
     quote_untaxed_total = fields.Float(
         string='Quote Untaxed Total', digits='Product Price', readonly=True,
-        help="Untaxed total extracted from the vendor quote (products + fees,"
-             " before taxes); used for the post-apply sanity check.",
+        help="Untaxed total of the vendor quote: its printed grand total minus"
+             " its printed taxes, or else the sum of its lines and fees. Used"
+             " for the post-apply sanity check.",
+    )
+    quote_total_source = fields.Selection([
+        ('taxes', 'Quote total minus taxes'),
+        ('lines', 'Sum of quote lines and fees'),
+    ], string='Quote Total Method', readonly=True,
+        help="How the quote's untaxed total was obtained.",
     )
     has_landed_costs = fields.Boolean(compute='_compute_has_landed_costs')
     has_discrepancies = fields.Boolean(compute='_compute_has_discrepancies')
@@ -385,14 +406,52 @@ class PurchaseQuoteAnalysisWizard(models.TransientModel):
                         'quoted_qty': quoted_qty,
                     }))
 
+        quote_total, total_source = self._quote_untaxed_total(
+            dict(data, line_items=line_items, landed_costs=landed_costs),
+        )
         self.write({
             'price_line_ids': price_vals,
             'landed_cost_ids': landed_vals,
             'discrepancy_ids': discrepancy_vals,
-            'quote_untaxed_total': float(data.get('untaxed_total') or 0.0),
+            'quote_untaxed_total': quote_total,
+            'quote_total_source': total_source,
             'state': 'review_prices',
         })
         return self._reopen()
+
+    def _quote_untaxed_total(self, data):
+        """The quote's untaxed total, computed rather than read (#1801).
+
+        Asked for the untaxed total directly, the AI confuses a printed
+        sub-total that already holds some fees with the total before taxes.
+        Québec quotes print their grand total and taxes explicitly, so:
+
+        - grand total and at least one tax amount: grand total minus the
+          taxes, source ``taxes``;
+        - otherwise: qty × net unit price over every extracted quote line,
+          matched or not, plus every landed cost, source ``lines``.
+
+        :param data: the AI answer, with ``line_items`` and ``landed_costs``
+            as they stand after fee promotion
+        :return: ``(total, source)``
+        """
+        rounding = self.purchase_order_id.currency_id.rounding or 0.01
+        grand_total = data.get('grand_total')
+        tax_amounts = [
+            tax['amount'] for tax in (data.get('taxes') or [])
+            if isinstance(tax, dict) and isinstance(tax.get('amount'), (int, float))
+        ]
+        if isinstance(grand_total, (int, float)) and grand_total and tax_amounts:
+            total = float_round(grand_total - sum(tax_amounts), precision_rounding=rounding)
+            return total, 'taxes'
+        precision = self._price_precision()
+        lines_total = sum(
+            float(item.get('qty') or 0.0)
+            * float_round(float(item.get('unit_price') or 0.0), precision_digits=precision)
+            for item in data.get('line_items') or []
+        )
+        fees_total = sum(float(lc.get('amount') or 0.0) for lc in data.get('landed_costs') or [])
+        return float_round(lines_total + fees_total, precision_rounding=rounding), 'lines'
 
     def action_apply_prices(self):
         """Write quoted prices to PO lines and update product supplier info."""
@@ -544,20 +603,33 @@ class PurchaseQuoteAnalysisWizard(models.TransientModel):
         if not self.quote_untaxed_total:
             return
         po = self.purchase_order_id
+        if self.quote_total_source == 'taxes':
+            method = _("quote total minus taxes")
+        else:
+            method = _(
+                "sum of the quote lines and fees: the quote does not show "
+                "its taxes or its total"
+            )
+        po_total = format_amount(self.env, po.amount_untaxed, po.currency_id)
+        quote_total = format_amount(self.env, self.quote_untaxed_total, po.currency_id)
         if float_compare(
             po.amount_untaxed, self.quote_untaxed_total,
             precision_rounding=po.currency_id.rounding,
         ) == 0:
             po.message_post(body=_(
-                "✅ RFQ untaxed total (%(po_total)s) matches the vendor quote.",
-                po_total=po.amount_untaxed,
+                "✅ RFQ untaxed total (%(po_total)s) matches the vendor quote "
+                "(%(method)s).",
+                po_total=po_total,
+                method=method,
             ))
         else:
             po.message_post(body=_(
                 "⚠️ RFQ untaxed total (%(po_total)s) differs from the vendor "
-                "quote (%(quote_total)s) — review for missed or extra lines.",
-                po_total=po.amount_untaxed,
-                quote_total=self.quote_untaxed_total,
+                "quote (%(quote_total)s, %(method)s): review for missed or "
+                "extra lines.",
+                po_total=po_total,
+                quote_total=quote_total,
+                method=method,
             ))
 
     def action_skip_landed_costs(self):

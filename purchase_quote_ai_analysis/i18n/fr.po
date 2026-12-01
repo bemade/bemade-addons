@@ -1,13 +1,13 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
-#	* purchase_quote_ai_analysis
+# 	* purchase_quote_ai_analysis
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 00:00+0000\n"
-"PO-Revision-Date: 2026-11-29 00:00+0000\n"
+"POT-Creation-Date: 2026-12-01 02:42+0000\n"
+"PO-Revision-Date: 2026-12-01 02:42+0000\n"
 "Last-Translator: Bemade Inc.\n"
 "Language-Team: \n"
 "Language: fr\n"
@@ -17,6 +17,404 @@ msgstr ""
 "Plural-Forms: n > 1;\n"
 
 #. module: purchase_quote_ai_analysis
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid ""
+"<strong>Discrepancies between the vendor quote and this RFQ:</strong>\n"
+"                                review these before proceeding and resolve manually if needed."
+msgstr ""
+"<strong>Écarts entre la soumission du fournisseur et cette demande de prix :</strong>\n"
+"                                vérifiez-les avant de continuer et corrigez-les à la main au besoin."
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model,name:purchase_quote_ai_analysis.model_purchase_quote_analysis_wizard
+msgid "AI Vendor Quote Analysis"
+msgstr "Analyse IA de soumission fournisseur"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model,name:purchase_quote_ai_analysis.model_purchase_quote_landed_cost
+msgid "AI-Detected Landed Cost Line"
+msgstr "Ligne de frais détectée par l'IA"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model,name:purchase_quote_ai_analysis.model_purchase_quote_price_line
+msgid "AI-Extracted Quote Price Line"
+msgstr "Ligne de prix extraite par l'IA"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_landed_cost__amount
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Amount"
+msgstr "Montant"
+
+#. module: purchase_quote_ai_analysis
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Analyse"
+msgstr "Analyser"
+
+#. module: purchase_quote_ai_analysis
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_order_form_quote_analysis
+msgid "Analyse Quote"
+msgstr "Analyser la soumission"
+
+#. module: purchase_quote_ai_analysis
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Analyse Vendor Quote"
+msgstr "Analyser la soumission du fournisseur"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_landed_cost__apply
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_price_line__apply
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Apply"
+msgstr "Appliquer"
+
+#. module: purchase_quote_ai_analysis
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Apply Charges"
+msgstr "Appliquer les frais"
+
+#. module: purchase_quote_ai_analysis
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Apply Prices"
+msgstr "Appliquer les prix"
+
+#. module: purchase_quote_ai_analysis
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: purchase_quote_ai_analysis
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Close"
+msgstr "Fermer"
+
+#. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
+msgid ""
+"Could not extract text from the selected PDF. Try using 'Paste Text' "
+"instead."
+msgstr ""
+"Impossible d'extraire le texte du PDF sélectionné. Essayez plutôt « Coller "
+"le texte »."
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__create_uid
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_discrepancy__create_uid
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_landed_cost__create_uid
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_price_line__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__create_date
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_discrepancy__create_date
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_landed_cost__create_date
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_price_line__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_discrepancy__description
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Description"
+msgstr "Description"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_landed_cost__description
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Description from Quote"
+msgstr "Description dans la soumission"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__discrepancy_ids
+msgid "Discrepancies"
+msgstr "Écarts"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_order__display_name
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__display_name
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_discrepancy__display_name
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_landed_cost__display_name
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_price_line__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields.selection,name:purchase_quote_ai_analysis.selection__purchase_quote_discrepancy__discrepancy_type__extra
+msgid "Extra in Quote"
+msgstr "En trop dans la soumission"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_landed_cost__product_id
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Fee Product"
+msgstr "Produit de frais"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__has_discrepancies
+msgid "Has Discrepancies"
+msgstr "A des écarts"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__has_landed_costs
+msgid "Has Landed Costs"
+msgstr "A des frais"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,help:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__quote_total_source
+msgid "How the quote's untaxed total was obtained."
+msgstr "Comment le total avant taxes de la soumission a été obtenu."
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_order__id
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__id
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_discrepancy__id
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_landed_cost__id
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_price_line__id
+msgid "ID"
+msgstr "ID"
+
+#. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
+msgid "Ignored (not applied): %(lines)s."
+msgstr "Ignorés (non appliqués) : %(lines)s."
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__input_mode
+msgid "Input Method"
+msgstr "Mode de saisie"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_discrepancy__discrepancy_type
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Issue"
+msgstr "Problème"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__landed_cost_ids
+msgid "Landed Costs"
+msgstr "Frais"
+
+#. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
+msgid "Landed costs applied to this RFQ from the vendor quote: %(lines)s."
+msgstr ""
+"Frais de la soumission du fournisseur appliqués à cette demande de prix : "
+"%(lines)s."
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__write_uid
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_discrepancy__write_uid
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_landed_cost__write_uid
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_price_line__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__write_date
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_discrepancy__write_date
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_landed_cost__write_date
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_price_line__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields.selection,name:purchase_quote_ai_analysis.selection__purchase_quote_discrepancy__discrepancy_type__missing
+msgid "Missing from Quote"
+msgstr "Absent de la soumission"
+
+#. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
+msgid ""
+"No product selected for the following charges: %(lines)s.\n"
+"Pick a service product for each, or untick 'Apply' to ignore them."
+msgstr ""
+"Aucun produit choisi pour les frais suivants : %(lines)s.\n"
+"Choisissez un produit de service pour chacun, ou décochez « Appliquer » pour les ignorer."
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields.selection,name:purchase_quote_ai_analysis.selection__purchase_quote_analysis_wizard__input_mode__file
+msgid "PDF Attachment"
+msgstr "Pièce jointe PDF"
+
+#. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
+msgid ""
+"PDF text extraction requires the 'pypdf' library. Install it with: pip "
+"install pypdf"
+msgstr ""
+"L'extraction du texte des PDF requiert la bibliothèque « pypdf ». Installez-"
+"la avec : pip install pypdf"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields.selection,name:purchase_quote_ai_analysis.selection__purchase_quote_analysis_wizard__input_mode__text
+msgid "Paste Text"
+msgstr "Coller le texte"
+
+#. module: purchase_quote_ai_analysis
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Paste the vendor quote text here…"
+msgstr "Collez ici le texte de la soumission du fournisseur…"
+
+#. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
+msgid "Please paste the quote text."
+msgstr "Collez le texte de la soumission."
+
+#. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
+msgid "Please select a PDF attachment."
+msgstr "Sélectionnez une pièce jointe PDF."
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_price_line__product_id
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Product"
+msgstr "Produit"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model,name:purchase_quote_ai_analysis.model_purchase_order
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__purchase_order_id
+msgid "Purchase Order"
+msgstr "Bon de commande fournisseur"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_price_line__quoted_qty
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Qty"
+msgstr "Qté"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields.selection,name:purchase_quote_ai_analysis.selection__purchase_quote_discrepancy__discrepancy_type__qty_mismatch
+msgid "Quantity Mismatch"
+msgstr "Quantité différente"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_price_line__description
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Quote Description"
+msgstr "Description dans la soumission"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__quote_attachment_id
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Quote PDF"
+msgstr "PDF de la soumission"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__quote_text
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Quote Text"
+msgstr "Texte de la soumission"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__quote_total_source
+msgid "Quote Total Method"
+msgstr "Méthode du total de la soumission"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__quote_untaxed_total
+msgid "Quote Untaxed Total"
+msgstr "Total avant taxes de la soumission"
+
+#. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
+msgid "Quote analysed by %(user)s. RFQ prices and vendor pricelists updated."
+msgstr ""
+"Soumission analysée par %(user)s. Prix de la demande de prix et listes de "
+"prix du fournisseur mis à jour."
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields.selection,name:purchase_quote_ai_analysis.selection__purchase_quote_analysis_wizard__quote_total_source__taxes
+msgid "Quote total minus taxes"
+msgstr "Total de la soumission moins les taxes"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model,name:purchase_quote_ai_analysis.model_purchase_quote_discrepancy
+msgid "Quote vs RFQ Discrepancy"
+msgstr "Écart entre la soumission et la demande de prix"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__price_line_ids
+msgid "Quoted Prices"
+msgstr "Prix soumis"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_discrepancy__quoted_qty
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Quoted Qty"
+msgstr "Qté soumise"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_discrepancy__po_line_id
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_price_line__po_line_id
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "RFQ Line"
+msgstr "Ligne de la demande de prix"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_discrepancy__rfq_qty
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "RFQ Qty"
+msgstr "Qté demandée"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields.selection,name:purchase_quote_ai_analysis.selection__purchase_quote_analysis_wizard__state__review_landed
+msgid "Review & Finalise"
+msgstr "Vérifier et finaliser"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields.selection,name:purchase_quote_ai_analysis.selection__purchase_quote_analysis_wizard__state__review_prices
+msgid "Review Prices"
+msgstr "Vérifier les prix"
+
+#. module: purchase_quote_ai_analysis
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid ""
+"Review the prices extracted from the vendor quote.\n"
+"                            Uncheck lines you do not want to apply.\n"
+"                            Lines without a matched RFQ product are shown for reference only."
+msgstr ""
+"Vérifiez les prix extraits de la soumission du fournisseur.\n"
+"                            Décochez les lignes que vous ne voulez pas appliquer.\n"
+"                            Les lignes sans produit correspondant dans la demande de prix sont affichées à titre indicatif seulement."
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields.selection,name:purchase_quote_ai_analysis.selection__purchase_quote_analysis_wizard__state__input
+msgid "Select Quote"
+msgstr "Choisir la soumission"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,help:purchase_quote_ai_analysis.field_purchase_quote_landed_cost__product_id
+msgid "Service product used for this charge's line on the purchase order."
+msgstr ""
+"Produit de service utilisé pour la ligne de ces frais sur le bon de "
+"commande."
+
+#. module: purchase_quote_ai_analysis
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Skip"
+msgstr "Passer"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__state
+msgid "State"
+msgstr "État"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields.selection,name:purchase_quote_ai_analysis.selection__purchase_quote_analysis_wizard__quote_total_source__lines
+msgid "Sum of quote lines and fees"
+msgstr "Somme des lignes et des frais de la soumission"
+
+#. module: purchase_quote_ai_analysis
 #. odoo-python
 #: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
 msgid ""
@@ -24,8 +422,8 @@ msgid ""
 "failing, use \"Paste Text\" with only the priced lines."
 msgstr ""
 "La réponse de l'IA n'a pas pu être lue comme une analyse de soumission. "
-"Réessayez ; si l'erreur persiste, utilisez « Paste Text » avec seulement les "
-"lignes de prix."
+"Réessayez ; si l'erreur persiste, utilisez « Coller le texte » avec "
+"seulement les lignes de prix."
 
 #. module: purchase_quote_ai_analysis
 #. odoo-python
@@ -36,8 +434,9 @@ msgid ""
 "the stream's max tokens."
 msgstr ""
 "La réponse de l'IA a été tronquée : la soumission est trop longue pour une "
-"seule analyse. Collez seulement les lignes de prix avec « Paste Text », ou "
-"demandez à un administrateur d'augmenter le nombre maximal de jetons du flux."
+"seule analyse. Collez seulement les lignes de prix avec « Coller le texte »,"
+" ou demandez à un administrateur d'augmenter le nombre maximal de jetons du "
+"flux."
 
 #. module: purchase_quote_ai_analysis
 #. odoo-python
@@ -60,3 +459,88 @@ msgid ""
 msgstr ""
 "Le service d'IA est injoignable ou a renvoyé une erreur. Réessayez dans un "
 "instant. (%(detail)s)"
+
+#. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
+msgid "The RFQ has no product lines to match against."
+msgstr "La demande de prix n'a aucune ligne de produit à comparer."
+
+#. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
+msgid ""
+"The selected PDF attachment is empty or could not be read. Re-upload the "
+"file and try again."
+msgstr ""
+"La pièce jointe PDF sélectionnée est vide ou illisible. Téléversez le "
+"fichier de nouveau et réessayez."
+
+#. module: purchase_quote_ai_analysis
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid ""
+"The vendor quote includes additional charges (freight, handling, etc.).\n"
+"                                Select a product for each charge to add it as a line on this purchase order."
+msgstr ""
+"La soumission du fournisseur comprend des frais supplémentaires (transport, manutention, etc.).\n"
+"                                Choisissez un produit pour chacun afin de l'ajouter comme ligne sur ce bon de commande."
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_price_line__quoted_unit_price
+#: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
+msgid "Unit Price"
+msgstr "Prix unitaire"
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,help:purchase_quote_ai_analysis.field_purchase_quote_analysis_wizard__quote_untaxed_total
+msgid ""
+"Untaxed total of the vendor quote: its printed grand total minus its printed"
+" taxes, or else the sum of its lines and fees. Used for the post-apply "
+"sanity check."
+msgstr ""
+"Total avant taxes de la soumission du fournisseur : son total imprimé moins "
+"ses taxes imprimées, ou sinon la somme de ses lignes et de ses frais. Sert à"
+" la vérification du total après l'application."
+
+#. module: purchase_quote_ai_analysis
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_discrepancy__wizard_id
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_landed_cost__wizard_id
+#: model:ir.model.fields,field_description:purchase_quote_ai_analysis.field_purchase_quote_price_line__wizard_id
+msgid "Wizard"
+msgstr "Assistant"
+
+#. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
+msgid "quote total minus taxes"
+msgstr "total de la soumission moins les taxes"
+
+#. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
+msgid ""
+"sum of the quote lines and fees: the quote does not show its taxes or its "
+"total"
+msgstr ""
+"somme des lignes et des frais : la soumission n'affiche pas ses taxes ou son"
+" total"
+
+#. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
+msgid ""
+"⚠️ RFQ untaxed total (%(po_total)s) differs from the vendor quote "
+"(%(quote_total)s, %(method)s): review for missed or extra lines."
+msgstr ""
+"⚠️ Le total avant taxes de la demande de prix (%(po_total)s) diffère de la "
+"soumission du fournisseur (%(quote_total)s, %(method)s) : vérifiez s'il "
+"manque des lignes ou s'il y en a en trop."
+
+#. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
+msgid ""
+"✅ RFQ untaxed total (%(po_total)s) matches the vendor quote (%(method)s)."
+msgstr ""
+"✅ Le total avant taxes de la demande de prix (%(po_total)s) correspond à la "
+"soumission du fournisseur (%(method)s)."
