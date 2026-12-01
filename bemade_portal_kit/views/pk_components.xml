@@ -319,8 +319,7 @@
                 <a t-att-href="tab[2]" role="tab" t-att-data-pk-tab="tab[0]"
                    t-att-data-pk-tab-aliases="tab[3] if len(tab) &gt; 3 and tab[3] else None"
                    t-att-title="tab[1] if pk_tab_short else None"
-                   t-att-aria-selected="'true' if tab[0] == active else 'false'"
-                   t-att-aria-pressed="'true' if tab[0] == active else 'false'"><span t-if="pk_tab_badge"
+                   t-att-aria-selected="'true' if tab[0] == active else 'false'"><span t-if="pk_tab_badge"
                         t-attf-class="o_pk_tab_badge o_pk_tab_badge_#{pk_tab_badge['tone']}" role="img"
                         t-att-aria-label="pk_tab_badge['label']" t-att-title="pk_tab_badge['label']"
                         t-out="pk_tab_badge['count']"/><span t-attf-class="o_pk_tab_label #{'o_pk_tab_label_long' if pk_tab_short else ''}" t-out="tab[1]"/><span
@@ -372,11 +371,11 @@
 
     <!--
         The list header: ONE line directly above a list. « Add » on the left
-        (always that label; add_label, the full action, is its accessible
-        name) and the sort, condensed into a menu, on the right
+        (always that label; its accessible name is « Add — add_label »,
+        task 5584) and the sort, condensed into a menu, on the right
         (pk_list_header.js, pk_user_menu.js). Variables (all optional;
         nothing set renders nothing):
-          add_label      the full action (aria-label / title)
+          add_label      the full action (title; aria-label « Add — … »)
           add_url        a link …
           add_sheet      … or the id of the sheet it opens …
           add_panel      … or the id of the inline panel it opens / closes
@@ -398,19 +397,23 @@
              t-att-data-pk-fragment="header_fragment or None">
             <t t-if="add_label">
                 <t t-set="pk_add_text">Add</t>
+                <!-- Task 5584: the accessible name starts with the visible
+                     word (« Add — <add_label> »); the bare word when the
+                     action says just that. -->
+                <t t-set="pk_add_name" t-value="None if str(add_label) == str(pk_add_text) else '%s — %s' % (pk_add_text, add_label)"/>
                 <a t-if="add_url" t-att-href="add_url" class="o_pk_section_more o_pk_link_btn o_pk_list_add"
-                   t-att-data-pk-action="add_key or None" t-att-aria-label="add_label" t-att-title="add_label">
+                   t-att-data-pk-action="add_key or None" t-att-aria-label="pk_add_name" t-att-title="add_label">
                     <span class="o_pk_list_add_label" t-out="pk_add_text"/>
                 </a>
                 <button t-elif="add_sheet" type="button" class="o_pk_section_more o_pk_link_btn o_pk_list_add"
                         t-att-data-pk-sheet-open="add_sheet" t-att-data-pk-action="add_key or None"
-                        t-att-aria-label="add_label" t-att-title="add_label">
+                        t-att-aria-label="pk_add_name" t-att-title="add_label">
                     <span class="o_pk_list_add_label" t-out="pk_add_text"/>
                 </button>
                 <button t-elif="add_panel" type="button" class="o_pk_section_more o_pk_link_btn o_pk_list_add"
                         t-att-aria-controls="add_panel" t-att-aria-expanded="'true' if add_open else 'false'"
                         data-pk-list-add-toggle="1" t-att-data-pk-action="add_key or None"
-                        t-att-aria-label="add_label" t-att-title="add_label">
+                        t-att-aria-label="pk_add_name" t-att-title="add_label">
                     <span class="o_pk_list_add_label" t-out="pk_add_text"/>
                 </button>
             </t>

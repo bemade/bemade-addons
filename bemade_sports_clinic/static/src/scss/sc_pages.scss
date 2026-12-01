@@ -87,7 +87,8 @@
             height: 14px;
         }
 
-        &[aria-pressed="true"] .o_pk_icon {
+        // Toolkit #5584: a link's state is aria-current (not aria-pressed).
+        &[aria-current="true"] .o_pk_icon {
             fill: currentColor;
         }
     }

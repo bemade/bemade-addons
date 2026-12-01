@@ -9,11 +9,28 @@
 
     <!-- web.frontend_layout with ONE viewport meta, the app's
          (viewport-fit=cover, as in an installed app): web.frontend_layout
-         emits its own and the app's used to come second. -->
+         emits its own and the app's used to come second.
+         Task 5584 (accessibility): ONE <main> per page, the page's own
+         (pk_app_layout: main#pk_content), so the layout's wrapper is a
+         <div>; and the kit's skip link, the first element of the body, for
+         every user, to #pk_content (or pk_skip_to), instead of the portal's
+         (to #wrap, which a kit page has not, and hidden from internal
+         users). -->
     <template id="pk_frontend_layout" name="Portal kit: frontend layout"
               inherit_id="web.frontend_layout" primary="True">
         <xpath expr="//head/meta[@name='viewport']" position="attributes">
             <attribute name="content">width=device-width, initial-scale=1, viewport-fit=cover</attribute>
+        </xpath>
+        <xpath expr="//a[hasclass('o_skip_to_content')]" position="replace"/>
+        <!-- The first node of the body: before what website puts before
+             #wrapwrap for internal users (o_frontend_to_backend_nav). -->
+        <xpath expr="//body/*[1]" position="before">
+            <a t-attf-href="##{pk_skip_to or 'pk_content'}" class="o_pk_skip_link visually-hidden-focusable">Skip to content</a>
+        </xpath>
+        <xpath expr="//div[@id='wrapwrap']/main" position="replace">
+            <div class="o_pk_wrap">
+                <t t-out="0"/>
+            </div>
         </xpath>
     </template>
 
@@ -191,9 +208,12 @@
                              every width, last in the bar (pk_user_menu.js). -->
                         <div class="o_pk_user_menu o_pk_user_menu_bar" data-pk-user-menu="bar">
                             <t t-set="pk_user_menu_label">User menu</t>
+                            <!-- Task 5584: the name starts with the visible
+                                 initials (« DD — User menu »). -->
                             <button type="button" class="o_pk_icon_btn o_pk_appbar_me" data-pk-user-menu-toggle="1"
                                     aria-haspopup="menu" aria-expanded="false" aria-controls="pk_user_menu_bar"
-                                    t-att-aria-label="pk_user_menu_label" t-att-title="pk_user_menu_label">
+                                    t-att-aria-label="('%s — %s' % (pk_user_initials, pk_user_menu_label)) if pk_user_initials else pk_user_menu_label"
+                                    t-att-title="pk_user_menu_label">
                                 <span class="o_pk_avatar" aria-hidden="true" t-out="pk_user_initials"/>
                             </button>
                             <t t-call="bemade_portal_kit.pk_user_menu_popup">
@@ -213,7 +233,7 @@
                         </ol>
                     </nav>
 
-                    <main t-attf-class="o_pk_content #{pk_content_class or ''}" id="pk_content">
+                    <main t-attf-class="o_pk_content #{pk_content_class or ''}" id="pk_content" tabindex="-1">
                         <t t-out="0"/>
                     </main>
                     <t t-if="pk_search" t-call="bemade_portal_kit.pk_search_sheet"/>

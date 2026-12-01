@@ -120,7 +120,9 @@ class TestUserMenu1606(UserMenuCommon):
                 # App bar: the initials + a label (the name and role are
                 # in the opened menu's head, task 1638).
                 trigger, _menu = self._menu(tree, 'bar')
-                self.assertEqual(trigger.get('aria-label'), 'User menu')
+                self.assertEqual(trigger.get('title'), 'User menu')
+                # Toolkit #5584 (K3): the name starts with the visible initials.
+                self.assertRegex(trigger.get('aria-label'), r'^\S+ — User menu$')
                 self.assertTrue(trigger.xpath('ancestor::header[contains(@class, "o_pk_appbar")]'))
                 initials = trigger.xpath('.//*[contains(@class, "o_pk_avatar")]')
                 self.assertEqual(len(initials), 1)
@@ -296,7 +298,9 @@ class TestUserMenuFrench1606(UserMenuCommon):
                 head = ' '.join(menu.xpath('.//*[@data-pk-user-menu-head]//text()'))
                 self.assertIn(role, head)
                 if where == 'bar':
-                    self.assertEqual(trigger.get('aria-label'), 'Menu utilisateur')
+                    self.assertEqual(trigger.get('title'), 'Menu utilisateur')
+                    # Toolkit #5584 (K3): the name starts with the visible initials.
+                    self.assertRegex(trigger.get('aria-label'), r'^\S+ — Menu utilisateur$')
             text = self._fr('/my/app/settings')
             for term in ('Paramètres', 'Langue', 'Apparence', 'Mode sombre',
                          'Mon compte', 'Sécurité', 'Tableau de bord'):

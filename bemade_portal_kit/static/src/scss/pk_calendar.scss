@@ -26,6 +26,7 @@
         --fc-today-bg-color: var(--pk-calendar-today, color-mix(in srgb, var(--pk-accent) 12%, transparent));
         --fc-event-bg-color: var(--pk-secondary);
         --fc-event-border-color: var(--pk-secondary);
+        --fc-event-text-color: var(--pk-secondary-fg); // task 5584 (contrast)
         --fc-button-bg-color: var(--pk-surface-2);
         --fc-button-border-color: var(--pk-line);
         --fc-button-text-color: var(--pk-fg);
@@ -35,6 +36,14 @@
 
         a {
             color: inherit;
+        }
+
+        // Task 5584: the active view button's text on the accent (FC has
+        // no variable for it: it keeps --fc-button-text-color). The .fc
+        // class is on .o_pk_calendar itself; one more class than FC's rule.
+        .fc-button-primary:not(:disabled).fc-button-active,
+        .fc-button-primary:not(:disabled):active {
+            color: var(--pk-accent-fg);
         }
 
         .fc-toolbar-title {

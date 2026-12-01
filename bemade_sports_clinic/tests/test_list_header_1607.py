@@ -65,6 +65,9 @@ class ListHeader1607Common(Clinic1540Common):
         self.assertEqual(len(adds), 1)
         add = adds[0]
         self.assertEqual(' '.join(add.text_content().split()), 'Add')
+        # Toolkit #5584 (K3): the accessible name starts with the visible
+        # word; the full action stays the title.
+        self.assertEqual(add.get('aria-label'), 'Add — %s' % add.get('title'))
         return add
 
     @staticmethod
@@ -116,7 +119,7 @@ class TestListHeader1607(ListHeader1607Common):
         add = self._add(header)
         # Task 1655: the inline create panel (was a link to /my/player/create).
         self.assertEqual((add.tag, add.get('aria-controls')), ('button', 'sc_player_add'))
-        self.assertEqual(add.get('aria-label'), 'Create a player')
+        self.assertEqual(add.get('title'), 'Create a player')
         self.assertEqual(add.get('data-pk-action'), 'players.create')
         self.assertTrue(header.xpath('.//*[contains(@class, "o_pk_list_header_count")]'))
         sorts = self._sorts(header)
@@ -145,7 +148,7 @@ class TestListHeader1607(ListHeader1607Common):
         header = self._header(tree, 'events.header')
         add = self._add(header)
         self.assertEqual(add.get('href'), '/my/event/create?organization_id=%s' % self.org.id)
-        self.assertEqual((add.get('aria-label'), add.get('data-pk-action')), ('New event', 'events.create'))
+        self.assertEqual((add.get('title'), add.get('data-pk-action')), ('New event', 'events.create'))
         self.assertEqual(sorted(self._sorts(header)), ['assigned', 'date', 'date_desc', 'name', 'team'])
         self.assertEqual(self._checked(header), ['name'])
         _path, query = _q(self._sorts(header)['team'].get('href'))
@@ -176,7 +179,7 @@ class TestListHeader1607(ListHeader1607Common):
         header = self._header(tree, 'activities.header')
         add = self._add(header)
         self.assertEqual(add.tag, 'a')
-        self.assertEqual((add.get('aria-label'), add.get('data-pk-action')), ('Add Activity', 'activity.add'))
+        self.assertEqual((add.get('title'), add.get('data-pk-action')), ('Add Activity', 'activity.add'))
         path, query = _q(add.get('href'))
         self.assertEqual((path, query['model'], query['res_id']),
                          ('/my/activity/create', 'sports.team', str(self.team_a.id)))
@@ -195,15 +198,15 @@ class TestListHeader1607(ListHeader1607Common):
         header = self._header(tree, 'clinic.worklist.header')
         add = self._add(header)
         self.assertEqual((add.tag, add.get('data-pk-sheet-open')), ('button', 'sc_clinic_add_sheet'))
-        self.assertEqual((add.get('aria-label'), add.get('data-pk-action')), ('Add a patient', 'clinic.add'))
+        self.assertEqual((add.get('title'), add.get('data-pk-action')), ('Add a patient', 'clinic.add'))
         self.assertEqual(header.getnext().tag, 'owl-component')
         self.assertTrue(tree.xpath('//dialog[@id="sc_clinic_add_sheet"]'))
         injuries = tree.xpath('//section[@data-pk-section="clinic.dossier.injuries"]')[0]
         add, _panel = self.assertPanelFollows(self._header(injuries, 'injury.new.header'), 'sc_clinic_injury_add')
-        self.assertEqual(add.get('aria-label'), 'Add Injury')
+        self.assertEqual(add.get('title'), 'Add Injury')
         notes = tree.xpath('//section[@data-pk-section="clinic.dossier.notes"]')[0]
         add, panel = self.assertPanelFollows(self._header(notes, 'notes.add.header'), 'sc_note_add')
-        self.assertEqual(add.get('aria-label'), 'Add Treatment Note')
+        self.assertEqual(add.get('title'), 'Add Treatment Note')
         # Docked open on the clinic, as before.
         self.assertEqual((add.get('aria-expanded'), panel.get('open')), ('true', 'open'))
 
@@ -215,7 +218,7 @@ class TestListHeader1607(ListHeader1607Common):
         header = self._header(section, 'event.timesheets.header')
         add = self._add(header)
         self.assertEqual((add.tag, add.get('data-pk-sheet-open')), ('button', 'sc_ts_add_sheet'))
-        self.assertEqual((add.get('aria-label'), add.get('data-pk-action')), ('Add My Timesheet', 'timesheet.add'))
+        self.assertEqual((add.get('title'), add.get('data-pk-action')), ('Add My Timesheet', 'timesheet.add'))
         self.assertEqual(header.getparent().get('data-pk-fragment'), 'sports.event:%s:ts-head' % self.event.id)
         # The list follows the header holder.
         self.assertIn('o_pk_list', header.getparent().getnext().get('class'))
@@ -232,7 +235,7 @@ class TestListHeader1607(ListHeader1607Common):
         _text, tree = self._get('/my/team?team_id=%s&tab=players&add=1' % self.team_a.id)
         header = self._header(tree, 'team.roster.header')
         add, panel = self.assertPanelFollows(header, 'sc_add_player')
-        self.assertEqual((add.get('aria-label'), add.get('data-pk-action')), ('Add a player', 'team.add_player'))
+        self.assertEqual((add.get('title'), add.get('data-pk-action')), ('Add a player', 'team.add_player'))
         # Task 1655: ?add=1 opens the inline create panel.
         self.assertEqual((add.get('aria-expanded'), panel.get('open')), ('true', 'open'))
         sorts = self._sorts(header)
@@ -251,7 +254,7 @@ class TestListHeader1607(ListHeader1607Common):
         add = self._add(header)
         if add.get('aria-controls') == 'sc_request_add':
             self.assertPanelFollows(header, 'sc_request_add')
-            self.assertEqual(add.get('aria-label'), 'Request a player addition')
+            self.assertEqual(add.get('title'), 'Request a player addition')
         else:
             self.assertPanelFollows(header, 'sc_add_player')
 
@@ -261,7 +264,7 @@ class TestListHeader1607(ListHeader1607Common):
         panel = tree.xpath('//section[@data-pk-tab-panel="activities"]')
         if panel:
             add, _panel = self.assertPanelFollows(self._header(panel[0], 'activity.add.header'), 'sc_activity_add')
-            self.assertEqual(add.get('aria-label'), 'Add Activity')
+            self.assertEqual(add.get('title'), 'Add Activity')
 
     # -- teams list ------------------------------------------------------------
     def test_teams_sort_in_the_header(self):
@@ -288,26 +291,26 @@ class TestListHeader1607(ListHeader1607Common):
         for tab, section, panel_id, label in expected:
             panel = tree.xpath('//section[@data-pk-tab-panel="%s"]' % tab)[0]
             add, _details = self.assertPanelFollows(self._header(panel, section), panel_id)
-            self.assertEqual(add.get('aria-label'), label, tab)
+            self.assertEqual(add.get('title'), label, tab)
             self.assertEqual(add.get('aria-expanded'), 'false', tab)
         # Task 1644: the Documents « + Ajouter » opens a sheet (like the
         # injury card's « Add documents »), not an inline panel.
         panel = tree.xpath('//section[@data-pk-tab-panel="documents"]')[0]
         add = self._add(self._header(panel, 'documents.upload.header'))
         self.assertEqual(add.get('data-pk-sheet-open'), 'sc_documents_upload')
-        self.assertEqual(add.get('aria-label'), 'Upload a document')
+        self.assertEqual(add.get('title'), 'Upload a document')
         self.assertEqual(len(panel.xpath('.//dialog[@id="sc_documents_upload"]//form[@data-sc-doc-upload]')), 1)
         self.assertFalse(tree.xpath('//details[@id="sc_documents_upload"]'))
         contacts = tree.xpath('//section[@data-pk-section="player.info.emergency_contacts"]')[0]
         add, _details = self.assertPanelFollows(self._header(contacts, 'contact.add.header'), 'sc_contact_add')
-        self.assertEqual(add.get('aria-label'), 'Add Emergency Contact')
+        self.assertEqual(add.get('title'), 'Add Emergency Contact')
 
     def test_coach_reports_an_injury(self):
         self._login_coach()
         _text, tree = self._get('/my/player?player_id=%s' % self.player.id)
         panel = tree.xpath('//section[@data-pk-tab-panel="injuries"]')[0]
         add, _details = self.assertPanelFollows(self._header(panel, 'injury.new.header'), 'sc_new_injury')
-        self.assertEqual(add.get('aria-label'), 'Report Injury')
+        self.assertEqual(add.get('title'), 'Report Injury')
 
     def test_injury_card_documents_header(self):
         self._login_tp()
@@ -316,7 +319,7 @@ class TestListHeader1607(ListHeader1607Common):
         header = self._header(docs, 'injury.documents.header')
         add = self._add(header)
         self.assertEqual(add.get('data-pk-sheet-open'), 'sc_injury_%s_documents_add' % self.injury.id)
-        self.assertEqual((add.get('aria-label'), add.get('data-pk-action')), ('Add documents', 'injury.documents.add'))
+        self.assertEqual((add.get('title'), add.get('data-pk-action')), ('Add documents', 'injury.documents.add'))
         self.assertFalse(docs.xpath('.//*[contains(@class, "o_pk_edit_card_head")]//button'))
 
     # -- notepad / timesheets ---------------------------------------------------
@@ -394,7 +397,8 @@ class TestListHeaderI18n1607(ListHeader1607Common):
         header = self._header(tree, 'players.header')
         add = header.xpath('.//*[contains(@class, "o_pk_list_add")]')[0]
         self.assertEqual(' '.join(add.text_content().split()), 'Ajouter')
-        self.assertEqual(add.get('aria-label'), 'Créer un joueur')
+        self.assertEqual(add.get('title'), 'Créer un joueur')
+        self.assertEqual(add.get('aria-label'), 'Ajouter — Créer un joueur')
         labels = [' '.join(a.text_content().split()) for a in header.xpath('.//a[@role="menuitemradio"]')]
         self.assertEqual(labels, ['Par statut', 'Alphabétique'])
         self.assertIn('Trier les joueurs', header.text_content())

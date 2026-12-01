@@ -71,7 +71,7 @@ class TestMyEventsDefault1730(Calendar1591Common):
 
     @staticmethod
     def _active_view(tree):
-        return tree.xpath('//*[@data-pk-section="events.views"]//a[@aria-pressed="true"]/@data-sc-view')
+        return tree.xpath('//*[@data-pk-section="events.views"]//a[@aria-current="true"]/@data-sc-view')
 
     @staticmethod
     def _view_href(tree, key):

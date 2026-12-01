@@ -100,7 +100,7 @@ class TestAppShellClinic1540(Clinic1540Common):
         self.assertIn(self.clinic.id, ids)       # mine + today
         self.assertNotIn(self.other_clinic.id, ids)
         mine = tree.xpath('//a[@data-sc-action="clinics.mine"]')[0]
-        self.assertEqual(mine.get('aria-pressed'), 'true')
+        self.assertEqual(mine.get('aria-current'), 'true')
         _text, tree = self._get(mine.get('href'))
         ids = [int(x) for x in tree.xpath('//*[@data-sc-clinic-id]/@data-sc-clinic-id')]
         self.assertIn(self.other_clinic.id, ids)

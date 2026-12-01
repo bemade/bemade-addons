@@ -61,7 +61,7 @@
                     <div t-if="sc_players_followed_url" class="o_pk_chips" data-pk-section="players.followed">
                         <a t-att-href="sc_players_followed_url"
                            t-attf-class="o_pk_chip o_sc_chip_follow #{'o_pk_chip_secondary' if followed_only else 'o_pk_chip_ghost'}"
-                           t-att-aria-pressed="'true' if followed_only else 'false'" data-sc-action="players.followed">
+                           t-att-aria-current="'true' if followed_only else 'false'" data-sc-action="players.followed">
                             <span>Followed</span>
                             <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'star'"/></t>
                         </a>

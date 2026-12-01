@@ -265,10 +265,10 @@ class TestAppShellHistory1581(History1581Common):
         chips = tree.xpath('//nav[@data-pk-section="history.scope"]//a[@data-pk-sheet-refetch]')
         self.assertEqual([c.get('href') for c in chips],
                          [self.notes_url + '?scope=%s' % s for s in ('all', 'internal', 'external')])
-        self.assertEqual([c.get('aria-pressed') for c in chips], ['true', 'false', 'false'])
+        self.assertEqual([c.get('aria-current') for c in chips], ['true', 'false', 'false'])
         tree = self._fragment(self.notes_url + '?scope=internal')
         self.assertEqual([e['scope'] for e in self._entries(tree)], ['internal'])
-        self.assertEqual(tree.xpath('//nav[@data-pk-section="history.scope"]//a[@aria-pressed="true"]/@href'),
+        self.assertEqual(tree.xpath('//nav[@data-pk-section="history.scope"]//a[@aria-current="true"]/@href'),
                          [self.notes_url + '?scope=internal'])
         self._login_coach()
         self.assertFalse(self._fragment(self.notes_url).xpath('//nav[@data-pk-section="history.scope"]'))

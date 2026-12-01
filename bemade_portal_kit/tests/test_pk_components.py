@@ -68,7 +68,7 @@ class TestPkComponents(TransactionCase):
         self.assertEqual(head.get('data-pk-section'), 'items.head')
         add = head.xpath('./a[contains(@class, "o_pk_list_add")]')[0]
         self.assertEqual((add.get('href'), add.get('data-pk-action'), add.get('aria-label')),
-                         ('/pk/t/new', 'items.add', 'Add an item'))
+                         ('/pk/t/new', 'items.add', 'Add — Add an item'))
         self.assertEqual(add.xpath('.//span/text()'), ['Add'])
         self.assertEqual(head.xpath('.//span[contains(@class, "o_pk_list_header_count")]/text()'), ['2 items'])
         links = head.xpath('.//div[@id="pk_t_sort"]//a')

@@ -39,7 +39,7 @@
                 <input type="hidden" name="time_filter" t-att-value="time_filter"/>
                 <div class="o_pk_chips">
                     <a t-att-href="sc_clinic_mine_url" t-attf-class="o_pk_chip #{'o_pk_chip_secondary' if mine else 'o_pk_chip_ghost'}"
-                       t-att-aria-pressed="'true' if mine else 'false'" data-sc-action="clinics.mine">Assigned to me</a>
+                       t-att-aria-current="'true' if mine else 'false'" data-sc-action="clinics.mine">Assigned to me</a>
                 </div>
                 <input t-if="mine" type="hidden" name="mine" value="1"/>
                 <input t-else="" type="hidden" name="mine" value="0"/>

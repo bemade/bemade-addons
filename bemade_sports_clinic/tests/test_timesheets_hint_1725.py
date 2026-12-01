@@ -74,7 +74,7 @@ class TestTimesheetsHint1725(AppShellCommon):
         _text, tree = self._get(self._missing_url())
         chip = tree.xpath('//a[@data-sc-view="missing_timesheets"]')
         self.assertEqual(len(chip), 1)
-        self.assertEqual(chip[0].get('aria-pressed'), 'true')
+        self.assertEqual(chip[0].get('aria-current'), 'true')
 
     # -- AC-1 ------------------------------------------------------------
     def test_hint_with_rows(self):

@@ -66,8 +66,11 @@ class TestInstanceBanner1752(AppShellCommon):
             self.assertIn('position: fixed', style, label)
             self.assertIn('pointer-events: none', style, label)
             self.assertTrue(node.xpath('.//*[contains(@class, "visually-hidden")]'), label)
-            # first thing in <body>, so it never hides behind the page's own chrome
-            body_children = lxml_html.fromstring(text).xpath('//body/*')
+            # first thing in <body>, so it never hides behind the page's own
+            # chrome (toolkit #5584: after the kit's skip link, the first Tab
+            # stop, visually hidden until focused)
+            body_children = lxml_html.fromstring(text).xpath(
+                '//body/*[not(contains(concat(" ", @class, " "), " o_pk_skip_link "))]')
             self.assertEqual(body_children[0].get('id'), 'sc_instance_banner', label)
 
     # -- UC-B3 -----------------------------------------------------------

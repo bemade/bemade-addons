@@ -7,7 +7,13 @@
 import { beforeEach, describe, expect, test } from "@odoo/hoot";
 import { patchTranslations } from "@web/../tests/web_test_helpers";
 
-import { PkCalendar, staffDotBackground, staffLegend } from "@bemade_portal_kit/js/pk_calendar";
+import {
+    PkCalendar,
+    pkCalendarA11yOptions,
+    pkHideCalendarIcons,
+    staffDotBackground,
+    staffLegend,
+} from "@bemade_portal_kit/js/pk_calendar";
 
 function getter(name, self) {
     return Object.getOwnPropertyDescriptor(PkCalendar.prototype, name).get.call(self);
@@ -84,5 +90,40 @@ describe("pk_calendar", () => {
         const own = fakeCalendar({ showAllLabel: "Every crew member" }, "5");
         expect(own.legendLabel({ id: 5, name: "Ada" })).toBe("Every crew member");
         expect(String(own.legendLabel({ id: 6, name: "Zed" }))).toBe("Show only Zed");
+    });
+
+    // Task 5584 (K4): FullCalendar's hints and list headers through _t (its
+    // bundled French locales have none), and its icons hidden from assistive
+    // technology (each button is named by its hint).
+    test("a11y options: every hint, translated", () => {
+        patchTranslations({
+            bemade_portal_kit: {
+                "Previous $0": "Précédent ($0)",
+                "Time": "Heure",
+                "Event": "Événement",
+                "Show %s more events": "Afficher %s autres événements",
+            },
+        });
+        const options = pkCalendarA11yOptions();
+        expect(Object.keys(options).sort()).toEqual(
+            ["buttonHints", "closeHint", "eventHint", "moreLinkHint", "navLinkHint", "timeHint", "viewHint"]
+        );
+        expect(Object.keys(options.buttonHints).sort()).toEqual(["next", "prev", "today"]);
+        expect(options.buttonHints.prev).toBe("Précédent ($0)");
+        expect(options.timeHint).toBe("Heure");
+        expect(options.eventHint).toBe("Événement");
+        expect(options.moreLinkHint(3)).toBe("Afficher 3 autres événements");
+        for (const value of [options.viewHint, options.navLinkHint, options.closeHint, options.buttonHints.today]) {
+            expect(typeof value).toBe("string");
+        }
+    });
+
+    test("pkHideCalendarIcons: the icons are aria-hidden, without a role", () => {
+        const el = document.createElement("div");
+        el.innerHTML = `<button title="Previous week"><span class="fc-icon fc-icon-chevron-left" role="img"></span></button>`;
+        pkHideCalendarIcons(el);
+        const icon = el.querySelector(".fc-icon");
+        expect(icon.getAttribute("aria-hidden")).toBe("true");
+        expect(icon.hasAttribute("role")).toBe(false);
     });
 });
