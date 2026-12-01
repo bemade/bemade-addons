@@ -27,6 +27,7 @@ Acceptance criteria covered:
   birth field; the coach's app new-player form holds the date of birth
   input, and a coach's create stores it.
 """
+import re
 from datetime import date
 
 from odoo import Command, fields
@@ -79,7 +80,9 @@ class TestCoachDob1633(PlayerInlineCommon):
         resp = self.url_open('/my/player?player_id=%s&tab=info' % self.player_b.id,
                              allow_redirects=False)
         self.assertNotEqual(resp.status_code, 200)
-        self.assertNotIn('2009', resp.text or '')
+        # A whole-word year: the page carries opaque hex tags (pk-push-owner) that
+        # may contain the same digits (fitcrew #1803).
+        self.assertNotRegex(resp.text or '', r'\b2009\b')
 
     # -- AC-3 -------------------------------------------------------------
     def test_coach_fills_blank_dob(self):

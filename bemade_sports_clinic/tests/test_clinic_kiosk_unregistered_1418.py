@@ -257,7 +257,7 @@ class TestClinicKioskUnregistered(HttpCase):
         self.assertNotIn('zed', resp.text)
         self.assertNotIn('Zero', resp.text)
         # The csrf token's expiry stamp is digits too (…o1827200101): not a DOB.
-        self.assertNotIn('2001', re.sub(r'csrf_token: "[^"]*"', '', resp.text))
+        self.assertNotRegex(re.sub(r'csrf_token: "[^"]*"', '', resp.text), r'\b2001\b')
         self.assertEqual(len(self._rows()), 1)
         resp = self._kiosk_post('Zed', 'Zero', '2001-02-03')
         self.assertIn('done=duplicate', resp.url,
