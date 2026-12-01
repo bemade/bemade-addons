@@ -50,7 +50,7 @@
                 readonly="1"
                 optional="show"
               />
-                            <field name="quantity_to_move" readonly="parent.merge" />
+                            <field name="quantity_to_move" readonly="parent.merge" force_save="1" />
                             <field name="uom_id" readonly="1" />
                         </list>
                     </field>
