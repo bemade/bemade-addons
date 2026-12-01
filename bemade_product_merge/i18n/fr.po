@@ -1,0 +1,449 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bemade_product_merge
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01 18:45+0000\n"
+"PO-Revision-Date: 2026-12-01 18:45+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/models/product_merge_service.py:0
+msgid "%(model)s: %(name)s"
+msgstr "%(model)s : %(name)s"
+
+#. module: bemade_product_merge
+#: model_terms:ir.ui.view,arch_db:bemade_product_merge.product_stock_move_wizard_view_form
+msgid ""
+"<strong>The merge is blocked.</strong> Finish, cancel or switch these documents to\n"
+"                            the target first:"
+msgstr ""
+"<strong>La fusion est bloquée.</strong> Terminez, annulez ou transférez d'abord ces documents vers\n"
+"                            le produit cible :"
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/wizard/product_stock_move_wizard.py:0
+msgid "A merge moves all the stock: move the full quantity from %(location)s."
+msgstr ""
+"Une fusion déplace tout le stock : déplacez la quantité complète de "
+"%(location)s."
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/wizard/product_stock_move_wizard.py:0
+msgid "A quantity to move can't be negative."
+msgstr "Une quantité à déplacer ne peut pas être négative."
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,help:bemade_product_merge.field_product_stock_move_wizard__merge
+msgid ""
+"After moving all the stock, move the product's other references (quotations,"
+" RFQs, vendor prices, rules...) to the target, keep its part number as an "
+"alternate part number of the target, and archive it."
+msgstr ""
+"Après avoir déplacé tout le stock, transférer les autres références du "
+"produit (soumissions, demandes de prix, prix fournisseurs, règles...) vers "
+"le produit cible, garder son numéro comme numéro de pièce alternatif du "
+"produit cible, puis l'archiver."
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/models/product_merge_service.py:0
+msgid "Alternate part number %s"
+msgstr "Numéro de pièce alternatif %s"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard__blocking_html
+msgid "Blocking Html"
+msgstr "Blocages"
+
+#. module: bemade_product_merge
+#: model_terms:ir.ui.view,arch_db:bemade_product_merge.product_stock_move_wizard_view_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/models/product_merge_service.py:0
+msgid ""
+"Ce produit ne peut pas être fusionné tant que ces documents sont ouverts ou que ces références ne sont pas traitées.\n"
+"This product can't be merged while these documents are open or these references are not handled.\n"
+"\n"
+msgstr ""
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/wizard/product_stock_move_wizard.py:0
+msgid "Choose a target product different from the source."
+msgstr "Choisissez un produit cible différent du produit source."
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard__create_uid
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard_line__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard__create_date
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard_line__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,help:bemade_product_merge.field_product_stock_move_wizard__source_uom_id
+#: model:ir.model.fields,help:bemade_product_merge.field_product_stock_move_wizard__target_uom_id
+#: model:ir.model.fields,help:bemade_product_merge.field_product_stock_move_wizard_line__uom_id
+msgid "Default unit of measure used for all stock operations."
+msgstr ""
+"Unité de mesure par défaut utilisée pour toutes les opérations de stock."
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/models/product_merge_service.py:0
+msgid "Default value of %(model)s.%(field)s"
+msgstr "Valeur par défaut de %(model)s.%(field)s"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_merge_service__display_name
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard__display_name
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard_line__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard__has_blocking
+msgid "Has Blocking"
+msgstr "Fusion bloquée"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_merge_service__id
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard__id
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard_line__id
+msgid "ID"
+msgstr ""
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard__write_uid
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard_line__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard__write_date
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard_line__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard_line__location_id
+msgid "Location"
+msgstr "Emplacement"
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/wizard/product_stock_move_wizard.py:0
+msgid "Lot or serial tracked products can't be handled by this tool yet: %s"
+msgstr ""
+"Les produits suivis par lot ou par numéro de série ne sont pas encore pris "
+"en charge par cet outil : %s"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard__merge
+msgid "Merge"
+msgstr "Fusionner"
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/models/product_merge_service.py:0
+msgid "Merged product"
+msgstr "Produit fusionné"
+
+#. module: bemade_product_merge
+#: model:ir.model,name:bemade_product_merge.model_product_stock_move_wizard
+msgid "Move Stock to Another Product"
+msgstr "Déplacer le stock vers un autre produit"
+
+#. module: bemade_product_merge
+#: model:ir.model,name:bemade_product_merge.model_product_stock_move_wizard_line
+msgid "Move Stock to Another Product: Line"
+msgstr "Déplacer le stock vers un autre produit : ligne"
+
+#. module: bemade_product_merge
+#: model_terms:ir.ui.view,arch_db:bemade_product_merge.product_stock_move_wizard_view_form
+msgid "Move stock"
+msgstr "Déplacer le stock"
+
+#. module: bemade_product_merge
+#: model_terms:ir.ui.view,arch_db:bemade_product_merge.product_stock_move_wizard_view_form
+msgid "Move stock and merge"
+msgstr "Déplacer le stock et fusionner"
+
+#. module: bemade_product_merge
+#: model:ir.actions.act_window,name:bemade_product_merge.action_product_stock_move_wizard_template
+#: model:ir.actions.act_window,name:bemade_product_merge.action_product_stock_move_wizard_variant
+#: model_terms:ir.ui.view,arch_db:bemade_product_merge.product_stock_move_wizard_view_form
+msgid "Move stock to another product"
+msgstr "Déplacer le stock vers un autre produit"
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/models/product_merge_service.py:0
+msgid "Moved from %(product)s at its cost"
+msgstr "Déplacé depuis %(product)s à son coût"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard_line__quantity
+msgid "On Hand"
+msgstr "En stock"
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/wizard/product_stock_move_wizard.py:0
+msgid ""
+"Only %(available)s %(uom)s can be moved from %(location)s (the rest is "
+"reserved or no longer there)."
+msgstr ""
+"Seulement %(available)s %(uom)s peuvent être déplacés de %(location)s (le "
+"reste est réservé ou n'y est plus)."
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/wizard/product_stock_move_wizard.py:0
+msgid "Only inventory administrators can move stock between products."
+msgstr ""
+"Seuls les administrateurs de l'inventaire peuvent déplacer du stock d'un "
+"produit à un autre."
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard_line__package_id
+msgid "Package"
+msgstr "Colis"
+
+#. module: bemade_product_merge
+#: model:ir.model,name:bemade_product_merge.model_product_merge_service
+msgid "Product Stock Move and Merge Service"
+msgstr "Service de déplacement de stock et de fusion de produits"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard_line__quant_id
+msgid "Quant"
+msgstr ""
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,help:bemade_product_merge.field_product_stock_move_wizard_line__quantity
+msgid ""
+"Quantity of products in this quant, in the default unit of measure of the "
+"product"
+msgstr ""
+"Quantité de produits dans ce quant, dans l'unité de mesure par défaut du "
+"produit"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,help:bemade_product_merge.field_product_stock_move_wizard_line__reserved_quantity
+msgid ""
+"Quantity of reserved products in this quant, in the default unit of measure "
+"of the product"
+msgstr ""
+"Quantité de produits réservés dans ce quant, dans l'unité de mesure par "
+"défaut du produit"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard_line__quantity_to_move
+msgid "Quantity to Move"
+msgstr "Quantité à déplacer"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard_line__reserved_quantity
+msgid "Reserved"
+msgstr "Réservé"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard__source_product_id
+msgid "Source Product"
+msgstr "Produit source"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard__source_template_id
+msgid "Source Product Template"
+msgstr "Modèle de produit source"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard__source_uom_id
+msgid "Source Unit"
+msgstr "Unité source"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard__line_ids
+msgid "Stock"
+msgstr ""
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/models/product_merge_service.py:0
+msgid "Stock moved from %s"
+msgstr "Stock déplacé depuis %s"
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/models/product_merge_service.py:0
+msgid "Stock moved to %s"
+msgstr "Stock déplacé vers %s"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard__target_product_id
+msgid "Target Product"
+msgstr "Produit cible"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard__target_uom_id
+msgid "Target Unit"
+msgstr "Unité cible"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard__uom_factor
+msgid "Target Units per Source Unit"
+msgstr "Unités cibles par unité source"
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/wizard/product_stock_move_wizard.py:0
+msgid "The conversion factor must be greater than zero."
+msgstr "Le facteur de conversion doit être supérieur à zéro."
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/models/product_merge_service.py:0
+msgid ""
+"The merge left live references to the source product; nothing was changed.\n"
+"La fusion a laissé des références actives au produit source; rien n'a été modifié.\n"
+"\n"
+"%s"
+msgstr ""
+
+#. module: bemade_product_merge
+#: model_terms:ir.ui.view,arch_db:bemade_product_merge.product_stock_move_wizard_view_form
+msgid ""
+"The merge moves all the stock, moves open quotations, RFQs, rules and vendor prices\n"
+"                            to the target, keeps the source's part number as an alternate part number of the\n"
+"                            target, and archives the source."
+msgstr ""
+"La fusion déplace tout le stock, transfère les soumissions et demandes de prix ouvertes, les règles et les prix\n"
+"                            fournisseurs vers le produit cible, garde le numéro du produit source comme numéro de pièce alternatif du\n"
+"                            produit cible, puis archive le produit source."
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,help:bemade_product_merge.field_product_stock_move_wizard_line__package_id
+msgid "The package containing this quant"
+msgstr "Le colis contenant ce quant"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,help:bemade_product_merge.field_product_stock_move_wizard__target_product_id
+msgid "The product that should hold the stock."
+msgstr "Le produit qui doit porter le stock."
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,help:bemade_product_merge.field_product_stock_move_wizard__source_product_id
+msgid "The product the stock is recorded under (it can be archived)."
+msgstr ""
+"Le produit sous lequel le stock est enregistré (il peut être archivé)."
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/wizard/product_stock_move_wizard.py:0
+msgid "The stock list is out of date; open the tool again."
+msgstr "La liste du stock n'est plus à jour; rouvrez l'outil."
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/wizard/product_stock_move_wizard.py:0
+msgid "The target product must be tracked in inventory."
+msgstr "Le produit cible doit être suivi en inventaire."
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/wizard/product_stock_move_wizard.py:0
+msgid "The two products must belong to the same company."
+msgstr "Les deux produits doivent appartenir à la même société."
+
+#. module: bemade_product_merge
+#: model_terms:ir.ui.view,arch_db:bemade_product_merge.product_stock_move_wizard_view_form
+msgid ""
+"The two units of measure are unrelated: enter how many target units one source unit\n"
+"                        is worth. Quantities and unit costs are converted with this factor."
+msgstr ""
+"Les deux unités de mesure ne sont pas liées : indiquez combien d'unités cibles vaut une unité\n"
+"                        source. Les quantités et les coûts unitaires sont convertis avec ce facteur."
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/wizard/product_stock_move_wizard.py:0
+msgid "There is no quantity to move."
+msgstr "Il n'y a aucune quantité à déplacer."
+
+#. module: bemade_product_merge
+#: model_terms:ir.ui.view,arch_db:bemade_product_merge.product_stock_move_wizard_view_form
+msgid ""
+"These settings mention the source product. They are not changed: review them\n"
+"                            after the merge."
+msgstr ""
+"Ces paramètres mentionnent le produit source. Ils ne sont pas modifiés : vérifiez-les\n"
+"                            après la fusion."
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard_line__uom_id
+msgid "Unit"
+msgstr "Unité"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard__uom_related
+msgid "Uom Related"
+msgstr "Unités liées"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,help:bemade_product_merge.field_product_stock_move_wizard__uom_factor
+msgid ""
+"Used when the two units of measure are unrelated: 1 source unit = this many "
+"target units. Quantities and unit costs are converted with it."
+msgstr ""
+"Utilisé quand les deux unités de mesure ne sont pas liées : 1 unité source ="
+" ce nombre d'unités cibles. Les quantités et les coûts unitaires sont "
+"convertis avec ce facteur."
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/models/product_merge_service.py:0
+msgid "Vendor prices copied: %s"
+msgstr "Prix fournisseurs copiés : %s"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard__warning_html
+msgid "Warning Html"
+msgstr "Avertissements"
+
+#. module: bemade_product_merge
+#: model:ir.model.fields,field_description:bemade_product_merge.field_product_stock_move_wizard_line__wizard_id
+msgid "Wizard"
+msgstr "Assistant"
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/models/product_merge_service.py:0
+msgid "unknown reference"
+msgstr "référence inconnue"
+
+#. module: bemade_product_merge
+#. odoo-python
+#: code:addons/bemade_product_merge/models/product_merge_service.py:0
+msgid "… and %s more"
+msgstr "… et %s de plus"
