@@ -158,7 +158,7 @@ class TestPkDisplay(TransactionCase):
 
     # ------------------------------------------------------------- UC-D3
     def test_styles(self):
-        bundle = self.env['ir.qweb']._get_asset_bundle('web.assets_frontend', js=False)
+        bundle = self.env['ir.qweb']._get_asset_bundle('bemade_portal_kit.assets_shell', js=False)
         css = re.sub(r'\s+', ' ', bundle.css().raw.decode())
         self.assertFalse(bundle.css_errors, bundle.css_errors)
         for lines in range(1, 7):
@@ -174,5 +174,5 @@ class TestPkDisplay(TransactionCase):
         assets = get_manifest(KIT)['assets']
         for name in NEW_JS:
             path = '%s/static/src/js/pk_%s.js' % (KIT, name)
-            self.assertIn(path, assets['web.assets_frontend'])
+            self.assertIn(path, assets['bemade_portal_kit.assets_shell'])
             self.assertIn(path, assets['web.assets_unit_tests_setup'])

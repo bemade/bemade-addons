@@ -43,7 +43,10 @@ body.o_pk_app_body {
     overflow: visible;
 }
 
-body.o_pk_app_body > #wrapwrap {
+// Task 5585: the slim layout's wrapper is div.o_pk_wrap (no #wrapwrap);
+// #wrapwrap stays for a page still on pk_frontend_layout.
+body.o_pk_app_body > #wrapwrap,
+body.o_pk_app_body > .o_pk_wrap {
     overflow: visible !important;
     transform: none !important;
     filter: none !important;

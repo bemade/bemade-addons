@@ -27,6 +27,7 @@
 * UC-L6 (task 5392) One portal app per instance: the brand an app registers
   (``_pk_apps()[app]['brand']``) is the whole shell's, for every viewer,
   a user without an app role included; a page's ``pk_brand`` still wins.
+* UC-L7 (task 5585) The brand's ``font_preloads`` are preloaded in the head.
   UC-L1..L4 check the kit's own look: they set aside whatever app a
   consumer registered (``pk_no_apps``) and force an English site.
 Synthetic values only.
@@ -122,6 +123,21 @@ class TestPkLayout(TransactionCase):
         items = app.xpath('.//div[@id="pk_user_menu_bar"]//a[@role="menuitem"]/@href')
         self.assertEqual(items, ['/web/session/logout?redirect=/'])
         self.assertNotRegex(lxml_html.tostring(app, encoding='unicode'), CONSUMER_RE)
+
+    # ------------------------------------------------------------- UC-L7
+    def test_brand_font_preloads(self):
+        """Task 5585: the brand's ``font_preloads`` (its self-hosted web
+        fonts) are preloaded in the head, so they are in before the first
+        paint (a late swap moved the page: CLS); none by default."""
+        tree = self._render()
+        self.assertFalse(tree.xpath('//link[@rel="preload"][@as="font"]'))
+        fonts = ['/pk_t/static/a.woff2', '/pk_t/static/b.woff2']
+        tree = self._render({'pk_brand': {'font_preloads': fonts}})
+        links = tree.xpath('//head/link[@rel="preload"][@as="font"]')
+        self.assertEqual([link.get('href') for link in links], fonts)
+        for link in links:
+            self.assertEqual(link.get('type'), 'font/woff2')
+            self.assertIsNotNone(link.get('crossorigin'))
 
     # ------------------------------------------------------------- UC-L2
     def _nav(self):
