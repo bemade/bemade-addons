@@ -14,5 +14,7 @@ an internal user writing on it, even one with their own "Sending address":
 * with the company setting « Send from the signature address », the email goes
   out as « Name (Team) » <team address>, Reply-To the team address.
 
-Left alone: messages written by the customer or a portal user, and tickets
-without a team or whose team has no inbox (the user's own rule applies).
+Left alone: messages written by the customer or a portal user. Tickets
+without a team or whose team has no inbox use the company's « Ticket » line of
+« Team inbox by document type » (Settings > Emails) when there is one, else
+the user's own rule.

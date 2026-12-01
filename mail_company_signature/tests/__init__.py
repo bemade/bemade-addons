@@ -11,3 +11,4 @@ from . import test_sender_address
 from . import test_signature_per_record
 from . import test_send_from_setting
 from . import test_reply_routing
+from . import test_document_type_inbox

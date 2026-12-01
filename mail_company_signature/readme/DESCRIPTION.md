@@ -53,8 +53,12 @@ Each email a user sends has a **sending address**, computed (never stored) by
 `res.users._mail_sender_info(record, email_from)`, in priority:
 
 1. the record's own address, when the record imposes one
-   (`mail.thread._mail_sender_override(user)`; `mail_company_signature_helpdesk`
-   returns the ticket team's inbox);
+   (`mail.thread._mail_sender_override(user)`): the team inbox its company maps
+   to the document type (Settings > Emails, « Team inbox by document type »:
+   purchase orders -> `purchasing@`, journal entries -> `finance@`; the
+   record's company, else the writer's current company).
+   `mail_company_signature_helpdesk` returns the ticket team's inbox first and
+   falls back to that mapping;
 2. the template's fixed sender (a literal address such as `purchasing@`, not a
    placeholder) when it is not one of the user's personal addresses;
 3. the user's "Sending address" (user form, Settings > Users, next to the

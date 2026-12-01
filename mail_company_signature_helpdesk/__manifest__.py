@@ -1,6 +1,6 @@
 {
     "name": "Mail Company Signature - Helpdesk",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Helpdesk",
     "summary": "Ticket emails use the ticket team's address (signature, and "
     "sender when the company asks for it), whoever writes them.",
