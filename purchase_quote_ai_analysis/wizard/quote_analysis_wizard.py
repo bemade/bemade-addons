@@ -639,6 +639,7 @@ class PurchaseQuoteAnalysisWizard(models.TransientModel):
     def _reopen(self):
         return {
             'type': 'ir.actions.act_window',
+            'name': _("Analyse Vendor Quote"),
             'res_model': self._name,
             'res_id': self.id,
             'view_mode': 'form',

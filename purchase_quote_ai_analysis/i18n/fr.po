@@ -57,6 +57,9 @@ msgid "Analyse Quote"
 msgstr "Analyser la soumission"
 
 #. module: purchase_quote_ai_analysis
+#. odoo-python
+#: code:addons/purchase_quote_ai_analysis/models/purchase_order.py:0
+#: code:addons/purchase_quote_ai_analysis/wizard/quote_analysis_wizard.py:0
 #: model_terms:ir.ui.view,arch_db:purchase_quote_ai_analysis.view_purchase_quote_analysis_wizard_form
 msgid "Analyse Vendor Quote"
 msgstr "Analyser la soumission du fournisseur"
