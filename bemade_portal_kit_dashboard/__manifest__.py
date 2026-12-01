@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: Configurable Dashboard',
-    'version': '19.0.1.1.1',
+    'version': '19.0.1.1.2',
     'category': 'Website/Portal',
     'summary': 'A dashboard of widget sections each user shows, orders, places and narrows, on the portal app.',
     'description': """
@@ -84,9 +84,10 @@ dashboard. Markers ``data-pk-dashboard``, ``data-pk-dash-*``; fragment keys
 
 Moved from the first consumer
 -----------------------------
-The section frame and the configure sheet keep their view records, the
-users' layouts their column (renamed in place, values byte for byte): the
-install hook and the consumer's pre-migration (``tools/adopt.py``).
+The section frame and the configure sheet, and the users' layouts (their
+column renamed in place, values byte for byte), were the first consumer's:
+a one-release install hook and the consumer's pre-migration moved them
+(removed in version 1.1.2).
 """,
     'author': 'Bemade Inc.',
     'maintainers': ['dureposd'],

@@ -1,8 +1,8 @@
 /*
  * Task 5199 (P4a) — pk_fragments: the screen refresh moved to the kit.
  * Key patterns, matching, applying a fragment answer (swap, missing, keep,
- * lists), the consumer markers and the « back » dirty stamp (with its
- * one-time read of the old sc_dirty_at:v1 key). Synthetic fixtures only.
+ * lists), the consumer markers and the « back » dirty stamp (task 5543: the
+ * old sc_dirty_at:v1 key is not read any more). Synthetic fixtures only.
  */
 import { describe, expect, getFixture, test } from "@odoo/hoot";
 
@@ -139,13 +139,12 @@ describe("pk_fragments", () => {
         clearDirty();
     });
 
-    test("the old sc_dirty_at:v1 stamp is read once and moved", () => {
+    test("task 5543: the old sc_dirty_at:v1 stamp is not read any more", () => {
         clearDirty();
         window.sessionStorage.setItem("sc_dirty_at:v1", "2000");
         mount("", 1000);
-        expect(pageIsStale()).toBe(true);
-        expect(window.sessionStorage.getItem("sc_dirty_at:v1")).toBe(null);
-        expect(window.sessionStorage.getItem(DIRTY_KEY)).toBe("2000");
+        expect(pageIsStale()).toBe(false);
+        expect(window.sessionStorage.getItem(DIRTY_KEY)).toBe(null);
         clearDirty();
     });
 

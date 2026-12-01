@@ -30,10 +30,10 @@ let sheet = null;
 function build() {
     const dialog = document.createElement("dialog");
     dialog.className = "o_pk_sheet o_pk_confirm_sheet";
-    dialog.setAttribute("aria-labelledby", "sc_confirm_title");
+    dialog.setAttribute("aria-labelledby", "pk_confirm_title");
     dialog.dataset.pkConfirm = "1";
     dialog.innerHTML = `
-        <div class="o_pk_sheet_head"><h2 class="o_pk_sheet_title" id="sc_confirm_title"></h2></div>
+        <div class="o_pk_sheet_head"><h2 class="o_pk_sheet_title" id="pk_confirm_title"></h2></div>
         <div class="o_pk_sheet_body">
             <p class="o_pk_confirm_message"></p>
             <div class="o_pk_form_actions">

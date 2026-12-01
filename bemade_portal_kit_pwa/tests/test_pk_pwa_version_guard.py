@@ -6,14 +6,12 @@
 Acceptance criteria:
 
 * UC-G1 On a database whose kit is older than ``PK_MIN_VERSION``, the
-  install hook raises ``PkKitVersionError`` before it adopts or moves
-  anything (the adoption is never called, nothing is written).
+  install hook raises ``PkKitVersionError`` before anything is written.
 * UC-G2 The kit's version check is the hook's first statement.
 * UC-G3 On a database whose kit is new enough, the hook runs as before.
 """
 import ast
 import inspect
-from unittest.mock import patch
 
 from odoo.tests import TransactionCase, tagged
 from odoo.tools.misc import mute_logger
@@ -50,9 +48,8 @@ class TestPkPwaVersionGuard(TransactionCase):
     def test_old_kit_stops_before_any_write(self):
         self._set_kit('19.0.1.2.0')
         before = self._snapshot()
-        with patch.object(hooks, 'adopt_views') as adopt, self.assertRaises(PkKitVersionError) as ctx:
+        with self.assertRaises(PkKitVersionError) as ctx:
             hooks.pre_init_hook(self.env)
-        adopt.assert_not_called()
         self.assertIn('bemade_portal_kit_pwa needs bemade_portal_kit >=', str(ctx.exception))
         self.assertEqual(self._snapshot(), before)
 
@@ -62,9 +59,7 @@ class TestPkPwaVersionGuard(TransactionCase):
 
     # UC-G3
     def test_new_enough_kit_runs_the_hook(self):
-        with patch.object(hooks, 'adopt_views') as adopt:
-            hooks.pre_init_hook(self.env)
-        adopt.assert_called_once()
+        self.assertIsNone(hooks.pre_init_hook(self.env))
 
     # Task 5546: the upgrade to 1.2 checks the kit (1.18) first.
     @mute_logger('odoo.addons.bemade_portal_kit.tools.version_guard')

@@ -98,7 +98,6 @@ from ..tools import (
     Page, pk_activity_save_spec, pk_app_scoped, pk_freeze, pk_id_key, pk_is_visible,
     pk_refresh_patterns, pk_role_app, pk_safe_return_url, pk_static_page,
 )
-from ..tools.data_moves import MOVED_PARAMS
 
 _lt = LazyTranslate(__name__)
 
@@ -245,16 +244,10 @@ class PortalKit(models.AbstractModel):
     # ------------------------------------------------------------------
     @api.model
     def _pk_param_true(self, key):
-        """Is system parameter ``key`` truthy? An unset key reads the old key
-        it was moved from (``tools/data_moves.MOVED_PARAMS``) for one
-        release (the migration moves and deletes the old keys)."""
-        get = self.env['ir.config_parameter'].sudo().get_param
-        raw = get(key)
-        if raw in (None, False):  # unset
-            for old, new in MOVED_PARAMS:
-                if new == key:
-                    raw = get(old)
-                    break
+        """Is system parameter ``key`` truthy? Task 5543: only the kit's own
+        key is read (the one-release fallback to the clinic's old key is
+        gone)."""
+        raw = self.env['ir.config_parameter'].sudo().get_param(key)
         return str(raw or '').strip().lower() in TRUTHY
 
     @api.model
@@ -477,12 +470,7 @@ class PortalKit(models.AbstractModel):
     @api.model
     def pk_help_home(self):
         """The help home (``bemade_portal_kit.help_home_url``), resolved."""
-        get = self.env['ir.config_parameter'].sudo().get_param
-        home = get(PK_HELP_HOME_PARAM)
-        if home in (None, False):  # unset
-            for old, new in MOVED_PARAMS:
-                if new == PK_HELP_HOME_PARAM:
-                    home = get(old)
+        home = self.env['ir.config_parameter'].sudo().get_param(PK_HELP_HOME_PARAM)
         return (home or '').strip()
 
     # ------------------------------------------------------------------

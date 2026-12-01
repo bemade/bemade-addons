@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: Installable App',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.2.1',
     'category': 'Website/Portal',
     'summary': 'The portal app as an installable app: web manifest, service worker, offline page, install page.',
     'description': """
@@ -136,8 +136,8 @@ every kind that declares ``push`` (kit 1.18) and this device's state.
 Templates and nav
 -----------------
 ``pk_app_install`` and ``pk_app_offline`` were the first consumer's
-templates: their records keep their ids (install hook,
-``tools/adopt.py``). Slots for a consumer's wording:
+templates (adopted by a one-release install hook, removed in version
+1.2.1). Slots for a consumer's wording:
 ``//t[@name='pk_install_promise']``, ``//t[@name='pk_install_footnote']``
 and ``//t[@name='pk_offline_message']``. The « More » entry ``install``
 (every app role) and the page ``pk_app_install`` (under « More », help key

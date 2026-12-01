@@ -30,6 +30,8 @@
   ``sc_app_shell.js`` is gone: no module imported it); P4c3's component
   alias is past its release: the consumer's ``sc_autosave_field.js`` is
   gone.
+* task 5543: no alias is allowed any more (the check of what an allowed
+  alias may contain is gone with the last one).
 * task 5589: ``pk_back_stale.js``, the early « back » check, is a PLAIN
   script (no module), listed by the kit in ``web.assets_frontend_minimal``
   only: it must run before the lazy bundle. It is the kit's one file
@@ -77,9 +79,6 @@ CLINIC_SHIMS = (
     # Task 5371 (P4c1): P4b's aliases are past their release.
     'form_guard', 'status_pills', 'lazy_edit',
 )
-# One-release aliases of moved modules still allowed (task 5371, P4c1: P4b's
-# three are past their release; none left).
-ALLOWED_SHIMS = ()
 
 
 def _asset_paths(entries):
@@ -162,7 +161,7 @@ class TestPkAssets(TransactionCase):
                             source = f.read()
                     except (FileNotFoundError, ValueError):
                         continue
-                    if SHIM_MARKER in source and path not in ALLOWED_SHIMS:
+                    if SHIM_MARKER in source:
                         shims.append(path)
         self.assertEqual(shims, [])
         clinic = get_module_path('bemade_sports_clinic', display_warning=False)
@@ -179,19 +178,3 @@ class TestPkAssets(TransactionCase):
             return
         for name in ('sc_app_shell.js', 'sc_autosave_field.js'):
             self.assertFalse(os.path.exists(os.path.join(clinic, 'static', 'src', 'js', name)), name)
-
-    def test_aliases_only_reexport(self):
-        """Task 5370 (P4b): an alias re-exports the kit module and does
-        nothing else: a second listener on ``document`` or a second
-        interaction registration would guard a form twice."""
-        for path in ALLOWED_SHIMS:
-            try:
-                with file_open(path) as f:
-                    source = f.read()
-            except (FileNotFoundError, ValueError):
-                continue  # the consumer is not on the path
-            with self.subTest(alias=path):
-                self.assertIn(SHIM_MARKER, source)
-                self.assertIn('@bemade_portal_kit/js/pk_', source)
-                for forbidden in ('addEventListener', 'registry', 'document.', 'class '):
-                    self.assertNotIn(forbidden, source)

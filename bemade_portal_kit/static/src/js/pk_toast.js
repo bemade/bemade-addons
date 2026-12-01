@@ -40,8 +40,6 @@ import { PENDING_TOAST_KEY } from "@bemade_portal_kit/js/pk_confirm";
 import { markDirty } from "@bemade_portal_kit/js/pk_fragments";
 
 export const NOTIFY_SHOWN_KEY = "pk_notify_shown:v1";
-// The first consumer's key for the same list (read once, then moved).
-const OLD_NOTIFY_SHOWN_KEY = "sc_notify_shown:v1";
 /** How long an undo stays offered (ms) unless the form says otherwise. */
 export const UNDO_MS = 8000;
 /** The registry category of the undo offers' hooks, keyed by kind. */
@@ -189,26 +187,9 @@ function navigationType() {
     }
 }
 
-/** The ids shown in this tab; the former key's list is moved once. */
+/** The ids shown in this tab (task 5543: the former key is not read). */
 function readShown(store) {
-    const shown = JSON.parse(store.getItem(NOTIFY_SHOWN_KEY) || "[]");
-    const old = store.getItem(OLD_NOTIFY_SHOWN_KEY);
-    if (old !== null) {
-        store.removeItem(OLD_NOTIFY_SHOWN_KEY);
-        let ids = [];
-        try {
-            ids = JSON.parse(old);
-        } catch {
-            ids = [];
-        }
-        for (const id of Array.isArray(ids) ? ids : []) {
-            if (!shown.includes(id)) {
-                shown.push(id);
-            }
-        }
-        store.setItem(NOTIFY_SHOWN_KEY, JSON.stringify(shown.slice(-NOTIFY_KEEP)));
-    }
-    return shown;
+    return JSON.parse(store.getItem(NOTIFY_SHOWN_KEY) || "[]");
 }
 
 /** True when ``id`` was shown already; else remembers it (last 20). */

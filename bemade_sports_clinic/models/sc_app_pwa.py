@@ -5,8 +5,8 @@
 
 * ``sc_fill_pwa_branding(env)``: the company app fields (name, short name,
   colours, the 5 icons) get the Fit Crew values, ONLY where they are empty
-  (an administrator's later edit is kept). Run by the install hook and the
-  19.0.1.147.0 post-migration;
+  (an administrator's later edit is kept). Run by the install hook (and,
+  once, by the 19.0.1.147.0 post-migration, removed by task 5543);
 * the app's ``pwa`` registration (task 5391; ``portal.kit._pk_apps()``):
   start URL (and manifest id) ``/my/home``, the Teams / Players shortcuts,
   the offline page's Fit Crew colours and fonts.

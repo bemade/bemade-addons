@@ -8,7 +8,7 @@
   bundles. The configure script reads the move route from the page
   (data-pk-dash-move-url), never a hard-coded URL.
 * UC-S2 Community only: depends on the kit alone; LGPL-3.
-* UC-S3 This addon names no consumer (outside the adoption mapping) and
+* UC-S3 This addon names no consumer and
   holds no mutable module-level container.
 """
 import os
@@ -21,7 +21,6 @@ from odoo.addons.bemade_portal_kit_dashboard import hooks
 from odoo.addons.bemade_portal_kit_dashboard.controllers import pk_dashboard as dash_controller
 from odoo.addons.bemade_portal_kit_dashboard.models import portal_kit as dash_kit
 from odoo.addons.bemade_portal_kit_dashboard.models import portal_kit_dashboard as dash_model
-from odoo.addons.bemade_portal_kit_dashboard.tools import adopt as dash_adopt
 
 DASH = 'bemade_portal_kit_dashboard'
 CONFIG_JS = DASH + '/static/src/js/pk_dashboard_config.js'
@@ -49,13 +48,12 @@ class TestPkDashboardStatic(TransactionCase):
         manifest = get_manifest(DASH)
         self.assertEqual(manifest['depends'], ['bemade_portal_kit'])
         self.assertEqual(manifest['license'], 'LGPL-3')
-        self.assertEqual(manifest['version'], '19.0.1.1.1')
+        self.assertEqual(manifest['version'], '19.0.1.1.2')
         self.assertEqual(manifest['pre_init_hook'], 'pre_init_hook')
 
     def test_names_no_consumer(self):
         root = get_module_path(DASH)
-        allowed = {os.path.join('tools', 'adopt.py'), os.path.join('tests', 'test_pk_dashboard_static.py'),
-                   os.path.join('tests', 'test_pk_dashboard_migration.py')}
+        allowed = {os.path.join('tests', 'test_pk_dashboard_static.py')}
         hits = []
         for dirpath, dirnames, filenames in os.walk(root):
             dirnames[:] = [d for d in dirnames if d not in ('__pycache__', 'description')]
@@ -75,7 +73,7 @@ class TestPkDashboardStatic(TransactionCase):
         self.assertFalse(hits)
 
     def test_no_mutable_module_state(self):
-        for module in (dash_model, dash_kit, dash_controller, dash_adopt, hooks):
+        for module in (dash_model, dash_kit, dash_controller, hooks):
             for name, value in vars(module).items():
                 if not name.startswith('__'):
                     self.assertNotIsInstance(value, (dict, list, set), '%s.%s' % (module.__name__, name))
