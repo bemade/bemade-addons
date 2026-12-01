@@ -26,8 +26,9 @@ Acceptance criteria
    one of the day's ``practice_quests_per_day`` quests and asks for no session (it is
    outside the session total). Progress = the learner's practice minutes today (whole
    minutes, floor): over today's sessions, the sum of each answer's gap since the
-   previous answer (the first: since the session started), each gap capped at 60 s, so an
-   idle screen does not count. Updated after every answer.
+   previous answer (the first: since the session started); a gap over 60 s is a break and
+   counts a typical answer time instead (UC-32), so an idle screen does not count. Updated
+   after every answer.
 5. **Time display rule**: the day's practice minutes appear on the practice home's
    quest card only (« 8 / 15 min »: the payload carries ``kind`` = ``minutes``, the
    progress and target in minutes, and the « min » label). Nothing time-related in the
@@ -280,17 +281,17 @@ class TestMinutesQuest(BiggerDayCase):
         s = self.Session._start(self.student, self.deck, kind="unit", unit=self.t7)
         self.answer_all(s, stop=4)
         s._finish()
-        self.backdate(s, [40, 50, 600, 30])  # 600 s idle → counts 60
+        self.backdate(s, [40, 50, 600, 30])  # 600 s idle → counts the median gap, 40 (UC-32)
         today = self.student._practice_today()
-        self.assertEqual(self.student._practice_seconds(today), 40 + 50 + 60 + 30)
-        self.assertEqual(self.student._practice_minutes(today), 3)
+        self.assertEqual(self.student._practice_seconds(today), 40 + 50 + 40 + 30)
+        self.assertEqual(self.student._practice_minutes(today), 2)
         # an abandoned session's answers count too; another learner's never
         s2 = self.Session._start(self.student, self.deck, kind="unit", unit=self.t3)
         self.answer_all(s2, stop=2)
         self.backdate(s2, [45, 45])
         s3 = self.Session._start(self.student, self.deck, kind="unit", unit=self.t7)  # abandons s2
         self.assertEqual(s2.state, "abandoned")
-        self.assertEqual(self.student._practice_seconds(today), 180 + 90)
+        self.assertEqual(self.student._practice_seconds(today), 160 + 90)
         self.assertEqual(self.student_b._practice_seconds(today), 0)
         s3._finish()
 
@@ -392,9 +393,9 @@ class TestMinutesCard(PracticeHttpCase):
         minutes = Quest.search([("student_id", "=", self.student.id), ("kind", "=", "minutes")])
         res = self.call("/session/start", deck_id=self.deck.id, input_type="touch", device="iPad")
         self.assert_no_time(res)
-        # the first answer comes a minute after the start: 8 + 1 = 9 minutes today
-        self.env["homeschool.practice.session"].browse(res["session_id"]).started_at = \
-            fields.Datetime.now() - timedelta(seconds=61)
+        # two answers about 50 s apart each (within the 60 s cap, UC-32): 8 + 1 = 9 minutes today
+        session = self.env["homeschool.practice.session"].browse(res["session_id"])
+        session.started_at = fields.Datetime.now() - timedelta(seconds=100)
         item = res["item"]
         n = 0
         while item and n < 40:
@@ -402,6 +403,8 @@ class TestMinutesCard(PracticeHttpCase):
                             given=self.env["homeschool.practice.item"].browse(item["item_id"]).answer,
                             first_touch_ms=900, submit_ms=1400, client_uuid="m%s" % n)
             self.assert_no_time(out)
+            if not n:
+                session.attempt_ids.received_at = session.started_at + timedelta(seconds=50)
             item = out.get("next")
             n += 1
         self.assertTrue(minutes.done, "the quest is done (celebrated on the home screen, not in the lesson)")

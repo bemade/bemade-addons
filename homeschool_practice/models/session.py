@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """The practice engine: a session is a planned queue of items, a number of items and never a
-duration. Every front end goes through ``_start`` / ``_serve`` / ``_answer`` / ``_finish``."""
+duration. Every front end goes through ``_start`` / ``_serve`` / ``_answer`` / ``_finish`` (or
+``_quit`` when the learner leaves before the end)."""
 import json
 
 from odoo import api, fields, models
@@ -217,6 +218,15 @@ class PracticeSession(models.Model):
 
     def _after_finish(self, events):
         return events
+
+    def _quit(self):
+        """The learner leaves before the end (✕): the session is ``abandoned``, not finished
+        (idempotent). No ``_after_finish``: no session quest, session XP, badge or unlock; the
+        answers already given keep their per-answer credit (``_after_answer``)."""
+        self.ensure_one()
+        if self.state == "open":
+            self.write({"state": "abandoned", "ended_at": fields.Datetime.now()})
+        return {}
 
     def _summary(self):
         self.ensure_one()

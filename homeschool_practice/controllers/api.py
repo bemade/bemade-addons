@@ -239,3 +239,11 @@ class PracticeApi(http.Controller):
         session = self._session(student, session_id)
         events = session._finish()
         return {"summary": self._summary(session, events, student)}
+
+    @http.route(API + "/session/quit", type="jsonrpc", auth="user")
+    def session_quit(self, session_id):
+        """The lesson's ✕: the session is abandoned, not finished (no finished-session credit)."""
+        student = self._student()
+        session = self._session(student, session_id)
+        session._quit()
+        return {"quit": True}

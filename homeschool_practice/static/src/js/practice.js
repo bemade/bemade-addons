@@ -453,7 +453,7 @@
     }
     function quit() {
         var home = function () { release().then(loadHome); };
-        if (state.session) { rpc("/session/finish", { session_id: state.session }).then(home, home); } else { home(); }
+        if (state.session) { rpc("/session/quit", { session_id: state.session }).then(home, home); } else { home(); }
     }
 
     // ------------------------------------------------------------------ boot
