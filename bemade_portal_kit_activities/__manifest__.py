@@ -141,7 +141,8 @@ consumer's own rules. Another user's to-do never shows; its card answers
         'views/pk_activity_templates.xml',
     ],
     'assets': {
-        'web.assets_frontend': [
+        # Task 5585: the kit's slim shell bundle (app pages only).
+        'bemade_portal_kit.assets_shell': [
             'bemade_portal_kit_activities/static/src/scss/pk_activities.scss',
             'bemade_portal_kit_activities/static/src/js/pk_activities.js',
         ],

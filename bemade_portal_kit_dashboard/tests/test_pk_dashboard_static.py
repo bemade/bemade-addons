@@ -34,7 +34,7 @@ class TestPkDashboardStatic(TransactionCase):
     def test_assets(self):
         manifest = get_manifest(DASH)
         assets = manifest['assets']
-        self.assertEqual(assets['web.assets_frontend'], [SCSS, CONFIG_JS, ANCHOR_JS])
+        self.assertEqual(assets['bemade_portal_kit.assets_shell'], [SCSS, CONFIG_JS, ANCHOR_JS])
         self.assertEqual(assets['web.assets_unit_tests_setup'], [CONFIG_JS, ANCHOR_JS])
         with file_open(CONFIG_JS) as source:
             config = source.read()

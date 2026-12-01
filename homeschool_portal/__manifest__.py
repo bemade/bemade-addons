@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Homeschool Portal",
-    "version": "19.0.3.0.0",
+    "version": "19.0.3.0.1",
     "category": "Education",
     "summary": "Portal pages for the home-schooled student and the outside teacher: "
     "the day and the week, the day's list to tick, traces to read or hand in, the reading log.",
@@ -108,6 +108,11 @@ locale, ``fr_CA`` included). The user's own language drives the rendering.
     ],
     "assets": {
         "web.assets_frontend": [
+            "homeschool_portal/static/src/scss/portal.scss",
+        ],
+        # Kit task 5585: the app pages are on the kit's slim shell, which
+        # loads no web.assets_frontend.
+        "bemade_portal_kit.assets_shell": [
             "homeschool_portal/static/src/scss/portal.scss",
         ],
     },

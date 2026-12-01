@@ -7,8 +7,8 @@
   ``/`` inside the shell (``.o_pk_app[data-pk-app-shell]``) only; the kill
   switch finds every registration of the worker by its script URL,
   whatever its scope. Markers ``data-pk-sw`` / ``data-pk-install-*``.
-* UC-S2 Assets: the page script in ``web.assets_frontend`` (not in the
-  lazy bundle), the worker never bundled.
+* UC-S2 Assets: the page script in the kit's shell bundle
+  (``bemade_portal_kit.assets_shell``, task 5585), the worker never bundled.
 * UC-S3 This addon names no consumer and holds no mutable module-level
   container.
 * UC-S4 (task 5543) The install hook no longer adopts views (the
@@ -58,7 +58,7 @@ class TestPkPwaStatic(TransactionCase):
     def test_assets(self):
         assets = get_manifest('bemade_portal_kit_pwa')['assets']
         # Task 5546: the phone notifications' page script.
-        self.assertEqual(assets['web.assets_frontend'], [REGISTER_JS, 'bemade_portal_kit_pwa/static/src/js/pk_push.js'])
+        self.assertEqual(assets['bemade_portal_kit.assets_shell'], [REGISTER_JS, 'bemade_portal_kit_pwa/static/src/js/pk_push.js'])
         self.assertNotIn('web.assets_frontend_lazy', assets)
         bundled = [path for paths in assets.values() for path in paths if isinstance(path, str)]
         self.assertFalse([path for path in bundled if '/sw/' in path])

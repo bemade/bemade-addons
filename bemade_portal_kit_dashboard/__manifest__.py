@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: Configurable Dashboard',
-    'version': '19.0.1.1.2',
+    'version': '19.0.1.1.3',
     'category': 'Website/Portal',
     'summary': 'A dashboard of widget sections each user shows, orders, places and narrows, on the portal app.',
     'description': """
@@ -98,7 +98,8 @@ a one-release install hook and the consumer's pre-migration moved them
         'views/pk_dashboard_templates.xml',
     ],
     'assets': {
-        'web.assets_frontend': [
+        # Task 5585: the kit's slim shell bundle (app pages only).
+        'bemade_portal_kit.assets_shell': [
             'bemade_portal_kit_dashboard/static/src/scss/pk_dashboard.scss',
             'bemade_portal_kit_dashboard/static/src/js/pk_dashboard_config.js',
             'bemade_portal_kit_dashboard/static/src/js/pk_dashboard_anchor.js',
