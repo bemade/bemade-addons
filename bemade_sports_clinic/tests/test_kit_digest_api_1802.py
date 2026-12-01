@@ -105,7 +105,7 @@ class TestKitDigestApi1802(TransactionCase):
         self.assertFalse(os.path.exists(os.path.join(
             get_module_path('bemade_sports_clinic'), 'static', 'src', 'js', 'sc_back_stale.js')))
         files = [path for path, *_ in self.env['ir.asset']._get_asset_paths(
-            'web.assets_frontend_minimal', {})]
+            'bemade_portal_kit.assets_shell_minimal', {})]  # task 5585: the slim shell's
         self.assertFalse([p for p in files if '/bemade_sports_clinic/' in p], files)
         self.assertTrue([p for p in files if p.endswith('bemade_portal_kit/static/src/js/pk_back_stale.js')], files)
 

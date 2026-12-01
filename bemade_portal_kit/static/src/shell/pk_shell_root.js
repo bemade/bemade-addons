@@ -20,10 +20,14 @@ import { appTranslateFn } from "@web/core/l10n/translation";
 import { jsToPyLocale, pyToJsLocale } from "@web/core/l10n/utils";
 import { MainComponentsContainer } from "@web/core/main_components_container";
 import { getTemplate } from "@web/core/templates";
+import lazyloader from "@web/legacy/js/public/lazyloader";
 
 const { Settings } = luxon;
 
 export async function pkStartShell() {
+    // As the public root: every lazy script (the shell's, and in test mode
+    // the tour service) is in before the services start.
+    await lazyloader.allScriptsLoaded;
     await whenReady();
     const env = makeEnv();
     await startServices(env);

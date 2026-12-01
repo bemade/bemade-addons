@@ -60,13 +60,15 @@
                 }
             </script>
             <t t-call-assets="bemade_portal_kit.assets_shell_minimal" t-css="false" defer_load="True"/>
-            <t t-if="'tests' in debug or test_mode_enabled">
-                <t t-call-assets="bemade_portal_kit.assets_shell_tour" t-css="false" defer_load="True"/>
-                <t t-call="web.conditional_assets_tests" ignore_missing_deps="True"/>
-            </t>
+            <t t-call="web.conditional_assets_tests" ignore_missing_deps="True"/>
             <!-- Lazy (after « load »), as web.assets_frontend_lazy: a
                  deferred bundle shares the network with the stylesheet. -->
             <t t-call-assets="bemade_portal_kit.assets_shell" t-css="false" lazy_load="True"/>
+            <!-- Test mode only: the tour service, lazy too, after the shell
+                 (its dependencies); pk_shell_root.js starts the services
+                 once every lazy script is in. -->
+            <t t-if="'tests' in debug or test_mode_enabled"
+               t-call-assets="bemade_portal_kit.assets_shell_tour" t-css="false" lazy_load="True"/>
         </xpath>
         <xpath expr="//body/t[@t-out='0']" position="replace">
             <a t-attf-href="##{pk_skip_to or 'pk_content'}" class="o_pk_skip_link visually-hidden-focusable">Skip to content</a>

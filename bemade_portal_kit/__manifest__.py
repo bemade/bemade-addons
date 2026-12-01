@@ -952,7 +952,8 @@ neutral slots; ``?theme=dark`` shows the dark theme.
             'bemade_portal_kit/static/src/js/pk_guide_video.js',
         ],
         # Task 5585: the tour service of the slim shell, loaded in test mode
-        # only (pk_shell_tests), before web.assets_tests.
+        # only (pk_slim_layout), lazy, after the shell bundle (its
+        # dependencies); the shell's boot waits for every lazy script.
         'bemade_portal_kit.assets_shell_tour': [
             'web_tour/static/src/js/tour_pointer/**/*',
             'web_tour/static/src/js/utils/**/*',

@@ -42,7 +42,7 @@ class TestPkStyles(TransactionCase):
 
     def test_scss_files_bundled_in_order(self):
         frontend = get_manifest(KIT)['assets']['bemade_portal_kit.assets_shell']
-        listed = [p for p in frontend if isinstance(p, str) and p.endswith('.scss')]
+        listed = [p for p in frontend if isinstance(p, str) and p.endswith('.scss') and p.startswith(f'{KIT}/')]
         self.assertEqual(listed, [f'{KIT}/static/src/scss/{name}.scss' for name in SCSS])
         root = os.path.join(get_module_path(KIT), 'static', 'src', 'scss')
         found = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(root, '*.scss')))

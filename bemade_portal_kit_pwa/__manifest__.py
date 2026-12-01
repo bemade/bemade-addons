@@ -177,6 +177,12 @@ and ``//t[@name='pk_offline_message']``. The « More » entry ``install``
             'bemade_portal_kit_pwa/static/src/js/pk_sw_register.js',
             'bemade_portal_kit_pwa/static/src/js/pk_push.js',
         ],
+        # Task 5585: the page script stays on the website's pages too: its
+        # kill switch (the app switched off) removes the installed worker
+        # from a stock portal page, which is not on the shell. No import.
+        'web.assets_frontend': [
+            'bemade_portal_kit_pwa/static/src/js/pk_sw_register.js',
+        ],
         'web.assets_unit_tests_setup': [
             'bemade_portal_kit_pwa/static/src/js/pk_sw_register.js',
             'bemade_portal_kit_pwa/static/src/js/pk_push.js',

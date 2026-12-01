@@ -225,7 +225,8 @@ class TestAppShellPwa1542(AppShellCommon):
         # preference script is the kit's (pk_theme_pref.js).
         for name in ('sc_autosave_field.js', 'sc_autosave_field.xml', 'sc_app_shell.js'):
             self.assertFalse([path for path in frontend if path.endswith(name)], name)
-        kit_assets = get_manifest('bemade_portal_kit')['assets']['bemade_portal_kit.assets_shell']
+        kit_assets = [path for path in get_manifest('bemade_portal_kit')['assets']['bemade_portal_kit.assets_shell']
+                      if isinstance(path, str)]
         for name in ('pk_autosave_field.js', 'pk_autosave_field.xml'):
             self.assertTrue(any(path.endswith(name) for path in kit_assets), name)
         # Task 5198 (P3a): the fetch helper is the kit's (no clinic alias).
