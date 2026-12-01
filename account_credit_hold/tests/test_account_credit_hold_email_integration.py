@@ -338,7 +338,7 @@ class TestAccountCreditHoldEmailIntegration(common.TransactionCase):
         """Test that postponed credit hold still sends PDF"""
         # Place partner on credit hold with postponement
         self.partner.action_credit_hold()
-        tomorrow = date.today() + timedelta(days=1)
+        tomorrow = self.partner._credit_hold_today() + timedelta(days=1)
         self.partner.postpone_hold_until = tomorrow
 
         # Partner should not be "on_hold" due to postponement
