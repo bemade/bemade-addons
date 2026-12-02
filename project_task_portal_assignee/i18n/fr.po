@@ -1,0 +1,157 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* project_task_portal_assignee
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01 21:47+0000\n"
+"PO-Revision-Date: 2026-12-01 21:47+0000\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: project_task_portal_assignee
+#. odoo-python
+#: code:addons/project_task_portal_assignee/models/project_task.py:0
+msgid ""
+"%(users)s cannot be assigned to tasks of %(project)s: only portal users who "
+"collaborate on a project that allows it can be."
+msgstr ""
+"%(users)s ne peut pas être assigné aux tâches de %(project)s : seuls les "
+"utilisateurs du portail qui collaborent à un projet qui le permet peuvent "
+"l'être."
+
+#. module: project_task_portal_assignee
+#. odoo-python
+#: code:addons/project_task_portal_assignee/models/project_project.py:0
+msgid "%(users)s unassigned: their access to the project was removed."
+msgstr "%(users)s désassigné : son accès au projet a été retiré."
+
+#. module: project_task_portal_assignee
+#: model_terms:ir.ui.view,arch_db:project_task_portal_assignee.project_sharing_project_task_view_form
+msgid "Assign me"
+msgstr "M'assigner"
+
+#. module: project_task_portal_assignee
+#: model:ir.model.fields,field_description:project_task_portal_assignee.field_project_task__portal_assignable_user_ids
+msgid "Assignable Portal Users"
+msgstr "Utilisateurs du portail assignables"
+
+#. module: project_task_portal_assignee
+#: model:ir.model.fields,field_description:project_task_portal_assignee.field_project_task__portal_is_assignee
+msgid "Assigned to Me"
+msgstr "Assignée à moi"
+
+#. module: project_task_portal_assignee
+#: model:ir.model.fields,field_description:project_task_portal_assignee.field_project_task__user_ids
+msgid "Assignees"
+msgstr "Assignés"
+
+#. module: project_task_portal_assignee
+#: model:ir.model.fields,field_description:project_task_portal_assignee.field_project_task__portal_can_assign_self
+msgid "Can Assign Myself"
+msgstr "Je peux m'assigner"
+
+#. module: project_task_portal_assignee
+#: model:ir.model.fields,field_description:project_task_portal_assignee.field_project_project__allow_collaborator_assignees
+msgid "Collaborators can be assigned"
+msgstr "Les collaborateurs peuvent être assignés"
+
+#. module: project_task_portal_assignee
+#. odoo-python
+#: code:addons/project_task_portal_assignee/models/project_project.py:0
+msgid ""
+"Collaborators can be assigned only on a project shared with portal users "
+"(%(project)s)."
+msgstr ""
+"Les collaborateurs ne peuvent être assignés que sur un projet partagé avec "
+"les utilisateurs du portail (%(project)s)."
+
+#. module: project_task_portal_assignee
+#: model:ir.model,name:project_task_portal_assignee.model_project_collaborator
+msgid "Collaborators in project shared"
+msgstr "Collaborateurs du projet partagé"
+
+#. module: project_task_portal_assignee
+#: model:ir.model.fields,field_description:project_task_portal_assignee.field_project_collaborator__display_name
+#: model:ir.model.fields,field_description:project_task_portal_assignee.field_project_project__display_name
+#: model:ir.model.fields,field_description:project_task_portal_assignee.field_project_task__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: project_task_portal_assignee
+#: model:ir.model.fields,field_description:project_task_portal_assignee.field_project_collaborator__id
+#: model:ir.model.fields,field_description:project_task_portal_assignee.field_project_project__id
+#: model:ir.model.fields,field_description:project_task_portal_assignee.field_project_task__id
+msgid "ID"
+msgstr ""
+
+#. module: project_task_portal_assignee
+#. odoo-python
+#: code:addons/project_task_portal_assignee/controllers/portal.py:0
+msgid "My Tasks"
+msgstr "Mes tâches"
+
+#. module: project_task_portal_assignee
+#: model:ir.model.fields,help:project_task_portal_assignee.field_project_project__allow_collaborator_assignees
+msgid ""
+"Portal users who collaborate on this project can be assigned to its tasks."
+msgstr ""
+"Les utilisateurs du portail qui collaborent à ce projet peuvent être "
+"assignés à ses tâches."
+
+#. module: project_task_portal_assignee
+#: model:ir.model,name:project_task_portal_assignee.model_project_project
+msgid "Project"
+msgstr "Projet"
+
+#. module: project_task_portal_assignee
+#: model:ir.model,name:project_task_portal_assignee.model_project_task
+msgid "Task"
+msgstr "Tâche"
+
+#. module: project_task_portal_assignee
+#: model_terms:ir.ui.view,arch_db:project_task_portal_assignee.project_sharing_project_task_view_form
+msgid "Unassign me"
+msgstr "Me désassigner"
+
+#. module: project_task_portal_assignee
+#: model:ir.model.fields,help:project_task_portal_assignee.field_project_task__display_name
+msgid ""
+"Use these keywords in the title to set new tasks:\n"
+"\n"
+"            #tags Set tags on the task\n"
+"            @user Assign the task to a user\n"
+"            ! Set the task a medium priority\n"
+"            !! Set the task a high priority\n"
+"            !!! Set the task a urgent priority\n"
+"\n"
+"            Make sure to use the right format and order e.g. Improve the configuration screen #feature #v16 @Mitchell !"
+msgstr ""
+"Utilisez ces mots-clés dans le titre pour créer de nouvelles tâches :\n"
+"\n"
+"            #tags Ajouter des tags à la tâche\n"
+"            @user Assigner la tâche à un utilisateur\n"
+"            ! Définir la tâche comme priorité moyenne\n"
+"            !! Définir la tâche comme priorité élevée\n"
+"            !!! Définir la tâche comme priorité urgente\n"
+"\n"
+"            Veillez à utiliser le bon format et l’ordre correct, par exemple : Améliorer l’écran de configuration #feature #v16 @Mitchell !"
+
+#. module: project_task_portal_assignee
+#. odoo-python
+#: code:addons/project_task_portal_assignee/models/project_task.py:0
+msgid "a private task"
+msgstr "une tâche privée"
+
+#. module: project_task_portal_assignee
+#. odoo-python
+#: code:addons/project_task_portal_assignee/controllers/portal.py:0
+msgid "project_id"
+msgstr ""
