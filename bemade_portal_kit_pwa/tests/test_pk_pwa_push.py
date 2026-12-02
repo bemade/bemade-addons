@@ -29,9 +29,16 @@ Acceptance criteria:
   followers' devices are pushed as before.
 * UC-H9 The shell head carries the owner tag and the badge; the worker
   holds the push, click and subscription-change handlers.
+* UC-H10 (task 5655, pwa 1.4) The settings' device card shows the line the
+  server knows: « on » once this session registered the viewer's device,
+  « off » when the viewer has no device, none otherwise (a device of the
+  viewer's registered from another session: only the phone can tell); the
+  early script is in the minimal bundle, before the lazy one.
 """
 import json
 from unittest.mock import patch
+
+from lxml import html as lxml_html
 
 from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tools.misc import mute_logger
@@ -237,3 +244,38 @@ class TestPkPwaPush(HttpCase):
                        'PUSH_IS_IOS', '"/my/app/push/register"'):
             self.assertIn(marker, body, marker)
         self.assertNotIn('.put(', body)
+
+    # UC-H10
+    def _card_lines(self):
+        tree = lxml_html.document_fromstring(self.url_open('/my/app/settings').text)
+        card = tree.xpath('//*[@data-pk-push-state]')[0]
+        shown = [el.get('data-pk-push-show') for el in card.xpath('.//*[@data-pk-push-show]') if not el.get('hidden')]
+        return shown, card.get('data-pk-push-current')
+
+    def test_settings_server_hint(self):
+        token = self._login(self.ana)
+        self.assertEqual(self._card_lines(), (['off'], 'off'), 'no device at all: off')
+        # A device of hers registered elsewhere: only the phone can tell.
+        self.Device.create({'partner_id': self.ana.partner_id.id, 'endpoint': EP2, 'keys': KEYS})
+        self.assertEqual(self._card_lines(), ([], None))
+        self.assertEqual(self._register(token).status_code, 200)
+        self.assertEqual(self._card_lines(), (['on'], 'on'), 'this session registered her device')
+        # The endpoint moved to Ben: no longer hers.
+        self.Device.search([('endpoint', '=', EP1)]).partner_id = self.ben.partner_id
+        self.assertEqual(self._card_lines(), ([], None))
+
+    def test_hint_without_request(self):
+        kit = self.kit.with_user(self.ana)
+        self.assertEqual(kit._pk_push_hint(), 'off')
+        self.Device.create({'partner_id': self.ana.partner_id.id, 'endpoint': EP1, 'keys': KEYS})
+        self.assertIsNone(kit._pk_push_hint())
+        self.env['ir.config_parameter'].sudo().set_param('bemade_portal_kit.enabled', False)
+        self.assertIsNone(kit._pk_push_hint(), 'push unavailable: no hint')
+
+    def test_early_script_in_the_minimal_bundle(self):
+        def paths(bundle):
+            return [entry[0].lstrip('/') for entry in self.env['ir.asset']._get_asset_paths(bundle, {})]
+        early = 'bemade_portal_kit_pwa/static/src/js/pk_push_early.js'
+        self.assertIn(early, paths('bemade_portal_kit.assets_shell_minimal'))
+        self.assertNotIn(early, paths('bemade_portal_kit.assets_shell'))
+        self.assertIn('bemade_portal_kit_pwa/static/src/js/pk_push.js', paths('bemade_portal_kit.assets_shell'))

@@ -36,3 +36,4 @@ from . import test_pk_help_apps
 from . import test_pk_slim_shell
 from . import test_pk_shell_assets_guard
 from . import test_pk_lazy_sheet_body
+from . import test_pk_calendar_initial

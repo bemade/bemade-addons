@@ -11,6 +11,10 @@ its ``mail.push.device`` rows, its encryption and its cron queue.
   user's partner, kept by the page next to the subscription it registered
   (a phone shared in a family never re-registers silently for someone
   else).
+* ``portal.kit._pk_push_hint()`` (task 5655, pwa 1.4): the device card's
+  line known before any script: ``'on'`` when this session registered a
+  device of the viewer's, ``'off'`` when the viewer has no device at all,
+  else None.
 * ``portal.kit._pk_push_register(...)`` / ``_pk_push_unregister(...)``: the
   routes' rules (``controllers/pk_push.py``).
 * Share partners get Web Push only from a kind that declares ``push`` (the
@@ -22,6 +26,7 @@ import json
 from datetime import datetime, timezone
 
 from odoo import api, models
+from odoo.http import request
 from odoo.tools.misc import hmac
 
 ENDPOINT_MAX = 2048
@@ -56,6 +61,20 @@ class PortalKit(models.AbstractModel):
         if not device:
             return 'none'
         return 'mine' if device.partner_id == user.partner_id else 'other'
+
+    @api.model
+    def _pk_push_hint(self):
+        if not self._pk_push_available() or self.env.user._is_public():
+            return super()._pk_push_hint()
+        # The controller's PK_PUSH_SESSION_KEY (not imported: models never
+        # import controllers).
+        endpoint = request and request.session.get('pk_push_endpoint')
+        if endpoint and self._pk_push_device_state(endpoint) == 'mine':
+            return 'on'
+        Device = self.env['mail.push.device'].sudo()
+        if not Device.search_count([('partner_id', '=', self.env.user.partner_id.id)], limit=1):
+            return 'off'
+        return super()._pk_push_hint()
 
     @staticmethod
     def _pk_push_valid(endpoint, keys):

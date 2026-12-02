@@ -20,6 +20,14 @@
  * « assignee »), the visible date and view kept in the URL hash (pk_date,
  * pk_view). The legend's texts are props too: legendTitle, showAllLabel,
  * unassignedLabel (neutral defaults).
+ *
+ * Task 5655 (kit 1.23): optional props ``initialEvents`` (the feed's answer
+ * for this week) and ``initialRange`` ({start, end}: Monday and the next
+ * Monday, ISO dates; portal.kit._pk_calendar_initial). The first fetch of
+ * exactly that range is answered from them (no request); any other range
+ * is fetched. Once FullCalendar is drawn, the server's first view
+ * ([data-pk-calendar-static], beside the component) is removed; it stays
+ * when FullCalendar cannot load.
  */
 import { Component, onMounted, onWillStart, onWillUnmount, useRef, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
@@ -96,6 +104,31 @@ export function staffLegend(events) {
     return { people, unassigned };
 }
 
+/** ``date``'s local calendar day as YYYY-MM-DD. */
+export function pkLocalIsoDate(date) {
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Is FullCalendar's fetch range ``info`` the server's ``range``? */
+export function pkSameRange(info, range) {
+    return Boolean(
+        range && info && info.start && info.end &&
+            pkLocalIsoDate(info.start) === range.start &&
+            pkLocalIsoDate(info.end) === range.end
+    );
+}
+
+/** Remove the server's first view beside the calendar ``el``. */
+export function pkRemoveCalendarStatic(el) {
+    const wrap = el && el.closest(".o_pk_calendar_wrap");
+    const node = wrap && wrap.querySelector("[data-pk-calendar-static]");
+    if (node) {
+        node.remove();
+    }
+    return Boolean(node);
+}
+
 export class PkCalendar extends Component {
     static template = "bemade_portal_kit.PkCalendar";
     static props = {
@@ -108,6 +141,8 @@ export class PkCalendar extends Component {
         showAllLabel: { type: String, optional: true },
         unassignedLabel: { type: String, optional: true },
         assigneeParam: { type: String, optional: true },
+        initialEvents: { type: Array, optional: true },
+        initialRange: { type: Object, optional: true },
         "*": true,
     };
 
@@ -120,6 +155,8 @@ export class PkCalendar extends Component {
             legend: { people: [], unassigned: false },
             legendReady: false,
         });
+        // Task 5655: consumed by the first fetch of initialRange.
+        this.initialEvents = this.props.initialEvents || null;
         this.activeStaff = new URLSearchParams(window.location.search).get(this.assigneeParam) || "";
         onWillStart(async () => {
             try {
@@ -238,6 +275,12 @@ export class PkCalendar extends Component {
     }
 
     fetchEvents(info, success, failure) {
+        if (this.initialEvents && pkSameRange(info, this.props.initialRange)) {
+            const events = this.initialEvents;
+            this.initialEvents = null;
+            success(events);
+            return;
+        }
         const query = new URLSearchParams({
             ...(this.props.params || {}),
             start: info.startStr,
@@ -300,6 +343,7 @@ export class PkCalendar extends Component {
         });
         this.calendar.render();
         pkHideCalendarIcons(el);
+        pkRemoveCalendarStatic(el);
         this.state.ready = true;
     }
 

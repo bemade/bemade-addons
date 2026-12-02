@@ -10,13 +10,53 @@
         Variable: props (JSON: feedUrl, params, locale, detailKeys, and
         optionally staffColors, legendTitle, showAllLabel, unassignedLabel,
         assigneeParam).
+
+        Task 5655 (kit 1.23), optional: initial_events and initial_range
+        (portal.kit._pk_calendar_initial(events)): this week's events drawn
+        at once as a plain list (pk_calendar_static), BESIDE the
+        owl-component (core empties the component's children when it
+        mounts); the calendar removes it once it is drawn. Without
+        initial_range the markup is the one before 1.23.
     -->
     <template id="pk_calendar" name="Portal kit: calendar">
-        <div class="o_pk_calendar_wrap" data-pk-section="calendar">
+        <div class="o_pk_calendar_wrap" data-pk-section="calendar"><t t-if="initial_range" t-call="bemade_portal_kit.pk_calendar_static"/>
             <owl-component name="bemade_portal_kit.pk_calendar" t-att-props="props">
                 <p class="o_pk_empty">Loading…</p>
             </owl-component>
         </div>
+    </template>
+
+    <!--
+        Task 5655 (kit 1.23): the calendar's first view, this week as a plain
+        day-by-day list. Variables: initial_range ({start, end, title}),
+        initial_events (rows of portal.kit._pk_calendar_initial: title, url,
+        color, day, day_name, day_date, today, time_label). Not the class
+        o_pk_calendar (tours read its text).
+    -->
+    <template id="pk_calendar_static" name="Portal kit: calendar first view">
+        <section class="o_pk_cal_static" data-pk-calendar-static="1" t-att-aria-label="initial_range['title']">
+            <h2 class="o_pk_cal_static_title" t-out="initial_range['title']"/>
+            <p t-if="not initial_events" class="o_pk_cal_static_empty" data-pk-calendar-static-empty="1">No events this week</p>
+            <t t-foreach="sorted(set(row['day'] for row in initial_events or []))" t-as="pk_cal_day">
+                <t t-set="pk_cal_rows" t-value="[row for row in initial_events if row['day'] == pk_cal_day]"/>
+                <div class="o_pk_cal_static_day" t-att-data-pk-calendar-static-day="pk_cal_day.isoformat()">
+                    <h3 t-attf-class="o_pk_cal_static_head{{ ' o_pk_cal_static_today' if pk_cal_rows[0]['today'] else '' }}">
+                        <span t-out="pk_cal_rows[0]['day_name']"/>
+                        <span t-out="pk_cal_rows[0]['day_date']"/>
+                    </h3>
+                    <ul class="o_pk_cal_static_rows">
+                        <li t-foreach="pk_cal_rows" t-as="pk_cal_row" class="o_pk_cal_static_row">
+                            <span class="o_pk_cal_static_time" t-out="pk_cal_row['time_label']"/>
+                            <span class="o_pk_cal_static_dot" aria-hidden="true"
+                                  t-att-style="'background: %s' % pk_cal_row['color'] if pk_cal_row['color'] else None"/>
+                            <a t-if="pk_cal_row['url']" class="o_pk_cal_static_event" t-att-href="pk_cal_row['url']"
+                               t-out="pk_cal_row['title']"/>
+                            <span t-else="" class="o_pk_cal_static_event" t-out="pk_cal_row['title']"/>
+                        </li>
+                    </ul>
+                </div>
+            </t>
+        </section>
     </template>
 
 </odoo>

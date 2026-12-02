@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit',
-    'version': '19.0.1.22.0',
+    'version': '19.0.1.23.0',
     'category': 'Website/Portal',
     'summary': 'Reusable portal app shell toolkit: roles, navigation, visibility and page registries.',
     'description': """
@@ -762,7 +762,10 @@ The app's pages and services (version 1.12)
 * Calendar: the OWL component ``bemade_portal_kit.pk_calendar``
   (``PkCalendar``; props ``feedUrl``, ``params``, ``locale``,
   ``detailKeys``, ``staffColors``, ``legendTitle``, ``showAllLabel``,
-  ``unassignedLabel``, ``assigneeParam``), template ``pk_calendar``.
+  ``unassignedLabel``, ``assigneeParam``; since version 1.23
+  ``initialEvents``, ``initialRange``), template ``pk_calendar`` (since
+  version 1.23 ``initial_events``, ``initial_range``: below, « First
+  view »).
 * Picker: ``pk_picker.js`` on ``select[data-pk-picker]``; declarative
   narrowing ``data-pk-picker-narrow="<parent key>:<meta key>"`` with
   ``data-pk-picker-hint``; ``data-pk-picker-scope``,
@@ -880,10 +883,45 @@ Push from the installed app, Odoo's own ``mail.push.device`` and keys).
 * ``portal.kit._pk_app_badge_count(user)``: the number on the installed
   app's icon (0 in the kit; the chat counts the unread messages).
 
+First view (version 1.23)
+-------------------------
+Two parts of a page that waited for the lazy scripts show at once.
+
+* The calendar: a consumer passes this week's events and the template
+  ``pk_calendar`` draws them as a plain day-by-day list
+  (``pk_calendar_static``, ``[data-pk-calendar-static]``, beside the
+  ``owl-component``), on every screen size; the component removes it once
+  FullCalendar is drawn (it stays when FullCalendar cannot load), and
+  answers its first fetch of that week from the same events (no request;
+  another week, or the month grid's range, is fetched as before). Without
+  ``initial_range`` nothing changes. Helpers on ``portal.kit``:
+
+  - ``_pk_calendar_week(tz=None, today=None)`` -> ``{start, end, today,
+    utc_start, utc_end}``: this week, Monday first, in the viewer's time
+    zone (``end`` the next Monday, exclusive; the ``utc_`` bounds, naive
+    UTC, to query the events with);
+  - ``_pk_calendar_initial(events, tz=None, today=None)`` ->
+    ``{initial_events, initial_range, props}``: ``events`` is the feed's
+    own payload for that week (FullCalendar dicts: ``title``, ``start``,
+    ``end``, ``allDay``, ``url``, ``color``; ISO strings, dates or naive
+    UTC datetimes). Pass ``initial_events`` and ``initial_range`` to the
+    template and merge ``props`` (``initialEvents``, ``initialRange``) into
+    the component's props. Times in the viewer's time zone, the range and
+    day names by babel in the request's language; a link only for a
+    relative or http(s) ``url``.
+
+* « Settings › Notifications »'s device card: the hook
+  ``portal.kit._pk_push_hint()`` (None in the kit) names the line the
+  server can show before any script (``'on'`` / ``'off'``; the card's
+  ``data-pk-push-current``); ``bemade_portal_kit_pwa`` answers it and shows
+  the line early from a plain script.
+
 Style guide
 ------------
 ``/pk/styleguide`` (internal users) shows every generic component with the
-neutral slots; ``?theme=dark`` shows the dark theme.
+neutral slots; ``?theme=dark`` shows the dark theme. Version 1.23: its
+« Calendar first view » section draws the calendar with synthetic events
+of this week (``/pk/styleguide/calendar-feed``) and an empty week.
 """,
     'author': 'Bemade Inc.',
     'maintainers': ['dureposd'],

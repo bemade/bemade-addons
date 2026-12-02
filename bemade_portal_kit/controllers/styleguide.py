@@ -14,7 +14,15 @@ Task 5654: its « Lazy sheet » loads ``/pk/styleguide/sheet/body``
 (``PortalKitApp._pk_sheet_body_response``) on the viewer's first activity:
 an autosave island, an edit card open on load and fragments, to try a lazy
 body that behaves like an inline one.
+Task 5655 (kit 1.23): its « Calendar first view » section draws the
+calendar with this week's synthetic events (``pk_sg_calendar_events``) as
+the server's first view, then FullCalendar from the synthetic feed
+``/pk/styleguide/calendar-feed``; and an empty week.
 """
+import json
+from datetime import date, datetime, time, timedelta
+
+import pytz
 from werkzeug.exceptions import NotFound
 
 from odoo import _, http
@@ -24,6 +32,25 @@ from odoo.http import request
 from .pk_app import PortalKitApp, pk_render_helpers
 
 THEMES = ('light', 'dark')
+SG_FEED = '/pk/styleguide/calendar-feed'
+
+
+def pk_sg_calendar_events(monday, tz):
+    """Synthetic events of the week of ``monday`` (times local to ``tz``,
+    sent as UTC ISO strings, as a consumer's feed sends them)."""
+    zone = pytz.timezone(tz or 'UTC')
+
+    def at(days, hour, minute=0):
+        local = zone.localize(datetime.combine(monday + timedelta(days=days), time(hour, minute)))
+        return local.astimezone(pytz.UTC).isoformat()
+
+    return [
+        {'title': _('Team practice'), 'start': at(0, 18), 'end': at(0, 19, 30), 'url': '/pk/styleguide',
+         'color': '#2563eb'},
+        {'title': _('Open day'), 'start': (monday + timedelta(days=2)).isoformat(), 'allDay': True},
+        {'title': _('Assessment'), 'start': at(2, 9, 15), 'end': at(2, 10), 'color': '#16a34a'},
+        {'title': _('Weekend tournament'), 'start': at(5, 8), 'end': at(6, 16), 'url': '/pk/styleguide'},
+    ]
 
 
 def _sg_activity():
@@ -35,10 +62,48 @@ def _sg_activity():
 
 class PkStyleguide(http.Controller):
 
-    @http.route('/pk/styleguide', type='http', auth='user', website=True, sitemap=False)
-    def pk_styleguide(self, theme=None, **_kw):
+    @staticmethod
+    def _pk_sg_guard():
         if not request.env.user.has_group('base.group_user'):
             raise NotFound()
+
+    @staticmethod
+    def _pk_sg_calendar():
+        """The « Calendar first view » section's values (task 5655)."""
+        kit = request.env['portal.kit']
+        tz = kit._pk_calendar_tz()
+        week = kit._pk_calendar_week()
+        initial = kit._pk_calendar_initial(pk_sg_calendar_events(week['start'], tz))
+        props = dict({'feedUrl': SG_FEED, 'locale': (request.env.lang or 'en_US').split('_')[0]},
+                     **initial['props'])
+        return {
+            'pk_sg_calendar': dict(initial, props=json.dumps(props)),
+            'pk_sg_calendar_empty': kit._pk_calendar_initial([]),
+        }
+
+    @http.route(SG_FEED, type='http', auth='user', sitemap=False, readonly=True)
+    def pk_styleguide_calendar_feed(self, start=None, end=None, **_kw):
+        """The synthetic feed: the style guide's events of each week from
+        ``start`` to ``end`` (FullCalendar's range)."""
+        self._pk_sg_guard()
+        kit = request.env['portal.kit']
+        tz = kit._pk_calendar_tz()
+        try:
+            first = date.fromisoformat((start or '')[:10])
+            last = date.fromisoformat((end or '')[:10])
+        except ValueError:
+            week = kit._pk_calendar_week()
+            first, last = week['start'], week['end']
+        monday = first - timedelta(days=first.weekday())
+        events = []
+        while monday < last and len(events) < 100:
+            events.extend(pk_sg_calendar_events(monday, tz))
+            monday += timedelta(days=7)
+        return request.make_json_response(events, headers={'Cache-Control': 'no-store'})
+
+    @http.route('/pk/styleguide', type='http', auth='user', website=True, sitemap=False)
+    def pk_styleguide(self, theme=None, **_kw):
+        self._pk_sg_guard()
         theme = theme if theme in THEMES else 'light'
         user = request.env.user
         nav = [
@@ -71,6 +136,7 @@ class PkStyleguide(http.Controller):
             ],
             'pk_sg_flash': {'success': _('A flash banner after a save.'),
                             'error': _('A refusal banner after a post.')},
+            **self._pk_sg_calendar(),
         })
 
     @http.route('/pk/styleguide/sheet/body', type='http', auth='user', website=True, sitemap=False)

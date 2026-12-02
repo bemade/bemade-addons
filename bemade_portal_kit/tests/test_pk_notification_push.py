@@ -14,7 +14,9 @@ Acceptance criteria:
   ``_pk_app_badge_count()`` is 0; the settings rows carry ``push`` None.
 * UC-P3 The settings page shows the phone column (one switch per
   phone-capable kind, the device-state card) only while push is
-  available; never for a kind without ``push``.
+  available; never for a kind without ``push``. Task 5655: the card's
+  line named by ``_pk_push_hint()`` is shown by the server, none when it
+  answers None.
 * UC-P4 ``POST /my/app/notify-pref`` with ``push`` stores the switch on the
   caller's row (the mode stays the default); a kind without ``push``, a bad
   value, or push unavailable answers 400 and writes nothing.
@@ -114,13 +116,16 @@ class TestPkNotificationPush(HttpCase):
 
     def test_settings_phone_column(self):
         self.Pref.create({'user_id': self.member.id, 'kind': 'test.loud', 'push': True})
-        with self._available(True):
+        # Task 5655: no line known to the server (the kit's _pk_push_hint;
+        # bemade_portal_kit_pwa's answer is tested there): all hidden.
+        with self._available(True), patch.object(type(self.kit), '_pk_push_hint', lambda self: None):
             section = self._settings()
         state = section.xpath('.//*[@data-pk-push-state]')
         self.assertEqual(len(state), 1)
         self.assertEqual(sorted(el.get('data-pk-push-show') for el in state[0].xpath('.//*[@data-pk-push-show]')),
                          ['denied', 'ios-install', 'off', 'on', 'unsupported'])
         self.assertTrue(all(el.get('hidden') for el in state[0].xpath('.//*[@data-pk-push-show]')))
+        self.assertIsNone(state[0].get('data-pk-push-current'))
         self.assertTrue(state[0].xpath('.//button[@data-pk-push-enable]'))
         forms = section.xpath('.//form[@data-pk-notify-push]')
         self.assertEqual([f.get('data-pk-notify-push') for f in forms], ['test.loud'])
@@ -128,6 +133,17 @@ class TestPkNotificationPush(HttpCase):
         self.assertEqual((switch.get('name'), switch.get('value'), switch.get('checked')), ('push', '1', 'checked'))
         self.assertEqual(forms[0].xpath('.//input[@data-pk-switch-off]')[0].get('value'), '0')
         self.assertIn('On the phone', forms[0].text_content())
+
+    # UC-P3b (task 5655): the line the server knows is shown, the others hidden.
+    def test_settings_server_hint(self):
+        self.Pref.create({'user_id': self.member.id, 'kind': 'test.loud', 'push': True})
+        for hint in ('on', 'off'):
+            with self._available(True), patch.object(type(self.kit), '_pk_push_hint', lambda self, h=hint: h):
+                state = self._settings().xpath('.//*[@data-pk-push-state]')[0]
+            shown = [el.get('data-pk-push-show') for el in state.xpath('.//*[@data-pk-push-show]')
+                     if not el.get('hidden')]
+            self.assertEqual(shown, [hint])
+            self.assertEqual(state.get('data-pk-push-current'), hint)
 
     # UC-P4
     def test_post_push(self):

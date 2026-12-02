@@ -140,3 +140,106 @@
     }
 
 }
+
+// Task 5655 (kit 1.23): the calendar's first view (pk_calendar_static), this
+// week as a plain list drawn by the server, styled like FullCalendar's list
+// view on the same tokens. The calendar removes it once drawn; meanwhile the
+// component's « Loading… » is not needed.
+.o_pk_app {
+    .o_pk_cal_static {
+        background: var(--pk-surface);
+        border: 1px solid var(--pk-line);
+        border-radius: var(--pk-radius-lg);
+        padding: var(--pk-space-3);
+        color: var(--pk-fg);
+
+        a {
+            color: inherit;
+        }
+    }
+
+    .o_pk_cal_static ~ owl-component > .o_pk_empty {
+        display: none;
+    }
+
+    .o_pk_cal_static_title {
+        font-family: var(--pk-font-title);
+        text-transform: uppercase;
+        font-size: var(--pk-title-md);
+        margin: 0 0 var(--pk-space-3);
+        text-align: center;
+    }
+
+    .o_pk_cal_static_empty {
+        margin: 0;
+        padding: var(--pk-space-4) var(--pk-space-3);
+        text-align: center;
+        color: var(--pk-fg-2);
+        background: var(--pk-surface-2);
+        border: 1px solid var(--pk-line);
+    }
+
+    .o_pk_cal_static_day {
+        border: 1px solid var(--pk-line);
+        border-top: 0;
+
+        &:first-of-type {
+            border-top: 1px solid var(--pk-line);
+        }
+    }
+
+    .o_pk_cal_static_head {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--pk-space-2);
+        margin: 0;
+        padding: var(--pk-space-1) var(--pk-space-2);
+        font-size: 1rem;
+        font-weight: 700;
+        background: var(--pk-surface-2);
+
+        // The weekday only (« lundi » → « Lundi »), never the month.
+        > span:first-child {
+            text-transform: capitalize;
+        }
+    }
+
+    .o_pk_cal_static_today {
+        background: var(--pk-calendar-today, color-mix(in srgb, var(--pk-accent) 12%, var(--pk-surface-2)));
+    }
+
+    .o_pk_cal_static_rows {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .o_pk_cal_static_row {
+        display: flex;
+        align-items: baseline;
+        gap: var(--pk-space-2);
+        padding: var(--pk-space-2);
+        border-top: 1px solid var(--pk-line);
+    }
+
+    .o_pk_cal_static_time {
+        flex: none;
+        min-width: 7.5em;
+        color: var(--pk-fg-2);
+        white-space: nowrap;
+    }
+
+    .o_pk_cal_static_dot {
+        flex: none;
+        width: 0.625rem;
+        height: 0.625rem;
+        border-radius: 50%;
+        align-self: center;
+        background: var(--pk-secondary); // FullCalendar's default event colour here
+    }
+
+    .o_pk_cal_static_event {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+}

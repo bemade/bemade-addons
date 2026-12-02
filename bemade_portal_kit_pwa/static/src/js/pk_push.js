@@ -25,6 +25,12 @@
  * "pk:app-badge" event ({count}); the service worker's « are you showing
  * this conversation? » question is answered from [data-pk-push-showing];
  * « Settings › Notifications » ([data-pk-push-state]) shows the state.
+ *
+ * Task 5655 (pwa 1.4): the rules of the state live in the early plain
+ * script pk_push_early.js (``window.pkPushRules``, assets_shell_minimal),
+ * which shows the card's line before this lazy module loads; status()
+ * applies the same rules and confirms or corrects it (never hiding the line
+ * shown while it waits).
  */
 export const PK_PUSH_URLS = {
     key: "/my/app/push/key",
@@ -35,17 +41,18 @@ export const PK_PUSH_URLS = {
 export const PK_PUSH_STORE_KEY = "pk_push:v1";
 const SHELL = ".o_pk_app[data-pk-app-shell]";
 
+/** The state's rules: pk_push_early.js (loaded first, deferred). */
+export function pkPushRules() {
+    return window.pkPushRules;
+}
+
 /** An iPhone / iPad (iPadOS reports a Mac with touch). */
 export function pkIsIos(nav = window.navigator) {
-    const ua = nav.userAgent || "";
-    return /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && (nav.maxTouchPoints || 0) > 1);
+    return pkPushRules().isIos(nav);
 }
 
 export function pkIsStandalone(win = window) {
-    return Boolean(
-        (win.matchMedia && win.matchMedia("(display-mode: standalone)").matches) ||
-            win.navigator.standalone === true
-    );
+    return pkPushRules().isStandalone(win);
 }
 
 /** The VAPID key (URL-safe base64) as the bytes PushManager wants. */
@@ -66,11 +73,7 @@ export function pkPushSameKey(sub, key) {
 }
 
 function readStore(storage) {
-    try {
-        return JSON.parse(storage.getItem(PK_PUSH_STORE_KEY) || "null") || {};
-    } catch {
-        return {};
-    }
+    return pkPushRules().readStore(storage);
 }
 
 function writeStore(storage, value) {
@@ -118,8 +121,7 @@ export function createPkPush(deps = {}) {
         });
 
     const owner = () => metaContent(doc, "pk-push-owner");
-    const supported = () =>
-        Boolean(win.navigator.serviceWorker && win.PushManager && win.Notification);
+    const supported = () => pkPushRules().supported(win);
 
     async function getJson(url) {
         const resp = await fetchFn(url, { credentials: "same-origin", cache: "no-store" });
@@ -161,18 +163,13 @@ export function createPkPush(deps = {}) {
     }
 
     async function status() {
-        if (pkIsIos(win.navigator) && !pkIsStandalone(win)) {
-            return { state: "ios-install", permission: "default" };
-        }
-        if (!supported()) {
-            return { state: "unsupported", permission: "default" };
+        const base = pkPushRules().baseState(win);
+        if (base === "ios-install" || base === "unsupported") {
+            return { state: base, permission: "default" };
         }
         const permission = win.Notification.permission;
-        if (permission === "denied") {
-            return { state: "denied", permission };
-        }
-        if (permission !== "granted") {
-            return { state: "off", permission };
+        if (base !== "granted") {
+            return { state: base, permission };
         }
         const { sub } = await subscription();
         const stored = readStore(storage);
@@ -272,14 +269,7 @@ export function createPkPush(deps = {}) {
 
 /** Show the line of ``state`` in a [data-pk-push-state] card. */
 export function pkPushShowState(card, state) {
-    if (!card) {
-        return false;
-    }
-    card.querySelectorAll("[data-pk-push-show]").forEach((line) => {
-        line.hidden = line.dataset.pkPushShow !== state;
-    });
-    card.dataset.pkPushCurrent = state;
-    return true;
+    return pkPushRules().showState(card, state);
 }
 
 /** The app icon's number (where the platform has one). */
@@ -311,7 +301,12 @@ export const pkPush = createPkPush();
 window.pkPush = pkPush;
 
 async function initSettings(card) {
-    pkPushShowState(card, (await pkPush.status()).state);
+    // The early script's (or the server's) line stays until this answers.
+    try {
+        pkPushShowState(card, (await pkPush.status()).state);
+    } catch {
+        // Keep the line shown: better than an empty card.
+    }
     card.addEventListener("click", async (ev) => {
         const button = ev.target.closest("[data-pk-push-enable]");
         if (!button) {
