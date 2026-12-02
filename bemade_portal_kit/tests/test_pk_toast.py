@@ -153,5 +153,5 @@ class TestPkToast(TransactionCase):
     def test_script_bundled(self):
         assets = get_manifest(KIT)['assets']
         path = '%s/static/src/js/pk_toast.js' % KIT
-        self.assertIn(path, assets['web.assets_frontend'])
+        self.assertIn(path, assets['bemade_portal_kit.assets_shell'])
         self.assertIn(path, assets['web.assets_unit_tests_setup'])

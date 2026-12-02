@@ -23,6 +23,8 @@ so the check passes. A fresh install (the kit absent, not installed yet, or
 ``PK_MIN_VERSION`` is the single source of the minimum: the kit version
 that the current dependents (this repository's kit addons and consumers)
 need. A kit phase that its dependents start to rely on bumps it.
+``PK_SHELL_MIN_VERSION`` (task 5585) is the minimum of the dependents that
+register files in the slim shell's bundles.
 
 Task 5543: ``require_upgraded_from`` is the other floor: the installed
 version of the module being upgraded. When a module drops one-release
@@ -42,6 +44,11 @@ KIT = 'bemade_portal_kit'
 # Task 5516: the notification preferences (bemade_portal_kit_chat).
 # Task 5546: the phone switch, _pk_push_available (chat and pwa).
 PK_MIN_VERSION = '19.0.1.18.0'
+# Task 5585: the slim shell. A dependent that lists files in
+# ``bemade_portal_kit.assets_shell*`` needs a kit that defines and loads those
+# bundles: on an older kit its files land in a bundle no page loads. Every
+# such dependent's install hook and upgrade guard use this minimum.
+PK_SHELL_MIN_VERSION = '19.0.1.21.0'
 
 # States in which the kit's recorded version is the one the database holds.
 _CHECKED_STATES = ('installed', 'to upgrade', 'to remove')

@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: Chat',
-    'version': '19.0.1.6.2',
+    'version': '19.0.1.6.3',
     'category': 'Website/Portal',
     'summary': 'Portal conversations on Discuss: direct chats and managed announcement groups, '
                'a floating window and e-mail notices each user chooses.',
@@ -269,7 +269,16 @@ event).
         'views/pk_chat_templates.xml',
     ],
     'assets': {
-        'web.assets_frontend': [
+        # Task 5585: the kit's slim shell bundle (app pages only), with the
+        # bus (its service and worker, as bus lists them in
+        # web.assets_frontend): the bubble's live updates.
+        'bemade_portal_kit.assets_shell': [
+            'bus/static/src/*.js',
+            'bus/static/src/services/**/*.js',
+            ('remove', 'bus/static/src/services/assets_watchdog_service.js'),
+            ('remove', 'bus/static/src/simple_notification_service.js'),
+            'bus/static/src/workers/*',
+            ('remove', 'bus/static/src/workers/bus_worker_script.js'),
             'bemade_portal_kit_chat/static/src/scss/pk_chat.scss',
             'bemade_portal_kit_chat/static/src/js/pk_chat_push_prompt.js',
             'bemade_portal_kit_chat/static/src/js/pk_chat_client.js',

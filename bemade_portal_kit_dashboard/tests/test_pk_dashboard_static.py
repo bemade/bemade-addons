@@ -34,7 +34,7 @@ class TestPkDashboardStatic(TransactionCase):
     def test_assets(self):
         manifest = get_manifest(DASH)
         assets = manifest['assets']
-        self.assertEqual(assets['web.assets_frontend'], [SCSS, CONFIG_JS, ANCHOR_JS])
+        self.assertEqual(assets['bemade_portal_kit.assets_shell'], [SCSS, CONFIG_JS, ANCHOR_JS])
         self.assertEqual(assets['web.assets_unit_tests_setup'], [CONFIG_JS, ANCHOR_JS])
         with file_open(CONFIG_JS) as source:
             config = source.read()
@@ -48,7 +48,7 @@ class TestPkDashboardStatic(TransactionCase):
         manifest = get_manifest(DASH)
         self.assertEqual(manifest['depends'], ['bemade_portal_kit'])
         self.assertEqual(manifest['license'], 'LGPL-3')
-        self.assertEqual(manifest['version'], '19.0.1.1.2')
+        self.assertEqual(manifest['version'], '19.0.1.1.3')
         self.assertEqual(manifest['pre_init_hook'], 'pre_init_hook')
 
     def test_names_no_consumer(self):

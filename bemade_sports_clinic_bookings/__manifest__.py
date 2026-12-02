@@ -1,6 +1,6 @@
 {
     'name': 'Sports Clinic Bookings on the App Shell',
-    'version': '19.0.1.10.0',
+    'version': '19.0.1.10.1',
     'summary': "Glue: the portal bookings pages (appointment_portal_staff) on the Sports Clinic app shell.",
     'description': """
 Sports Clinic Bookings on the App Shell
@@ -83,7 +83,8 @@ itself is unchanged; the routes, domains and record rules are its own.
         'views/sc_client_bookings.xml',
     ],
     'assets': {
-        'web.assets_frontend': [
+        # Task 5585: the kit's slim shell bundle (app pages only).
+        'bemade_portal_kit.assets_shell': [
             'bemade_sports_clinic_bookings/static/src/scss/sc_bookings.scss',
             'bemade_sports_clinic_bookings/static/src/js/sc_booking_calendar.js',
             'bemade_sports_clinic_bookings/static/src/js/sc_booking_calendar.xml',

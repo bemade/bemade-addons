@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: Installable App',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.3.1',
     'category': 'Website/Portal',
     'summary': 'The portal app as an installable app: web manifest, service worker, offline page, install page.',
     'description': """
@@ -106,7 +106,7 @@ effective branding, so a release or a branding edit installs a new worker,
 which deletes the older ``pk-app-shell-*`` caches and the first consumer's
 former ``sc-app-shell-*`` ones.
 
-Page script ``pk_sw_register.js`` (``web.assets_frontend``): inside the
+Page script ``pk_sw_register.js`` (``bemade_portal_kit.assets_shell``): inside the
 shell (``.o_pk_app[data-pk-app-shell]``) it registers the worker with scope
 ``/``; on any other page, it unregisters every registration of the worker
 whose script answers 404 (the kill switch). Markers: ``html[data-pk-sw]``
@@ -172,9 +172,16 @@ and ``//t[@name='pk_offline_message']``. The « More » entry ``install``
         'views/res_config_settings_views.xml',
     ],
     'assets': {
-        'web.assets_frontend': [
+        # Task 5585: the kit's slim shell bundle (app pages only).
+        'bemade_portal_kit.assets_shell': [
             'bemade_portal_kit_pwa/static/src/js/pk_sw_register.js',
             'bemade_portal_kit_pwa/static/src/js/pk_push.js',
+        ],
+        # Task 5585: the page script stays on the website's pages too: its
+        # kill switch (the app switched off) removes the installed worker
+        # from a stock portal page, which is not on the shell. No import.
+        'web.assets_frontend': [
+            'bemade_portal_kit_pwa/static/src/js/pk_sw_register.js',
         ],
         'web.assets_unit_tests_setup': [
             'bemade_portal_kit_pwa/static/src/js/pk_sw_register.js',

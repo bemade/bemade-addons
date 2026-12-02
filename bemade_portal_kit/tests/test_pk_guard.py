@@ -124,5 +124,5 @@ class TestPkGuard(TransactionCase):
         assets = get_manifest(KIT)['assets']
         for name in SCRIPTS:
             path = '%s/static/src/js/%s.js' % (KIT, name)
-            self.assertIn(path, assets['web.assets_frontend'])
+            self.assertIn(path, assets['bemade_portal_kit.assets_shell'])
             self.assertIn(path, assets['web.assets_unit_tests_setup'])

@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: To-dos',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.1.1',
     'category': 'Website/Portal',
     'summary': "The user's to-dos (mail.activity) in the portal app: a list with tabs, "
                'cards to edit, finish or delete them, a create form, an e-mail and a phone notification '
@@ -141,7 +141,8 @@ consumer's own rules. Another user's to-do never shows; its card answers
         'views/pk_activity_templates.xml',
     ],
     'assets': {
-        'web.assets_frontend': [
+        # Task 5585: the kit's slim shell bundle (app pages only).
+        'bemade_portal_kit.assets_shell': [
             'bemade_portal_kit_activities/static/src/scss/pk_activities.scss',
             'bemade_portal_kit_activities/static/src/js/pk_activities.js',
         ],

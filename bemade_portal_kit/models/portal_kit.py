@@ -211,12 +211,19 @@ class PortalKit(models.AbstractModel):
         the company's name, the portal home and the kit's theme colours
         (the browser bar of each theme: the neutral app-bar colour). Its
         mark is the kit's (``pk_brand_mark``) unless the page fills the
-        layout's ``pk_brand_mark`` slot. Not cached (per company, language)."""
+        layout's ``pk_brand_mark`` slot. Not cached (per company, language).
+        Task 5585: ``favicon``, the site's (the slim layout is on web.layout,
+        whose default is Odoo's): the request's website's when there is one."""
+        favicon = None
+        website = getattr(request, 'website', None) if request else None
+        if website:
+            favicon = website.image_url(website, 'favicon')
         return {
             'name': self.env.company.name or '',
             'home_url': '/my',
             'home_label': _('Home'),
             'theme_colors': {'light': '#ffffff', 'dark': '#020617'},
+            'favicon': favicon,
         }
 
 

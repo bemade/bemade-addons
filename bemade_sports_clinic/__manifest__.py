@@ -10,7 +10,7 @@
 #
 {
     'name': 'Sports Clinic Management',
-    'version': "19.0.2.3.5",
+    'version': "19.0.2.3.6",
     'summary': 'Comprehensive sports medicine clinic management with portal access and activity tracking.',
     'description': """
 Sports Clinic Management System
@@ -290,6 +290,14 @@ nothing; PDF reports never carry it.
     "auto_install": False,
     "application": True,
     'post_init_hook': 'post_init_hook',
+    # Kit task 5585: the web.assets_frontend files meant for the website's
+    # pages only (not the app shell), declared for the kit's guard test
+    # (test_pk_shell_assets_guard).
+    "pk_frontend_only_assets": [
+        "bemade_sports_clinic/static/src/js/jquery_scrolling_polyfill.js",
+        "bemade_sports_clinic/static/src/js/website_toc_safety_patch.js",
+        "bemade_sports_clinic/static/src/js/sc_guide_video.js",
+    ],
     "assets": {
         "web.assets_backend": [
             # Task 1272: single-column full-width team-dashboard digest kanban.
@@ -298,11 +306,20 @@ nothing; PDF reports never carry it.
             # with the portal so both surfaces toggle identically.
             "bemade_sports_clinic/static/src/scss/dashboard_digest.scss",
         ],
+        # Task 5585: the website's pages only (the app pages are on the kit's
+        # slim shell, which loads no web.assets_frontend).
         "web.assets_frontend": [
             # Ensure legacy jQuery helpers exist where some website widgets expect them
             "bemade_sports_clinic/static/src/js/jquery_scrolling_polyfill.js",
             # Defensive patch for website TOC snippet to avoid null textContent errors
             "bemade_sports_clinic/static/src/js/website_toc_safety_patch.js",
+            # Task 1660: guide videos on the public Knowledge article pages
+            # (the kit lists pk_guide_video.js there too).
+            "bemade_sports_clinic/static/src/js/sc_guide_video.js",
+        ],
+        # Task 5585: the app shell's styles and scripts, in the kit's slim
+        # shell bundle (render-blocking CSS, deferred JS).
+        "bemade_portal_kit.assets_shell": [
             "bemade_sports_clinic/static/src/scss/portal_badges.scss",
             # Task 1272 (round 3): same digest « voir plus » de-dup on the portal.
             "bemade_sports_clinic/static/src/scss/dashboard_digest.scss",
@@ -334,8 +351,6 @@ nothing; PDF reports never carry it.
             # bemade_portal_kit (pk_*.js, bundled by the kit, a dependency);
             # task 5198 (P3a) removed their one-release aliases.
             "bemade_sports_clinic/static/src/js/sc_app_ui.js",
-            # Task 1660: guide videos on the public Knowledge article pages.
-            "bemade_sports_clinic/static/src/js/sc_guide_video.js",
             # Task 1652: the red card pills open the medical popups.
             "bemade_sports_clinic/static/src/js/sc_med_card_pills.js",
             # Task 1677: the allergy / condition lists and the EpiPen card

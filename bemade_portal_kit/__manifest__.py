@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit',
-    'version': '19.0.1.20.0',
+    'version': '19.0.1.21.0',
     'category': 'Website/Portal',
     'summary': 'Reusable portal app shell toolkit: roles, navigation, visibility and page registries.',
     'description': """
@@ -28,7 +28,8 @@ search, calendar and picker; version 1.15 scopes every registry per app
 notification preferences; version 1.18 their phone switch; version 1.18.1
 runs the « back » check early (below, « Screen refresh »); version 1.20
 gives each app its help home and lets one app share another's installed
-app (below, « Several apps on one site »).
+app (below, « Several apps on one site »); version 1.21 draws the app pages
+on the slim shell (below), without the website / portal frontend.
 
 Registries
 ----------
@@ -201,9 +202,68 @@ request_url=None, request_return_url=None, app=None)`` and
 (``Page``, ``pk_nav``, ``pk_static_page``, ``pk_safe_return_url``,
 ``pk_readable``, ``pk_arg``) are in ``odoo.addons.bemade_portal_kit.tools``.
 
+Slim shell (version 1.21)
+-------------------------
+Every page on ``pk_app_layout`` is drawn on ``pk_slim_layout``: a primary
+copy of ``web.layout`` (which ``website`` and ``portal`` do not extend in
+place), NOT of ``web.frontend_layout`` (which they do). Such a page loads:
+
+* ``bemade_portal_kit.assets_shell``: its CSS render-blocking in the head
+  (Bootstrap's frontend build and variables, Font Awesome, the Odoo UI
+  icons, then the kit and what the add-ons and consumers append), its JS
+  lazy, loaded after the page's « load » (luxon, OWL,
+  ``web/static/src/core``, the public interactions of
+  ``web/static/src/public``, the kit's boot ``pk_shell_root.js``, then the
+  kit's, add-ons' and consumers' scripts);
+* ``bemade_portal_kit.assets_shell_minimal``: deferred, first (the module
+  loader, the session, core's lazy loader, ``pk_back_stale.js``);
+* in test mode only, ``bemade_portal_kit.assets_shell_tour`` (the tour
+  service) and ``web.assets_tests``.
+
+It loads NO ``web.assets_frontend``: no jQuery, no legacy public widgets,
+no Bootstrap JS, no website or portal script or style, no theme web font
+(Google Fonts), no ``/website/translations``. What the website layout
+gives a page is therefore absent too: SEO / Open Graph / hreflang tags,
+the cookie bar, analytics and custom code injection, the staff
+frontend-to-backend bar, the website editor. The JS terms come from
+``/my/app/translations`` (``web``, the kit, and each installed module
+listing files in a shell bundle: ``ir.http._pk_shell_translation_modules``).
+
+Contract for an add-on or a consumer: list the app pages' files in
+``bemade_portal_kit.assets_shell`` (``web.assets_frontend`` reaches only the
+website's pages). A script may use ``@web/core``, OWL, Interactions and
+public components (``public_components``), never jQuery or a public widget.
+A brand may list its self-hosted web fonts in ``font_preloads`` (preloaded
+in the head). ``pk_frontend_layout`` stays for compatibility, without the
+kit's styles and scripts.
+
+A file listed in ``web.assets_frontend`` only does NOT load on the app
+pages, silently. The kit's test ``test_pk_shell_assets_guard`` fails when an
+installed module depending on the kit (directly or not) lists a JS, SCSS,
+CSS or XML file in ``web.assets_frontend`` (or ``_minimal``) that no shell
+bundle lists. A file meant for the website's or the stock portal's pages
+only (a public Knowledge guide's script, a website widget patch) is
+declared in the module's manifest key ``pk_frontend_only_assets``, a list
+of paths or globs::
+
+    'pk_frontend_only_assets': [
+        'my_module/static/src/js/website_only.js',
+    ],
+
+A file listed in both bundles on purpose (the PWA's service-worker kill
+switch, which must also run on stock portal pages) needs no declaration.
+The check is ``tools.pk_frontend_only_leaks(manifests)``.
+
+Minimum kit version: a dependent that lists files in
+``bemade_portal_kit.assets_shell*`` passes ``PK_SHELL_MIN_VERSION``
+(19.0.1.21.0) to ``require_kit`` in its install hook and its upgrade guard
+(see « Version guard »): on an older kit its files would land in a bundle
+no page loads.
+
 Scripts
 -------
-ES modules in ``web.assets_frontend``, imported as
+ES modules in ``bemade_portal_kit.assets_shell`` (``web.assets_frontend``
+before version 1.21), imported as
 ``@bemade_portal_kit/js/pk_<name>``. They act on the shell's markup only,
 so they are inert on other portal pages:
 
@@ -270,7 +330,7 @@ theme attribute since version 1.3):
 Styles
 ------
 Version 1.4 moves the shell's generic styles into the kit (SCSS in
-``web.assets_frontend``, in this order):
+``bemade_portal_kit.assets_shell`` since version 1.21, in this order):
 
 * ``pk_variables.scss``: ``$pk-laptop`` (992 px, the one generic
   breakpoint) and the picker icons ``$pk-icon-calendar`` /
@@ -301,6 +361,9 @@ Templates
 Version 1.5 adopts the first generic templates of the shell (QWeb, called
 with ``t-call="bemade_portal_kit.<name>"``):
 
+* ``pk_slim_layout`` (version 1.21): the app pages' layout (« Slim
+  shell », above): one viewport meta (``viewport-fit=cover``), the kit's
+  skip link first in the body, the page in ``div.o_pk_wrap``;
 * ``pk_frontend_layout``: ``web.frontend_layout`` with one viewport meta
   (``viewport-fit=cover``); since version 1.19.1 its wrapper is a ``div``
   (the page's own ``main`` is the only one) and its first element is the
@@ -357,7 +420,7 @@ that changes no data). Events: ``pk:saved`` (a save's ``result``),
 A page shown again by « back » / « forward » that was drawn before the last
 save reloads (and the nav stack treats the reload as the back step). Version
 1.18.1: the check runs EARLY, in the plain script ``pk_back_stale.js`` of
-``web.assets_frontend_minimal`` (deferred, before the lazy bundle), whatever
+``bemade_portal_kit.assets_shell_minimal`` (deferred, before the lazy one), whatever
 keeps the page out of the browser's back/forward cache (the chat's live
 connection, ``Cache-Control: no-store``, an unload handler); ``pk_fragments``
 keeps its ``pageshow`` check for a page restored from that cache. A page it
@@ -771,10 +834,89 @@ neutral slots; ``?theme=dark`` shows the dark theme.
         'views/pk_backend_views.xml',
     ],
     'assets': {
-        # Task 5197 (P2): the shell's generic scripts. assets_frontend ONLY:
-        # the lazy bundle includes this one, listing them there too would
-        # bind them twice (tests/test_pk_assets.py).
-        'web.assets_frontend': [
+        # Task 5585 (slim shell): the kit's pages load THESE bundles only
+        # (pk_slim_layout), never web.assets_frontend: no website / portal
+        # frontend, no jQuery, no legacy public widgets, no web font.
+        # assets_shell_minimal: deferred, first (module loader, session, the
+        # early « back » check).
+        'bemade_portal_kit.assets_shell_minimal': [
+            'web/static/src/polyfills/object.js',
+            'web/static/src/polyfills/array.js',
+            'web/static/src/polyfills/promise.js',
+            'web/static/src/module_loader.js',
+            'web/static/src/polyfills/set.js',
+            'web/static/src/session.js',
+            # The shell bundle's JS is lazy (loaded after the page's « load »,
+            # as core does for web.assets_frontend_lazy): core's lazy loader,
+            # which also holds a tap on a button until the scripts are in.
+            'web/static/src/core/utils/ui.js',
+            'web/static/src/legacy/js/public/minimal_dom.js',
+            'web/static/src/legacy/js/public/lazyloader.js',
+            # Task 5589 (1.18.1): the early « back » check, a PLAIN script:
+            # it runs before the shell bundle (pageshow of a page loaded again
+            # by « back » fires before the shell's scripts).
+            'bemade_portal_kit/static/src/js/pk_back_stale.js',
+        ],
+        # assets_shell: its CSS is render-blocking in the head, its JS
+        # lazy (after the page's « load »: deferred, it shared the network
+        # with the stylesheet and delayed the first paint). Core part first (Bootstrap's styles, the icon fonts,
+        # luxon, OWL, web/static/src/core, the public interactions), then
+        # the kit, then what each kit add-on and consumer appends.
+        'bemade_portal_kit.assets_shell': [
+            ('include', 'web._assets_helpers'),
+            ('include', 'web._assets_frontend_helpers'),
+            'web/static/src/scss/pre_variables.scss',
+            'web/static/lib/bootstrap/scss/_variables.scss',
+            'web/static/lib/bootstrap/scss/_variables-dark.scss',
+            'web/static/lib/bootstrap/scss/_maps.scss',
+            ('include', 'web._assets_bootstrap_frontend'),
+            'web/static/src/libs/fontawesome/css/font-awesome.css',
+            'web/static/lib/odoo_ui_icons/*',
+            'web/static/src/scss/animation.scss',
+            'web/static/src/scss/base_frontend.scss',
+            'web/static/src/scss/fontawesome_overridden.scss',
+            'web/static/src/scss/ui.scss',
+            'web/static/lib/luxon/luxon.js',
+            'web/static/lib/owl/owl.js',
+            'web/static/lib/owl/odoo_module.js',
+            'web/static/src/env.js',
+            'web/static/src/core/utils/transitions.scss',
+            'web/static/src/core/**/*',
+            ('remove', 'web/static/src/core/commands/**/*'),
+            ('remove', 'web/static/src/core/debug/**/*'),
+            ('remove', 'web/static/src/core/file_viewer/file_viewer.dark.scss'),
+            ('remove', 'web/static/src/core/emoji_picker/emoji_data.js'),
+            # In assets_shell_minimal.
+            ('remove', 'web/static/src/core/utils/ui.js'),
+            # Back-office widgets no app page uses (the domain / expression /
+            # field editors, code editor, colour pickers, emoji picker, file
+            # viewer, signature, barcode scanner, user switch): ~0.4 MB less
+            # to parse on a phone. A directory core adds later is included.
+            ('remove', 'web/static/src/core/code_editor/**/*'),
+            ('remove', 'web/static/src/core/color_picker/**/*'),
+            ('remove', 'web/static/src/core/colorlist/**/*'),
+            ('remove', 'web/static/src/core/domain_selector/**/*'),
+            ('remove', 'web/static/src/core/domain_selector_dialog/**/*'),
+            ('remove', 'web/static/src/core/emoji_picker/**/*'),
+            ('remove', 'web/static/src/core/expression_editor/**/*'),
+            ('remove', 'web/static/src/core/expression_editor_dialog/**/*'),
+            ('remove', 'web/static/src/core/file_viewer/**/*'),
+            ('remove', 'web/static/src/core/install_scoped_app/**/*'),
+            ('remove', 'web/static/src/core/ir_ui_view_code_editor/**/*'),
+            ('remove', 'web/static/src/core/model_field_selector/**/*'),
+            ('remove', 'web/static/src/core/model_selector/**/*'),
+            ('remove', 'web/static/src/core/record_selectors/**/*'),
+            ('remove', 'web/static/src/core/signature/**/*'),
+            ('remove', 'web/static/src/core/tree_editor/**/*'),
+            ('remove', 'web/static/src/core/user_switch/**/*'),
+            ('remove', 'web/static/src/core/barcode/**/*'),
+            'web/static/src/public/**/*.js',
+            'web/static/src/public/**/*.xml',
+            ('remove', 'web/static/src/public/database_manager.js'),
+            'bemade_portal_kit/static/src/shell/pk_shell_root.js',
+            # Task 5357 (P3b2): the shell's generic styles. One SCSS unit per
+            # bundle, the kit's first: the consumers read $pk-* and override
+            # the --pk-* slots.
             # Task 5357 (P3b2): the shell's generic styles. One SCSS unit per
             # bundle, the kit's first: the consumers read $pk-* and override
             # the --pk-* slots.
@@ -826,11 +968,23 @@ neutral slots; ``?theme=dark`` shows the dark theme.
             'bemade_portal_kit/static/src/js/pk_calendar.xml',
             'bemade_portal_kit/static/src/js/pk_account.js',
         ],
-        # Task 5589 (1.18.1): the early « back » check, a PLAIN script: the
-        # deferred minimal bundle runs it before the lazy one (pageshow of a
-        # page loaded again by « back » fires before the lazy bundle).
-        'web.assets_frontend_minimal': [
-            'bemade_portal_kit/static/src/js/pk_back_stale.js',
+        # Task 5585: the website's pages keep ONE kit script, the guide video
+        # player: the public Knowledge guides (website layout) play the
+        # videos (bemade_sports_clinic's sc_guide_video.js). No import.
+        'web.assets_frontend': [
+            'bemade_portal_kit/static/src/js/pk_guide_video.js',
+        ],
+        # Task 5585: the tour service of the slim shell, loaded in test mode
+        # only (pk_slim_layout), lazy, after the shell bundle (its
+        # dependencies); the shell's boot waits for every lazy script.
+        'bemade_portal_kit.assets_shell_tour': [
+            'web_tour/static/src/js/tour_pointer/**/*',
+            'web_tour/static/src/js/utils/**/*',
+            'web_tour/static/src/js/tour_state.js',
+            'web_tour/static/src/js/tour_service.js',
+            'web_tour/static/src/js/tour_recorder/tour_recorder_state.js',
+            'web_tour/static/src/tour_utils.js',
+            'web_tour/static/src/js/onboarding_item.xml',
         ],
         # The hoot unit tests (tests/test_pk_hoot.py runs them headless).
         # The modules they test are only DEFINED in the test page and run

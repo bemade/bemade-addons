@@ -20,7 +20,8 @@ Acceptance criteria:
 * UC-K4 ``sc_back_stale.js`` is gone: the clinic ships no script in
   ``web.assets_frontend_minimal`` and the kit's ``pk_back_stale.js`` is
   there (the early « back » check).
-* UC-K5 The clinic's upgrade requires kit >= 19.0.1.18.1.
+* UC-K5 The clinic's upgrade requires kit >= 19.0.1.18.1 (since toolkit
+  #5585, 19.0.1.21.0: the slim shell, above it).
 """
 import importlib.util
 import os
@@ -105,7 +106,7 @@ class TestKitDigestApi1802(TransactionCase):
         self.assertFalse(os.path.exists(os.path.join(
             get_module_path('bemade_sports_clinic'), 'static', 'src', 'js', 'sc_back_stale.js')))
         files = [path for path, *_ in self.env['ir.asset']._get_asset_paths(
-            'web.assets_frontend_minimal', {})]
+            'bemade_portal_kit.assets_shell_minimal', {})]  # task 5585: the slim shell's
         self.assertFalse([p for p in files if '/bemade_sports_clinic/' in p], files)
         self.assertTrue([p for p in files if p.endswith('bemade_portal_kit/static/src/js/pk_back_stale.js')], files)
 
@@ -121,7 +122,7 @@ class TestKitDigestApi1802(TransactionCase):
             "UPDATE ir_module_module SET latest_version = '19.0.1.18.0' WHERE name = 'bemade_portal_kit'")
         with self.assertRaises(PkKitVersionError) as ctx:
             self._load_guard().migrate(self.env.cr, '19.0.2.3.1')
-        self.assertIn('>= 19.0.1.18.1', str(ctx.exception))
+        self.assertIn('>= 19.0.1.21.0', str(ctx.exception))
         self.env.cr.execute(
-            "UPDATE ir_module_module SET latest_version = '19.0.1.18.1' WHERE name = 'bemade_portal_kit'")
+            "UPDATE ir_module_module SET latest_version = '19.0.1.21.0' WHERE name = 'bemade_portal_kit'")
         self.assertIsNone(self._load_guard().migrate(self.env.cr, '19.0.2.3.1'))

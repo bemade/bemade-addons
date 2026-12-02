@@ -212,18 +212,21 @@ class TestAppShellPwa1542(AppShellCommon):
         lazy = [path for path in assets.get('web.assets_frontend_lazy', [])
                 if isinstance(path, str)]
         self.assertFalse([path for path in lazy if '/sc_' in path])
-        frontend = assets['web.assets_frontend']
+        # Task 5585: the app shell's scripts are in the kit's slim shell
+        # bundle (the app pages load no web.assets_frontend).
+        frontend = assets['bemade_portal_kit.assets_shell']
         self.assertTrue(any(path.endswith('sc_app_ui.js') for path in frontend))
         # Task 5201 (kit P6): the page script is the kit addon's, no alias.
         self.assertFalse([path for path in frontend if 'sw_register' in path])
         self.assertIn('bemade_portal_kit_pwa/static/src/js/pk_sw_register.js',
-                      get_manifest('bemade_portal_kit_pwa')['assets']['web.assets_frontend'])
+                      get_manifest('bemade_portal_kit_pwa')['assets']['bemade_portal_kit.assets_shell'])
         # Task 5382 (kit P4c3): the autosave field is the kit's. Task 5345
         # (kit P3c2): its one-release alias key is gone, and the theme
         # preference script is the kit's (pk_theme_pref.js).
         for name in ('sc_autosave_field.js', 'sc_autosave_field.xml', 'sc_app_shell.js'):
             self.assertFalse([path for path in frontend if path.endswith(name)], name)
-        kit_assets = get_manifest('bemade_portal_kit')['assets']['web.assets_frontend']
+        kit_assets = [path for path in get_manifest('bemade_portal_kit')['assets']['bemade_portal_kit.assets_shell']
+                      if isinstance(path, str)]
         for name in ('pk_autosave_field.js', 'pk_autosave_field.xml'):
             self.assertTrue(any(path.endswith(name) for path in kit_assets), name)
         # Task 5198 (P3a): the fetch helper is the kit's (no clinic alias).

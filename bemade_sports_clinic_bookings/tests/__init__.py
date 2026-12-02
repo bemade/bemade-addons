@@ -10,3 +10,4 @@ from . import test_client_cancel_1795
 from . import test_client_redirects_1795
 from . import test_bookings_pager_1795
 from . import test_chat_1796
+from . import test_kit_version_guard_5585

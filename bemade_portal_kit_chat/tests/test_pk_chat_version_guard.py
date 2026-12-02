@@ -9,6 +9,10 @@ Acceptance criteria:
   raises ``PkKitVersionError`` before anything is written.
 * UC-G2 The kit's version check is the hook's first statement.
 * UC-G3 On a database whose kit is new enough, the hook runs.
+* UC-G4 (task 5585) The install hook needs the slim shell's kit,
+  19.0.1.21.0 (``PK_SHELL_MIN_VERSION``): kit 19.0.1.20.0 stops it.
+* UC-G5 (task 5585) The upgrade to this version checks the same minimum
+  first (``migrations/19.0.1.6.3/pre-migrate.py``).
 """
 import ast
 import inspect
@@ -42,17 +46,17 @@ class TestPkChatVersionGuard(TransactionCase):
         self._set_kit('19.0.1.17.0')
         with self.assertRaises(PkKitVersionError) as ctx:
             hooks.pre_init_hook(self.env)
-        self.assertIn('bemade_portal_kit_chat needs bemade_portal_kit >= 19.0.1.18.0', str(ctx.exception))
+        self.assertIn('bemade_portal_kit_chat needs bemade_portal_kit >= 19.0.1.21.0', str(ctx.exception))
 
     # UC-G2
     def test_guard_is_the_first_statement(self):
         self.assertEqual(first_call_name(hooks.pre_init_hook), 'require_kit')
-        self.assertEqual(hooks.CHAT_MIN_KIT, '19.0.1.18.0')
+        self.assertEqual(hooks.CHAT_MIN_KIT, '19.0.1.21.0')  # task 5585: the slim shell
         self.assertEqual(PK_MIN_VERSION, '19.0.1.18.0')
 
     # UC-G3
     def test_new_enough_kit_runs(self):
-        self._set_kit('19.0.1.18.0')
+        self._set_kit('19.0.1.21.0')
         self.assertIsNone(hooks.pre_init_hook(self.env))
 
     # Task 5546: the upgrade to 1.1 checks the kit first too.
@@ -71,3 +75,31 @@ class TestPkChatVersionGuard(TransactionCase):
             migration.migrate(self.env.cr, '19.0.1.0.0')
         self._set_kit('19.0.1.18.0')
         self.assertIsNone(migration.migrate(self.env.cr, '19.0.1.0.0'))
+
+    # UC-G4 (task 5585)
+    @mute_logger('odoo.addons.bemade_portal_kit.tools.version_guard')
+    def test_install_needs_the_slim_shell(self):
+        self._set_kit('19.0.1.20.0')
+        with self.assertRaises(PkKitVersionError) as ctx:
+            hooks.pre_init_hook(self.env)
+        self.assertIn('bemade_portal_kit_chat needs bemade_portal_kit >= 19.0.1.21.0', str(ctx.exception))
+        self._set_kit('19.0.1.21.0')
+        self.assertIsNone(hooks.pre_init_hook(self.env))
+
+    # UC-G5 (task 5585)
+    @mute_logger('odoo.addons.bemade_portal_kit.tools.version_guard')
+    def test_upgrade_needs_the_slim_shell(self):
+        import importlib.util
+        import os
+        from odoo.modules.module import get_module_path
+        path = os.path.join(get_module_path('bemade_portal_kit_chat'), 'migrations', '19.0.1.6.3', 'pre-migrate.py')
+        spec = importlib.util.spec_from_file_location('pk_chat_pre_migrate_5585', path)
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        self.assertEqual(first_call_name(migration.migrate), 'require_kit')
+        self._set_kit('19.0.1.20.0')
+        with self.assertRaises(PkKitVersionError) as ctx:
+            migration.migrate(self.env.cr, '19.0.1.6.2')
+        self.assertIn('bemade_portal_kit_chat needs bemade_portal_kit >= 19.0.1.21.0', str(ctx.exception))
+        self._set_kit('19.0.1.21.0')
+        self.assertIsNone(migration.migrate(self.env.cr, '19.0.1.6.2'))

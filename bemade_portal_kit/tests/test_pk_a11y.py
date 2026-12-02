@@ -55,7 +55,7 @@ class TestPkA11y(TransactionCase):
         self.addCleanup(no_apps.__exit__, None, None, None)
 
     def _css(self):
-        bundle = self.env['ir.qweb']._get_asset_bundle('web.assets_frontend', js=False)
+        bundle = self.env['ir.qweb']._get_asset_bundle('bemade_portal_kit.assets_shell', js=False)
         self.assertFalse(bundle.css_errors, bundle.css_errors)
         return re.sub(r'\s+', ' ', bundle.css().raw.decode())
 

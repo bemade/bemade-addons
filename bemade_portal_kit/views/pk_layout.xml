@@ -34,6 +34,50 @@
         </xpath>
     </template>
 
+    <!-- Task 5585 (slim shell): the layout of every kit app page, on
+         web.layout (which website and portal do NOT extend in place), not on
+         a copy of web.frontend_layout (which they do: website's head, SEO
+         tags, cookie bar, staff bar, Google Fonts, the frontend bundles).
+         It loads the kit's bundles only (bemade_portal_kit.assets_shell: CSS
+         render-blocking, JS lazy; assets_shell_minimal deferred, first) and emits
+         web.frontend_layout's session info with the kit's translations
+         route (/my/app/translations). Body: the kit's skip link, then the
+         page (0) in div.o_pk_wrap. The head slot (head) comes last. -->
+    <template id="pk_slim_layout" name="Portal kit: slim layout"
+              inherit_id="web.layout" primary="True">
+        <xpath expr="//head/meta[last()]" position="after">
+            <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+        </xpath>
+        <xpath expr="//head/link[last()]" position="after">
+            <t t-call-assets="bemade_portal_kit.assets_shell" t-js="false"/>
+        </xpath>
+        <xpath expr="//head/script[@id='web.layout.odooscript']" position="after">
+            <script type="text/javascript">
+                odoo.__session_info__ = <t t-out="json.dumps(request.env['ir.http']._pk_shell_session_info())"/>;
+                if (!/(^|;\s)tz=/.test(document.cookie)) {
+                    const userTZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                    document.cookie = `tz=${userTZ}; path=/`;
+                }
+            </script>
+            <t t-call-assets="bemade_portal_kit.assets_shell_minimal" t-css="false" defer_load="True"/>
+            <t t-call="web.conditional_assets_tests" ignore_missing_deps="True"/>
+            <!-- Lazy (after « load »), as web.assets_frontend_lazy: a
+                 deferred bundle shares the network with the stylesheet. -->
+            <t t-call-assets="bemade_portal_kit.assets_shell" t-css="false" lazy_load="True"/>
+            <!-- Test mode only: the tour service, lazy too, after the shell
+                 (its dependencies); pk_shell_root.js starts the services
+                 once every lazy script is in. -->
+            <t t-if="'tests' in debug or test_mode_enabled"
+               t-call-assets="bemade_portal_kit.assets_shell_tour" t-css="false" lazy_load="True"/>
+        </xpath>
+        <xpath expr="//body/t[@t-out='0']" position="replace">
+            <a t-attf-href="##{pk_skip_to or 'pk_content'}" class="o_pk_skip_link visually-hidden-focusable">Skip to content</a>
+            <div class="o_pk_wrap">
+                <t t-out="0"/>
+            </div>
+        </xpath>
+    </template>
+
     <!-- Task 5345 (kit P3c2): the kit's neutral brand mark (a rounded square
          with a plus), drawn in the brand-mark colour (token pk-brand-mark). A
          consumer passes its own mark in the layout's pk_brand_mark slot. -->
@@ -43,8 +87,10 @@
 
     <!--
         Task 5345 (kit P3c2) — the app layout: the shell of every page of a
-        portal app, on pk_frontend_layout (web.frontend_layout without the
-        website / portal header and footer). Laptop: a left rail; phone:
+        portal app, on pk_slim_layout (task 5585; was pk_frontend_layout,
+        web.frontend_layout without the website / portal header and footer:
+        it is kept, unused by the kit, and no longer carries the kit's
+        styles and scripts). Laptop: a left rail; phone:
         bottom tabs; both: the app bar (back / title / theme / actions / user
         menu), the crumb trail on a sub-page, the content (id pk_content), the
         form guard's texts and the toast host.
@@ -84,7 +130,8 @@
           pk_search         {placeholder, href}: the magnifier and the
                             search sheet (task 5200; none without)
           pk_brand          {name, home_url, home_label, theme_colors:
-                            {light, dark}}, merged over
+                            {light, dark}, font_preloads: [woff2 URL],
+                            favicon (task 5585)}, merged over
                             portal.kit.pk_brand() (neutral defaults)
         Slots (t-set bodies, empty by default):
           pk_head_extra       more of the <head>
@@ -99,17 +146,22 @@
         <t t-set="pk_theme" t-value="pk_theme if pk_theme in ('dark', 'light') else 'light'"/>
         <t t-set="pk_theme_color" t-value="pk_brand['theme_colors'].get(pk_theme)"/>
         <t t-if="not pk_edit_done_label"><t t-set="pk_edit_done_label">Finish editing</t></t>
-        <t t-call="bemade_portal_kit.pk_frontend_layout">
-            <t t-set="no_header" t-value="True"/>
-            <t t-set="no_footer" t-value="True"/>
-            <t t-set="no_livechat" t-value="True"/>
+        <!-- Task 5585: the slim layout (was pk_frontend_layout). -->
+        <t t-call="bemade_portal_kit.pk_slim_layout">
             <!-- <html lang>: the frontend scripts (OWL templates, _t) take
                  their language from it. -->
             <t t-set="html_data" t-value="{'lang': (request.env.lang or 'en_US').replace('_', '-')}"/>
             <t t-set="body_classname" t-value="'o_pk_app_body o_pk_app_body_%s' % pk_theme"/>
             <t t-set="title" t-value="pk_title"/>
+            <!-- Task 5585: the site's favicon (web.layout's default is Odoo's). -->
+            <t t-set="x_icon" t-value="pk_brand.get('favicon')"/>
             <t t-set="head">
                 <meta t-if="pk_theme_color" name="theme-color" t-att-content="pk_theme_color"/>
+                <!-- Task 5585: the brand's self-hosted web fonts, fetched
+                     with the stylesheet (a swap after the first paint moved
+                     the page). -->
+                <link t-foreach="pk_brand.get('font_preloads') or []" t-as="pk_font_url" rel="preload" as="font"
+                      type="font/woff2" crossorigin="" t-att-href="pk_font_url"/>
                 <t t-out="pk_head_extra"/>
             </t>
             <div class="o_pk_app" data-pk-app-shell="1"

@@ -36,6 +36,12 @@
   script (no module), listed by the kit in ``web.assets_frontend_minimal``
   only: it must run before the lazy bundle. It is the kit's one file
   outside ``web.assets_frontend``.
+* task 5585 (slim shell): the runtime bundles are the kit's own,
+  ``bemade_portal_kit.assets_shell`` (every ``pk_*.js``) and
+  ``bemade_portal_kit.assets_shell_minimal`` (``pk_back_stale.js``); the
+  kit's pages load no ``web.assets_frontend``. One exception, on OTHER
+  pages: ``pk_guide_video.js`` is also in ``web.assets_frontend`` (the
+  website's public guide pages play the videos); a page never loads both.
 """
 import fnmatch
 import glob
@@ -69,6 +75,11 @@ KIT_JS = (
 )
 # Task 5589: plain scripts of the deferred minimal bundle.
 KIT_MINIMAL_JS = ('back_stale',)
+# Task 5585: the slim shell's bundles.
+SHELL = f'{KIT}.assets_shell'
+SHELL_MINIMAL = f'{KIT}.assets_shell_minimal'
+# Task 5585: kit scripts the website's pages load too (never with the shell).
+ALSO_ON_WEBSITE = ('guide_video',)
 SHIM_MARKER = 'bemade_portal_kit shim'
 # The clinic's aliases removed by task 5198 (P3a).
 CLINIC_SHIMS = (
@@ -121,7 +132,10 @@ class TestPkAssets(TransactionCase):
                         if fnmatch.fnmatch(target, path):
                             listings[name].append((module, bundle))
         for name, where in listings.items():
-            self.assertEqual(where, [(KIT, 'web.assets_frontend')], f'pk_{name}.js')
+            expected = [(KIT, SHELL)]
+            if name in ALSO_ON_WEBSITE:
+                expected.append((KIT, 'web.assets_frontend'))
+            self.assertEqual(sorted(where), sorted(expected), f'pk_{name}.js')
 
     def test_back_stale_in_the_minimal_bundle_only(self):
         """Task 5589: the early « back » check is listed once, by the kit, in
@@ -136,7 +150,7 @@ class TestPkAssets(TransactionCase):
                     continue
                 for bundle, entries in _runtime_bundles(manifest):
                     where += [(module, bundle) for path in _asset_paths(entries) if fnmatch.fnmatch(target, path)]
-            self.assertEqual(where, [(KIT, 'web.assets_frontend_minimal')], target)
+            self.assertEqual(where, [(KIT, SHELL_MINIMAL)], target)
             with file_open(target) as f:
                 source = f.read()
             self.assertTrue(source.startswith('/** @odoo-module ignore **/'), target)

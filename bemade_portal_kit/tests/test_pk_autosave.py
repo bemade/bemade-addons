@@ -146,11 +146,11 @@ class TestPkAutosave(TransactionCase):
     def test_assets(self):
         assets = get_manifest(KIT)['assets']
         for path in ('%s/static/src/js/pk_autosave_field.js' % KIT, '%s/static/src/js/pk_autosave_field.xml' % KIT):
-            self.assertIn(path, assets['web.assets_frontend'])
+            self.assertIn(path, assets['bemade_portal_kit.assets_shell'])
             self.assertIn(path, assets['web.assets_unit_tests_setup'])
 
     def test_styles(self):
-        bundle = self.env['ir.qweb']._get_asset_bundle('web.assets_frontend', js=False)
+        bundle = self.env['ir.qweb']._get_asset_bundle('bemade_portal_kit.assets_shell', js=False)
         css = re.sub(r'\s+', ' ', bundle.css().raw.decode())
         self.assertFalse(bundle.css_errors, bundle.css_errors)
         for selector in ('.o_pk_app .o_pk_replace_current', '.o_pk_app .o_pk_replace_current_text',

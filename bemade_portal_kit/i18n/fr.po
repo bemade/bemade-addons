@@ -1278,6 +1278,7 @@ msgstr "Vous déconnecte partout où vous êtes connecté, cet appareil compris.
 
 #. module: bemade_portal_kit
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_frontend_layout
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_slim_layout
 msgid "Skip to content"
 msgstr "Aller au contenu"
 

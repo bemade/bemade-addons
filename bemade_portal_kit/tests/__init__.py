@@ -33,3 +33,5 @@ from . import test_pk_notification_push
 from . import test_pk_upgrade_floor
 from . import test_pk_a11y
 from . import test_pk_help_apps
+from . import test_pk_slim_shell
+from . import test_pk_shell_assets_guard

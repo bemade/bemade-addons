@@ -3,10 +3,11 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 """Task 5357 (P3b2): the shell's generic styles live in the kit.
 
-* UC-T1 The kit bundles its four SCSS files in ``web.assets_frontend``, in
+* UC-T1 The kit bundles its four SCSS files in its shell bundle
+  (``bemade_portal_kit.assets_shell``, task 5585), in
   order (variables, tokens, components, pages), and nowhere else at run time
   except the consumers' own bundles that need the variables / slot mixins.
-* UC-T2 The compiled ``web.assets_frontend`` CSS compiles without error and
+* UC-T2 The compiled shell CSS compiles without error and
   holds the kit's NEUTRAL defaults: light on ``.o_pk_app`` (accent
   ``#2563eb``, system fonts, normal case) and dark under
   ``[data-pk-theme="dark"]`` (accent ``#60a5fa``).
@@ -40,8 +41,8 @@ def _slots(block):
 class TestPkStyles(TransactionCase):
 
     def test_scss_files_bundled_in_order(self):
-        frontend = get_manifest(KIT)['assets']['web.assets_frontend']
-        listed = [p for p in frontend if isinstance(p, str) and p.endswith('.scss')]
+        frontend = get_manifest(KIT)['assets']['bemade_portal_kit.assets_shell']
+        listed = [p for p in frontend if isinstance(p, str) and p.endswith('.scss') and p.startswith(f'{KIT}/')]
         self.assertEqual(listed, [f'{KIT}/static/src/scss/{name}.scss' for name in SCSS])
         root = os.path.join(get_module_path(KIT), 'static', 'src', 'scss')
         found = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(root, '*.scss')))
@@ -59,7 +60,7 @@ class TestPkStyles(TransactionCase):
         self.assertEqual(hits, [])
 
     def test_compiled_neutral_defaults(self):
-        bundle = self.env['ir.qweb']._get_asset_bundle('web.assets_frontend', js=False)
+        bundle = self.env['ir.qweb']._get_asset_bundle('bemade_portal_kit.assets_shell', js=False)
         css = bundle.css().raw.decode()
         self.assertFalse(bundle.css_errors, bundle.css_errors)
         light = _slots(_block(css, r'\.o_pk_app,\s*body\.o_pk_app_body'))

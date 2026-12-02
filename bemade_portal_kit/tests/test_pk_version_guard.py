@@ -23,6 +23,8 @@ Acceptance criteria:
 * UC-V6 One source for the minimum (``PK_MIN_VERSION``), the version
   the dependents of this kit's code need; the kit's own manifest is at
   least that.
+* UC-V7 (task 5585) ``PK_SHELL_MIN_VERSION`` is 19.0.1.21.0, the slim
+  shell: at least ``PK_MIN_VERSION`` and not above the kit's manifest.
 """
 from odoo.modules.module import get_manifest
 from odoo.tests import TransactionCase, tagged
@@ -30,7 +32,7 @@ from odoo.tools import parse_version
 from odoo.tools.misc import mute_logger
 
 from odoo.addons.bemade_portal_kit.tools.version_guard import (
-    PK_MIN_VERSION, PkKitVersionError, require_kit,
+    PK_MIN_VERSION, PK_SHELL_MIN_VERSION, PkKitVersionError, require_kit,
 )
 
 KIT = 'bemade_portal_kit'
@@ -127,3 +129,9 @@ class TestPkVersionGuard(TransactionCase):
         kit_version = get_manifest(KIT)['version']
         self.assertLessEqual(parse_version(PK_MIN_VERSION), parse_version(kit_version))
         self.assertGreaterEqual(parse_version(PK_MIN_VERSION), parse_version('19.0.1.14.0'))
+
+    # UC-V7
+    def test_slim_shell_minimum(self):
+        self.assertEqual(PK_SHELL_MIN_VERSION, '19.0.1.21.0')
+        self.assertGreaterEqual(parse_version(PK_SHELL_MIN_VERSION), parse_version(PK_MIN_VERSION))
+        self.assertLessEqual(parse_version(PK_SHELL_MIN_VERSION), parse_version(get_manifest(KIT)['version']))

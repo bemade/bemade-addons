@@ -5,12 +5,17 @@
 an upgrade that would install this addon over an older kit stops before
 anything is written.
 
+Task 5585: the minimum is the slim shell's (kit 1.21,
+``PK_SHELL_MIN_VERSION``): this addon lists its app files in
+``bemade_portal_kit.assets_shell``; upgrades check it too
+(``migrations/<this version>/pre-migrate.py``).
+
 Task 5543: the one-release adoption of the first consumer's install and
 offline templates is gone."""
-from odoo.addons.bemade_portal_kit.tools.version_guard import require_kit
+from odoo.addons.bemade_portal_kit.tools.version_guard import PK_SHELL_MIN_VERSION, require_kit
 
 PWA = 'bemade_portal_kit_pwa'
 
 
 def pre_init_hook(env):
-    require_kit(env.cr, caller=PWA)
+    require_kit(env.cr, PK_SHELL_MIN_VERSION, caller=PWA)

@@ -12,10 +12,9 @@
 <odoo>
 
     <template id="sc_no_access" name="Sports Clinic App: no access">
-        <t t-call="bemade_portal_kit.pk_frontend_layout">
-            <t t-set="no_header" t-value="True"/>
-            <t t-set="no_footer" t-value="True"/>
-            <t t-set="no_livechat" t-value="True"/>
+        <!-- Task 5585: the kit's slim layout (its styles are no longer in
+             web.assets_frontend). -->
+        <t t-call="bemade_portal_kit.pk_slim_layout">
             <t t-set="html_data" t-value="{'lang': (request.env.lang or 'en_US').replace('_', '-')}"/>
             <!-- Review 2026-11-26: the theme follows the device (no_access_theme
                  'auto': dark, light under prefers-color-scheme: light, in
