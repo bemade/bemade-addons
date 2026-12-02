@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit',
-    'version': '19.0.1.21.0',
+    'version': '19.0.1.22.0',
     'category': 'Website/Portal',
     'summary': 'Reusable portal app shell toolkit: roles, navigation, visibility and page registries.',
     'description': """
@@ -29,7 +29,9 @@ notification preferences; version 1.18 their phone switch; version 1.18.1
 runs the « back » check early (below, « Screen refresh »); version 1.20
 gives each app its help home and lets one app share another's installed
 app (below, « Several apps on one site »); version 1.21 draws the app pages
-on the slim shell (below), without the website / portal frontend.
+on the slim shell (below), without the website / portal frontend;
+version 1.22 makes lazy sheet bodies behave like inline ones (below,
+« Lazy sheet bodies »).
 
 Registries
 ----------
@@ -536,6 +538,73 @@ first consumer like the 1.5 templates):
   drops a prefix's drafts on load, the logout link clears every draft, the
   test database ribbon's height (``--pk-ribbon-h``).
 
+Lazy sheet bodies
+-----------------
+Version 1.22 (task 5654). A body fetched on open (``data-pk-lazy-url`` on a
+``pk_sheet``, a ``<details>`` or a row's region; ``data-pk-sheet-url`` on an
+opener of a shared sheet) behaves like one rendered with the page:
+
+* Mounted: once the body is in, the public interactions start on it (its
+  OWL islands, e.g. ``pk_field_autosave``, mount as on a server-rendered
+  page); what a body held is stopped before it is replaced (a fresh reopen,
+  a ``data-pk-sheet-refetch`` link): no leak, no double mount. Then
+  ``pk:lazy-loaded`` (bubbling, from the body) boots it like the page:
+  ``data-pk-edit-open-on-load`` cards open (scrolled to within the sheet),
+  open cards show their ✓, clamps, form guard, date bounds. Helpers (script
+  ``pk_lazy_edit``): ``fillLazyBody(target, html)``,
+  ``clearLazyBody(target, ...nodes)``.
+* Saves: a save inside the body refreshes ITS fragments
+  (``data-pk-fragment`` inside the ``.o_pk_sheet_body`` /
+  ``.o_pk_lazy_body``) from the body's own URL, with the page's swap rules
+  (an island, the focused field, an open edit card are kept); a key missing
+  from that answer is never emptied or hidden. Keys outside the body (the
+  sheet head's ``head_extra``, the page's row) refresh from the page's render
+  as before, so a row's pill follows a save made in its sheet. One
+  behaviour, no opt-out.
+* Prefetch on finger-down: a ``pointerdown`` (finger, pen, main mouse
+  button; never a hover) on an opener whose body is still to fetch starts
+  the fetch; the click that follows takes that answer (one request per tap).
+  Answers are kept per full URL for 10 s, used once, dropped by any
+  ``pk:saved``. Export ``prefetchBody(url)`` (script ``pk_sheets``).
+* Filled: a body with a list row (``li``, ``tr``), a link, a ``form``, an
+  ``owl-component``, a ``data-pk-fragment`` region, ``.o_pk_empty`` or the
+  explicit marker ``data-pk-lazy-filled`` is content; anything else reads
+  « Nothing to show. ».
+* Server: ``PortalKitApp._pk_sheet_body_response(template, values)``
+  renders the body template alone (no layout) with
+  ``_pk_sheet_body_values(values)`` (the kit's render helpers
+  ``pk_fragment_key``, ``pk_field_props``, ``pk_display``… and
+  ``pk_rendered_at``; a consumer overrides it to add its own), in the
+  request's language, ``Cache-Control: no-store``. ``values`` may be a
+  callable: the record's access helper runs in it, its ``MissingError``
+  answers 404 and its ``AccessError`` 403. Route convention:
+  ``/my/<thing>/<id>/<sheet>/body`` (``type='http'``, ``auth='user'``,
+  GET). The style guide's « Lazy sheet » (``/pk/styleguide/sheet/body``) is
+  a working example.
+
+Moving an inline sheet to lazy (checklist):
+
+1. Move the sheet's body into its own template, rendered from the values it
+   needs only (no page loop variable); keep the head (title, ``head_extra``)
+   in the page.
+2. Add the body route ``/my/<thing>/<id>/<sheet>/body``: resolve the record
+   with the page's access helper inside the ``values`` callable and answer
+   ``self._pk_sheet_body_response(template, values)``; pass a consumer's own
+   render values through ``_pk_sheet_body_values``.
+3. Many rows, one sheet: give every opener ``data-pk-sheet-open="<shared
+   id>"`` + ``data-pk-sheet-url="<body url>"`` (the ``href`` too: a new-tab
+   click follows it) and render ONE ``pk_sheet`` without a body; else set
+   ``lazy_url`` (+ ``lazy_fresh`` when the page can change it) on the sheet.
+4. Drop from the page render what only the body used (the per-row queries).
+5. Fragment keys: keep the row's and the head's keys in the page; the
+   body's keys refresh from the body URL, so the save spec's ``refresh``
+   needs no change. A key in both places refreshes in both.
+6. A body with no list rows: mark it ``data-pk-lazy-filled`` (or keep a
+   form / island / fragment in it) so it never reads « Nothing to show. ».
+7. Tests: the page no longer carries the body (assert its absence and the
+   opener's URL); the body route answers 200 / 404 / 403 per access; a tour
+   opens the sheet, edits an island, sees the body and the row refresh.
+
 Autosave field
 --------------
 Version 1.10: the shell's field (an OWL public component,
@@ -1029,6 +1098,11 @@ neutral slots; ``?theme=dark`` shows the dark theme.
         ],
         'web.assets_unit_tests': [
             'bemade_portal_kit/static/tests/**/*',
+            ('remove', 'bemade_portal_kit/static/tests/tours/**/*'),
+        ],
+        # Task 5654: the kit's browser tours (tests/test_pk_lazy_sheet_body.py).
+        'web.assets_tests': [
+            'bemade_portal_kit/static/tests/tours/**/*',
         ],
     },
     'installable': True,

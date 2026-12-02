@@ -20,45 +20,103 @@
  *   .o_pk_row_group « o_pk_row_open »; a refreshed row face
  *   (« pk:fragments ») follows the region it controls.
  * - A loaded body is marked data-pk-loaded="1" ("0" after a failure: retried
- *   on the next open). An answer with nothing in it (no li, a, tr,
- *   .o_pk_empty or [data-pk-lazy-filled]) reads « Nothing to show. »; the
- *   loaded body is announced with « pk:lazy-loaded ».
+ *   on the next open). An answer with nothing in it (no li, a, tr, form,
+ *   owl-component, .o_pk_empty, [data-pk-fragment] or [data-pk-lazy-filled],
+ *   the explicit marker) reads « Nothing to show. ».
+ * - Task 5654: a lazy body behaves like an inline one. Its public
+ *   interactions start once it is in (its OWL islands mount, through
+ *   pk_lazy_edit's fillLazyBody); what a body held is stopped before it is
+ *   replaced (a fresh reopen, a refetch link: no leak, no double mount).
+ *   Then « pk:lazy-loaded » (bubbling, from the body) lets the boot hooks
+ *   run on it: edit cards (open on load), clamps, form guard, date bounds.
+ *   A save inside it refreshes its fragments from its own URL
+ *   (pk_fragments.js).
+ * - Task 5654: prefetch on finger-down. A « pointerdown » (finger, pen or
+ *   the main mouse button; never a hover) on an opener whose body is still
+ *   to fetch — [data-pk-sheet-open] (its sheet's data-pk-lazy-url, or its
+ *   data-pk-sheet-url), the <summary> of a <details data-pk-lazy-url>, a
+ *   [data-pk-row-expand] of a lazy region — starts the fetch; the click /
+ *   toggle that follows takes that answer (one request per tap). An answer
+ *   is kept per full URL for 10 s, used once, and dropped by any save
+ *   (« pk:saved »).
  *
- * Exports openSheet(id) and bootSheets() (what runs on load).
+ * Exports openSheet(id), bootSheets() (what runs on load), prefetchBody(url)
+ * and LAZY_FILLED (what counts as content).
  */
 import { _t } from "@web/core/l10n/translation";
 import { pkFetch } from "@bemade_portal_kit/js/pk_fetch";
+import { clearLazyBody, fillLazyBody } from "@bemade_portal_kit/js/pk_lazy_edit";
 
 function app() {
     return document.querySelector(".o_pk_app[data-pk-app-shell]");
 }
 
 // ------------------------------------------------------------ lazy load
+/** What makes a fetched body content (else « Nothing to show. »). */
+export const LAZY_FILLED =
+    "li, a, tr, form, owl-component, .o_pk_empty, [data-pk-fragment], [data-pk-lazy-filled]";
+const PREFETCH_TTL_MS = 10000;
+// url -> {promise, at}: a body fetched on finger-down, taken by the open.
+const prefetched = new Map();
+
+/** Start fetching the body at ``url`` (kept 10 s for the open that follows). */
+export function prefetchBody(url) {
+    if (!url) {
+        return;
+    }
+    const kept = prefetched.get(url);
+    if (kept && Date.now() - kept.at < PREFETCH_TTL_MS) {
+        return;
+    }
+    const promise = pkFetch(url, { as: "html", toast: false });
+    // Never an unhandled rejection: the open that takes it handles it.
+    promise.catch(() => {});
+    prefetched.set(url, { promise, at: Date.now() });
+}
+
+function fetchBody(url) {
+    const kept = prefetched.get(url);
+    prefetched.delete(url);
+    if (kept && Date.now() - kept.at < PREFETCH_TTL_MS) {
+        return kept.promise;
+    }
+    return pkFetch(url, { as: "html" });
+}
+
+function emptyNote(text) {
+    const note = document.createElement("p");
+    note.className = "o_pk_empty";
+    note.textContent = text;
+    return note;
+}
+
 async function loadLazy(container, url, target) {
     if (!url || !target || container.dataset.pkLoaded === "1") {
         return;
     }
     container.dataset.pkLoaded = "1";
+    let html;
     try {
-        const html = await pkFetch(url, { as: "html" });
-        target.innerHTML = html;
-        // Listeners may enhance the injected body (e.g. date bounds).
-        target.dispatchEvent(new CustomEvent("pk:lazy-loaded", { bubbles: true }));
-        // A fragment with its own empty state keeps it; [data-pk-lazy-filled]
-        // = content even without a link.
-        if (!target.querySelector("li, a, tr, .o_pk_empty, [data-pk-lazy-filled]")) {
-            const empty = document.createElement("p");
-            empty.className = "o_pk_empty";
-            empty.textContent = _t("Nothing to show.");
-            target.replaceChildren(empty);
-        }
+        html = await fetchBody(url);
     } catch {
         container.dataset.pkLoaded = "0"; // retry on next open
-        const failed = document.createElement("p");
-        failed.className = "o_pk_empty";
-        failed.textContent = _t("Could not load. Close and open again to retry.");
-        target.replaceChildren(failed);
+        clearLazyBody(target, emptyNote(_t("Could not load. Close and open again to retry.")));
+        return;
     }
+    const probe = document.createElement("template");
+    probe.innerHTML = html;
+    if (!probe.content.querySelector(LAZY_FILLED)) {
+        clearLazyBody(target, emptyNote(_t("Nothing to show.")));
+        return;
+    }
+    try {
+        await fillLazyBody(target, html);
+    } catch {
+        // An island that failed to start: the rest of the body stays.
+    }
+    // The boot hooks enhance the injected body (edit cards, clamps, form
+    // guard, date bounds), its islands mounted.
+    target.dispatchEvent(new CustomEvent("pk:lazy-loaded", { bubbles: true }));
 }
 
 // <details> « toggle » does not bubble: listen in the capture phase.
@@ -115,7 +173,7 @@ function refetchSheet(dialog, url) {
     const loading = document.createElement("p");
     loading.className = "o_pk_empty o_pk_lazy_loading";
     loading.textContent = _t("Loading…");
-    body.replaceChildren(loading);
+    clearLazyBody(body, loading);
     return loadLazy(dialog, url, body);
 }
 
@@ -182,6 +240,51 @@ document.addEventListener("click", (ev) => {
         }
     }
 });
+
+// ------------------------------------------------------------- prefetch
+/** The body URL a finger-down on ``target`` will open, if still to fetch. */
+function prefetchUrl(target, ev) {
+    const opener = target.closest("[data-pk-sheet-open]");
+    if (opener) {
+        if (opener.dataset.pkSheetUrl) {
+            // A modified click follows the link (no sheet).
+            return ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey ? null : opener.dataset.pkSheetUrl;
+        }
+        const dialog = document.getElementById(opener.dataset.pkSheetOpen);
+        const url = dialog && dialog.dataset.pkLazyUrl;
+        return url && (dialog.dataset.pkLazyFresh === "1" || dialog.dataset.pkLoaded !== "1") ? url : null;
+    }
+    const summary = target.closest("summary");
+    const details = summary && summary.parentElement;
+    if (details instanceof HTMLDetailsElement && details.dataset.pkLazyUrl) {
+        return !details.open && details.dataset.pkLoaded !== "1" ? details.dataset.pkLazyUrl : null;
+    }
+    const toggle = target.closest("[data-pk-row-expand]");
+    const region = toggle && document.getElementById(toggle.dataset.pkRowExpand);
+    if (region && region.hidden && region.dataset.pkLazyUrl && region.dataset.pkLoaded !== "1") {
+        return region.dataset.pkLazyUrl;
+    }
+    return null;
+}
+
+document.addEventListener(
+    "pointerdown",
+    (ev) => {
+        // Finger, pen or the main mouse button (never a hover).
+        if (ev.button !== 0 || !(ev.target instanceof Element)) {
+            return;
+        }
+        const root = app();
+        if (!root || !root.contains(ev.target)) {
+            return;
+        }
+        prefetchBody(prefetchUrl(ev.target, ev));
+    },
+    { capture: true, passive: true }
+);
+
+// A save makes every kept answer stale.
+document.addEventListener("pk:saved", () => prefetched.clear());
 
 /** What runs on load (exported for the tests). */
 export function bootSheets() {

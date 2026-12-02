@@ -549,3 +549,9 @@ if (document.readyState === "loading") {
 }
 // Fragments re-render parts of the page: re-arm new forms.
 document.addEventListener("pk:fragments", () => guardBoot());
+// Task 5654: a lazy body's forms are armed once it is in.
+document.addEventListener("pk:lazy-loaded", (ev) => {
+    if (ev.target instanceof Element) {
+        guardBoot(ev.target);
+    }
+});

@@ -2,19 +2,25 @@
  * Task 5199 (P4a) — pk_fragments: the screen refresh moved to the kit.
  * Key patterns, matching, applying a fragment answer (swap, missing, keep,
  * lists), the consumer markers and the « back » dirty stamp (task 5543: the
- * old sc_dirty_at:v1 key is not read any more). Synthetic fixtures only.
+ * old sc_dirty_at:v1 key is not read any more). Task 5654: the regions of a
+ * lazy body refresh from the body's own URL, never emptied; the page is asked
+ * for the others only. Synthetic fixtures only.
  */
-import { describe, expect, getFixture, test } from "@odoo/hoot";
+import { describe, expect, getFixture, mockFetch, test } from "@odoo/hoot";
 
 import {
     applyFragments,
+    applyLazyBody,
     DIRTY_KEY,
+    flushFragments,
     FRAGMENTS_HEADER,
+    lazyHolderOf,
     markDirty,
     matchFragmentKeys,
     pageIsStale,
     patternToRegExp,
     registerRefreshMarkers,
+    requestRefresh,
 } from "@bemade_portal_kit/js/pk_fragments";
 
 function mount(html, renderedAt = 1000) {
@@ -156,5 +162,75 @@ describe("pk_fragments", () => {
         expect(pageIsStale()).toBe(false);
         expect(matchFragmentKeys(["m:*:a"])).toEqual([]);
         clearDirty();
+    });
+    // ------------------------------------------------------- task 5654
+    const LAZY_PAGE = `<div data-pk-fragment="m:1:row">row</div>
+        <dialog class="o_pk_sheet" data-pk-lazy-url="/pk/t/body" data-pk-loaded="1">
+            <div class="o_pk_sheet_head"><span data-pk-fragment="m:1:head">head</span></div>
+            <div class="o_pk_sheet_body">
+                <p data-pk-fragment="m:1:body">body</p>
+                <p data-pk-fragment="m:1:extra">extra</p>
+            </div>
+        </dialog>`;
+
+    test("task 5654: lazyHolderOf names the lazy body's container, not its head", () => {
+        const root = mount(LAZY_PAGE);
+        const dialog = root.querySelector("dialog");
+        expect(lazyHolderOf(root.querySelector('[data-pk-fragment="m:1:body"]'))).toBe(dialog);
+        expect(lazyHolderOf(root.querySelector('[data-pk-fragment="m:1:head"]'))).toBe(null);
+        expect(lazyHolderOf(root.querySelector('[data-pk-fragment="m:1:row"]'))).toBe(null);
+    });
+
+    test("task 5654: a page answer never empties a lazy body's region", () => {
+        const root = mount(LAZY_PAGE);
+        applyFragments({ fragments: {}, missing: ["m:1:body", "m:1:row"] });
+        const body = root.querySelector('[data-pk-fragment="m:1:body"]');
+        expect(body.hidden).toBe(false);
+        expect(body.textContent).toBe("body");
+        expect(root.querySelector('[data-pk-fragment="m:1:row"]').hidden).toBe(true);
+    });
+
+    test("task 5654: applyLazyBody swaps from the body's render, keeps what it lacks", () => {
+        const root = mount(LAZY_PAGE);
+        const swapped = applyLazyBody(root.querySelector("dialog"),
+            '<p data-pk-fragment="m:1:body">fresh</p>', ["m:1:body", "m:1:extra"]);
+        expect(swapped).toEqual(["m:1:body"]);
+        expect(root.querySelector('[data-pk-fragment="m:1:body"]').textContent).toBe("fresh");
+        const extra = root.querySelector('[data-pk-fragment="m:1:extra"]');
+        expect(extra.textContent).toBe("extra");
+        expect(extra.hidden).toBe(false);
+    });
+
+    test("task 5654: a save refreshes the body from its URL, the page for the rest", async () => {
+        const root = mount(LAZY_PAGE);
+        const calls = [];
+        mockFetch((input, init) => {
+            const url = String(input);
+            const headers = new Headers((init && init.headers) || {});
+            calls.push({ url, keys: headers.get("X-Pk-Fragments") });
+            if (url.includes("/pk/t/body")) {
+                return new Response('<p data-pk-fragment="m:1:body">body 2</p>', {
+                    status: 200, headers: { "Content-Type": "text/html" },
+                });
+            }
+            return new Response(JSON.stringify({
+                fragments: {
+                    "m:1:row": '<div data-pk-fragment="m:1:row">row 2</div>',
+                    "m:1:head": '<span data-pk-fragment="m:1:head">head 2</span>',
+                },
+                missing: [],
+            }), { status: 200, headers: { "Content-Type": "application/json" } });
+        });
+        requestRefresh(["m:1:*"], { immediate: true });
+        await flushFragments();
+        const page = calls.find((call) => !call.url.includes("/pk/t/body"));
+        expect(page.keys.split(",").sort()).toEqual(["m:1:head", "m:1:row"]);
+        expect(calls.filter((call) => call.url.includes("/pk/t/body"))).toHaveLength(1);
+        expect(root.querySelector('[data-pk-fragment="m:1:row"]').textContent).toBe("row 2");
+        expect(root.querySelector('[data-pk-fragment="m:1:head"]').textContent).toBe("head 2");
+        expect(root.querySelector('[data-pk-fragment="m:1:body"]').textContent).toBe("body 2");
+        const extra = root.querySelector('[data-pk-fragment="m:1:extra"]');
+        expect(extra.hidden).toBe(false);
+        expect(extra.textContent).toBe("extra");
     });
 });

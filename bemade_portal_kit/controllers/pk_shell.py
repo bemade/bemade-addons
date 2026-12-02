@@ -38,11 +38,8 @@ from odoo import _, http
 from odoo.exceptions import ValidationError
 from odoo.http import request
 
-from ..tools import (
-    pk_contact_href, pk_display, pk_display_key, pk_draft_props, pk_field_props, pk_fold, pk_form_props,
-    pk_fragment_key, pk_now_ms, pk_words,
-)
-from .pk_app import PortalKitApp
+from ..tools import pk_fold, pk_now_ms, pk_words
+from .pk_app import PortalKitApp, pk_render_helpers
 
 # Core template -> shell template.
 PK_ACCOUNT_TEMPLATES = MappingProxyType({
@@ -226,13 +223,7 @@ class PortalKitShell(PortalKitApp):
             'pk_search': self._pk_search_values(app),
             'pk_notification': self._pk_pop_notification(),
             # The kit's render helpers (fragments, autosave field, read view).
-            'pk_fragment_key': pk_fragment_key,
-            'pk_field_props': pk_field_props,
-            'pk_draft_props': pk_draft_props,
-            'pk_form_props': pk_form_props,
-            'pk_display': pk_display,
-            'pk_display_key': pk_display_key,
-            'pk_contact_href': pk_contact_href,
+            **pk_render_helpers(),
         }
         if not extra or 'pk_rail' not in extra:
             shell['pk_tabs'] = self._pk_nav_items(kit.pk_visible_nav(roles, 'tab', {}, app=app))

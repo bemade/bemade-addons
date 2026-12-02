@@ -11,7 +11,8 @@
  * empty. « See more » expands the text in place (data-pk-clamp-open),
  * « See less » folds it back. Measured whenever the text gets a size (a
  * hidden tab panel shown, an edit view closing, a resize) and after a
- * fragment refresh (data-pk-clamp-ready: set up once).
+ * fragment refresh or once a lazy body is in (« pk:lazy-loaded », task 5654)
+ * (data-pk-clamp-ready: set up once).
  *
  * Exports setupClamps() and measureClamp(text).
  */
@@ -119,3 +120,4 @@ if (document.readyState === "loading") {
     setupClamps();
 }
 document.addEventListener("pk:fragments", setupClamps);
+document.addEventListener("pk:lazy-loaded", setupClamps);
