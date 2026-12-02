@@ -17,10 +17,17 @@
   are the default app's (one worker per site);
 * ``_pk_pwa_manifest()``, ``_pk_pwa_icon(name)``, ``_pk_pwa_precache()``,
   ``_pk_pwa_sw_version()``;
+* task 5586: ``pwa: {'share': '<app>'}`` makes an app use another app's
+  installed app (``_pk_pwa_identity(app)``: manifest URL, id, start URL,
+  name, icons, offline style); the manifest routes list the shortcuts of the
+  signed-in user's app (``_pk_pwa_shortcuts(app, user)``, a callable taking
+  ``(kit)`` or ``(kit, user)``), ``Cache-Control: private`` then; the
+  offline page is one per site, app-neutral;
 * the « More » entry ``install`` and the page ``pk_app_install``.
 """
 import base64
 import hashlib
+import inspect
 import json
 import re
 
@@ -74,6 +81,16 @@ def pk_pwa_is_dark(color):
     return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.4
 
 
+def pk_pwa_call_shortcuts(shortcuts, kit, user):
+    """Task 5586: call a ``shortcuts`` callable with ``(kit, user)`` when it
+    takes two arguments, else with ``(kit)``."""
+    try:
+        inspect.signature(shortcuts).bind(kit, user)
+    except (TypeError, ValueError):
+        return shortcuts(kit)
+    return shortcuts(kit, user)
+
+
 def pk_pwa_style(style):
     """``{key: value}`` -> the inline ``--pk-offline-<key>: value`` list
     (a key or value that could leave the declaration is dropped)."""
@@ -119,35 +136,63 @@ class PortalKit(models.AbstractModel):
         return self.pk_app_spec(app).get('pwa') or {}
 
     @api.model
+    def _pk_pwa_identity(self, app=None):
+        """Task 5586: the app whose installed app ``app`` (default: the
+        viewer's app) uses: its ``pwa.share``, else itself."""
+        app = self._pk_resolve_app(app)
+        return self._pk_pwa_spec(app).get('share') or app
+
+    @api.model
+    def _pk_check_apps(self, apps):
+        """Task 5586: a ``pwa.share`` names a registered app that does not
+        itself share (no chains, not itself)."""
+        super()._pk_check_apps(apps)
+        for app, spec in apps.items():
+            target = (spec.get('pwa') or {}).get('share')
+            if not target:
+                continue
+            if target == app or target not in apps:
+                raise ValueError("App %r: pwa.share names %r, which is not another registered app." % (app, target))
+            if (apps[target].get('pwa') or {}).get('share'):
+                raise ValueError("App %r: pwa.share names %r, which itself shares an installed app "
+                                 "(share the final app directly)." % (app, target))
+
+    @api.model
     def _pk_pwa_start_url(self, app=None):
         """The installed app's start URL: the app's ``pwa.start_url``, else
-        the brand's home."""
+        the brand's home (task 5586: of the app it shares, if any)."""
+        app = self._pk_pwa_identity(app)
         return (self._pk_pwa_spec(app).get('start_url')
                 or self.pk_brand(app=app).get('home_url') or '/my')
 
     @api.model
     def _pk_pwa_manifest_id(self, app=None):
         """The manifest ``id``: the app's ``pwa.manifest_id``, else the start
-        URL. Never change it on a live app: an installed app with another id
-        is a second app (two apps of one database: give each its own)."""
+        URL (task 5586: of the app it shares, if any). Never change it on a
+        live app: an installed app with another id is a second app (two apps
+        of one database: give each its own, or share one)."""
+        app = self._pk_pwa_identity(app)
         return self._pk_pwa_spec(app).get('manifest_id') or self._pk_pwa_start_url(app)
 
     @api.model
-    def _pk_pwa_shortcuts(self, app=None):
+    def _pk_pwa_shortcuts(self, app=None, user=None):
         """``[{'name': str, 'url': str}]``: the app icon's shortcuts, the
-        app's ``pwa.shortcuts`` (a list, or ``callable(kit)``); default:
-        none."""
+        app's OWN ``pwa.shortcuts`` (never the shared app's): a list, or
+        ``callable(kit)`` / ``callable(kit, user)`` (task 5586: ``user``,
+        default the current user, is the one the manifest is served to);
+        default: none."""
         shortcuts = self._pk_pwa_spec(app).get('shortcuts') or []
         if callable(shortcuts):
-            shortcuts = shortcuts(self)
+            shortcuts = pk_pwa_call_shortcuts(shortcuts, self, user or self.env.user)
         return [{'name': str(item['name']), 'url': item['url']} for item in shortcuts or []]
 
     @api.model
     def _pk_pwa_manifest_url(self, app=None):
-        """The manifest URL of ``app`` (default: the viewer's app): the
-        public ``/my/app.webmanifest`` for the default app (an installed
-        app keeps its URL), else ``/my/app/<app>.webmanifest``."""
-        app = self._pk_resolve_app(app)
+        """The manifest URL of ``app`` (default: the viewer's app; task 5586:
+        of the app it shares, if any): the public ``/my/app.webmanifest``
+        for the default app (an installed app keeps its URL), else
+        ``/my/app/<app>.webmanifest``."""
+        app = self._pk_pwa_identity(app)
         if not app or app == self._pk_default_app():
             return PK_PWA_MANIFEST_URL
         return PK_PWA_APP_MANIFEST_URL % app
@@ -159,7 +204,7 @@ class PortalKit(models.AbstractModel):
         title-transform, title-spacing. Default: the background colour and
         readable neutral text, the kit's accent; the system fonts. The
         app's ``pwa.offline_style`` (a dict, or ``callable(kit, pwa)``) is
-        merged over it."""
+        merged over it (task 5586: the shared app's, if any)."""
         bg = pwa['background_color']
         dark = pk_pwa_is_dark(bg)
         style = {
@@ -169,7 +214,7 @@ class PortalKit(models.AbstractModel):
             'accent': '#3b82f6' if dark else '#2563eb',
             'accent-fg': '#ffffff',
         }
-        own = self._pk_pwa_spec(pwa.get('app')).get('offline_style')
+        own = self._pk_pwa_spec(self._pk_pwa_identity(pwa.get('app'))).get('offline_style')
         if callable(own):
             own = own(self, pwa)
         style.update(own or {})
@@ -183,10 +228,13 @@ class PortalKit(models.AbstractModel):
         """The effective installable app ``app`` (default: the viewer's app)
         of the current company: ``{app, name, short_name, background_color,
         theme_color, start_url, id, scope, display, shortcuts, icons: {url
-        name: url}, offline_url, install_url, manifest_url}``."""
+        name: url}, offline_url, install_url, manifest_url}``. Task 5586: an
+        app that shares another's installed app gets that app's identity
+        (name, colours, start URL, id, manifest URL); ``app`` and
+        ``shortcuts`` stay its own."""
         app = self._pk_resolve_app(app)
         company = self.env.company.sudo()
-        brand = self.pk_brand(app=app)
+        brand = self.pk_brand(app=self._pk_pwa_identity(app))
         name = (company.pk_pwa_name or '').strip() or brand.get('name') or ''
         short_name = (company.pk_pwa_short_name or '').strip() or name
         light = pk_pwa_color((brand.get('theme_colors') or {}).get('light')) or '#ffffff'

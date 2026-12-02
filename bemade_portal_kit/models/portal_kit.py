@@ -79,9 +79,30 @@ model / key, checked against the roles).
         'pref_fields': {field: allowed values},  # added to the kit's
         'help_keys': {page: help key}, 'help_tabbed': (help key, ...),
         'search_placeholder': str or lazy term,
-        'pwa': {'start_url', 'manifest_id', 'shortcuts' (list or
-                callable(kit)), 'offline_style' (dict or callable(kit, pwa))},
+        'help_home': '/…' or 'https://…' or False,  # task 5586, below
+        'pwa': {'start_url', 'manifest_id', 'shortcuts' (list, or
+                callable(kit) / callable(kit, user)), 'offline_style' (dict
+                or callable(kit, pwa)), 'share': app key},  # task 5586
     }}
+
+Task 5586 (kit 1.20), several apps on one site:
+
+* ``help_home``: the app's help home (the user menu's « Help », « More »'s
+  « User guide », the « ? »'s fallback); ``False``: the app has no help at
+  all (no « ? », no « Help », no « User guide »); absent: the site-wide
+  parameter ``bemade_portal_kit.help_home_url``. ``pk_help_home(app)``.
+* ``pwa.share``: the app uses another app's installed app (one icon on the
+  phone): that app's manifest URL, id, start URL, name, icons and offline
+  style (``bemade_portal_kit_pwa``). The target must be an app that does
+  not itself share (no chains): the registry refuses it otherwise
+  (``ValueError``, ``_pk_check_apps``).
+* ``pwa.shortcuts``: the manifest lists the shortcuts of the SIGNED-IN
+  user's app (logged out, or no app: the requested app's); a callable
+  receives ``(kit)`` or ``(kit, user)`` (the user the manifest is served
+  to; the public user logged out).
+* The offline page is one per site (the service worker's), shared by every
+  app: its wording is app-neutral, its style the default app's (or the app
+  it shares).
 
 Hooks resolve PER APP, never per user: a consumer's override that answers
 for its own app only tests the app (``self._pk_current_app()``), never the
@@ -468,10 +489,22 @@ class PortalKit(models.AbstractModel):
         return sorted(providers, key=lambda p: p.get('sequence', 10))
 
     @api.model
-    def pk_help_home(self):
-        """The help home (``bemade_portal_kit.help_home_url``), resolved."""
-        home = self.env['ir.config_parameter'].sudo().get_param(PK_HELP_HOME_PARAM)
+    def pk_help_home(self, app=None):
+        """The help home of ``app`` (default: the current app; task 5586):
+        its ``help_home`` (``''`` for ``False``: no help), else the site's
+        ``bemade_portal_kit.help_home_url``."""
+        spec = self.pk_app_spec(app)
+        if 'help_home' in spec:
+            home = spec['help_home']
+        else:
+            home = self.env['ir.config_parameter'].sudo().get_param(PK_HELP_HOME_PARAM)
         return (home or '').strip()
+
+    @api.model
+    def pk_help_enabled(self, app=None):
+        """Task 5586: has ``app`` (default: the current app) any help?
+        False for an app registered with ``help_home: False``."""
+        return self.pk_app_spec(app).get('help_home', True) is not False
 
     # ------------------------------------------------------------------
     # Task 5516 (kit 1.17): notification preferences
@@ -542,7 +575,16 @@ class PortalKit(models.AbstractModel):
             if isinstance(spec.get('pwa'), dict):
                 spec['pwa'] = pk_freeze(spec['pwa'])
             apps[app] = pk_freeze(spec)
+        self._pk_check_apps(apps)
         return pk_freeze(apps)
+
+    @api.model
+    def _pk_check_apps(self, apps):
+        """Task 5586: check the app registrations (``{app: spec}``) as the
+        registry is built; raise ``ValueError`` (a consumer's mistake, at
+        the first request) for one that cannot work. Extend with
+        ``super()``."""
+        return None
 
     @api.model
     @tools.ormcache()

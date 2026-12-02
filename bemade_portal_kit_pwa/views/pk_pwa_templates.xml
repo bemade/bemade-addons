@@ -10,7 +10,9 @@
          manifest, the iOS icon and title. -->
     <template id="pk_pwa_head" name="Portal kit: installable app head">
         <t t-set="pk_pwa_head" t-value="request.env['portal.kit']._pk_pwa()"/>
-        <link rel="manifest" t-att-href="pk_pwa_head['manifest_url']"/>
+        <!-- Task 5586: with the session cookie (the shortcuts follow the
+             signed-in user; same origin, no CORS change). -->
+        <link rel="manifest" t-att-href="pk_pwa_head['manifest_url']" crossorigin="use-credentials"/>
         <link rel="apple-touch-icon" t-att-href="pk_pwa_head['icons']['apple-touch-icon.png']"/>
         <meta name="apple-mobile-web-app-capable" content="yes"/>
         <meta name="mobile-web-app-capable" content="yes"/>
@@ -101,7 +103,9 @@
         fails offline. Cached on the device, so it carries NO data at all: no
         layout, no user, no session info, no CSRF token, no asset bundle (its
         own static stylesheet, precached with it). Values: pk_pwa,
-        pk_offline_style (the offline style properties).
+        pk_offline_style (the offline style properties). Task 5586: one page
+        per site (the service worker's), shared by every app: its wording
+        stays app-neutral; its style is the default app's.
     -->
     <template id="pk_app_offline" name="Portal kit: offline page">
         <html t-att-lang="(request.env.lang or 'en_US').replace('_', '-')">

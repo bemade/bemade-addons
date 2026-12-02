@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit',
-    'version': '19.0.1.19.1',
+    'version': '19.0.1.20.0',
     'category': 'Website/Portal',
     'summary': 'Reusable portal app shell toolkit: roles, navigation, visibility and page registries.',
     'description': """
@@ -26,7 +26,9 @@ preferences, settings, « More », account and security pages, help,
 search, calendar and picker; version 1.15 scopes every registry per app
 (several consumers in one database, below); version 1.17 the
 notification preferences; version 1.18 their phone switch; version 1.18.1
-runs the « back » check early (below, « Screen refresh »).
+runs the « back » check early (below, « Screen refresh »); version 1.20
+gives each app its help home and lets one app share another's installed
+app (below, « Several apps on one site »).
 
 Registries
 ----------
@@ -89,9 +91,11 @@ How to declare an app:
            'pref_fields': {field: values},  # added to /my/app/pref's
            'help_keys': {page: help key}, 'help_tabbed': (help key, ...),
            'search_placeholder': _lt('...'),
-           'pwa': {'start_url', 'manifest_id', 'shortcuts' (a list or
-                   callable(kit)), 'offline_style' (a dict or
-                   callable(kit, pwa))},
+           'help_home': '/…' or 'https://…' or False,  # version 1.20
+           'pwa': {'start_url', 'manifest_id', 'shortcuts' (a list,
+                   callable(kit) or callable(kit, user)), 'offline_style'
+                   (a dict or callable(kit, pwa)),
+                   'share': 'otherapp'},            # version 1.20
        }}
 
    These replace overriding ``_pk_layout``, ``_pk_pref_fields``,
@@ -140,6 +144,27 @@ before the shared ones. A hook that builds a cached registry and reads
 another one names its app (``pk_nav_label('teams', app='myapp')``). Save
 specs and visibility keys stay global (keyed by model / key, checked
 against the roles).
+
+Several apps on one site (version 1.20): two apps of one consumer may
+serve one site (a staff app and a client app, say):
+
+* ``help_home``: the app's help home (the user menu's « Help », « More »'s
+  « User guide », the « ? » of a page without its own article). ``False``:
+  the app has no help at all (no « ? », no « Help », no « User guide »).
+  No key: the site-wide Settings › Portal App › help home
+  (``bemade_portal_kit.help_home_url``), as before.
+  ``portal.kit.pk_help_home(app)``, ``portal.kit.help.pk_help_for(page,
+  tab, app)``.
+* ``pwa.share``: the app uses another app's installed app (one icon on the
+  phone): that app's manifest URL, id, start URL, name, icons and offline
+  style (``bemade_portal_kit_pwa``). The target must be another registered
+  app that does not itself share: the registry raises ``ValueError``
+  otherwise (``portal.kit._pk_check_apps(apps)``, a hook).
+* ``pwa.shortcuts`` follow the signed-in user: the manifest lists the
+  shortcuts of the user's own app (logged out, or no app: the requested
+  app's). A callable may take ``(kit, user)``.
+* The offline page is one per site, shared by every app: its wording is
+  app-neutral; its style is the default app's (or the app it shares).
 
 Visibility rule: an entry is visible when the user's roles intersect
 ``include`` and do not intersect ``exclude`` (exclude wins). A key flagged
