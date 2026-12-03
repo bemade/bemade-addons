@@ -41,3 +41,5 @@ from .field_props import pk_draft_props, pk_field_props, pk_form_props, pk_optio
 from .match import pk_fold, pk_name_matches, pk_words
 # Task 5585: the slim shell's guard against app files left in web.assets_frontend.
 from .shell_assets import pk_frontend_only_leaks, pk_kit_dependents
+# Task 5655: the calendar's first view.
+from .calendar import pk_calendar_initial, pk_calendar_week

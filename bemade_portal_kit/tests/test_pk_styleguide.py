@@ -106,3 +106,20 @@ class TestPkStyleguide(HttpCase):
         self.assertIn('<meta name="theme-color" content="#0b2a4a"', html)
         self.assertIn('href="/my/pk-sg-home"', html)
         self.assertIn('Sample Guide App', html)
+
+    # UC-S7
+    def test_calendar_first_view(self):
+        from lxml import html as lxml_html
+        self.authenticate('pk_sg_internal', 'pk_sg_internal')
+        tree = lxml_html.document_fromstring(self.url_open(URL).text)
+        section = tree.xpath('//section[@id="pk_sg_calendar"]')[0]
+        statics = section.xpath('.//*[@data-pk-calendar-static]')
+        self.assertEqual(len(statics), 2)
+        self.assertEqual(len(statics[0].xpath('.//*[@data-pk-calendar-static-day]')), 4)
+        self.assertTrue(statics[0].xpath('following-sibling::owl-component[@name="bemade_portal_kit.pk_calendar"]'))
+        self.assertTrue(statics[1].xpath('.//*[@data-pk-calendar-static-empty]'))
+        feed = self.url_open('/pk/styleguide/calendar-feed?start=2026-11-30T00:00:00&end=2026-12-07T00:00:00')
+        self.assertEqual(feed.status_code, 200)
+        self.assertEqual(len(feed.json()), 4)
+        self.authenticate('pk_sg_portal', 'pk_sg_portal')
+        self.assertEqual(self.url_open('/pk/styleguide/calendar-feed').status_code, 404)

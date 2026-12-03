@@ -20,6 +20,20 @@
  * « assignee »), the visible date and view kept in the URL hash (pk_date,
  * pk_view). The legend's texts are props too: legendTitle, showAllLabel,
  * unassignedLabel (neutral defaults).
+ *
+ * Task 5655 (kit 1.23): optional props ``initialEvents`` (the feed's answer
+ * for this week) and ``initialRange`` ({start, end}: Monday and the next
+ * Monday, ISO dates; portal.kit._pk_calendar_initial). The first fetch of
+ * exactly that range is answered from them (no request); any other range
+ * is fetched. Once FullCalendar is drawn, the server's first view
+ * ([data-pk-calendar-static], beside the component) is removed; it stays
+ * when FullCalendar cannot load.
+ *
+ * Task 5655 (review): the calendar matches its first view — the user's time
+ * zone (data-pk-tz on the wrap, from the server; the browser's without it),
+ * the page's full locale (fr-CA: « 18 h 00 – 19 h 30 »), and a multi-day
+ * event's days in the list read « 08 h 00 – », « – 16 h 00 » or « All day »,
+ * as the server's list writes them.
  */
 import { Component, onMounted, onWillStart, onWillUnmount, useRef, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
@@ -96,6 +110,63 @@ export function staffLegend(events) {
     return { people, unassigned };
 }
 
+/** ``date``'s local calendar day as YYYY-MM-DD. */
+export function pkLocalIsoDate(date) {
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Is FullCalendar's fetch range ``info`` the server's ``range``? */
+export function pkSameRange(info, range) {
+    return Boolean(
+        range && info && info.start && info.end &&
+            pkLocalIsoDate(info.start) === range.start &&
+            pkLocalIsoDate(info.end) === range.end
+    );
+}
+
+/** Remove the server's first view beside the calendar ``el``. */
+export function pkRemoveCalendarStatic(el) {
+    const wrap = el && el.closest(".o_pk_calendar_wrap");
+    const node = wrap && wrap.querySelector("[data-pk-calendar-static]");
+    if (node) {
+        node.remove();
+    }
+    return Boolean(node);
+}
+
+/**
+ * Task 5655: FullCalendar's locale code for the page: the page's full
+ * language (``<html lang="fr-CA">`` → « fr-ca ») when it is a variant of
+ * the given one (props.locale « fr »), else the given one.
+ */
+export function pkCalendarLocale(locale, htmlLang = document.documentElement.lang) {
+    const page = (htmlLang || "").toLowerCase();
+    const given = (locale || "").toLowerCase();
+    if (page && (!given || page === given || page.startsWith(`${given}-`))) {
+        return page;
+    }
+    return given || "en";
+}
+
+/**
+ * Task 5655: a time as the server's first view writes it (the locale's
+ * short time: « 18 h 00 » in fr-CA, « 6:00 PM » in en-US), from FullCalendar's
+ * date fields (already in the calendar's time zone).
+ */
+export function pkCalendarTime(fields, locale) {
+    const date = new Date(Date.UTC(2000, 0, 1, fields.hour, fields.minute));
+    return new Intl.DateTimeFormat(locale, { timeStyle: "short", timeZone: "UTC" }).format(date);
+}
+
+/** Task 5655: FullCalendar's event time formatter (start, or start – end). */
+export function pkCalendarTimeFormat(locale) {
+    return (arg) => {
+        const start = pkCalendarTime(arg.start, locale);
+        return arg.end ? `${start} – ${pkCalendarTime(arg.end, locale)}` : start;
+    };
+}
+
 export class PkCalendar extends Component {
     static template = "bemade_portal_kit.PkCalendar";
     static props = {
@@ -108,6 +179,8 @@ export class PkCalendar extends Component {
         showAllLabel: { type: String, optional: true },
         unassignedLabel: { type: String, optional: true },
         assigneeParam: { type: String, optional: true },
+        initialEvents: { type: Array, optional: true },
+        initialRange: { type: Object, optional: true },
         "*": true,
     };
 
@@ -120,6 +193,8 @@ export class PkCalendar extends Component {
             legend: { people: [], unassigned: false },
             legendReady: false,
         });
+        // Task 5655: consumed by the first fetch of initialRange.
+        this.initialEvents = this.props.initialEvents || null;
         this.activeStaff = new URLSearchParams(window.location.search).get(this.assigneeParam) || "";
         onWillStart(async () => {
             try {
@@ -180,6 +255,37 @@ export class PkCalendar extends Component {
         return position;
     }
 
+    /** The user's time zone (the wrap's data-pk-tz), else the browser's. */
+    get timeZone() {
+        const wrap = this.calRef.el && this.calRef.el.closest("[data-pk-tz]");
+        return (wrap && wrap.dataset.pkTz) || "local";
+    }
+
+    /**
+     * Task 5655: a multi-day event's day in the list reads as the server's
+     * first view writes it: « 08 h 00 – » (first day), « – 16 h 00 » (last
+     * day), « All day » (the days between), not FullCalendar's « 8:00 - 0:00 ».
+     */
+    mountListTime(info) {
+        const cell = info.el.querySelector(".fc-list-event-time");
+        if (!cell || info.event.allDay || (info.isStart && info.isEnd)) {
+            return;
+        }
+        const time = (date) =>
+            new Intl.DateTimeFormat(this.locale, {
+                timeStyle: "short",
+                ...(this.timeZone === "local" ? {} : { timeZone: this.timeZone }),
+            }).format(date);
+        const { start, end } = info.event;
+        if (info.isStart) {
+            cell.textContent = `${time(start)} –`;
+        } else if (info.isEnd && end) {
+            cell.textContent = `– ${time(end)}`;
+        } else {
+            cell.textContent = this.calendar.getOption("allDayText") || _t("All day");
+        }
+    }
+
     mountStaffDot(info) {
         const staff = info.event.extendedProps.staff || [];
         const dot = document.createElement("span");
@@ -238,6 +344,12 @@ export class PkCalendar extends Component {
     }
 
     fetchEvents(info, success, failure) {
+        if (this.initialEvents && pkSameRange(info, this.props.initialRange)) {
+            const events = this.initialEvents;
+            this.initialEvents = null;
+            success(events);
+            return;
+        }
         const query = new URLSearchParams({
             ...(this.props.params || {}),
             start: info.startStr,
@@ -259,9 +371,9 @@ export class PkCalendar extends Component {
         }
         const phone = window.innerWidth < PHONE;
         const views = phone ? ["listWeek", "dayGridMonth"] : ["dayGridMonth", "timeGridWeek", "listWeek"];
+        this.locale = pkCalendarLocale(this.props.locale);
         const staffOptions = this.props.staffColors
             ? {
-                  eventDidMount: (info) => this.mountStaffDot(info),
                   eventsSet: () => {
                       this.state.legendReady = true;
                       this.refreshLegend();
@@ -274,6 +386,12 @@ export class PkCalendar extends Component {
             initialView: phone ? "listWeek" : "dayGridMonth",
             ...staffOptions,
             ...pkCalendarA11yOptions(),
+            eventDidMount: (info) => {
+                this.mountListTime(info);
+                if (this.props.staffColors) {
+                    this.mountStaffDot(info);
+                }
+            },
             // The toolbar is drawn again on each view / date change.
             datesSet: () => {
                 pkHideCalendarIcons(el);
@@ -281,7 +399,10 @@ export class PkCalendar extends Component {
                     this.refreshLegend();
                 }
             },
-            locale: this.props.locale || "en",
+            locale: this.locale,
+            timeZone: this.timeZone,
+            eventTimeFormat: pkCalendarTimeFormat(this.locale),
+            defaultRangeSeparator: " – ",
             height: "auto",
             firstDay: 1,
             headerToolbar: {
@@ -300,12 +421,17 @@ export class PkCalendar extends Component {
         });
         this.calendar.render();
         pkHideCalendarIcons(el);
+        pkRemoveCalendarStatic(el);
         this.state.ready = true;
     }
 
     select(event) {
         const props = event.extendedProps || {};
-        const fmt = { dateStyle: "medium", timeStyle: "short" };
+        const fmt = {
+            dateStyle: "medium",
+            timeStyle: "short",
+            ...(this.timeZone === "local" ? {} : { timeZone: this.timeZone }),
+        };
         const lang = document.documentElement.lang || undefined;
         const when = [event.start, event.end]
             .filter(Boolean)

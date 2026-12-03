@@ -261,6 +261,16 @@ class PortalKit(models.AbstractModel):
         return False
 
     @api.model
+    def _pk_push_hint(self):
+        """Task 5655 (kit 1.23): the line of « Settings › Notifications »'s
+        device card the server can show before any script (``'on'`` /
+        ``'off'``), or None (unknown: every line hidden until the installed
+        app's script decides). None in the kit; ``bemade_portal_kit_pwa``
+        answers from this session's device and the viewer's devices. The
+        page's scripts correct it. Never cached."""
+        return None
+
+    @api.model
     def _pk_app_badge_count(self, user=None):
         """Task 5546 (kit 1.18): the number on the installed app's icon for
         ``user`` (default: the current user); 0 in the kit (the chat counts

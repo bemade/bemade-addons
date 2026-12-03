@@ -1839,7 +1839,47 @@ msgid "Summary"
 msgstr "Résumé"
 
 #. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide
+msgid "<span>Calendar first view</span>"
+msgstr "<span>Premier affichage du calendrier</span>"
+
+#. module: bemade_portal_kit
+#. odoo-python
+#: code:addons/bemade_portal_kit/models/pk_calendar.py:0
+msgid "All day"
+msgstr "Toute la journée"
+
+#. module: bemade_portal_kit
 #. odoo-python
 #: code:addons/bemade_portal_kit/controllers/styleguide.py:0
 msgid "You have no activity."
 msgstr "Vous n'avez aucune activité."
+
+#. module: bemade_portal_kit
+#. odoo-python
+#: code:addons/bemade_portal_kit/controllers/styleguide.py:0
+msgid "Assessment"
+msgstr "Évaluation"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_calendar_static
+msgid "No events this week"
+msgstr "Aucun événement cette semaine"
+
+#. module: bemade_portal_kit
+#. odoo-python
+#: code:addons/bemade_portal_kit/controllers/styleguide.py:0
+msgid "Open day"
+msgstr "Journée portes ouvertes"
+
+#. module: bemade_portal_kit
+#. odoo-python
+#: code:addons/bemade_portal_kit/controllers/styleguide.py:0
+msgid "Team practice"
+msgstr "Entraînement d'équipe"
+
+#. module: bemade_portal_kit
+#. odoo-python
+#: code:addons/bemade_portal_kit/controllers/styleguide.py:0
+msgid "Weekend tournament"
+msgstr "Tournoi de fin de semaine"

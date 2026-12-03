@@ -22,6 +22,8 @@ Acceptance criteria:
 """
 from datetime import timedelta
 
+import pytz
+
 from odoo import Command, fields
 from odoo.tests import tagged
 
@@ -190,8 +192,11 @@ class TestBookingAnswersTourPhone(_BookingAnswersCommon):
 
     def test_answers_tour(self):
         self._switch(True)
-        # Task 1760: the tour opens the calendar at the booking's week (browser in UTC).
-        self.start_tour('/my/bookings#pk_date=%s' % self.booking_soon.start.date().isoformat(),
+        # Task 1760: the tour opens the calendar at the booking's week. Kit 1.23
+        # (toolkit #5655): the calendar shows the user's time zone, so the
+        # booking's date is the one in the therapist's zone, not UTC.
+        day = pytz.UTC.localize(self.booking_soon.start).astimezone(pytz.timezone(self.tp.tz)).date()
+        self.start_tour('/my/bookings#pk_date=%s' % day.isoformat(),
                         'sc_1732_booking_answers', login='bk.tp@example.com')
 
 

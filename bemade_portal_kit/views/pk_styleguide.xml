@@ -340,6 +340,24 @@
                                 <t t-set="pk_flash" t-value="pk_sg_flash"/>
                             </t>
                         </section>
+
+                        <!-- Task 5655 (kit 1.23): the calendar's first view,
+                             this week's synthetic events, then FullCalendar
+                             (synthetic feed); and an empty week. -->
+                        <section class="o_pk_section" id="pk_sg_calendar">
+                            <h2 class="o_pk_section_header"><span>Calendar first view</span></h2>
+                            <t t-call="bemade_portal_kit.pk_calendar">
+                                <t t-set="props" t-value="pk_sg_calendar['props']"/>
+                                <t t-set="initial_events" t-value="pk_sg_calendar['initial_events']"/>
+                                <t t-set="initial_range" t-value="pk_sg_calendar['initial_range']"/>
+                            </t>
+                            <div class="o_pk_calendar_wrap" id="pk_sg_calendar_empty">
+                                <t t-call="bemade_portal_kit.pk_calendar_static">
+                                    <t t-set="initial_events" t-value="pk_sg_calendar_empty['initial_events']"/>
+                                    <t t-set="initial_range" t-value="pk_sg_calendar_empty['initial_range']"/>
+                                </t>
+                            </div>
+                        </section>
             <t t-set="pk_layout_sheets">
                 <t t-call="bemade_portal_kit.pk_confirm_sheet">
                     <t t-set="sheet_id" t-value="'pk_sg_confirm'"/>

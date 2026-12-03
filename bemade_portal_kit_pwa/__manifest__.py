@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: Installable App',
-    'version': '19.0.1.3.1',
+    'version': '19.0.1.4.0',
     'category': 'Website/Portal',
     'summary': 'The portal app as an installable app: web manifest, service worker, offline page, install page.',
     'description': """
@@ -152,6 +152,21 @@ every kind that declares ``push`` (kit 1.18) and this device's state.
   ``discuss.channel``) skips them. Internal users are untouched (their
   Discuss push stays on Odoo's worker, scope ``/odoo``).
 
+The card at once (version 1.4)
+------------------------------
+« Settings › Notifications »'s device card no longer waits for the lazy
+bundle and the service worker (up to 10 s):
+
+* the server shows the line it knows (``portal.kit._pk_push_hint()``):
+  « on » when this session registered a device of the viewer's, « off »
+  when the viewer has no device; otherwise every line stays hidden;
+* ``static/src/js/pk_push_early.js``, a plain script of
+  ``bemade_portal_kit.assets_shell_minimal`` (deferred, before the lazy
+  bundle), shows the line it can tell without a promise
+  (``data-pk-push-early``) and holds the state's rules
+  (``window.pkPushRules``) that ``pk_push.js`` applies too (one copy);
+* ``pk_push.js`` confirms or corrects it, never hiding it while it waits.
+
 Templates and nav
 -----------------
 ``pk_app_install`` and ``pk_app_offline`` were the first consumer's
@@ -172,6 +187,11 @@ and ``//t[@name='pk_offline_message']``. The « More » entry ``install``
         'views/res_config_settings_views.xml',
     ],
     'assets': {
+        # Task 5655 (1.4): the device card's early state, a PLAIN script,
+        # deferred, before the lazy shell bundle (pk_push.js reads its rules).
+        'bemade_portal_kit.assets_shell_minimal': [
+            'bemade_portal_kit_pwa/static/src/js/pk_push_early.js',
+        ],
         # Task 5585: the kit's slim shell bundle (app pages only).
         'bemade_portal_kit.assets_shell': [
             'bemade_portal_kit_pwa/static/src/js/pk_sw_register.js',
@@ -184,6 +204,8 @@ and ``//t[@name='pk_offline_message']``. The « More » entry ``install``
             'bemade_portal_kit_pwa/static/src/js/pk_sw_register.js',
         ],
         'web.assets_unit_tests_setup': [
+            # Task 5655: runs once on load (no card there): window.pkPushRules.
+            'bemade_portal_kit_pwa/static/src/js/pk_push_early.js',
             'bemade_portal_kit_pwa/static/src/js/pk_sw_register.js',
             'bemade_portal_kit_pwa/static/src/js/pk_push.js',
         ],
