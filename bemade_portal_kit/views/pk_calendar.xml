@@ -16,10 +16,11 @@
         at once as a plain list (pk_calendar_static), BESIDE the
         owl-component (core empties the component's children when it
         mounts); the calendar removes it once it is drawn. Without
-        initial_range the markup is the one before 1.23.
+        initial_range the markup is the one before 1.23, plus the wrap's
+        data-pk-tz (the user's time zone, which the calendar uses).
     -->
     <template id="pk_calendar" name="Portal kit: calendar">
-        <div class="o_pk_calendar_wrap" data-pk-section="calendar"><t t-if="initial_range" t-call="bemade_portal_kit.pk_calendar_static"/>
+        <div class="o_pk_calendar_wrap" data-pk-section="calendar" t-att-data-pk-tz="request and request.env['portal.kit']._pk_calendar_tz()"><t t-if="initial_range" t-call="bemade_portal_kit.pk_calendar_static"/>
             <owl-component name="bemade_portal_kit.pk_calendar" t-att-props="props">
                 <p class="o_pk_empty">Loading…</p>
             </owl-component>
@@ -40,7 +41,7 @@
             <t t-foreach="sorted(set(row['day'] for row in initial_events or []))" t-as="pk_cal_day">
                 <t t-set="pk_cal_rows" t-value="[row for row in initial_events if row['day'] == pk_cal_day]"/>
                 <div class="o_pk_cal_static_day" t-att-data-pk-calendar-static-day="pk_cal_day.isoformat()">
-                    <h3 t-attf-class="o_pk_cal_static_head{{ ' o_pk_cal_static_today' if pk_cal_rows[0]['today'] else '' }}">
+                    <h3 class="o_pk_cal_static_head">
                         <span t-out="pk_cal_rows[0]['day_name']"/>
                         <span t-out="pk_cal_rows[0]['day_date']"/>
                     </h3>

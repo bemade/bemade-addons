@@ -10,6 +10,9 @@ import { patchTranslations } from "@web/../tests/web_test_helpers";
 import {
     PkCalendar,
     pkCalendarA11yOptions,
+    pkCalendarLocale,
+    pkCalendarTime,
+    pkCalendarTimeFormat,
     pkHideCalendarIcons,
     pkLocalIsoDate,
     pkRemoveCalendarStatic,
@@ -203,5 +206,22 @@ describe("pk_calendar", () => {
         expect(fixture.querySelector("[data-pk-calendar-static]")).toBe(null);
         expect(fixture.querySelector(".o_pk_calendar")).not.toBe(null);
         expect(pkRemoveCalendarStatic(el)).toBe(false);
+    });
+
+    // Review of 5655: the calendar writes times as its first view does.
+    test("pkCalendarLocale: the page's full language when it refines the given one", () => {
+        expect(pkCalendarLocale("fr", "fr-CA")).toBe("fr-ca");
+        expect(pkCalendarLocale("fr", "fr")).toBe("fr");
+        expect(pkCalendarLocale(undefined, "en-US")).toBe("en-us");
+        expect(pkCalendarLocale("fr", "en-US")).toBe("fr");
+        expect(pkCalendarLocale("", "")).toBe("en");
+    });
+
+    test("pkCalendarTime / pkCalendarTimeFormat: the locale's short time, an en dash between", () => {
+        expect(pkCalendarTime({ hour: 8, minute: 5 }, "fr-ca")).toBe("08 h 05");
+        expect(pkCalendarTime({ hour: 18, minute: 0 }, "en-us").replace(/\s/g, " ")).toBe("6:00 PM");
+        const format = pkCalendarTimeFormat("fr-ca");
+        expect(format({ start: { hour: 18, minute: 0 }, end: { hour: 19, minute: 30 } })).toBe("18 h 00 – 19 h 30");
+        expect(format({ start: { hour: 9, minute: 15 }, end: null })).toBe("09 h 15");
     });
 });

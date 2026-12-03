@@ -197,15 +197,6 @@
         font-size: 1rem;
         font-weight: 700;
         background: var(--pk-surface-2);
-
-        // The weekday only (« lundi » → « Lundi »), never the month.
-        > span:first-child {
-            text-transform: capitalize;
-        }
-    }
-
-    .o_pk_cal_static_today {
-        background: var(--pk-calendar-today, color-mix(in srgb, var(--pk-accent) 12%, var(--pk-surface-2)));
     }
 
     .o_pk_cal_static_rows {

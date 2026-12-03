@@ -24,7 +24,7 @@ import re
 from datetime import date, datetime, time, timedelta
 
 import pytz
-from babel.dates import format_date, format_interval, format_skeleton, format_time
+from babel.dates import format_date, format_interval, format_time
 
 from odoo.tools.misc import babel_locale_parse
 
@@ -155,7 +155,7 @@ def pk_calendar_initial(events, tz=None, today=None, lang=None, all_day_label='A
     for row in rows:
         del row['sort']
         row['day_name'] = format_date(row['day'], 'EEEE', locale=locale)
-        row['day_date'] = format_skeleton('MMMMd', row['day'], locale=locale)
+        row['day_date'] = format_date(row['day'], 'long', locale=locale)
         row['today'] = row['day'] == week['today']
     sunday = week['end'] - _ONE_DAY
     return {

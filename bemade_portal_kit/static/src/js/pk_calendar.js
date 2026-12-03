@@ -28,6 +28,12 @@
  * is fetched. Once FullCalendar is drawn, the server's first view
  * ([data-pk-calendar-static], beside the component) is removed; it stays
  * when FullCalendar cannot load.
+ *
+ * Task 5655 (review): the calendar matches its first view — the user's time
+ * zone (data-pk-tz on the wrap, from the server; the browser's without it),
+ * the page's full locale (fr-CA: « 18 h 00 – 19 h 30 »), and a multi-day
+ * event's days in the list read « 08 h 00 – », « – 16 h 00 » or « All day »,
+ * as the server's list writes them.
  */
 import { Component, onMounted, onWillStart, onWillUnmount, useRef, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
@@ -129,6 +135,38 @@ export function pkRemoveCalendarStatic(el) {
     return Boolean(node);
 }
 
+/**
+ * Task 5655: FullCalendar's locale code for the page: the page's full
+ * language (``<html lang="fr-CA">`` → « fr-ca ») when it is a variant of
+ * the given one (props.locale « fr »), else the given one.
+ */
+export function pkCalendarLocale(locale, htmlLang = document.documentElement.lang) {
+    const page = (htmlLang || "").toLowerCase();
+    const given = (locale || "").toLowerCase();
+    if (page && (!given || page === given || page.startsWith(`${given}-`))) {
+        return page;
+    }
+    return given || "en";
+}
+
+/**
+ * Task 5655: a time as the server's first view writes it (the locale's
+ * short time: « 18 h 00 » in fr-CA, « 6:00 PM » in en-US), from FullCalendar's
+ * date fields (already in the calendar's time zone).
+ */
+export function pkCalendarTime(fields, locale) {
+    const date = new Date(Date.UTC(2000, 0, 1, fields.hour, fields.minute));
+    return new Intl.DateTimeFormat(locale, { timeStyle: "short", timeZone: "UTC" }).format(date);
+}
+
+/** Task 5655: FullCalendar's event time formatter (start, or start – end). */
+export function pkCalendarTimeFormat(locale) {
+    return (arg) => {
+        const start = pkCalendarTime(arg.start, locale);
+        return arg.end ? `${start} – ${pkCalendarTime(arg.end, locale)}` : start;
+    };
+}
+
 export class PkCalendar extends Component {
     static template = "bemade_portal_kit.PkCalendar";
     static props = {
@@ -217,6 +255,37 @@ export class PkCalendar extends Component {
         return position;
     }
 
+    /** The user's time zone (the wrap's data-pk-tz), else the browser's. */
+    get timeZone() {
+        const wrap = this.calRef.el && this.calRef.el.closest("[data-pk-tz]");
+        return (wrap && wrap.dataset.pkTz) || "local";
+    }
+
+    /**
+     * Task 5655: a multi-day event's day in the list reads as the server's
+     * first view writes it: « 08 h 00 – » (first day), « – 16 h 00 » (last
+     * day), « All day » (the days between), not FullCalendar's « 8:00 - 0:00 ».
+     */
+    mountListTime(info) {
+        const cell = info.el.querySelector(".fc-list-event-time");
+        if (!cell || info.event.allDay || (info.isStart && info.isEnd)) {
+            return;
+        }
+        const time = (date) =>
+            new Intl.DateTimeFormat(this.locale, {
+                timeStyle: "short",
+                ...(this.timeZone === "local" ? {} : { timeZone: this.timeZone }),
+            }).format(date);
+        const { start, end } = info.event;
+        if (info.isStart) {
+            cell.textContent = `${time(start)} –`;
+        } else if (info.isEnd && end) {
+            cell.textContent = `– ${time(end)}`;
+        } else {
+            cell.textContent = this.calendar.getOption("allDayText") || _t("All day");
+        }
+    }
+
     mountStaffDot(info) {
         const staff = info.event.extendedProps.staff || [];
         const dot = document.createElement("span");
@@ -302,9 +371,9 @@ export class PkCalendar extends Component {
         }
         const phone = window.innerWidth < PHONE;
         const views = phone ? ["listWeek", "dayGridMonth"] : ["dayGridMonth", "timeGridWeek", "listWeek"];
+        this.locale = pkCalendarLocale(this.props.locale);
         const staffOptions = this.props.staffColors
             ? {
-                  eventDidMount: (info) => this.mountStaffDot(info),
                   eventsSet: () => {
                       this.state.legendReady = true;
                       this.refreshLegend();
@@ -317,6 +386,12 @@ export class PkCalendar extends Component {
             initialView: phone ? "listWeek" : "dayGridMonth",
             ...staffOptions,
             ...pkCalendarA11yOptions(),
+            eventDidMount: (info) => {
+                this.mountListTime(info);
+                if (this.props.staffColors) {
+                    this.mountStaffDot(info);
+                }
+            },
             // The toolbar is drawn again on each view / date change.
             datesSet: () => {
                 pkHideCalendarIcons(el);
@@ -324,7 +399,10 @@ export class PkCalendar extends Component {
                     this.refreshLegend();
                 }
             },
-            locale: this.props.locale || "en",
+            locale: this.locale,
+            timeZone: this.timeZone,
+            eventTimeFormat: pkCalendarTimeFormat(this.locale),
+            defaultRangeSeparator: " – ",
             height: "auto",
             firstDay: 1,
             headerToolbar: {
@@ -349,7 +427,11 @@ export class PkCalendar extends Component {
 
     select(event) {
         const props = event.extendedProps || {};
-        const fmt = { dateStyle: "medium", timeStyle: "short" };
+        const fmt = {
+            dateStyle: "medium",
+            timeStyle: "short",
+            ...(this.timeZone === "local" ? {} : { timeZone: this.timeZone }),
+        };
         const lang = document.documentElement.lang || undefined;
         const when = [event.start, event.end]
             .filter(Boolean)

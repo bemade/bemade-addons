@@ -90,7 +90,7 @@ class TestPkCalendarInitial(TransactionCase):
         self.assertEqual(practice['color'], '#3366cc')
         self.assertFalse(assessment['url'], 'an unsafe link is dropped')
         self.assertFalse(assessment['color'], 'a colour that is not a colour is dropped')
-        self.assertEqual((assembly['day_name'], assembly['day_date']), ('Tuesday', 'December 1'))
+        self.assertEqual((assembly['day_name'], assembly['day_date']), ('Tuesday', 'December 1, 2026'))
         self.assertTrue(all(r['today'] is False for r in rows))
         self.assertEqual(result['initial_range']['start'], date(2026, 11, 30))
         self.assertEqual(result['initial_range']['end'], date(2026, 12, 6))
@@ -125,11 +125,12 @@ class TestPkCalendarInitial(TransactionCase):
         result = self.kit.with_context(lang='fr_CA')._pk_calendar_initial(events, tz=TZ, today=TODAY)
         self.assertEqual(result['initial_range']['title'], '30 nov. – 6 déc. 2026')
         first, second = result['initial_events']
-        self.assertEqual((first['day_name'], first['day_date']), ('mardi', '1 décembre'))
+        self.assertEqual((first['day_name'], first['day_date']), ('mardi', '1 décembre 2026'))
         self.assertEqual(first['time_label'], '09 h 00 – 10 h 00')
         self.assertTrue(second['today'])
         html = str(self.env['ir.qweb'].with_context(lang='fr_CA')._render('bemade_portal_kit.pk_calendar_static', result))
-        self.assertIn('class="o_pk_cal_static_head o_pk_cal_static_today"', html)
+        # Review of 5655: no « today » highlight (FullCalendar's list has none).
+        self.assertNotIn('o_pk_cal_static_today', html)
         self.assertEqual(second['time_label'], 'Toute la journée')
         empty = self.kit.with_context(lang='fr_CA')._pk_calendar_initial([], tz=TZ, today=TODAY)
         html = str(self.env['ir.qweb'].with_context(lang='fr_CA')._render(
