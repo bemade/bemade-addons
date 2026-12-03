@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="edit_project" model="ir.ui.view">
+        <field name="name">project.project.form.portal.assignee</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project" />
+        <field name="arch" type="xml">
+            <xpath
+        expr="//span[field[@name='privacy_visibility_warning']]"
+        position="after"
+      >
+                <field
+          name="allow_collaborator_assignees"
+          invisible="privacy_visibility not in ('invited_users', 'portal')"
+        />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="project_sharing_project_task_view_form" model="ir.ui.view">
+        <field name="name">project.task.sharing.form.portal.assignee</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.project_sharing_project_task_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button
+          name="action_assign_me"
+          type="object"
+          string="Assign me"
+          class="btn-primary"
+          invisible="not portal_can_assign_self"
+        />
+                <button
+          name="action_unassign_me"
+          type="object"
+          string="Unassign me"
+          invisible="not portal_is_assignee"
+        />
+            </xpath>
+        </field>
+    </record>
+</odoo>
