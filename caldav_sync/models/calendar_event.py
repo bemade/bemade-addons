@@ -1,7 +1,7 @@
 import logging
 import re
 import uuid
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import TYPE_CHECKING, Any
 
 import caldav
@@ -9,7 +9,7 @@ import icalendar.cal
 import markdown2 as md2
 from caldav.lib.error import NotFoundError
 from dateutil.rrule import rrulestr
-from icalendar import Event, vCalAddress, vDate, vDatetime, vRecur, vText
+from icalendar import Event, vCalAddress, vDate, vDatetime, vRecur, vText, vUri
 from markdownify import markdownify as md
 from pytz import timezone, utc
 
@@ -101,6 +101,54 @@ def _parse_rrule_string(rrule_str: str) -> dict[str, Any]:
     return result
 
 
+# Properties that carry a video call link by definition: whatever URL they hold
+# is the meeting link. CONFERENCE is RFC 7986; the X- ones are what Google
+# Calendar and Outlook/Exchange put in the events they serve.
+VIDEOCALL_PROPERTIES = (
+    "CONFERENCE",
+    "X-GOOGLE-CONFERENCE",
+    "X-MICROSOFT-SKYPETEAMSMEETINGURL",
+    "X-MICROSOFT-ONLINEMEETINGEXTERNALLINK",
+    "X-INFOMANIAK-MEET-ROOM-URL",
+)
+# Links that are video calls wherever they appear (URL, LOCATION, DESCRIPTION,
+# X-ALT-DESC...): kMeet, Google Meet, Teams, Zoom, Jitsi, Webex and Odoo's own
+# Discuss meeting route.
+VIDEOCALL_URL_RE = re.compile(
+    r"https?://(?:"
+    r"(?:[\w-]+\.)*(?:kmeet\.infomaniak\.com|meet\.google\.com"
+    r"|teams\.microsoft\.com|teams\.live\.com|zoom\.us|meet\.jit\.si|webex\.com)"
+    r"|[^\s<>\"'\[\]]+/calendar/join_videocall"
+    r")[^\s<>\"'\[\]]*",
+    re.IGNORECASE,
+)
+ANY_URL_RE = re.compile(r"https?://[^\s<>\"'\[\]]+", re.IGNORECASE)
+# Label of the line Odoo appends to DESCRIPTION when it exports a video call
+# link, for clients that only show the description. The line is stripped again
+# on import so the description does not grow by one line per round trip.
+VIDEOCALL_DESCRIPTION_LABEL = "Video call"
+# Privacy: Odoo privacy <-> iCalendar CLASS (RFC 5545 3.8.1.3). Infomaniak and
+# most clients only know PUBLIC and PRIVATE, so "Only internal users" is sent
+# as PRIVATE (the closest: hidden from people outside the calendar) and a
+# PRIVATE coming back does not downgrade it. CONFIDENTIAL from other clients
+# is still read as "Only internal users".
+PRIVACY_TO_ICAL_CLASS = {
+    "public": "PUBLIC",
+    "private": "PRIVATE",
+    "confidential": "PRIVATE",
+}
+ICAL_CLASS_TO_PRIVACY = {
+    "PUBLIC": "public",
+    "PRIVATE": "private",
+    "CONFIDENTIAL": "confidential",
+}
+
+
+def _clean_url(url: str) -> str:
+    """Drop the punctuation a URL picks up from the prose around it."""
+    return url.rstrip(".,;:!?)")
+
+
 def _extract_vcal_email(vcal_address):
     email_regex = re.compile(r"[a-z0-9.\-+_]+@[a-z0-9.\-+_]+\.[a-z]+")
     res = email_regex.search(str(vcal_address))
@@ -125,6 +173,14 @@ class CalendarEvent(models.Model):
     caldav_user_ids = fields.Many2many(
         comodel_name="res.users",
         compute="_compute_caldav_users",
+    )
+    # Set once the event is known to be on the CalDAV server (pushed, or seen
+    # by a poll). Only those are taken as deleted on the server when they are
+    # missing there: one that never reached it is kept, not wiped from Odoo.
+    caldav_on_server = fields.Boolean(
+        string="On the CalDAV server",
+        copy=False,
+        readonly=True,
     )
     is_base_event = fields.Boolean(compute="_compute_is_base_event")
     differs_from_base_event = fields.Boolean(compute="_compute_differs_from_base_event")
@@ -163,7 +219,13 @@ class CalendarEvent(models.Model):
         return slot.astimezone(utc).replace(tzinfo=None)
 
     @api.depends(
-        "name", "description", "partner_ids", "location", "videocall_location", "show_as"
+        "name",
+        "description",
+        "partner_ids",
+        "location",
+        "videocall_location",
+        "show_as",
+        "privacy",
     )
     def _compute_differs_from_base_event(self):
         base_events = self.filtered("is_base_event")
@@ -177,6 +239,7 @@ class CalendarEvent(models.Model):
             "location",
             "videocall_location",
             "show_as",
+            "privacy",
         ]
         for event in non_base_events:
             base_event = event.recurrence_id.base_event_id
@@ -229,7 +292,9 @@ class CalendarEvent(models.Model):
         events.with_context(**ctx)._recompute_caldav_ids()
         if not self.env.context.get("caldav_no_sync"):
             events._to_sync()._sync_create_to_caldav()
-        return events
+        # Hand the records back with the caller's context: with caldav_no_sync
+        # left on them, the caller's next write would silently not be pushed.
+        return events.with_env(self.env)
 
     def _is_import_from_server(self) -> bool:
         """Whether we are applying the CalDAV server's state to Odoo (poll).
@@ -240,6 +305,22 @@ class CalendarEvent(models.Model):
         whole series there (and, on the next poll, in Odoo too).
         """
         return bool(self.env.context.get("caldav_from_server"))
+
+    def _mark_caldav_on_server(self):
+        """Record that these events are on the CalDAV server, with their whole
+        series. Plain SQL: write_date must not move, it is compared with the
+        server's LAST-MODIFIED to tell which side changed last."""
+        events = self | self.recurrence_id.calendar_event_ids
+        ids = tuple(event_id for event_id in events.ids if event_id)
+        if not ids:
+            return
+        events.flush_recordset(["caldav_on_server"])
+        self.env.cr.execute(
+            "UPDATE calendar_event SET caldav_on_server = TRUE "
+            "WHERE id IN %s AND caldav_on_server IS NOT TRUE",
+            [ids],
+        )
+        events.invalidate_recordset(["caldav_on_server"])
 
     def _sync_create_to_caldav(self):
         if self._is_import_from_server():
@@ -254,6 +335,7 @@ class CalendarEvent(models.Model):
                         event.with_context(caldav_no_sync=True).write(
                             {"caldav_uid": caldav_uid}
                         )
+                    event._mark_caldav_on_server()
                 except Exception as e:
                     _logger.error(
                         f"Failed to sync event to CalDAV server: {e}", exc_info=True
@@ -285,12 +367,16 @@ class CalendarEvent(models.Model):
             for event in self._to_sync():
                 # Remove old version from CalDAV (it was part of old recurrence)
                 event._sync_unlink_to_caldav()
-                # Sync the new base event (self after split)
-                event._sync_write_to_caldav()
+                # The split event still holds the old series' UID: give it the
+                # new series' one, or pushing it would overwrite the old series.
+                event.recurrence_id.calendar_event_ids._recompute_caldav_ids()
+                # The new series (self after split) is not on the server yet:
+                # create it there, an update alone would find nothing.
+                event._sync_upsert_to_caldav()
                 # Sync the old base event (its recurrence was truncated)
                 old_base = old_base_events.get(event.id)
-                if old_base:
-                    old_base._sync_write_to_caldav()
+                if old_base and old_base.exists():
+                    old_base._sync_upsert_to_caldav()
             return res
 
         # Normal sync for other write operations
@@ -311,6 +397,7 @@ class CalendarEvent(models.Model):
             if not base_event:
                 _logger.debug(f"Failed to find base event for {self} on CalDAV server.")
                 continue
+            self._mark_caldav_on_server()
             if self.recurrence_id:
                 tz = timezone(self.event_tz or self.env.user.tz or "UTC")
                 start = utc.localize(self.start).astimezone(tz)
@@ -327,18 +414,19 @@ class CalendarEvent(models.Model):
                 ):
                     # Event differs from base, update or create its subcomponent
                     # identified by its recurrence-id
-                    if not base_event:
-                        _logger.debug(
-                            f"Failed to find base event for {self} on CalDAV server."
-                        )
-                        continue
                     index = self._get_subcomponent_index_for_recurrence(base_event)
                     if index:
                         ical_event = base_event.icalendar_instance.subcomponents[index]
                         self._update_ical_event_values(ical_event, ical_event_data)
                     else:
                         base_event.icalendar_instance.add_component(
-                            Event(**ical_event_data)
+                            Event(
+                                **{
+                                    key: value
+                                    for key, value in ical_event_data.items()
+                                    if value is not None
+                                }
+                            )
                         )
                     base_event.save()
             else:
@@ -352,6 +440,17 @@ class CalendarEvent(models.Model):
     ):
         if event:
             self._update_ical_event_values(event.icalendar_component, ical_event_data)  # pyright: ignore[reportAttributeAccessIssue]
+            if not self.recurrence_id:
+                # A single event has no occurrences: drop the ones the server
+                # still holds from a former series.
+                instance = event.icalendar_instance
+                instance.subcomponents = [
+                    component
+                    for component in instance.subcomponents
+                    if not (
+                        component.name == "VEVENT" and component.get("recurrence-id")
+                    )
+                ]
             event.save()
         else:
             calendar.add_event(**ical_event_data)
@@ -362,7 +461,16 @@ class CalendarEvent(models.Model):
         sequence = (ical_event.get("sequence") or 0) + 1
         event_data.update(sequence=sequence)
         for key, value in event_data.items():
-            ical_event[key] = value
+            if value is None:
+                # The property no longer applies (e.g. the video call was removed
+                # in Odoo): drop it, or the next poll would bring it back.
+                ical_event.pop(key, None)
+            else:
+                ical_event[key] = value
+        url = ical_event.get("url")
+        if "url" not in event_data and url and VIDEOCALL_URL_RE.match(str(url)):
+            # A video call link Odoo pushed, the video call now gone.
+            ical_event.pop("url")
 
     def _get_caldav_base_event_by_uid(
         self, calendar: caldav.Calendar, uid: str
@@ -385,13 +493,18 @@ class CalendarEvent(models.Model):
     def _get_subcomponent_index_for_recurrence(
         self, caldav_event: caldav.Event
     ) -> int | None:
+        recurrence_id = self._get_ical_recurrence_id()
         ical_instance = caldav_event.icalendar_instance
         for index, component in enumerate(ical_instance.subcomponents):
-            if (
-                component.get("name") == "VEVENT"
-                and (rec_id := component.get("recurrence-id"))
-                and rec_id.dt == self._get_ical_recurrence_id()
-            ):
+            # component.name, not component.get("name"): that is a property,
+            # never set, so no exception was ever found and each change added one.
+            rec_id = component.name == "VEVENT" and component.get("recurrence-id")
+            if not rec_id:
+                continue
+            if not isinstance(rec_id.dt, datetime):
+                if rec_id.dt == recurrence_id.date():
+                    return index
+            elif rec_id.dt == recurrence_id:
                 return index
 
     def _sync_unlink_to_caldav(self):
@@ -425,6 +538,9 @@ class CalendarEvent(models.Model):
 
     def _matches_caldav_start(self, caldav_event: caldav.Event) -> bool:
         event_start = caldav_event.icalendar_component.get("dtstart").dt  # pyright: ignore[reportAttributeAccessIssue]
+        if not isinstance(event_start, datetime):
+            # All-day event (DTSTART;VALUE=DATE): a date has no time nor tzinfo.
+            return self.start.date() == event_start
         tz = event_start.tzinfo
         if tz:
             self_start = utc.localize(self.start).astimezone(tz)
@@ -457,12 +573,14 @@ class CalendarEvent(models.Model):
         recurrence = self.recurrence_id
         detached_events = super()._break_recurrence(future) | self
         # detached_events are already removed from the CalDAV server in
-        # calendar.recurrence._detach_events. We now need to reinitialize them.
-        for event in detached_events:
-            event._sync_write_to_caldav()
-        if future:
-            # When future=True, the base event needs to re-sync its recurrence values
-            recurrence.base_event_id._sync_write_to_caldav()
+        # calendar.recurrence._detach_events. Odoo deletes the other ones right
+        # after (calendar.event.write): only self stays, now a single event.
+        # Create it again on the server, an update alone would find nothing.
+        for event in self:
+            event._sync_upsert_to_caldav()
+        if future and recurrence.exists() and recurrence.base_event_id:
+            # The rest of the series stays: push its truncated rule.
+            recurrence.base_event_id._sync_upsert_to_caldav()
         return detached_events - self
 
     def _rewrite_recurrence(self, values, time_values, recurrence_values):
@@ -472,16 +590,43 @@ class CalendarEvent(models.Model):
         on is_base_event, so we preemptively sync the deletion here.
 
         Because this method is usually called with caldav_no_sync=True in the context
-        to avoid looping, we manually call _sync_write_to_caldav once the operation is
-        completed.
+        to avoid looping, we push the rebuilt series once the operation is
+        completed. It was just deleted from the server, so it must be created
+        there again: an update alone finds nothing and the series is lost.
         """
+        base_event = self.recurrence_id.base_event_id or self
         for event in self.recurrence_id.calendar_event_ids:
             event.with_context(caldav_delete_all=True)._sync_unlink_to_caldav()
         res = super()._rewrite_recurrence(values, time_values, recurrence_values)
-        for event in self.recurrence_id.calendar_event_ids:
+        # Odoo keeps the base event and gives it a new recurrence; self may be
+        # an occurrence that is now archived.
+        for event in base_event.recurrence_id.calendar_event_ids:
             event._recompute_caldav_ids()
-        self._sync_write_to_caldav()
+        base_event._sync_upsert_to_caldav()
         return res
+
+    def _sync_upsert_to_caldav(self):
+        """Update the event on the server, or create it there if it is missing."""
+        if self._is_import_from_server():
+            return
+        self.ensure_one()
+        for user in self.caldav_user_ids:
+            try:
+                client = user._get_caldav_client()
+                calendar = client.calendar(url=user.caldav_calendar_url)
+                existing = self._get_caldav_base_event_by_uid(calendar, self.caldav_uid)
+                if existing:
+                    self._update_base_caldav_event(
+                        calendar, existing, self._create_event_data()
+                    )
+                else:
+                    self._create_in_icalendar(calendar)
+                self._mark_caldav_on_server()
+            except Exception as e:
+                _logger.error(
+                    f"Failed to push rewritten series {self} to CalDAV server: {e}",
+                    exc_info=True,
+                )
 
     def _to_sync(self):
         """Determine which records in self we need to synchronize with the
@@ -517,6 +662,11 @@ class CalendarEvent(models.Model):
             self._add_event_recurrence(event_data)
         elif self.recurrence_id:
             self._add_event_recurrence_id(event_data)
+        else:
+            # A single event may have been a series on the server (series
+            # broken in Odoo): drop its rule, or the next poll brings the
+            # other occurrences back. create_ical() skips None values.
+            event_data.update(rrule=None, exdate=None, rdate=None)
         return event_data
 
     def _add_event_header_info(self, event_data: dict) -> None:
@@ -531,13 +681,35 @@ class CalendarEvent(models.Model):
         if self.name:
             event_data["summary"] = vText(self.name)
         # TODO: Consider using X-ALT-DESC to stick HTML into the iCal event desc.
-        if self.description and self._html_to_text(self.description):
-            event_data["description"] = vText(self._html_to_text(self.description))
+        description = (
+            self._html_to_text(self.description) if self.description else ""
+        ).strip()
+        videocall_url = (self.videocall_location or "").strip()
+        if videocall_url and videocall_url not in description:
+            # Most clients (Infomaniak/kMeet, Google, Outlook) ignore CONFERENCE
+            # and URL but always show the description.
+            line = f"{VIDEOCALL_DESCRIPTION_LABEL}: {videocall_url}"
+            description = f"{description}\n\n{line}" if description else line
+        # None removes a property the server still has (see
+        # _update_ical_event_values); create_ical() skips it.
+        event_data["description"] = vText(description) if description else None
         if self.location:
             event_data["location"] = vText(self.location)
-        if self.videocall_location:
-            event_data["conference"] = self.videocall_location
+        if videocall_url:
+            # vUri, not vText: vText escapes "," and ";", which breaks Teams links.
+            # (params set afterwards: icalendar 5's vUri() takes no params=)
+            conference = vUri(videocall_url)
+            conference.params.update({"VALUE": "URI", "FEATURE": "VIDEO"})
+            event_data["conference"] = conference
+            event_data["url"] = vUri(videocall_url)
+        else:
+            event_data["conference"] = None
+            # URL is left alone here: it may be the event's own link.
+            # _update_ical_event_values drops it only if it is a video call.
         event_data["transp"] = vText(busy.show_as_to_transp(self.show_as))
+        # Privacy: the event's own, or its organizer's default when unset.
+        ical_class = PRIVACY_TO_ICAL_CLASS.get(self.effective_privacy)
+        event_data["class"] = vText(ical_class) if ical_class else None
         event_data["sequence"] = 0
 
     def _add_event_dates(self, event_data: dict) -> None:
@@ -557,6 +729,12 @@ class CalendarEvent(models.Model):
         event_data["created"] = vDatetime(
             utc.localize(self.create_date).astimezone(event_tz)
         )
+        if self.allday:
+            # All-day start/stop are not UTC in Odoo, they only carry the dates.
+            # iCalendar wants DATE values with an exclusive DTEND.
+            event_data["dtstart"] = vDate(self.start.date())
+            event_data["dtend"] = vDate(self.stop.date() + timedelta(days=1))
+            return
         event_data["dtstart"] = vDatetime(utc.localize(self.start).astimezone(event_tz))
         event_data["dtend"] = vDatetime(utc.localize(self.stop).astimezone(event_tz))
 
@@ -564,7 +742,11 @@ class CalendarEvent(models.Model):
         """Add the recurrence-id parameter to event data if self is linked
         to a calendar.recurrence record."""
         if self.recurrence_id:
-            event_data["recurrence-id"] = vDatetime(self._get_ical_recurrence_id())
+            event_data["recurrence-id"] = (
+                vDate(self._get_ical_recurrence_id().date())
+                if self.allday
+                else vDatetime(self._get_ical_recurrence_id())
+            )
 
     def _add_event_recurrence(self, event_data: dict) -> None:
         """Add the recurrence rule (rrule) to event data if self is
@@ -572,6 +754,17 @@ class CalendarEvent(models.Model):
         if self.recurrence_id:
             rrule = str(self.recurrence_id._get_rrule())
             rrule_dict = _parse_rrule_string(rrule)
+            until = rrule_dict.get("UNTIL")
+            if isinstance(until, datetime) and until.tzinfo is None:
+                # Odoo gives the end of the last day on the local clock. RFC 5545
+                # wants UNTIL in UTC when DTSTART has a time zone, and a date
+                # when DTSTART is a date: a floating UNTIL makes the next poll
+                # fail to parse the rule.
+                if self.allday:
+                    rrule_dict["UNTIL"] = until.date()
+                else:
+                    tz = timezone(self.event_tz or self.env.user.tz or "UTC")
+                    rrule_dict["UNTIL"] = tz.localize(until).astimezone(utc)
             if rrule_dict:
                 event_data["rrule"] = vRecur(**rrule_dict)
 
@@ -660,6 +853,7 @@ class CalendarEvent(models.Model):
         for caldav_event in events:
             ical_event = caldav_event.icalendar_instance
             synced_events |= self._sync_event_from_ical(ical_event, user)
+        synced_events.exists()._mark_caldav_on_server()
 
         # TODO: check if this fails when the user is deleting someone else's event
         # TODO: check if we should send updates to invitees
@@ -671,6 +865,21 @@ class CalendarEvent(models.Model):
             ]
         )
         orphaned_events = orphaned_events._to_sync()
+        # Missing on the server only means "deleted there" for an event that
+        # was there. One that never got there (push refused, server down, or
+        # older than this check) is kept: wiping it would lose it for good.
+        never_on_server = orphaned_events.filtered(
+            lambda event: not event.caldav_on_server
+        )
+        if never_on_server:
+            _logger.warning(
+                "CalDAV: %s event(s) of %s are not on the server and never were: "
+                "kept in Odoo (ids %s)",
+                len(never_on_server),
+                user.name,
+                never_on_server.ids,
+            )
+        orphaned_events -= never_on_server
         if orphaned_events:
             base_orphans = orphaned_events.filtered(
                 lambda ev: ev.recurrence_id and ev.is_base_event
@@ -683,19 +892,24 @@ class CalendarEvent(models.Model):
                         pass
                 except NotFoundError:
                     # There are no more events with this UID, so we need to clear
-                    # out the whole recurrence chain from the Odoo side.
+                    # out the whole recurrence chain from the Odoo side. Archive,
+                    # do not delete: a mistake must stay recoverable in Odoo.
                     ctx = {"caldav_no_sync": True}
                     recurrence = base_orphan.recurrence_id
-                    recurrence.calendar_event_ids.with_context(**ctx).with_user(
-                        user
-                    ).unlink()
-                    recurrence.exists().with_context(**ctx).with_user(user).unlink()
-            # Clearing a recurrence above already removed its occurrences, and
+                    recurrence.calendar_event_ids.filtered("active").with_context(
+                        **ctx
+                    ).with_user(user).write({"active": False})
+                    # Free the UID (unique on the recurrence): if the series
+                    # comes back on the server it is imported again.
+                    recurrence.sudo().caldav_uid = False
+            # Clearing a recurrence above already archived its occurrences, and
             # occurrences that differ from their base event are in this set too,
-            # so drop whatever is already gone rather than unlinking it twice.
-            (orphaned_events - base_orphans).exists().with_context(
-                caldav_no_sync=True
-            ).with_user(user).unlink()
+            # so skip whatever is already archived.
+            (orphaned_events - base_orphans).exists().filtered(
+                "active"
+            ).with_context(caldav_no_sync=True).with_user(user).write(
+                {"active": False}
+            )
 
     @api.model
     def _sync_event_from_ical(self, ical_event: icalendar.cal.Event, user: User):
@@ -712,6 +926,10 @@ class CalendarEvent(models.Model):
         event_components = [
             component for component in ical_event.walk() if component.name == "VEVENT"
         ]
+        # The series (no RECURRENCE-ID) first: what it changes is copied to its
+        # occurrences, then the occurrences changed one by one on the server
+        # get their own values back from their component.
+        event_components.sort(key=lambda component: "recurrence-id" in component)
         for component in event_components:
             uid = str(component.get("uid"))
             recurrence_id = (
@@ -722,8 +940,18 @@ class CalendarEvent(models.Model):
 
             existing_instance = self._get_existing_instance(uid, recurrence_id)
             outdated = self._get_outdated(component, existing_instance, synced_events)
-            owned = (
-                existing_instance and existing_instance.partner_id == user.partner_id
+            if outdated and self._is_legacy_allday_import(component, existing_instance):
+                # Imported before all-day events were supported: stored as a 24h
+                # meeting from UTC midnight (shown 01:00 -> 01:00 the next day).
+                # Its Odoo copy looks newer than the server's, so it would never
+                # be fixed; let the server's version through once.
+                outdated = False
+            # Only the organizer's calendar may change an event an Odoo user
+            # organizes. One organized outside Odoo has no such calendar: the
+            # attendee's copy, updated by the organizer, is the reference.
+            owned = existing_instance and (
+                existing_instance.partner_id == user.partner_id
+                or not existing_instance.user_id
             )
             # Pass for_creation=True only when creating a new event
             values = self._get_values_from_ical_component(
@@ -758,14 +986,34 @@ class CalendarEvent(models.Model):
             elif outdated or not owned:
                 pass
             else:
-                changed_vals = existing_instance._get_recurrence_changes(
+                recurrence_changes = existing_instance._get_recurrence_changes(
                     recurrency_vals
-                ) | existing_instance._get_value_changes(values)
+                )
+                changed_vals = recurrence_changes | existing_instance._get_value_changes(
+                    values
+                )
                 if changed_vals:
+                    series_writes = []
+                    if (
+                        recurrence_id is None
+                        and existing_instance.recurrence_id
+                        # A rule change rebuilds or breaks the series: Odoo then
+                        # replaces its occurrences itself.
+                        and not recurrence_changes
+                    ):
+                        # Read before the base event changes: it is the reference.
+                        series_writes = existing_instance._get_series_writes(
+                            changed_vals
+                        )
                     existing_instance.with_context(
                         caldav_no_sync=True,
                         caldav_keep_ids=True,
                     ).write(changed_vals)
+                    for occurrences, vals in series_writes:
+                        occurrences.exists().with_context(
+                            caldav_no_sync=True,
+                            caldav_keep_ids=True,
+                        ).write(vals)
 
             # recurrence_id, not recurrency (see _get_existing_instance): an
             # event left with recurrency but no series must count as seen.
@@ -774,6 +1022,53 @@ class CalendarEvent(models.Model):
             else:
                 synced_events |= existing_instance
         return synced_events
+
+    # What the server's series (VEVENT without RECURRENCE-ID) holds for all its
+    # occurrences, unlike the date and time that are each occurrence's own.
+    CALDAV_SERIES_SHARED_FIELDS = (
+        "name",
+        "description",
+        "location",
+        "videocall_location",
+        "partner_ids",
+        "privacy",
+        "show_as",
+    )
+
+    def _get_series_writes(self, changed_vals: dict) -> list:
+        """The writes that carry a change of the server's series to the other
+        occurrences of self's recurrence (self being its base event).
+
+        Only the occurrences that still have the base event's current value
+        follow; one changed on its own keeps it. Must be called before self
+        is written.
+
+        :param changed_vals: The values about to be written on self.
+        :return: A list of (occurrences, values) to write.
+        """
+        self.ensure_one()
+        others = self.recurrence_id.calendar_event_ids - self
+        writes = []
+        for field in self.CALDAV_SERIES_SHARED_FIELDS:
+            if field not in changed_vals:
+                continue
+            current = self[field]
+            followers = others.filtered(lambda event: event[field] == current)
+            if followers:
+                writes.append((followers, {field: changed_vals[field]}))
+        return writes
+
+    @api.model
+    def _is_legacy_allday_import(self, component, existing_instance) -> bool:
+        """Whether the server holds an all-day event (DATE DTSTART) whose Odoo
+        copy is not all-day. Odoo exports its own all-day events as DATE and
+        stores them as allday, so this only matches the old import."""
+        dtstart = component.get("dtstart")
+        if not dtstart or len(existing_instance) != 1:
+            return False
+        value = dtstart.dt
+        is_date = isinstance(value, date) and not isinstance(value, datetime)
+        return is_date and not existing_instance.allday
 
     @api.model
     def _get_ical_series_end(self, component, stop):
@@ -834,7 +1129,9 @@ class CalendarEvent(models.Model):
             )
         else:
             # The series comes first: an occurrence detached from it keeps the
-            # UID, and must not be taken for the series.
+            # UID (e.g. one left past UNTIL by the import). Taken for the
+            # master, it was turned into a second series with the same UID and
+            # the poll crashed on the unique constraint, for every user.
             series_base = (
                 self.env["calendar.recurrence"]
                 .search([("base_event_id.caldav_uid", "=", uid)], limit=1)
@@ -844,7 +1141,8 @@ class CalendarEvent(models.Model):
                 return series_base
             # recurrence_id, not recurrency: Odoo leaves recurrency set on the
             # event that remains when a series is turned into a single event.
-            # Missed here, it was deleted as an orphan.
+            # Missed here, it was imported again as a copy and the original
+            # deleted as an orphan.
             return self.env["calendar.event"].search(
                 [
                     ("caldav_uid", "=", uid),
@@ -993,14 +1291,39 @@ class CalendarEvent(models.Model):
             return {"recurrence_update": "all_events", "recurrency": False}
         if recurrency_vals and not self.recurrence_id:
             return recurrency_vals
+        # Only the bound that applies is meaningful: Odoo keeps count=1 on a
+        # series that ends on a date, and no date on one that ends by count.
+        ignored = {"end_date": {"count"}, "count": {"until"}}.get(
+            recurrency_vals.get("end_type"), set()
+        )
+        # follow_recurrence is not part of the rule: Odoo sets it to False on
+        # an occurrence moved by hand, the server's master always "follows".
+        # Writing it with recurrence_update makes Odoo rewrite the whole series.
+        ignored = ignored | {"follow_recurrence"}
         changed_fields = {
             key: recurrency_vals[key]
             for key in recurrency_vals.keys()
-            if hasattr(self, key) and recurrency_vals[key] != getattr(self, key)
+            if key not in ignored
+            and hasattr(self, key)
+            and self._normalize_recurrence_value(key, recurrency_vals[key])
+            != getattr(self, key)
         }
         if len(changed_fields) == 1 and "recurrence_update" in changed_fields:
             return {}
         return changed_fields
+
+    @api.model
+    def _normalize_recurrence_value(self, key, value):
+        """Bring a value parsed from an RRULE to what Odoo stores, so an
+        unchanged rule compares equal. UNTIL comes as a timezone-aware
+        datetime (e.g. 20270630T225959Z) while the field is a date."""
+        if key == "until" and isinstance(value, datetime):
+            if value.tzinfo:
+                # Odoo stores the UTC date of UNTIL (calendar.recurrence
+                # _rrule_parse): compare on that same day.
+                value = value.astimezone(utc)
+            return value.date()
+        return value
 
     def _get_value_changes(self, values: dict) -> dict:
         """Compare the values from an iCalendar event to those already
@@ -1010,6 +1333,10 @@ class CalendarEvent(models.Model):
         :return: A dictionary containing only the values that are different
         from those in self."""
         changed_vals = {}
+        if "privacy" in values:
+            privacy = values.pop("privacy")
+            if self._is_ical_privacy_change(privacy):
+                changed_vals["privacy"] = privacy
         # Don't update partner_ids if no change
         if "partner_ids" in values:
             partner_ids = values["partner_ids"][0][2]  # this is a SET command
@@ -1038,6 +1365,17 @@ class CalendarEvent(models.Model):
                 changed_vals.update({key: val})
         return changed_vals
 
+    def _is_ical_privacy_change(self, privacy: str) -> bool:
+        """Whether the privacy read from the server's CLASS differs from what
+        self would export. "Only internal users" is exported as PRIVATE and an
+        unset privacy as the organizer's default, so neither is overwritten
+        when the server just sends that back."""
+        self.ensure_one()
+        current = self.effective_privacy
+        if current == privacy:
+            return False
+        return not (current == "confidential" and privacy == "private")
+
     @api.model
     def _get_outdated(
         self,
@@ -1057,7 +1395,16 @@ class CalendarEvent(models.Model):
         :return: True if the iCalendar component is outdated, False otherwise.
         """
         outdated = False
-        last_modified = component.get("dtstamp") and component.get("dtstamp").dt
+        # Servers and clients do not agree on which stamp they bump: Infomaniak
+        # keeps the creation time in DTSTAMP and bumps LAST-MODIFIED, others
+        # rewrite DTSTAMP and leave the LAST-MODIFIED Odoo pushed. The newer
+        # of the two tells when the server's copy last changed.
+        stamps = [
+            stamp.dt if stamp.dt.tzinfo else utc.localize(stamp.dt)
+            for stamp in (component.get("last-modified"), component.get("dtstamp"))
+            if stamp and isinstance(stamp.dt, datetime)
+        ]
+        last_modified = max(stamps) if stamps else None
         if (
             existing_instance
             and last_modified
@@ -1084,29 +1431,67 @@ class CalendarEvent(models.Model):
                             or updating an existing one (False).
         :return: The dictionary of values to construct a calendar.event."""
         start = component.get("dtstart") and component.decoded("dtstart")
-        if isinstance(start, datetime):
-            start = start.astimezone(utc).replace(tzinfo=None)
         end = component.get("dtend") and component.decoded("dtend")
-        if isinstance(end, datetime):
-            end = end.astimezone(utc).replace(tzinfo=None)
+        # A DATE (not DATE-TIME) DTSTART is an all-day event. Odoo stores those as
+        # allday with start at 08:00 and stop at 18:00 on the last day, not as UTC
+        # midnights, which the calendar would shift into the next day.
+        allday = isinstance(start, date) and not isinstance(start, datetime)
+        if allday:
+            if isinstance(end, datetime):
+                # Some clients pair a DATE DTSTART with a DATE-TIME DTEND. Read it
+                # as the exclusive end date: midnight ends the previous day, any
+                # other time still covers that day.
+                end = end.date() + timedelta(days=0 if end.time() == time(0) else 1)
+            # DTEND is exclusive for all-day events and may be omitted (one day).
+            last_day = (end - timedelta(days=1)) if end else start
+            start = datetime.combine(start, time(8))
+            end = datetime.combine(max(last_day, start.date()), time(18))
+        else:
+            if isinstance(start, datetime):
+                start = start.astimezone(utc).replace(tzinfo=None)
+            if isinstance(end, datetime):
+                end = end.astimezone(utc).replace(tzinfo=None)
 
         # Get attendees regardless of creation/update
         attendee_ids = self._get_attendee_partners(component, user.partner_id.email)
+        # The calendar polled is the user's own: their address on the server is
+        # their own partner. Matched by email only, it could resolve to another
+        # partner (or user) sharing that email, and the user was then removed
+        # from their own event, which left their calendar view.
+        own_partner = user.partner_id
+        own_email = own_partner.email_normalized
+        if own_email:
+            attendee_ids = (
+                attendee_ids.filtered(
+                    lambda partner: partner.email_normalized != own_email
+                )
+                | own_partner
+            )
+
+        videocall_url = self._get_ical_videocall_url(component)
+        description = self._strip_videocall_line(
+            self._extract_component_text(component, "description"), videocall_url
+        )
 
         # Basic values that apply to both creation and updates
         values = {
             "name": str(component.get("summary")),
+            "allday": allday,
             "start": start,
             "stop": end,
-            "description": self._text_to_html(
-                self._extract_component_text(component, "description")
-            ),
+            "description": self._text_to_html(description),
             "location": self._extract_component_text(component, "location"),
-            "videocall_location": self._extract_component_text(component, "conference"),
+            "videocall_location": videocall_url or False,
             "caldav_uid": str(component.get("uid")),
             "show_as": "busy" if busy.is_busy(component) else "free",
             "partner_ids": [(6, 0, attendee_ids.ids)],
         }
+        # No CLASS (or an unknown one): leave the privacy as it is in Odoo.
+        privacy = ICAL_CLASS_TO_PRIVACY.get(
+            str(component.get("class") or "").strip().upper()
+        )
+        if privacy:
+            values["privacy"] = privacy
 
         # Only set user_id and partner_id during creation
         if for_creation:
@@ -1267,6 +1652,49 @@ class CalendarEvent(models.Model):
         val = component.get(subcomponent_name)
         text = str(val) if val else ""
         return text
+
+    @api.model
+    def _get_ical_videocall_url(self, component: icalendar.cal.Component) -> str:
+        """Find the video call link of an iCalendar event, wherever the
+        source put it.
+
+        In order: the properties made for it (CONFERENCE, Google's and
+        Microsoft's X- properties); then a kMeet / Meet / Teams / Zoom /
+        Jitsi / Webex / Odoo Discuss link in any other property (URL,
+        LOCATION, DESCRIPTION, X-ALT-DESC...); then the line Odoo itself
+        appends to DESCRIPTION on export, which may hold any URL.
+
+        :return: The link, or an empty string if the event has none.
+        """
+        props = [
+            (name.upper(), str(value))
+            for name, value in component.property_items(recursive=False)
+            if name.upper() not in ("BEGIN", "END")
+        ]
+        for name, value in props:
+            if name in VIDEOCALL_PROPERTIES and (match := ANY_URL_RE.search(value)):
+                return _clean_url(match.group(0))
+        for _name, value in props:
+            if match := VIDEOCALL_URL_RE.search(value):
+                return _clean_url(match.group(0))
+        description = self._extract_component_text(component, "description")
+        label = re.escape(VIDEOCALL_DESCRIPTION_LABEL)
+        if match := re.search(
+            rf"^\s*{label}\s*:\s*(https?://\S+)\s*$", description, re.MULTILINE
+        ):
+            return _clean_url(match.group(1))
+        return ""
+
+    @api.model
+    def _strip_videocall_line(self, description: str, videocall_url: str) -> str:
+        """Remove the video call line Odoo appends to DESCRIPTION on export,
+        so it is not imported into the Odoo description (where it would be
+        appended again on the next export)."""
+        if not description or not videocall_url:
+            return description
+        label = re.escape(VIDEOCALL_DESCRIPTION_LABEL)
+        pattern = rf"^\s*{label}\s*:\s*{re.escape(videocall_url)}\s*$"
+        return re.sub(pattern, "", description, flags=re.MULTILINE).strip()
 
     @api.model
     def _text_to_html(self, text):

@@ -208,6 +208,8 @@ class TestCalendarEvent(TransactionCase, CaldavTestCommon):
             self.env.invalidate_all()
             occurrences = base.recurrence_id.calendar_event_ids
             self.assertEqual(len(occurrences), 3)
+            # It was on the server (only then is "missing there" a deletion).
+            occurrences._mark_caldav_on_server()
             (occurrences - base)[0].with_context(caldav_no_sync=True).write(
                 {"location": "somewhere else"}
             )
@@ -220,7 +222,11 @@ class TestCalendarEvent(TransactionCase, CaldavTestCommon):
             self.env["calendar.event"].poll_caldav_server()
 
         self.assertFalse(
-            occurrences.exists(), "the vanished series should be cleared from Odoo"
+            occurrences.exists().filtered("active"),
+            "the vanished series should be cleared from the Odoo calendar",
+        )
+        self.assertEqual(
+            len(occurrences.exists()), 3, "archived, not deleted: recoverable"
         )
 
     def test_recurring_from_server_create(self):
@@ -367,3 +373,53 @@ class TestCalendarEvent(TransactionCase, CaldavTestCommon):
         self.assertIn(user3.partner_id, event.partner_ids)
         self.assertNotIn(user2.partner_id, event.partner_ids)
         self.assertEqual(len(event.attendee_ids), 2)
+
+    def test_moved_on_server_keeps_own_partner_with_shared_email(self):
+        """An event created in Odoo then moved on the server keeps its
+        organizer as attendee, even when another user has the same email.
+
+        The poll matched attendees by email only: the organizer's partner was
+        swapped for the other user's one and the event left their calendar."""
+        user = self.user_1
+        other = self._generate_user("aaa_same_email")
+        other.partner_id.email = user.partner_id.email
+        start = datetime.now().replace(microsecond=0) + timedelta(days=2)
+        event = (
+            self.env["calendar.event"]
+            .with_user(user)
+            .with_context(caldav_no_sync=True)
+            .create(
+                {
+                    "name": "Created in Odoo",
+                    "start": start,
+                    "stop": start + timedelta(hours=1),
+                    "user_id": user.id,
+                    "partner_ids": [(6, 0, user.partner_id.ids)],
+                }
+            )
+        )
+        event.sudo().write({"caldav_on_server": True})
+
+        moved = start + timedelta(hours=3)
+        vevent = icalendar.Event()
+        vevent.add("uid", event.caldav_uid)
+        vevent.add("summary", "Created in Odoo")
+        vevent.add("dtstart", moved.replace(tzinfo=timezone.utc))
+        vevent.add("dtend", (moved + timedelta(hours=1)).replace(tzinfo=timezone.utc))
+        vevent.add("last-modified", datetime.now(timezone.utc) + timedelta(minutes=1))
+        organizer = icalendar.vCalAddress(f"MAILTO:{user.partner_id.email}")
+        organizer.params["SCHEDULE-AGENT"] = icalendar.vText("CLIENT")
+        vevent["organizer"] = organizer
+        vcalendar = icalendar.Calendar()
+        vcalendar.add_component(vevent)
+
+        with patch("caldav.DAVClient") as MockDAVClient:
+            calendar = MockDAVClient.return_value.calendar.return_value
+            calendar.events.return_value = [caldav.Event(data=vcalendar.to_ical())]
+            self.env["calendar.event"].poll_caldav_server()
+
+        event.invalidate_recordset()
+        self.assertTrue(event.active)
+        self.assertEqual(event.start, moved)
+        self.assertIn(user.partner_id, event.partner_ids)
+        self.assertNotIn(other.partner_id, event.partner_ids)
