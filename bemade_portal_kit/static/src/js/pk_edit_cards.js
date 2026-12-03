@@ -16,7 +16,8 @@
  *   edit cards. A folded card (<details>) unfolds first.
  * - data-pk-edit-open-on-load: the card opens on load (scrolled to); a card
  *   rendered open shows its ✓ and controls at once, again after a fragment
- *   refresh (« pk:fragments »).
+ *   refresh (« pk:fragments »). Task 5654: the same in a lazy body once it is
+ *   in (« pk:lazy-loaded »), scrolled to within its sheet.
  * - « pk:edit-open » from inside a card opens it (e.g. a field restoring a
  *   device draft in a hidden edit view). Opening announces
  *   « pk:edit-view-open » on the edit view (pk_lazy_edit) and focuses its
@@ -195,15 +196,15 @@ export function setCardEditing(card, editing) {
 }
 
 // ---------------------------------------------------------- on load
-function openCardsOnLoad() {
-    for (const card of document.querySelectorAll(".o_pk_app [data-pk-edit-card][data-pk-edit-open-on-load]")) {
+function openCardsOnLoad(root = document, block = "start") {
+    for (const card of root.querySelectorAll(".o_pk_app [data-pk-edit-card][data-pk-edit-open-on-load]")) {
         setCardEditing(card, true);
-        card.scrollIntoView({ block: "start" });
+        card.scrollIntoView({ block });
     }
 }
 
-function syncOpenCards() {
-    for (const card of document.querySelectorAll(".o_pk_app [data-pk-edit-card][data-pk-edit-open]")) {
+function syncOpenCards(root = document) {
+    for (const card of root.querySelectorAll(".o_pk_app [data-pk-edit-card][data-pk-edit-open]")) {
         syncCardControls(card, true);
     }
 }
@@ -227,7 +228,14 @@ export function bootEditCards() {
 onLoad(bootEditCards);
 window.addEventListener("hashchange", openHashedDetails);
 // A refreshed read fragment brings its controls back as rendered: re-sync.
-document.addEventListener("pk:fragments", syncOpenCards);
+document.addEventListener("pk:fragments", () => syncOpenCards());
+// Task 5654: a lazy body, once in, boots like the page did.
+document.addEventListener("pk:lazy-loaded", (ev) => {
+    if (ev.target instanceof Element) {
+        openCardsOnLoad(ev.target, "nearest");
+        syncOpenCards(ev.target);
+    }
+});
 
 document.addEventListener("pk:edit-open", (ev) => {
     const card = ev.target.closest && ev.target.closest(".o_pk_app [data-pk-edit-card]");

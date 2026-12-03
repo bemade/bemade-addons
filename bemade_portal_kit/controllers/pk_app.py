@@ -13,6 +13,10 @@ the route again.
 
 Specs: ``portal.kit._pk_save_specs()`` (``tools/save.py`` documents them).
 Fragments: ``tools/fragments.py``.
+
+Task 5654: a lazy sheet body (``data-pk-lazy-url``) is answered by
+``_pk_sheet_body_response(template, values)``: the body template alone, with
+the kit's render helpers (``_pk_sheet_body_values``), never cached.
 """
 import logging
 import uuid
@@ -24,13 +28,28 @@ from odoo.http import request
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
 from ..tools import (
-    PK_FRAGMENTS_HEADER, PK_GUARD_HEADER, pk_display, pk_extract_fragments, pk_now_ms, pk_parse_fragment_keys,
+    PK_FRAGMENTS_HEADER, PK_GUARD_HEADER, pk_contact_href, pk_display, pk_display_key, pk_draft_props,
+    pk_extract_fragments, pk_field_props, pk_form_props, pk_fragment_key, pk_now_ms, pk_parse_fragment_keys,
     pk_save_value, pk_validate_save_spec,
 )
 
 _logger = logging.getLogger(__name__)
 
 _TEXT_TYPES = ('char', 'text', 'html')
+
+
+def pk_render_helpers():
+    """The kit's render helpers a page (and a lazy body) passes to its
+    templates: fragments, autosave field, read view."""
+    return {
+        'pk_fragment_key': pk_fragment_key,
+        'pk_field_props': pk_field_props,
+        'pk_draft_props': pk_draft_props,
+        'pk_form_props': pk_form_props,
+        'pk_display': pk_display,
+        'pk_display_key': pk_display_key,
+        'pk_contact_href': pk_contact_href,
+    }
 
 
 class PortalKitApp(CustomerPortal):
@@ -79,6 +98,38 @@ class PortalKitApp(CustomerPortal):
         if keys is None:
             return response
         return cls._pk_fragments_response(response, keys, values['pk_rendered_at'])
+
+    # ------------------------------------------------------------------
+    # Lazy sheet bodies (task 5654)
+    # ------------------------------------------------------------------
+    @classmethod
+    def _pk_sheet_body_values(cls, values):
+        """The values a lazy body renders with: the kit's render helpers,
+        the render stamp, then ``values``. A consumer's controller overrides
+        it to add what its page templates read (labels, roles…)."""
+        body = dict(pk_render_helpers(), pk_rendered_at=pk_now_ms())
+        body.update(values)
+        return body
+
+    @classmethod
+    def _pk_sheet_body_response(cls, template, values):
+        """A lazy sheet body (``/my/<thing>/<id>/<sheet>/body``): ``template``
+        rendered alone (no layout) with ``_pk_sheet_body_values(values)`` in
+        the request's language, ``Cache-Control: no-store``.
+
+        ``values`` may be a callable returning them: the record's access
+        helper runs inside it, and its ``MissingError`` answers 404, its
+        ``AccessError`` 403 (a body is never an error page)."""
+        try:
+            values = values() if callable(values) else values
+        except MissingError:
+            return request.not_found()
+        except AccessError:
+            return request.make_response('', status=403, headers=[('Cache-Control', 'no-store')])
+        return request.render(template, cls._pk_sheet_body_values(values), headers=[
+            ('Content-Type', 'text/html; charset=utf-8'),
+            ('Cache-Control', 'no-store'),
+        ])
 
     # ------------------------------------------------------------------
     # Form guard (task 5370, P4b)

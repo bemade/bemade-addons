@@ -1802,3 +1802,44 @@ msgstr "Ce navigateur ne peut pas afficher les avis"
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_app_settings
 msgid "Turn on for this phone"
 msgstr "Activer sur ce téléphone"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide
+msgid "<span>Lazy sheet</span>"
+msgstr "<span>Feuille chargée à la demande</span>"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide
+msgid "Activity:"
+msgstr "Activité :"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide
+msgid "Assign yourself an activity to try the lazy sheet."
+msgstr "Assignez-vous une activité pour essayer la feuille chargée à la demande."
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide
+msgid "Lazy sheet"
+msgstr "Feuille chargée à la demande"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide
+msgid "Open the lazy sheet"
+msgstr "Ouvrir la feuille chargée à la demande"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_sheet_body
+msgid "Saved:"
+msgstr "Enregistré :"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_sheet_body
+msgid "Summary"
+msgstr "Résumé"
+
+#. module: bemade_portal_kit
+#. odoo-python
+#: code:addons/bemade_portal_kit/controllers/styleguide.py:0
+msgid "You have no activity."
+msgstr "Vous n'avez aucune activité."

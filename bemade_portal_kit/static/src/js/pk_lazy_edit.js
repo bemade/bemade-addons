@@ -10,6 +10,14 @@
  * public interactions on it — the core PublicComponentInteraction mounts
  * the islands exactly as for a server-rendered card. The host is then
  * marked data-pk-lazy-mounted. Once mounted, the fields stay.
+ *
+ * Task 5654: the same interaction lends the public interactions service to
+ * the lazy BODIES (pk_sheets.js): fillLazyBody(target, html) stops the
+ * interactions of what ``target`` holds (its islands unmount), puts the
+ * fetched HTML in and starts the interactions on it (its islands mount, as
+ * on a server-rendered page); clearLazyBody(target, ...nodes) stops them and
+ * replaces the content. Without the service (a page without the shell's
+ * interactions, a unit test) the HTML goes in as plain markup.
  */
 import { registry } from "@web/core/registry";
 import { Interaction } from "@web/public/interaction";
@@ -30,8 +38,51 @@ export function takeLazyEdit(target) {
     return content ? { host, content } : null;
 }
 
+// The service of the running shell interaction (null: none running).
+let liveService = null;
+
+function stopIn(service, target) {
+    for (const child of [...target.children]) {
+        service.stopInteractions(child);
+    }
+}
+
+/** Replace ``target``'s content with ``nodes``, its interactions (islands)
+ * stopped first. */
+export function clearLazyBody(target, ...nodes) {
+    if (liveService) {
+        stopIn(liveService, target);
+    }
+    target.replaceChildren(...nodes);
+}
+
+/** Put ``html`` in ``target`` (what it held stopped first) and start the
+ * public interactions on it. Resolves once they are started (each island's
+ * mount under way). */
+export function fillLazyBody(target, html) {
+    const service = liveService;
+    if (service) {
+        stopIn(service, target);
+    }
+    target.innerHTML = html;
+    if (!service || !target.isConnected) {
+        return Promise.resolve();
+    }
+    return service.startInteractions(target);
+}
+
 export class PkLazyEdit extends Interaction {
     static selector = ".o_pk_app[data-pk-app-shell]";
+
+    setup() {
+        const service = this.services["public.interactions"];
+        liveService = service;
+        this.registerCleanup(() => {
+            if (liveService === service) {
+                liveService = null;
+            }
+        });
+    }
 
     start() {
         this.addListener(this.el, "pk:edit-view-open", (ev) => this.mountLazy(ev.target));

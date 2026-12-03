@@ -2,9 +2,12 @@
  * Task 5381 (P4c2) — pk_sheets: the sheets (open, lazy body once, fresh on
  * every open, a body URL from the opener, the refetch links inside, close,
  * backdrop, open on load), the lazy <details> and the row « Details »
- * expand, with the empty, failure and loading texts. Synthetic fixtures only.
+ * expand, with the empty, failure and loading texts. Task 5654: what counts
+ * as content, the prefetch on finger-down (one request per tap), dropped by
+ * a save. Synthetic fixtures only.
  */
 import { beforeEach, describe, expect, getFixture, mockFetch, test, tick } from "@odoo/hoot";
+import { pointerDown } from "@odoo/hoot-dom";
 import { patchTranslations } from "@web/../tests/web_test_helpers";
 
 import { bootSheets, openSheet } from "@bemade_portal_kit/js/pk_sheets";
@@ -208,5 +211,83 @@ describe("pk_sheets", () => {
         toggle.setAttribute("aria-expanded", "false");
         document.dispatchEvent(new CustomEvent("pk:fragments"));
         expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    });
+    test("task 5654: a form, a fragment region or data-pk-lazy-filled alone is content", async () => {
+        answer({
+            "/pk/t/form": '<form method="post"><input name="x"/></form>',
+            "/pk/t/frag": '<div data-pk-fragment="m:1:a">text only</div>',
+            "/pk/t/marker": '<div data-pk-lazy-filled="1">plain</div>',
+            "/pk/t/island": '<div><owl-component name="x"></owl-component></div>',
+        }, []);
+        const root = mount(sheet("pk_t_f1", 'data-pk-lazy-url="/pk/t/form"')
+            + sheet("pk_t_f2", 'data-pk-lazy-url="/pk/t/frag"')
+            + sheet("pk_t_f3", 'data-pk-lazy-url="/pk/t/marker"')
+            + sheet("pk_t_f4", 'data-pk-lazy-url="/pk/t/island"'));
+        for (const id of ["pk_t_f1", "pk_t_f2", "pk_t_f3", "pk_t_f4"]) {
+            openSheet(id);
+            await settle();
+            expect(root.querySelector(`#${id} .o_pk_sheet_body`).textContent).not.toInclude("Nothing to show.");
+            root.querySelector(`#${id}`).close();
+        }
+        expect(root.querySelector("#pk_t_f1 form")).not.toBe(null);
+        expect(root.querySelector("#pk_t_f2 [data-pk-fragment]").textContent).toBe("text only");
+    });
+
+    test("task 5654: finger-down then tap on a lazy opener: one request, its answer shown", async () => {
+        const calls = [];
+        answer({ "/pk/t/pre": "<ul><li>prefetched</li></ul>" }, calls);
+        const root = mount(`<button type="button" class="pk_t_open" data-pk-sheet-open="pk_t_pre">open</button>
+            ${sheet("pk_t_pre", 'data-pk-lazy-url="/pk/t/pre" data-pk-lazy-fresh="1"')}`);
+        await pointerDown(".pk_t_open");
+        expect(calls).toHaveLength(1);
+        root.querySelector(".pk_t_open").click();
+        await settle();
+        expect(calls).toHaveLength(1);
+        expect(root.querySelector("#pk_t_pre li").textContent).toBe("prefetched");
+        root.querySelector("#pk_t_pre").close();
+        // A later open of a fresh sheet fetches again (the kept answer was used).
+        root.querySelector(".pk_t_open").click();
+        await settle();
+        expect(calls).toHaveLength(2);
+        root.querySelector("#pk_t_pre").close();
+    });
+
+    test("task 5654: finger-down on a shared sheet's opener and on a lazy <summary>", async () => {
+        const calls = [];
+        answer({ "/pk/t/one": "<p><a href='#'>first</a></p>", "/pk/t/row": "<ul><li>row</li></ul>" }, calls);
+        const root = mount(`
+            <a href="/pk/t/one" class="pk_t_one" data-pk-sheet-open="pk_t_shared" data-pk-sheet-url="/pk/t/one">1</a>
+            ${sheet("pk_t_shared")}
+            <details data-pk-lazy-url="/pk/t/row"><summary class="pk_t_sum">s</summary>
+            <div class="o_pk_lazy_body"></div></details>`);
+        await pointerDown(".pk_t_one");
+        root.querySelector(".pk_t_one").click();
+        await settle();
+        expect(root.querySelector("#pk_t_shared a").textContent).toBe("first");
+        root.querySelector("#pk_t_shared").close();
+        await pointerDown(".pk_t_sum");
+        root.querySelector("details").open = true;
+        await settle();
+        expect(root.querySelector("details li").textContent).toBe("row");
+        expect(calls[0]).toInclude("/pk/t/one");
+        expect(calls[1]).toInclude("/pk/t/row");
+        expect(calls).toHaveLength(2);
+    });
+
+    test("task 5654: a loaded body is not prefetched again; a save drops a kept answer", async () => {
+        const calls = [];
+        answer({ "/pk/t/once": "<ul><li>once</li></ul>" }, calls);
+        const root = mount(`<button type="button" class="pk_t_open" data-pk-sheet-open="pk_t_once">open</button>
+            ${sheet("pk_t_once", 'data-pk-lazy-url="/pk/t/once"')}`);
+        await pointerDown(".pk_t_open");
+        expect(calls).toHaveLength(1);
+        // A save between the finger-down and the open: the answer may be stale.
+        document.dispatchEvent(new CustomEvent("pk:saved", { detail: {} }));
+        root.querySelector(".pk_t_open").click();
+        await settle();
+        expect(calls).toHaveLength(2);
+        root.querySelector("#pk_t_once").close();
+        await pointerDown(".pk_t_open");
+        expect(calls).toHaveLength(2);
     });
 });

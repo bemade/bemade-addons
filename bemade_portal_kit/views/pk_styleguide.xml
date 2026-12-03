@@ -246,6 +246,29 @@
                             </dialog>
                         </section>
 
+                        <!-- Task 5654: a lazy sheet whose body (its own route)
+                             holds an autosave island, an edit card open on
+                             load and a fragment, no list rows; a fragment in
+                             its head and one on the page follow a save. The
+                             record: the viewer's first activity. -->
+                        <section class="o_pk_section" id="pk_sg_lazy">
+                            <h2 class="o_pk_section_header"><span>Lazy sheet</span></h2>
+                            <t t-if="pk_sg_activity">
+                                <p class="o_pk_meta" t-att-data-pk-fragment="pk_fragment_key(pk_sg_activity, 'sg_row')">Activity: <span t-out="pk_sg_activity.summary or '—'"/></p>
+                                <button type="button" class="o_pk_btn o_pk_btn_ghost" data-pk-sheet-open="pk_sg_lazy_sheet">Open the lazy sheet</button>
+                                <t t-call="bemade_portal_kit.pk_sheet">
+                                    <t t-set="sheet_id" t-value="'pk_sg_lazy_sheet'"/>
+                                    <t t-set="title">Lazy sheet</t>
+                                    <t t-set="lazy_url" t-value="'/pk/styleguide/sheet/body'"/>
+                                    <t t-set="lazy_fresh" t-value="True"/>
+                                    <t t-set="head_extra">
+                                        <span class="o_pk_chip o_pk_chip_ghost" t-att-data-pk-fragment="pk_fragment_key(pk_sg_activity, 'sg_head')" t-out="pk_sg_activity.summary or '—'"/>
+                                    </t>
+                                </t>
+                            </t>
+                            <p t-else="" class="o_pk_empty">Assign yourself an activity to try the lazy sheet.</p>
+                        </section>
+
                         <section class="o_pk_section">
                             <h2 class="o_pk_section_header"><span>List header and link rows</span></h2>
                             <t t-call="bemade_portal_kit.pk_list_header">
@@ -327,6 +350,33 @@
                 </t>
             </t>
         </t>
+    </template>
+
+    <!-- Task 5654: the style guide's lazy sheet body
+         (/pk/styleguide/sheet/body, PortalKitApp._pk_sheet_body_response):
+         a fragment region, an edit card open on load whose edit view holds
+         an autosave island; no list rows. -->
+    <template id="pk_styleguide_sheet_body" name="Portal kit: style guide lazy sheet body">
+        <p class="o_pk_meta" t-att-data-pk-fragment="pk_fragment_key(activity, 'sg_body')">Saved: <span t-out="activity.summary or '—'"/></p>
+        <div class="o_pk_card" data-pk-edit-card="pk_sg_lazy_card" data-pk-edit-open-on-load="1">
+            <t t-call="bemade_portal_kit.pk_edit_card_head">
+                <t t-set="title">Summary</t>
+                <t t-set="editable" t-value="True"/>
+            </t>
+            <dl data-pk-edit-view="read">
+                <t t-call="bemade_portal_kit.pk_display_row">
+                    <t t-set="label">Summary</t>
+                    <t t-set="record" t-value="activity"/>
+                    <t t-set="field" t-value="'summary'"/>
+                </t>
+            </dl>
+            <div data-pk-edit-view="edit" hidden="hidden">
+                <t t-set="summary_label">Summary</t>
+                <t t-call="bemade_portal_kit.pk_field_autosave">
+                    <t t-set="props" t-value="pk_field_props(activity, 'summary', summary_label)"/>
+                </t>
+            </div>
+        </div>
     </template>
 
 </odoo>

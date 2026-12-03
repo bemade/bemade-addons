@@ -29,6 +29,13 @@
  *   between the list's sub-lists; a details[data-pk-keep-open] keeps its open
  *   state); while an item is being edited (or holds the focus) the list
  *   waits;
+ * - task 5654, lazy bodies: a region inside the body of a lazy container
+ *   (.o_pk_sheet_body / .o_pk_lazy_body of a [data-pk-lazy-url]: a lazy
+ *   sheet, <details> or row region) is not in the page's render. Its keys
+ *   are refreshed from the container's OWN URL (fetched again, as the page
+ *   is: the same swap rules, its islands, focus and open edit cards kept)
+ *   and NEVER emptied or hidden when missing there; the page is asked only
+ *   for the keys it carries outside such bodies (the sheet head, the row);
  * - « pk:refresh-now »: what is queued (and what waited) goes at once;
  * - back / forward: the shell root carries its server render time
  *   (data-pk-rendered-at); a save stores its server time (``saved_at``) in
@@ -43,7 +50,8 @@
  * is open).
  *
  * API: requestRefresh(patterns, {immediate}), flushFragments(),
- * applyFragments(payload), matchFragmentKeys(patterns), markDirty(at),
+ * applyFragments(payload), applyLazyBody(holder, html, keys),
+ * lazyHolderOf(el), matchFragmentKeys(patterns), markDirty(at),
  * pageIsStale(), serverNow(); or the DOM event « pk:refresh » {detail:
  * {patterns, immediate}}. After a swap the document receives « pk:fragments »
  * {detail: {keys}}.
@@ -94,10 +102,24 @@ export function matchFragmentKeys(patterns, root = document) {
     return keys;
 }
 
-function nodesFor(key) {
-    return [...document.querySelectorAll("[data-pk-fragment]")].filter(
+const LAZY_BODY = ".o_pk_sheet_body, .o_pk_lazy_body";
+
+/** The lazy container (``[data-pk-lazy-url]``) whose body holds ``el``, or
+ * null (``el`` comes with the page's render). */
+export function lazyHolderOf(el) {
+    const body = el.closest(LAZY_BODY);
+    return (body && body.closest("[data-pk-lazy-url]")) || null;
+}
+
+function nodesFor(key, root = document) {
+    return [...root.querySelectorAll("[data-pk-fragment]")].filter(
         (el) => el.dataset.pkFragment === key
     );
+}
+
+/** The page's own nodes of ``key`` (none inside a lazy body). */
+function pageNodesFor(key) {
+    return nodesFor(key).filter((el) => !lazyHolderOf(el));
 }
 
 function holdsFocus(el) {
@@ -258,13 +280,14 @@ function reconcileList(live, fresh, key) {
     return true;
 }
 
-/** Apply a fragment answer ({fragments, missing, title}) to the page. */
+/** Apply a fragment answer ({fragments, missing, title}) to the page (its
+ * nodes outside the lazy bodies). */
 export function applyFragments(payload) {
     const fragments = (payload && payload.fragments) || {};
     const swapped = [];
     const lists = [];
     for (const [key, html] of Object.entries(fragments)) {
-        for (const el of nodesFor(key)) {
+        for (const el of pageNodesFor(key)) {
             const fresh = parse(html);
             if (!fresh) {
                 continue;
@@ -277,7 +300,7 @@ export function applyFragments(payload) {
         }
     }
     for (const key of (payload && payload.missing) || []) {
-        for (const el of nodesFor(key)) {
+        for (const el of pageNodesFor(key)) {
             if (el.dataset.pkFragmentKeep) {
                 // A node the fresh render shows elsewhere stays as it is (it
                 // moves on the next visit).
@@ -313,6 +336,62 @@ export function applyFragments(payload) {
     return swapped;
 }
 
+/**
+ * Task 5654: refresh the nodes of ``keys`` inside the lazy body of
+ * ``holder`` from ``html``, that body's fresh render. A key missing there
+ * stays as it is (never emptied). Returns the swapped keys.
+ */
+export function applyLazyBody(holder, html, keys) {
+    const body = holder.querySelector(LAZY_BODY);
+    if (!body) {
+        return [];
+    }
+    const template = document.createElement("template");
+    template.innerHTML = String(html || "");
+    const swapped = [];
+    const lists = [];
+    for (const key of keys) {
+        const source = nodesFor(key, template.content)[0];
+        if (!source) {
+            continue;
+        }
+        for (const el of nodesFor(key, body)) {
+            if (lazyHolderOf(el) !== holder) {
+                continue; // a nested lazy body: its own refresh
+            }
+            const fresh = source.cloneNode(true);
+            if (el.dataset.pkFragmentMode === "list") {
+                lists.push([el, fresh, key]);
+            } else if (swapNode(el, fresh, key) && !swapped.includes(key)) {
+                swapped.push(key);
+            }
+        }
+    }
+    for (const [el, fresh, key] of lists) {
+        if (reconcileList(el, fresh, key) && !swapped.includes(key)) {
+            swapped.push(key);
+        }
+    }
+    if (swapped.length) {
+        document.dispatchEvent(new CustomEvent("pk:fragments", { detail: { keys: swapped } }));
+    }
+    return swapped;
+}
+
+async function refreshLazyBody(holder, keys) {
+    const url = holder.dataset.pkLazyUrl;
+    let html;
+    try {
+        html = await pkFetch(url, { as: "html", toast: false });
+    } catch {
+        return; // what shows stays; the next open is fresh
+    }
+    // Closed and reopened on another body meanwhile: not this answer's.
+    if (holder.isConnected && holder.dataset.pkLazyUrl === url && holder.dataset.pkLoaded === "1") {
+        applyLazyBody(holder, html, keys);
+    }
+}
+
 // -------------------------------------------------------------- queueing
 const pending = new Set();
 let timer = null;
@@ -338,6 +417,34 @@ async function run() {
     if (!keys.length || !app()) {
         return;
     }
+    // Task 5654: the keys of a lazy body go to its own URL, the page is
+    // asked for the others.
+    const pageKeys = [];
+    const bodies = new Map();
+    for (const key of keys) {
+        for (const el of nodesFor(key)) {
+            const holder = lazyHolderOf(el);
+            if (!holder) {
+                if (!pageKeys.includes(key)) {
+                    pageKeys.push(key);
+                }
+            } else if (holder.dataset.pkLoaded === "1") {
+                const held = bodies.get(holder) || [];
+                if (!held.includes(key)) {
+                    held.push(key);
+                }
+                bodies.set(holder, held);
+            }
+        }
+    }
+    const lazy = [...bodies].map(([holder, held]) => refreshLazyBody(holder, held));
+    if (pageKeys.length) {
+        await refreshPage(pageKeys);
+    }
+    await Promise.all(lazy);
+}
+
+async function refreshPage(keys) {
     let payload;
     try {
         payload = await pkFetch(window.location.href, {
