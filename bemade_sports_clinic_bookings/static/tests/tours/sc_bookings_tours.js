@@ -79,9 +79,15 @@ registry.category("web_tour.tours").add("sc_1732_booking_answers", {
                     throw new Error(`no #pk_date on the calendar page (« ${window.location.hash} »)`);
                 }
                 const monday = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
-                const [y, m, d] = date.split("-").map(Number);
-                const weeks = Math.round((monday(new Date(y, m - 1, d)) - monday(new Date())) / (7 * 864e5));
                 const box = this.anchor.closest(".o_pk_calendar_box");
+                // Kit 1.23 (toolkit #5655): « today » in the calendar's time zone (the user's).
+                const zone = box.closest("[data-pk-tz]")?.dataset.pkTz;
+                const todayIso = new Intl.DateTimeFormat("en-CA", zone ? { timeZone: zone } : {}).format(new Date());
+                const day = (iso) => {
+                    const [y, m, d] = iso.split("-").map(Number);
+                    return new Date(y, m - 1, d);
+                };
+                const weeks = Math.round((monday(day(date)) - monday(day(todayIso))) / (7 * 864e5));
                 const today = box.querySelector(".fc-today-button");
                 if (!today.disabled) {
                     today.click(); // (disabled = already on the current week)
