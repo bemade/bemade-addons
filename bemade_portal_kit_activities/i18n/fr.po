@@ -286,9 +286,8 @@ msgstr "Vous ne pouvez pas assigner cette activité à cet utilisateur."
 #. module: bemade_portal_kit_activities
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_mail_assigned
 msgid "You choose these e-mails in the app: Settings › Notifications."
-msgstr "Vous choisissez ces courriels dans l'application : Paramètres › Notifications."
-"Vous choisissez ces courriels dans l'application : Paramètres › "
-"Notifications."
+msgstr ""
+"Vous choisissez ces courriels dans l'application : Réglages › Notifications."
 
 #. module: bemade_portal_kit_activities
 #. odoo-python

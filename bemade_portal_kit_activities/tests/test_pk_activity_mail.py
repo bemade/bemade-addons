@@ -15,8 +15,13 @@ Acceptance criteria:
   at all.
 * UC-M5 To-dos off for the app (or the kit's switch off): Odoo's e-mail.
 * UC-M6 In French, the subject is Odoo's French one.
+* UC-M7 (task 5697) In French (fr_CA and fr_FR), the footer « Vous
+  choisissez ces courriels dans l'application : Réglages › Notifications. »
+  shows exactly once.
 Synthetic users only.
 """
+import re
+
 from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.bemade_portal_kit.tests.common import pk_frontend_langs
@@ -121,3 +126,20 @@ class TestPkActivityMail(TransactionCase):
         self.assertEqual(len(mails), 1)
         self.assertIn('vous est attribuée', mails.subject)
         self.assertIn('Ouvrir la tâche', mails.body_html)
+
+    # UC-M7
+    def test_french_footer_once(self):
+        enter(self, pk_activity_shell(self.env))
+        self.env['res.lang']._activate_lang('fr_CA')
+        self.env['ir.module.module']._load_module_terms(
+            ['mail', 'bemade_portal_kit_activities'], ['fr_FR', 'fr_CA'], overwrite=True)
+        for lang, user in (('fr_FR', self.avery), ('fr_CA', self.blake)):
+            with self.subTest(lang=lang):
+                user.lang = lang
+                self._assign(user, summary='Remplir')
+                body = self._kit_mails(user).body_html
+                # The layout's hidden inbox preview repeats the body's start: drop it.
+                body = re.sub(r'<div style="display: none;.*?</div>', '', body, count=1, flags=re.S)
+                self.assertEqual(body.count("Vous choisissez ces courriels"), 1, body)
+                self.assertIn('Réglages › Notifications.', body)
+                self.assertNotIn('Paramètres', body)

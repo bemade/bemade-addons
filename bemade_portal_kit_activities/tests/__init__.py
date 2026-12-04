@@ -5,6 +5,7 @@ from . import test_pk_activity_version_guard
 from . import test_pk_activity_list
 from . import test_pk_activity_card
 from . import test_pk_activity_actions
+from . import test_pk_activity_done_undo
 from . import test_pk_activity_create
 from . import test_pk_activity_mail
 from . import test_pk_activity_badge
