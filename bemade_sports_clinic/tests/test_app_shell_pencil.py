@@ -147,17 +147,7 @@ class TestAppShellPencil(AppShellCommon):
         self.assertFalse(self._fields(theirs))
         self.assertIn('Synthetic theirs', theirs.text_content())
 
-    # -- UC-PE5 ----------------------------------------------------------
-    def test_activity_page_pencil(self):
-        self._login_tp()
-        _text, tree = self._get('/my/activity/%s' % self.act_player.id)
-        card, edit = self._card(tree, 'activity')
-        self.assertEqual({f['field'] for f in self._fields(edit)},
-                         {'summary', 'date_deadline', 'user_id', 'note'})
-        self.assertIn('Player task', card.xpath('.//*[@data-pk-edit-view="read"]')[0].text_content())
-        resp = self.url_open('/my/activity/%s/edit' % self.act_player.id, allow_redirects=False)
-        self.assertEqual(resp.status_code, 301)
-        self.assertTrue(resp.headers['Location'].split('?')[0].endswith('/my/activity/%s' % self.act_player.id))
+    # -- UC-PE5: task 1804 — the to-do's card is the kit's (its suite). --
 
     # -- UC-PE6 ----------------------------------------------------------
     def _save(self, record, field, value):

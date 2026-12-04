@@ -54,12 +54,13 @@ class TestSinglePicker1668(Picker1668Common):
 
     def test_activity_assignees(self):
         self._login_tp()
-        _text, tree = self._get('/my/activity/create?model=sports.patient&res_id=%s' % self.player.id)
-        self.assertEqual(self._picker(tree, 'sc_act_user'), '1')
-        sel = tree.xpath('//select[@id="sc_act_user"]')[0]
+        # Task 1804: the kit's create form and card page.
+        _text, tree = self._get('/my/app/activities/new?model=sports.patient&res_id=%s' % self.player.id)
+        self.assertEqual(self._picker(tree, 'pk_activity_new_user'), '1')
+        sel = tree.xpath('//select[@id="pk_activity_new_user"]')[0]
         self.assertTrue(sel.get('data-sc-assignee-select'))
         self.assertIn(str(self.zed.id), sel.get('data-sc-no-access').split())
-        _text, tree = self._get('/my/activity/%s' % self.act_player.id)
+        _text, tree = self._get('/my/app/activities/%s' % self.act_player.id)
         props = [json.loads(p) for p in tree.xpath('//owl-component/@props')]
         user_field = [p for p in props if p.get('field') == 'user_id']
         self.assertEqual(len(user_field), 1)
@@ -86,13 +87,13 @@ class _PickerTours1668:
 
     def test_activity_form_picker(self):
         Activity = self.env['mail.activity']
-        self.start_tour('/my/activity/create?model=sports.patient&res_id=%s' % self.player.id,
+        self.start_tour('/my/app/activities/new?model=sports.patient&res_id=%s' % self.player.id,
                         'sc_1668_activity_form', login='pc.tp@example.com')
         created = Activity.search([('summary', '=', 'T1668 synthetic activity')])
         self.assertEqual(created.user_id, self.zed)
 
     def test_activity_detail_picker(self):
-        self.start_tour('/my/activity/%s' % self.act_player.id, 'sc_1668_activity_detail',
+        self.start_tour('/my/app/activities/%s' % self.act_player.id, 'sc_1668_activity_detail',
                         login='pc.tp@example.com')
         self.act_player.invalidate_recordset()
         self.assertEqual(self.act_player.user_id, self.zed)

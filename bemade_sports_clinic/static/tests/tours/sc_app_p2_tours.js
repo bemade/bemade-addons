@@ -196,32 +196,33 @@ tours.add("sc_1539_new_injury_draft", {
 
 // ------------------------------------------------ activity complete
 tours.add("sc_1539_activity_complete", {
+    // Task 1804: the kit's card and « Done » sheet.
     steps: () => [
         {
-            content: "« Fait » on the activity row",
-            trigger: 'section[data-pk-tab-panel="activities"]:not([hidden]) button[data-sc-action="activity.complete"]',
+            content: "« Fait » on the activity card",
+            trigger: 'section[data-pk-tab-panel="activities"]:not([hidden]) button[data-pk-action="activity.done"]',
             run: "click",
         },
         {
-            content: "The sheet received the activity id",
-            trigger: 'dialog#sc_activity_complete_sheet[open] textarea[name="feedback"]',
+            content: "The sheet points at the card's to-do",
+            trigger: 'dialog#pk_activity_done_sheet[open] textarea[name="feedback"]',
             run(helpers) {
-                const id = document.querySelector('#sc_activity_complete_sheet input[name="activity_id"]').value;
-                assert(id, "activity_id not filled");
+                const action = document.querySelector('#pk_activity_done_sheet form').getAttribute("action");
+                assert(/^\/my\/app\/activities\/\d+\/done$/.test(action), `form action ${action}`);
                 return helpers.edit("Tour 1539 done");
             },
         },
         {
-            content: "Submit (today's route, CSRF)",
-            trigger: "dialog#sc_activity_complete_sheet[open] button[type=submit]",
+            content: "Submit (the kit's route, CSRF)",
+            trigger: "dialog#pk_activity_done_sheet[open] button[type=submit]",
             run: "click",
             expectUnloadPage: true,
         },
         {
-            content: "Back on the player's Activities tab, confirmation shown",
+            content: "Back on the player's Activities tab, no error",
             trigger: 'section[data-pk-tab-panel="activities"]:not([hidden])',
             run() {
-                assert(window.location.search.includes("success=activity_done"), window.location.search);
+                assert(!window.location.search.includes("error="), window.location.search);
             },
         },
     ],

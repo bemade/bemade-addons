@@ -34,7 +34,7 @@ class TestAppAuditI18n1793(TestAppShellI18n1538):
     def setUpClass(cls):
         super().setUpClass()
         # The home's widgets are the kit dashboard's.
-        cls.env['ir.module.module']._load_module_terms(['bemade_portal_kit_dashboard'], ['fr_CA'], overwrite=True)
+        cls.env['ir.module.module']._load_module_terms(['bemade_portal_kit_dashboard', 'bemade_portal_kit_activities'], ['fr_CA'], overwrite=True)
 
     def _fr_env(self):
         return self.env(context=dict(self.env.context, lang='fr_CA'))
@@ -102,10 +102,10 @@ class TestAppAuditI18n1793(TestAppShellI18n1538):
         player = '/my/player?player_id=%s&team_id=%s' % (self.player.id, self.team_a.id)
         screens = {
             self._login_tp: ['/my/home', '/my/teams', team, team + '&tab=activities', player,
-                             player + '&tab=injuries', '/my/events', '/my/activities', '/my/clinics',
+                             player + '&tab=injuries', '/my/events', '/my/app/activities', '/my/clinics',
                              '/my/notepad', '/my/app/more', '/my/app/settings'],
             self._login_coach: ['/my/home', '/my/teams', team, player, player + '&tab=injuries',
-                                '/my/events', '/my/activities', '/my/app/more'],
+                                '/my/events', '/my/app/activities', '/my/app/more'],
         }
         leaks = {}
         for login, urls in screens.items():

@@ -102,14 +102,14 @@ msgstr "%(count)s sur la liste"
 #. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/controllers/access_control_mixin.py:0
-msgid "%(count)s open activities"
-msgstr "%(count)s activités ouvertes"
+msgid "%(count)s open to-dos"
+msgstr "%(count)s tâches ouvertes"
 
 #. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/controllers/access_control_mixin.py:0
-msgid "%(count)s open activities, %(overdue)s overdue"
-msgstr "%(count)s activités ouvertes, dont %(overdue)s en retard"
+msgid "%(count)s open to-dos, %(overdue)s overdue"
+msgstr "%(count)s tâches ouvertes, dont %(overdue)s en retard"
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -1240,11 +1240,6 @@ msgid "<span>Accepted by the user</span>"
 msgstr "<span>Accepté par l'usager</span>"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_add_sheet
-msgid "<span>Add Activity</span>"
-msgstr "<span>Ajouter une activité</span>"
-
-#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
 msgid "<span>Add Emergency Contact</span>"
 msgstr "<span>Ajouter un contact d'urgence</span>"
@@ -1253,6 +1248,11 @@ msgstr "<span>Ajouter un contact d'urgence</span>"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_dw_event_rows
 msgid "<span>Add My Timesheet</span>"
 msgstr "<span>Ajouter ma feuille de temps</span>"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_add_sheet
+msgid "<span>Add To-do</span>"
+msgstr "<span>Ajouter une tâche</span>"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_add_form
@@ -1666,9 +1666,6 @@ msgid "Active injuries"
 msgstr "Blessures actives"
 
 #. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/controllers/team_staff_portal.py:0
-#: code:addons/bemade_sports_clinic/models/sc_app_roles.py:0
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_event__activity_ids
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient__activity_ids
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient_injury__activity_ids
@@ -1680,14 +1677,7 @@ msgid "Activities"
 msgstr "Activités"
 
 #. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
-msgid "Activities due today"
-msgstr "Activités à faire aujourd'hui"
-
-#. module: bemade_sports_clinic
 #: model:ir.model,name:bemade_sports_clinic.model_mail_activity
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_sheets
 msgid "Activity"
 msgstr "Activité"
 
@@ -1735,41 +1725,6 @@ msgid "Activity Type Icon"
 msgstr "Icône du type d'activité"
 
 #. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/controllers/task_management_portal.py:0
-#: code:addons/bemade_sports_clinic/controllers/team_staff_portal.py:0
-msgid "Activity created successfully."
-msgstr "Activité créée avec succès."
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/controllers/task_management_portal.py:0
-#: code:addons/bemade_sports_clinic/controllers/team_staff_portal.py:0
-msgid "Activity deleted."
-msgstr "Activité supprimée."
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/controllers/task_management_portal.py:0
-#: code:addons/bemade_sports_clinic/controllers/team_staff_portal.py:0
-msgid "Activity marked as done."
-msgstr "Activité marquée comme faite."
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/controllers/task_management_portal.py:0
-#: code:addons/bemade_sports_clinic/controllers/team_staff_portal.py:0
-msgid "Activity reassigned."
-msgstr "Activité réassignée."
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/controllers/task_management_portal.py:0
-#: code:addons/bemade_sports_clinic/controllers/team_staff_portal.py:0
-msgid "Activity updated."
-msgstr "Activité mise à jour."
-
-#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
 msgid "Actual return"
 msgstr "Retour réel"
@@ -1792,13 +1747,6 @@ msgstr "Retour réel : non défini"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
 msgid "Add"
 msgstr "Ajouter"
-
-#. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activities_header
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_add_sheet
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_activity_form
-msgid "Add Activity"
-msgstr "Ajouter une activité"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
@@ -1849,6 +1797,11 @@ msgstr "Ajouter une feuille de temps"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_event_vendor_po_wizard_form
 msgid "Add Timesheets to Vendor Purchase Order"
 msgstr "Ajouter des feuilles de temps au bon de commande fournisseur"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_add_sheet
+msgid "Add To-do"
+msgstr "Ajouter une tâche"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_add_form
@@ -1947,6 +1900,11 @@ msgstr "Ajouter à l'équipe"
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note__user_id
 msgid "Added By"
 msgstr "Ajouté par"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_detail_read
+msgid "Added by"
+msgstr "Créée par"
 
 #. module: bemade_sports_clinic
 #: model:ir.ui.menu,name:bemade_sports_clinic.sports_clinic_staff_menu
@@ -2433,11 +2391,8 @@ msgstr "Personnel assigné"
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_add_sheet
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_detail_read
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_row
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_activity_detail
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_activity_form
 msgid "Assigned To"
-msgstr "Assigné à"
+msgstr "Assignée à"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_event_filter_bar
@@ -2596,8 +2551,8 @@ msgstr "Jumelée jusqu'au"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_add_sheet
-msgid "Brief description of the activity"
-msgstr "Description brève de l'activité"
+msgid "Brief description of the to-do"
+msgstr "Description brève de la tâche"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_patient_view_form
@@ -2942,6 +2897,46 @@ msgid "Close results"
 msgstr "Résultats approchants"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_layout
+msgid "My to-dos"
+msgstr "Mes tâches"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_dashboard.py:0
+msgid "My to-dos (overdue and today)"
+msgstr "Mes tâches (en retard et aujourd'hui)"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/access_control_mixin.py:0
+msgid "My to-dos: %(count)s"
+msgstr "Mes tâches : %(count)s"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/access_control_mixin.py:0
+msgid "My to-dos: %(count)s (%(overdue)s overdue)"
+msgstr "Mes tâches : %(count)s (%(overdue)s en retard)"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_event_activities
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team
+msgid "No to-dos found"
+msgstr "Aucune tâche trouvée"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
+msgid "No to-dos recorded"
+msgstr "Aucune tâche enregistrée"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
+msgid "Overdue to-dos"
+msgstr "Tâches en retard"
+
+#. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/patient.py:0
 msgid "Removal request closed: it did not name its team."
@@ -3003,11 +2998,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_sheets
 msgid "Comment (optional)"
 msgstr "Commentaire (facultatif)"
-
-#. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_sheets
-msgid "Complete Activity"
-msgstr "Terminer l'activité"
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -3358,7 +3348,6 @@ msgstr "Créé automatiquement"
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_org_staff_promote_wizard_line__create_uid
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_role_mass_assign_line__create_uid
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_role_mass_assign_wizard__create_uid
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_detail_read
 msgid "Created by"
 msgstr "Créé par"
 
@@ -3695,11 +3684,6 @@ msgid "Delete Injury"
 msgstr "Supprimer la blessure"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_sheets
-msgid "Delete activity"
-msgstr "Supprimer l'activité"
-
-#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
 msgid "Delete injury"
 msgstr "Supprimer la blessure"
@@ -3708,11 +3692,6 @@ msgstr "Supprimer la blessure"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_quick_note_card
 msgid "Delete the note"
 msgstr "Supprimer la note"
-
-#. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_sheets
-msgid "Delete this activity?"
-msgstr "Supprimer cette activité ?"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
@@ -4049,11 +4028,6 @@ msgstr "Passées"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
 msgid "Edit"
 msgstr "Modifier"
-
-#. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_activity_form
-msgid "Edit Activity"
-msgstr "Modifier l'activité"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_event_form
@@ -6355,29 +6329,6 @@ msgid "My account"
 msgstr "Mon compte"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_layout
-msgid "My activities"
-msgstr "Mes activités"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/sc_dashboard.py:0
-msgid "My activities (overdue and today)"
-msgstr "Mes activités (en retard et aujourd'hui)"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/controllers/access_control_mixin.py:0
-msgid "My activities: %(count)s"
-msgstr "Mes activités : %(count)s"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/controllers/access_control_mixin.py:0
-msgid "My activities: %(count)s (%(overdue)s overdue)"
-msgstr "Mes activités : %(count)s (%(overdue)s en retard)"
-
-#. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/controllers/events_portal.py:0
 msgid "My events"
@@ -6580,17 +6531,6 @@ msgstr "Aucune blessure active."
 #: code:addons/bemade_sports_clinic/models/patient_return_proposal.py:0
 msgid "No active injury left"
 msgstr "Plus aucune blessure active"
-
-#. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_activities
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team
-msgid "No activities found"
-msgstr "Aucune activité trouvée"
-
-#. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
-msgid "No activities recorded"
-msgstr "Aucune activité enregistrée"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_announcement_history_fragment
@@ -7547,13 +7487,6 @@ msgstr "En retard"
 #: code:addons/bemade_sports_clinic/controllers/task_management_portal.py:0
 msgid "Overdue (%(count)s)"
 msgstr "En retard (%(count)s)"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_layout
-msgid "Overdue activities"
-msgstr "Activités en retard"
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -11404,13 +11337,9 @@ msgid "This person is already on the organization's staff list."
 msgstr "Cette personne figure déjà dans le personnel de l'organisation."
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_activity_form
-msgid ""
-"This person is not on the staff of this team and may not be able to open the"
-" activity."
-msgstr ""
-"Cette personne ne fait pas partie du personnel de cette équipe et pourrait "
-"ne pas pouvoir ouvrir l'activité."
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_pk_activity_page_new
+msgid "This person is not on the staff of this team and may not be able to open the to-do."
+msgstr "Cette personne ne fait pas partie du personnel de cette équipe et pourrait ne pas pouvoir ouvrir la tâche."
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_add_panel
@@ -11706,6 +11635,57 @@ msgstr "À examiner"
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient__medical_alert_review
 msgid "To validate"
 msgstr "À valider"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_pk_activity_sheets
+msgid "To-do"
+msgstr "Tâche"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/task_management_portal.py:0
+#: code:addons/bemade_sports_clinic/controllers/team_staff_portal.py:0
+msgid "To-do created successfully."
+msgstr "Tâche créée avec succès."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/team_staff_portal.py:0
+msgid "To-do deleted."
+msgstr "Tâche supprimée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/team_staff_portal.py:0
+msgid "To-do marked as done."
+msgstr "Tâche marquée comme faite."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/team_staff_portal.py:0
+msgid "To-do reassigned."
+msgstr "Tâche réassignée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/task_management_portal.py:0
+#: code:addons/bemade_sports_clinic/controllers/team_staff_portal.py:0
+msgid "To-do updated."
+msgstr "Tâche mise à jour."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/team_staff_portal.py:0
+#: code:addons/bemade_sports_clinic/models/sc_app_roles.py:0
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team
+msgid "To-dos"
+msgstr "Tâches"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
+msgid "To-dos due today"
+msgstr "Tâches à faire aujourd'hui"
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -12766,14 +12746,14 @@ msgstr "Vous pouvez seulement restaurer vos propres feuilles de temps."
 #: code:addons/bemade_sports_clinic/controllers/task_management_portal.py:0
 #: code:addons/bemade_sports_clinic/controllers/team_management_portal.py:0
 #: code:addons/bemade_sports_clinic/controllers/team_staff_portal.py:0
-msgid "You cannot assign this activity to that user."
-msgstr "Vous ne pouvez pas assigner cette activité à cet utilisateur."
+msgid "You cannot assign this to-do to that user."
+msgstr "Vous ne pouvez pas assigner cette tâche à cet utilisateur."
 
 #. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/controllers/task_management_portal.py:0
-msgid "You cannot change this activity."
-msgstr "Vous ne pouvez pas modifier cette activité."
+msgid "You cannot change this to-do."
+msgstr "Vous ne pouvez pas modifier cette tâche."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -13385,3 +13365,30 @@ msgstr "Nouveaux messages"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_chat_reminder
 msgid "For medical details, use the player's file."
 msgstr "Pour les détails médicaux, utilisez la fiche du joueur."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_pk_activity_page_card
+msgid "Attach"
+msgstr "Joindre"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_pk_activity_page_card
+msgid "Attach a file"
+msgstr "Joindre un fichier"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/task_management_portal.py:0
+msgid "File attached."
+msgstr "Fichier joint."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_app_nav.py:0
+msgid "New to-do"
+msgstr "Nouvelle tâche"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_layout
+msgid "Overdue or due today"
+msgstr "En retard ou dues aujourd'hui"

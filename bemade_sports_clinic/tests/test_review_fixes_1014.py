@@ -178,43 +178,18 @@ class TestReviewFixes1014Pages(AppShellCommon):
 
     @staticmethod
     def _activity_row(tree, activity):
-        rows = tree.xpath('//*[@data-sc-activity-row="%s"]' % activity.id)
+        rows = tree.xpath('//*[@data-pk-activity="%s"]' % activity.id)
         return rows[0]
 
-    # -- RF5 -------------------------------------------------------------
-    def test_activity_title_record_name_is_a_link(self):
-        self.act_player.summary = 'Call Pat One back'
-        self.act_team.summary = 'Bring the PC Team A jerseys'
+    # -- RF5 (task 1804, deliberate update): the to-do card is the kit's —
+    # its title is the plain card link (the record is its « linked to »
+    # row); the record name inside the title is no longer a second link.
+    def test_activity_record_link_plain_when_refused(self):
         self._login_tp()
-        _text_, tree = self._get('/my/activities')
-        for activity, name, url in (
-                (self.act_player, 'Pat One', '/my/player?player_id=%s' % self.player.id),
-                (self.act_team, 'PC Team A', '/my/team?team_id=%s' % self.team_a.id)):
-            row = self._activity_row(tree, activity)
-            title = row.xpath('.//*[@data-pk-title-split]')
-            self.assertEqual(len(title), 1, activity.summary)
-            self.assertEqual(_text(title[0]), activity.summary)
-            links = title[0].xpath('.//a[contains(@class, "o_pk_row_title_link")]')
-            self.assertEqual([(a.get('href'), _text(a)) for a in links], [(url, name)])
-            main = row.xpath('.//a[contains(@class, "o_pk_link_row_main")]')
-            self.assertEqual(len(main), 1)
-            self.assertEqual(main[0].get('href'), '/my/activity/%s' % activity.id)
-            self.assertEqual(main[0].get('aria-label'), activity.summary)
-            self.assertFalse(row.xpath('.//a//a'))
-        # A title without a record name stays the plain main link.
-        row = self._activity_row(tree, self.act_event)
-        self.assertFalse(row.xpath('.//*[@data-pk-title-split]'))
-        self.assertEqual(_text(row.xpath('.//a[contains(@class, "o_pk_link_row_main")]')[0]),
-                         self.act_event.summary)
-
-    def test_activity_title_name_plain_when_refused(self):
-        self.act_player.summary = 'Call Pat One back'
-        self._login_tp()
-        with patch.object(AccessControlMixin, '_check_access_to_patient',
-                          side_effect=AccessError('refused')):
-            _text_, tree = self._get('/my/activities')
+        Kit = type(self.env['portal.kit'])
+        with patch.object(Kit, '_sc_user_may_open', return_value=False):
+            _text_, tree = self._get('/my/app/activities')
         row = self._activity_row(tree, self.act_player)
-        self.assertFalse(row.xpath('.//*[@data-pk-title-split]'))
         self.assertNotIn('/my/player?player_id=', lxml_html.tostring(row).decode())
 
     # -- RF6 -------------------------------------------------------------

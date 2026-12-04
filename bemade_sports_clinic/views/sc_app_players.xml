@@ -862,17 +862,13 @@
                     <t t-set="add_team_id" t-value="team_context_id"/>
                     <t t-set="default_activity_type_id" t-value="sc_default_activity_type_id"/>
                 </t>
+                <!-- Task 1804: the kit's to-do cards and sheets. -->
                 <t t-call="bemade_sports_clinic.sc_activity_list">
                     <t t-set="activities" t-value="player_activities"/>
-                    <t t-set="show_assignee" t-value="True"/>
-                    <!-- Task 1664: « Réassigner » on the player tab too. -->
-                    <t t-set="can_reassign" t-value="sc_can('activities.reassign')"/>
-                    <t t-set="empty_message">No activities recorded</t>
+                    <t t-set="empty_message">No to-dos recorded</t>
                 </t>
                 <t t-call="bemade_sports_clinic.sc_activity_sheets">
                     <t t-set="return_url" t-value="sc_activities_return"/>
-                    <t t-set="available_users" t-value="assignable_users"/>
-                    <t t-set="can_reassign" t-value="sc_can('activities.reassign')"/>
                 </t>
             </section>
 

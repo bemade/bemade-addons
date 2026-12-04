@@ -233,35 +233,29 @@ class TestAppShellPlayer1539(PlayersCommon1539):
         self._login_coach()
         _text, tree = self._get(self.url)
         # « add » is an inline card since the owner review of 2026-10-10.
-        forms = {sheet: tree.xpath('//dialog[@id="sc_activity_%s_sheet"]//form' % sheet)
-                 # Task 1736 r1 (deliberate update): no « Reschedule » sheet
-                 # (the card's pencil edits the due date in place).
-                 for sheet in ('complete', 'cancel')}
+        # Task 1804: the kit's « Done » / « Delete » sheets.
+        forms = {sheet: tree.xpath('//dialog[@id="pk_activity_%s_sheet"]//form' % sheet)
+                 for sheet in ('done', 'delete')}
         forms['add'] = tree.xpath('//details[@data-pk-section="activity.add"]//form')
         for sheet, form in forms.items():
             self.assertTrue(form, sheet)
             self.assertTrue(form[0].xpath('.//input[@name="csrf_token"]/@value')[0], sheet)
             self.assertIn('tab=activities', form[0].xpath('.//input[@name="return_url"]/@value')[0])
-        rows = tree.xpath('//*[@data-sc-activity-row]/@data-sc-activity-row')
+        rows = tree.xpath('//*[@data-pk-activity]/@data-pk-activity')
         self.assertIn(str(self.act_player.id), rows)
 
     def test_complete_from_sheet_returns_to_the_page(self):
+        # Task 1804: the kit's done route, back to the page it was posted from.
         self._switch(True)
         self._login_tp()
         return_url = self.url + '&tab=activities'
-        resp = self.url_open('/my/activity/complete', data={
-            'csrf_token': self._csrf(), 'activity_id': self.act_player.id,
-            'return_url': return_url, 'feedback': 'Done (synthetic)',
+        resp = self.url_open('/my/app/activities/%s/done' % self.act_player.id, data={
+            'csrf_token': self._csrf(), 'return_url': return_url, 'feedback': 'Done (synthetic)',
         }, allow_redirects=False)
-        self.assertIn(resp.status_code, (302, 303))
-        self.assertTrue(resp.headers['Location'].endswith(return_url + '&success=activity_done'))
+        self.assertEqual(resp.status_code, 303)
+        self.assertTrue(resp.headers['Location'].endswith(return_url))
         self.act_player.invalidate_recordset()
         self.assertFalse(self.act_player.exists() and self.act_player.active)
-        # Today's modal (no return_url) still lands on /my/activities.
-        resp = self.url_open('/my/activity/complete', data={
-            'csrf_token': self._csrf(), 'activity_id': self.act_team.id,
-        }, allow_redirects=False)
-        self.assertTrue(resp.headers['Location'].endswith('/my/activities'))
 
     def test_note_added_clears_draft_marker(self):
         self._switch(True)

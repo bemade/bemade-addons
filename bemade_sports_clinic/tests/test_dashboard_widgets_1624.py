@@ -112,14 +112,15 @@ class TestDashboardWidgets1624(Dashboard1624Common):
                              'user_id': self.tp.id, 'summary': 'Synthetic chore',
                              'date_deadline': deadline})
         self._login_tp()
-        badge = json.loads(self.url_open('/my/activities/overdue/count').text)['count']
+        badge = json.loads(self.url_open('/my/app/activities/count').text)['count']
         _text, tree = self._get('/my/home')
         todo = self._section(tree, 'todo')
         overdue = todo.xpath('.//*[@data-sc-todo="activities_overdue"]//*[contains(@class, "o_pk_chip")]')
-        self.assertEqual(int(overdue[0].text_content()), badge)
-        self.assertGreaterEqual(badge, 2)
         due = todo.xpath('.//*[@data-sc-todo="activities_today"]//*[contains(@class, "o_pk_chip")]')
+        # Task 1804 (owner 2026-12-03): the badge counts overdue + due today.
+        self.assertGreaterEqual(int(overdue[0].text_content()), 2)
         self.assertGreaterEqual(int(due[0].text_content()), 1)
+        self.assertEqual(int(overdue[0].text_content()) + int(due[0].text_content()), badge)
 
     def test_todo_team_lines(self):
         injury = self.env['sports.patient.injury'].create({

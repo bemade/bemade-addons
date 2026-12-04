@@ -8,7 +8,7 @@ Acceptance criteria:
   (Québec), with « The due date cannot be in the past. » (« La date
   d'échéance ne peut pas être dans le passé. »): the create (/my/activity/save
   → ?error=past_deadline), the in-place save (/my/app/save/mail.activity →
-  400 + message), the legacy update and reschedule. Today and later pass.
+  400 + message), the legacy reschedule. Today and later pass.
 * UC-2 An overdue activity saved WITHOUT changing its date is fine (the
   stored date is not « new »); crons / internal code are not blocked.
 * UC-3 The date inputs carry ``min`` = today (the stored overdue date on the
@@ -76,26 +76,24 @@ class TestActivityDates1744(AppShellCommon):
         self.assertEqual(save(self.today).status_code, 200)
         self.assertEqual(act.date_deadline, self.today)
 
-    def test_legacy_update_and_reschedule(self):
+    def test_legacy_reschedule(self):
+        # Task 1804: the update route is gone (the kit's save route above);
+        # the reschedule route stays for an old page's post.
         self._login_tp()
         act = self.act_player
         act.date_deadline = self.today + timedelta(days=3)
-        resp = self._post('/my/activity/update', activity_id=act.id, summary='Player task',
-                          date_deadline=self.yesterday.isoformat())
-        self.assertIn('error=past_deadline', resp.headers['Location'])
-        self.assertEqual(act.date_deadline, self.today + timedelta(days=3))
         resp = self._post('/my/activity/reschedule', activity_id=act.id,
-                          new_deadline=self.yesterday.isoformat(), return_url='/my/activities')
+                          new_deadline=self.yesterday.isoformat(), return_url='/my/app/activities')
         self.assertIn('error=past_deadline', resp.headers['Location'])
         act.invalidate_recordset()
         self.assertEqual(act.date_deadline, self.today + timedelta(days=3))
         # A malformed date: refused, not stored (was written as is).
         resp = self._post('/my/activity/reschedule', activity_id=act.id, new_deadline='2026-13-45',
-                          return_url='/my/activities')
+                          return_url='/my/app/activities')
         self.assertIn('error=', resp.headers['Location'])
         tomorrow = self.today + timedelta(days=1)
         self._post('/my/activity/reschedule', activity_id=act.id, new_deadline=tomorrow.isoformat(),
-                   return_url='/my/activities')
+                   return_url='/my/app/activities')
         act.invalidate_recordset()
         self.assertEqual(act.date_deadline, tomorrow)
 
@@ -105,9 +103,11 @@ class TestActivityDates1744(AppShellCommon):
         act = self.act_player
         old = self.today - timedelta(days=5)
         act.date_deadline = old  # internal code: never blocked
-        resp = self._post('/my/activity/update', activity_id=act.id, summary='Renamed 1744',
-                          date_deadline=old.isoformat())
-        self.assertNotIn('error=', resp.headers['Location'])
+        act.invalidate_recordset()
+        # Task 1804: the kit's in-place save of another field keeps the date.
+        resp = self._post('/my/app/save/mail.activity/%s' % act.id, field='summary', value='Renamed 1744',
+                          write_date=fields.Datetime.to_string(act.sudo().write_date))
+        self.assertEqual(resp.status_code, 200)
         act.invalidate_recordset()
         self.assertEqual((act.summary, act.date_deadline), ('Renamed 1744', old))
 
@@ -116,14 +116,15 @@ class TestActivityDates1744(AppShellCommon):
         self._login_tp()
         _text, tree = self._get('/my/player?player_id=%s&tab=activities' % self.player.id)
         self.assertEqual(tree.xpath('//input[@id="sc_add_activity_deadline"]/@min'), [self.today.isoformat()])
-        _text, tree = self._get('/my/activity/create?model=sports.patient&res_id=%s' % self.player.id)
-        self.assertEqual(tree.xpath('//input[@id="sc_act_deadline"]/@min'), [self.today.isoformat()])
+        # Task 1804: the kit's create form.
+        _text, tree = self._get('/my/app/activities/new?model=sports.patient&res_id=%s' % self.player.id)
+        self.assertEqual(tree.xpath('//input[@id="pk_activity_new_deadline"]/@min'), [self.today.isoformat()])
 
     # -- UC-1 / UC-4 French ------------------------------------------------------
     def test_french(self):
         env = self.env
         env['res.lang']._activate_lang('fr_CA')
-        env['ir.module.module']._load_module_terms(['bemade_portal_kit', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
+        env['ir.module.module']._load_module_terms(['bemade_portal_kit', 'bemade_portal_kit_activities', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
         if env['ir.module.module']._get('website').state == 'installed':
             fr_lang = env['res.lang']._lang_get('fr_CA')
             for website in env['website'].sudo().search([]):
@@ -134,7 +135,9 @@ class TestActivityDates1744(AppShellCommon):
         resp = self._new('SC1744 past fr', self.yesterday)
         _text, tree = self._get(resp.headers['Location'])
         self.assertIn(MSG_FR, ' '.join(tree.xpath('//*[@data-pk-flash-error]//text()')))
-        self.assertEqual(self.act_player.with_context(lang='fr_CA').sc_created_by_label, 'Créé automatiquement')
+        # Task 1804: the kit's label.
+        self.assertEqual(self.env['portal.kit'].with_context(lang='fr_CA').pk_activity_created_by(self.act_player),
+                         'Créé automatiquement')
 
 
 @tagged('post_install', '-at_install')
@@ -145,8 +148,9 @@ class TestActivityCreator1744(AppShellCommon):
         self._switch(True)
 
     def _creator(self, activity):
-        _text, tree = self._get('/my/activity/%s' % activity.id)
-        return ' '.join(tree.xpath('//*[@data-sc-activity-creator]//text()')).strip()
+        # Task 1804: the kit's card page.
+        _text, tree = self._get('/my/app/activities/%s' % activity.id)
+        return ' '.join(tree.xpath('//*[@data-pk-activity-creator]//text()')).strip()
 
     def test_creator_label(self):
         self._login_tp()

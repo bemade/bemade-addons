@@ -85,7 +85,7 @@ class TestAppShellSwitch1538(AppShellCommon):
         self.assertIsNotNone(self._shell(tree))
         self.assertNotIn('o_portal_my_home', text)
         self.assertEqual(self._nav_keys(tree, 'o_pk_tabs'),
-                         ['teams', 'players', 'activities', 'more'])
+                         ['teams', 'players', 'pk_activities', 'more'])
         self.assertNotIn('clinic', self._nav_keys(tree, 'o_pk_rail_nav'))
         # Task 1624 (deliberate update): the home is the configurable
         # dashboard — « My teams » left it (still under « Teams »).
@@ -99,7 +99,7 @@ class TestAppShellSwitch1538(AppShellCommon):
         # Owner review 2026-10-10: « Clinic » left the phone tabs for
         # « More »; the laptop rail keeps it.
         self.assertEqual(self._nav_keys(tree, 'o_pk_tabs'),
-                         ['teams', 'players', 'notepad', 'activities', 'more'])
+                         ['teams', 'players', 'notepad', 'pk_activities', 'more'])
         self.assertIn('clinic', self._nav_keys(tree, 'o_pk_rail_nav'))
         # The therapist-only home section.
         self.assertTrue(tree.xpath('//*[@data-pk-section="home.clinic_teaser"]'))

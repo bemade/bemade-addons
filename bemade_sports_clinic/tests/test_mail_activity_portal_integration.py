@@ -11,11 +11,16 @@ _logger = logging.getLogger(__name__)
 
 @tagged("-at_install", "post_install")
 class TestMailActivityPortalIntegration(HttpCase):
-    """Integration tests for mail activity portal functionality via HTTP interface"""
+    """Integration tests for mail activity portal functionality via HTTP interface.
+
+    Task 1804: edit / done / delete / the list's filters are the kit's
+    (bemade_portal_kit_activities' suite); these keep the clinic's scope."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # Task 1804: the to-dos' list, card and create form are the kit's.
+        cls.env['ir.config_parameter'].sudo().set_param('bemade_portal_kit.enabled', 'True')
         
         # Create parent organization (using res.partner)
         cls.organization = cls.env['res.partner'].create({
@@ -148,7 +153,7 @@ class TestMailActivityPortalIntegration(HttpCase):
         self.authenticate('integration.therapist@example.com', 'integration123')
         
         # Access the activity list page
-        response = self.url_open('/my/activities', timeout=30)
+        response = self.url_open('/my/app/activities', timeout=30)
         self.assertEqual(response.status_code, 200, "Should be able to access activity list")
         
         # Check that the existing activity appears in the list
@@ -161,7 +166,7 @@ class TestMailActivityPortalIntegration(HttpCase):
         
         # Access the activity creation form for authorized patient
         response = self.url_open(
-            f'/my/activity/create?model=sports.patient&res_id={self.authorized_patient.id}',
+            f'/my/app/activities/new?model=sports.patient&res_id={self.authorized_patient.id}',
             timeout=30
         )
         self.assertEqual(response.status_code, 200, "Should access creation form for authorized patient")
@@ -178,7 +183,7 @@ class TestMailActivityPortalIntegration(HttpCase):
         
         # Try to access creation form for unauthorized patient
         response = self.url_open(
-            f'/my/activity/create?model=sports.patient&res_id={self.unauthorized_patient.id}',
+            f'/my/app/activities/new?model=sports.patient&res_id={self.unauthorized_patient.id}',
             timeout=30
         )
         
@@ -310,195 +315,6 @@ class TestMailActivityPortalIntegration(HttpCase):
         ])
         self.assertFalse(unauthorized_activity.exists(), "Unauthorized activity should not be created")
 
-    def test_07_portal_activity_update_form_access(self):
-        """Test that therapist can access activity update form for authorized activities"""
-        self.authenticate('integration.therapist@example.com', 'integration123')
-        
-        # Access update form for existing authorized activity
-        response = self.url_open(
-            f'/my/activity/{self.existing_activity.id}/edit',
-            timeout=30
-        )
-        self.assertEqual(response.status_code, 200, "Should access update form for authorized activity")
-        
-        # Check that form is pre-populated
-        self.assertIn('Existing activity for testing', response.text, 
-                     "Form should show existing activity data")
-
-    def test_08_portal_activity_update_submission(self):
-        """Test successful activity update via HTTP form submission"""
-        self.authenticate('integration.therapist@example.com', 'integration123')
-        
-        # Prepare update data
-        update_data = {
-            'csrf_token': self.csrf_token(),
-            'activity_id': self.existing_activity.id,
-            'summary': 'Updated via HTTP',
-            'note': 'Updated note via HTTP test',
-            'date_deadline': fields.Date.today().strftime('%Y-%m-%d'),
-        }
-        
-        # Submit the update
-        response = self.url_open(
-            '/my/activity/update',
-            data=update_data,
-            timeout=30
-        )
-        
-        # Should succeed
-        self.assertIn(response.status_code, [200, 302], "Activity update should succeed")
-        
-        # Verify update in database
-        self.existing_activity._invalidate_cache()
-        self.assertEqual(self.existing_activity.summary, 'Updated via HTTP')
-        note_text = str(self.existing_activity.note)
-        self.assertIn('Updated note via HTTP test', note_text, f"Expected 'Updated note via HTTP test' in note field, got: {note_text}")
-
-    def test_09_portal_activity_completion_via_http(self):
-        """Test activity completion via HTTP interface"""
-        self.authenticate('integration.therapist@example.com', 'integration123')
-        
-        # Create activity to complete
-        activity_to_complete = self.env['mail.activity'].create({
-            'activity_type_id': self.injury_activity_type.id,
-            'summary': 'Activity to complete via HTTP',
-            'user_id': self.therapist_user.id,
-            'date_deadline': fields.Date.today(),
-            'res_model_id': self.env['ir.model']._get_id('sports.patient.injury'),
-            'res_id': self.authorized_injury.id,
-        })
-        
-        # Complete the activity
-        completion_data = {
-            'csrf_token': self.csrf_token(),
-            'activity_id': activity_to_complete.id,
-            'feedback': 'Completed via HTTP test',
-        }
-        
-        response = self.url_open(
-            '/my/activity/complete',
-            data=completion_data,
-            timeout=30
-        )
-        
-        # Should succeed
-        self.assertIn(response.status_code, [200, 302], "Activity completion should succeed")
-        
-        # Odoo 19 archives instead of unlinking on activity completion
-        # (mail.activity._action_done -> action_archive). See odoo/addons/mail/models/mail_activity.py.
-        activity_to_complete.invalidate_recordset()
-        self.assertTrue(activity_to_complete.exists(), "Activity record should still exist after completion (archived, not deleted)")
-        self.assertFalse(activity_to_complete.active, "Activity should be archived after completion")
-
-    def test_10_portal_activity_deletion_via_http(self):
-        """Test activity deletion via HTTP interface"""
-        self.authenticate('integration.therapist@example.com', 'integration123')
-        
-        # Create activity to delete
-        activity_to_delete = self.env['mail.activity'].create({
-            'activity_type_id': self.patient_activity_type.id,
-            'summary': 'Activity to delete via HTTP',
-            'user_id': self.therapist_user.id,
-            'date_deadline': fields.Date.today(),
-            'res_model_id': self.env['ir.model']._get_id('sports.patient'),
-            'res_id': self.authorized_patient.id,
-        })
-        
-        activity_id = activity_to_delete.id
-        
-        # Delete the activity
-        deletion_data = {
-            'csrf_token': self.csrf_token(),
-            'activity_id': activity_id,
-        }
-        
-        response = self.url_open(
-            '/my/activity/cancel',
-            data=deletion_data,
-            timeout=30
-        )
-        
-        # Should succeed
-        self.assertIn(response.status_code, [200, 302], "Activity deletion should succeed")
-        
-        # Verify activity is deleted
-        deleted_activity = self.env['mail.activity'].browse(activity_id)
-        self.assertFalse(deleted_activity.exists(), "Activity should be deleted")
-
-    def test_11_portal_activity_filtering_by_model(self):
-        """Test that activity filtering by model works correctly"""
-        self.authenticate('integration.therapist@example.com', 'integration123')
-        
-        # Create activities on different models
-        patient_activity = self.env['mail.activity'].create({
-            'activity_type_id': self.patient_activity_type.id,
-            'summary': 'Patient activity for filtering',
-            'user_id': self.therapist_user.id,
-            'date_deadline': fields.Date.today(),
-            'res_model_id': self.env['ir.model']._get_id('sports.patient'),
-            'res_id': self.authorized_patient.id,
-        })
-        
-        injury_activity = self.env['mail.activity'].create({
-            'activity_type_id': self.injury_activity_type.id,
-            'summary': 'Injury activity for filtering',
-            'user_id': self.therapist_user.id,
-            'date_deadline': fields.Date.today(),
-            'res_model_id': self.env['ir.model']._get_id('sports.patient.injury'),
-            'res_id': self.authorized_injury.id,
-        })
-        
-        # Test filtering by patient model
-        response = self.url_open('/my/activities?model=sports.patient', timeout=30)
-        self.assertEqual(response.status_code, 200)
-        self.assertIn('Patient activity for filtering', response.text)
-        self.assertNotIn('Injury activity for filtering', response.text)
-        
-        # Task 1409: activities only live on patients in the portal — an
-        # injury-model filter renders an empty list (the backend-scheduled
-        # injury activity never surfaces in the portal).
-        response = self.url_open('/my/activities?model=sports.patient.injury', timeout=30)
-        self.assertEqual(response.status_code, 200)
-        self.assertNotIn('Injury activity for filtering', response.text)
-        self.assertNotIn('Patient activity for filtering', response.text)
-
-    def test_12_portal_activity_date_filtering(self):
-        """Test that activity date filtering works correctly"""
-        self.authenticate('integration.therapist@example.com', 'integration123')
-        
-        # Create activities with different dates
-        from datetime import timedelta
-        
-        today_activity = self.env['mail.activity'].create({
-            'activity_type_id': self.patient_activity_type.id,
-            'summary': 'Today activity',
-            'user_id': self.therapist_user.id,
-            'date_deadline': fields.Date.today(),
-            'res_model_id': self.env['ir.model']._get_id('sports.patient'),
-            'res_id': self.authorized_patient.id,
-        })
-        
-        future_activity = self.env['mail.activity'].create({
-            'activity_type_id': self.patient_activity_type.id,
-            'summary': 'Future activity',
-            'user_id': self.therapist_user.id,
-            'date_deadline': fields.Date.today() + timedelta(days=7),
-            'res_model_id': self.env['ir.model']._get_id('sports.patient'),
-            'res_id': self.authorized_patient.id,
-        })
-        
-        # Test filtering by today
-        response = self.url_open('/my/activities?filter=today', timeout=30)
-        self.assertEqual(response.status_code, 200)
-        self.assertIn('Today activity', response.text)
-        
-        # Test filtering by planned (future)
-        response = self.url_open('/my/activities?filter=planned', timeout=30)
-        self.assertEqual(response.status_code, 200)
-        self.assertIn('Future activity', response.text)
-
-
-
     def test_13_portal_activity_attachment_handling(self):
         """Test that activity attachments are handled correctly"""
         self.authenticate('integration.therapist@example.com', 'integration123')
@@ -523,64 +339,19 @@ class TestMailActivityPortalIntegration(HttpCase):
         })
         
         # Access activity detail page
-        response = self.url_open(f'/my/activity/{activity_with_attachment.id}', timeout=30)
+        response = self.url_open(f'/my/app/activities/{activity_with_attachment.id}', timeout=30)
         self.assertEqual(response.status_code, 200, "Should access activity with attachment")
         
         # Check that attachment is visible
         self.assertIn('test_activity_attachment.pdf', response.text, 
                      "Attachment should be visible in activity view")
 
-    def test_14_portal_activity_search_functionality(self):
-        """Test that activity search functionality works"""
-        self.authenticate('integration.therapist@example.com', 'integration123')
-        
-        # Create activities with searchable content
-        searchable_activity = self.env['mail.activity'].create({
-            'activity_type_id': self.patient_activity_type.id,
-            'summary': 'Searchable unique content test',
-            'note': 'This activity contains searchable keywords',
-            'user_id': self.therapist_user.id,
-            'date_deadline': fields.Date.today(),
-            'res_model_id': self.env['ir.model']._get_id('sports.patient'),
-            'res_id': self.authorized_patient.id,
-        })
-        
-        # Test search functionality
-        response = self.url_open('/my/activities?search=searchable', timeout=30)
-        self.assertEqual(response.status_code, 200)
-        self.assertIn('Searchable unique content test', response.text, 
-                     "Search should find matching activities")
-
-    def test_15_portal_activity_pagination(self):
-        """Test that activity list pagination works correctly"""
-        self.authenticate('integration.therapist@example.com', 'integration123')
-        
-        # Create multiple activities to test pagination
-        for i in range(25):  # Create enough activities to trigger pagination
-            self.env['mail.activity'].create({
-                'activity_type_id': self.patient_activity_type.id,
-                'summary': f'Pagination test activity {i}',
-                'user_id': self.therapist_user.id,
-                'date_deadline': fields.Date.today(),
-                'res_model_id': self.env['ir.model']._get_id('sports.patient'),
-                'res_id': self.authorized_patient.id,
-            })
-        
-        # Test first page
-        response = self.url_open('/my/activities', timeout=30)
-        self.assertEqual(response.status_code, 200)
-        
-        # Test second page if pagination is implemented
-        response = self.url_open('/my/activities?page=2', timeout=30)
-        # Should either show page 2 or redirect to page 1 if not enough items
-        self.assertIn(response.status_code, [200, 302])
-
     def test_16_portal_error_handling_and_user_feedback(self):
         """Test that error handling provides appropriate user feedback"""
         self.authenticate('integration.therapist@example.com', 'integration123')
         
         # Test accessing non-existent activity
-        response = self.url_open('/my/activity/99999', timeout=30)
+        response = self.url_open('/my/app/activities/99999', timeout=30)
         self.assertNotEqual(response.status_code, 200, "Should handle non-existent activity gracefully")
         
         # Test invalid form data submission
@@ -747,7 +518,7 @@ class TestMailActivityPortalIntegration(HttpCase):
         self.authenticate('integration.therapist@example.com', 'integration123')
 
         # --- Bare My Activities: self-scoped ---
-        my = self.url_open('/my/activities', timeout=30)
+        my = self.url_open('/my/app/activities', timeout=30)
         self.assertEqual(my.status_code, 200, "My Activities should render")
         self.assertIn('Mine1379Activity', my.text,
                       "My Activities must list the activity assigned to me")

@@ -53,7 +53,7 @@ _lt = LazyTranslate(__name__)
 # À faire: the kinds of lines, each behind its own visibility key.
 TODO_KINDS = ('activities', 'verify', 'removals', 'returns')
 TODO_KIND_KEYS = MappingProxyType({kind: 'dashboard.todo.%s' % kind for kind in TODO_KINDS})
-_TODO_KIND_TERMS = (_lt('My activities (overdue and today)'), _lt('Injuries to verify'),
+_TODO_KIND_TERMS = (_lt('My to-dos (overdue and today)'), _lt('Injuries to verify'),
                     _lt('Removal requests'), _lt('Overdue returns'))
 
 # Joueurs à surveiller: red only / red + yellow.

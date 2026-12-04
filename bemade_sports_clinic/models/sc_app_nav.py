@@ -55,8 +55,10 @@ only, ``sc_components.scss``); there is no per-user setting.
 """
 from urllib.parse import quote, urlencode
 
+from odoo.http import request
 from odoo.tools.translate import LazyTranslate
 
+from odoo.addons.bemade_portal_kit_activities.models.portal_kit import _card_from_url as _kit_card_from_url
 from odoo.addons.bemade_portal_kit.tools import (
     Page, pk_arg, pk_int, pk_readable, pk_safe_return_url, pk_static_page)
 
@@ -170,38 +172,25 @@ def _event_from(env, match, args):
     return {'event': event} if event else None
 
 
-def _activity_from(env, match, args):
-    activity = pk_readable(env, 'mail.activity', match.group(1))
-    return _activity_values(activity) if activity else None
+def _activity_record_page(activity):
+    """The page of the record a to-do is on (player / team / event), as the
+    viewer, or None."""
+    act = activity.sudo()
+    key = {'sports.patient': 'sc_app_player', 'sports.team': 'sc_app_team',
+           'sports.event': 'sc_app_event'}.get(act.res_model)
+    if not key or not act.res_id:
+        return None
+    record = pk_readable(activity.sudo(False).env, act.res_model, act.res_id)
+    if not record:
+        return None
+    arg = {'sc_app_player': 'player', 'sc_app_team': 'team', 'sc_app_event': 'event'}[key]
+    values = {arg: record}
+    if key == 'sc_app_team':
+        values['tab'] = 'activities'
+    return (key, values)
 
 
-def _activity_values(activity):
-    """The detail page's context records, from the activity itself."""
-    values = {'activity': activity}
-    model, res_id = activity.sudo().res_model, activity.sudo().res_id
-    key = {'sports.patient': 'context_patient', 'sports.team': 'context_team',
-           'sports.event': 'context_event'}.get(model)
-    if key and res_id:
-        values[key] = activity.env[model].browse(res_id)
-    return values
-
-
-def _activity_parent(v):
-    if v.get('context_patient'):
-        return ('sc_app_player', {'player': v['context_patient']})
-    if v.get('context_team'):
-        return ('sc_app_team', {'team': v['context_team']})
-    if v.get('context_event'):
-        return ('sc_app_event', {'event': v['context_event']})
-    return ('sc_app_activities', {})
-
-
-def _activities_parent(v):
-    # The /my/team/activities and /my/event/activities wrappers (simplified).
-    if v.get('simplified') and v.get('context_team'):
-        return ('sc_app_team', {'team': v['context_team'], 'tab': 'activities'})
-    if v.get('simplified') and v.get('context_event'):
-        return ('sc_app_event', {'event': v['context_event']})
+def _kit_list_parent(v):
     # Task 1622: opened from the app bar clock — back to the page it was
     # tapped on (``sc_clock_from``, the page's return_url: resolve() honours
     # it when it is a readable registered page), else the home.
@@ -210,12 +199,34 @@ def _activities_parent(v):
     return None
 
 
-# Task 1622: the app bar clock (#1592) opens /my/activities from any shell
+def _kit_card_parent(v):
+    """Task 1804: a to-do's card goes back to the record it is on (as the
+    old activity page did), else the list."""
+    activity = v.get('pk_activity')
+    return (activity and _activity_record_page(activity)) or ('pk_activity_page_list', {})
+
+
+def _kit_new_parent(v):
+    """The create form: the record it is for, else the list (a valid
+    ``return_url`` wins, resolve)."""
+    model, res_id = v.get('pk_activity_model'), pk_int(v.get('pk_activity_res_id'))
+    if model in ('sports.patient', 'sports.team', 'sports.event') and res_id:
+        if request:
+            record = pk_readable(request.env, model, res_id)
+            if record:
+                key = {'sports.patient': ('sc_app_player', 'player'), 'sports.team': ('sc_app_team', 'team'),
+                       'sports.event': ('sc_app_event', 'event')}[model]
+                return (key[0], {key[1]: record})
+    return ('pk_activity_page_list', {})
+
+
+# Task 1622: the app bar clock (#1592) opens the to-dos (task 1804: the kit's
+# /my/app/activities) from any shell
 # page; its href carries that page (``sc_from``) so the activities page gets
 # a way back. Only a safe same-site path is ever passed on; the activities
 # page honours it only when it matches a registered page the user may read
 # (resolve / match_url) — never an open redirect.
-CLOCK_PATH = '/my/activities'
+CLOCK_PATH = '/my/app/activities'
 _CLOCK_DROPPED_ARGS = ('success', 'error')
 
 
@@ -239,23 +250,6 @@ def clock_url(path, args):
     return url + '&sc_from=' + quote(origin, safe='') if origin else url
 
 
-def _activity_form_parent(v):
-    """Edit: the activity. Create: the record it is for (its own page),
-    else the activities list; a valid ``return_url`` wins (resolve)."""
-    if v.get('activity'):
-        return ('sc_app_activity_detail', _activity_values(v['activity']))
-    record = v.get('record')
-    if record and v.get('model') == 'sports.patient':
-        team = record.env['sports.team'].browse(pk_int(v.get('team_id')) or [])
-        return ('sc_app_player', {'player': record, 'team': team or None,
-                                  'clinic_event': v.get('clinic_event') or None})
-    if record and v.get('model') == 'sports.team':
-        return ('sc_app_team', {'team': record})
-    if record and v.get('model') == 'sports.event':
-        return ('sc_app_event', {'event': record})
-    return ('sc_app_activities', {})
-
-
 def _digest_history_from(env, match, args):
     team = pk_readable(env, 'sports.team', match.group(1))
     return {'team': team} if team else None
@@ -265,7 +259,7 @@ def _digest_history_from(env, match, args):
 # rest MUST declare a parent — tests/test_app_shell_nav_1579.py).
 TOP_LEVEL = frozenset({
     'sc_app_home', 'sc_app_teams', 'sc_app_players', 'sc_app_clinics',
-    'pk_app_more', 'sc_app_notepad', 'sc_app_activities',
+    'pk_app_more', 'sc_app_notepad', 'pk_activity_page_list',
 })
 
 
@@ -287,9 +281,11 @@ def sc_pages(kit):
         pk_static_page('pk_app_more', '/my/app/more', label('more')),  # task 5200: the kit's page
         # Owner review 2026-10-10 made « Notepad » a phone tab: a top-level page.
         pk_static_page('sc_app_notepad', '/my/notepad', label('notepad')),
-        Page('sc_app_activities', url='/my/activities', label=label('activities'),
-             path=r'/my/activities', parent=_activities_parent,
-             context=lambda v: v.get('sc_context_title') or None,
+        # Task 1804: the kit's to-dos (bemade_portal_kit_activities),
+        # re-declared for this app: the list is a top-level page (a phone
+        # tab) with the clock's way back; a card goes back to its record.
+        Page('pk_activity_page_list', url='/my/app/activities', label=label('pk_activities'),
+             path=r'/my/app/activities', parent=_kit_list_parent,
              return_url=lambda v: v.get('sc_clock_from')),
         # -- « Plus » pages ------------------------------------------------
         pk_static_page('sc_app_events', '/my/events', label('events'),
@@ -361,18 +357,19 @@ def sc_pages(kit):
              parent=lambda v: ('sc_app_event', {'event': v['event']})
              if v.get('sc_form_mode') == 'edit' and v.get('event') else ('sc_app_events', {}),
              return_url=lambda v: None),
-        # -- activities ----------------------------------------------------
-        Page('sc_app_activity_detail', path=r'/my/activity/(\d+)', from_url=_activity_from,
-             url=lambda v: '/my/activity/%s' % v['activity'].id,
-             label=lambda v: (v['activity'].sudo().summary
-                              or v['activity'].sudo().activity_type_id.name or ''),
-             parent=_activity_parent,
-             context=lambda v: v.get('related_record_name') or None,
+        # -- to-dos (task 1804: the kit's pages) -----------------------------
+        Page('pk_activity_page_card',
+             label=lambda v: v.get('pk_title') or '',
+             url=lambda v: '/my/app/activities/%s' % v['pk_activity'].id,
+             path=r'/my/app/activities/(\d+)', from_url=_kit_card_from_url,
+             parent=_kit_card_parent,
+             context=lambda v: v['pk_activity'].sudo().res_name if v.get('pk_activity') else None,
              return_url=lambda v: None),
-        Page('sc_app_activity_form', parent=_activity_form_parent,
-             context=lambda v: v.get('record_name') or (
-                 v['activity'].sudo().res_name if v.get('activity') else '') or None,
-             return_url=lambda v: None if v.get('activity') else v.get('return_url')),
+        Page('pk_activity_page_new', label=_lt("New to-do"), parent=_kit_new_parent),
+        Page('sc_app_event_activities', label=label('pk_activities'),
+             parent=lambda v: ('sc_app_event', {'event': v['event']}),
+             context=lambda v: _name(v['event']) if v.get('event') else None,
+             return_url=lambda v: None),
     ]
     for page in pages:
         page.app = SC_APP

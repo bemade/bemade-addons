@@ -5,8 +5,9 @@ fixtures only (this repository is public).
 Acceptance criteria (owner decisions 2026-10-13, with MC):
 
 * UC-1 App bar: a clock icon (the slot the theme toggle left, #1602) for
-  the staff roles; tap → /my/activities (« Mine ») from the clock. Its red
-  badge = MY overdue activities, NOT computed on the page: a hidden badge
+  the staff roles; tap → the to-dos (task 1804: the kit's /my/app/activities)
+  from the clock. Its red badge = MY to-dos overdue or due today (task 1804,
+  owner 2026-12-03: the kit's count), NOT computed on the page: a hidden badge
   wired to sc_live_count.js (eager first fetch, hidden at 0). When the
   theme choice is on, the toggle and the clock both render. No count badge
   on the Activities menu item.
@@ -50,7 +51,7 @@ from odoo.addons.bemade_sports_clinic.tests.test_app_shell_switch_1538 import Ap
 
 _logger = logging.getLogger(__name__)
 
-COUNT_URL = '/my/activities/overdue/count'
+COUNT_URL = '/my/app/activities/count'  # task 1804: the kit's (overdue + today)
 
 
 def _text(node):
@@ -124,8 +125,8 @@ class TestActivityClockAppBar1592(Clock1592Common):
                              '//a[@data-sc-activity-clock-bar]')
             self.assertEqual(len(bar), 1)
             # Task 1622: the href carries the page it is tapped on.
-            self.assertEqual(bar[0].get('href'), '/my/activities?sc_clock=1&sc_from=%2Fmy%2Fhome')
-            self.assertEqual(bar[0].get('title'), 'My activities')
+            self.assertEqual(bar[0].get('href'), '/my/app/activities?sc_clock=1&sc_from=%2Fmy%2Fhome')
+            self.assertEqual(bar[0].get('title'), 'My to-dos')
             badge = bar[0].xpath('.//*[@data-pk-live-count-url]')[0]
             self.assertEqual(badge.get('data-pk-live-count-url'), COUNT_URL)
             self.assertEqual(badge.get('data-pk-live-eager'), '1')
@@ -133,10 +134,11 @@ class TestActivityClockAppBar1592(Clock1592Common):
             # Not computed on the page: hidden until the first fetch.
             self.assertEqual(badge.get('hidden'), 'hidden')
             self.assertEqual(_text(badge), '0')
-            # No count badge on the Activities menu item.
-            for item in tree.xpath('//a[@data-pk-nav-key="activities"]'):
-                self.assertFalse(item.xpath('.//*[contains(@class, "o_pk_chip")]'
-                                            ' | .//*[@data-pk-live-count-url]'))
+            # Task 1804 (deliberate update): the Activities menu item carries
+            # the kit's live badge too (the same count), hidden until fetched.
+            for item in tree.xpath('//a[@data-pk-nav-key="pk_activities"]'):
+                self.assertEqual(item.xpath('.//*[@data-pk-activity-badge]/@data-pk-live-count-url'),
+                                 [COUNT_URL])
                 self.assertFalse(any(ch.isdigit() for ch in _text(item)))
 
     def test_app_bar_clock_next_to_theme_toggle(self):
@@ -150,53 +152,59 @@ class TestActivityClockAppBar1592(Clock1592Common):
 
     # -- UC-2 ------------------------------------------------------------
     def test_count_route(self):
+        # Task 1804 (owner 2026-12-03, deliberate update): the badge counts
+        # overdue + due today (the kit's count).
+        self._switch(True)
         self._login_tp()
         resp = self.url_open(COUNT_URL)
         self.assertEqual(resp.status_code, 200)
         self.assertIn('no-store', resp.headers.get('Cache-Control', ''))
-        self.assertEqual(resp.json(), {'count': 0})  # all due today
+        self.assertEqual(resp.json(), {'count': 4})  # the fixture's four, due today
         self._activity(self.team_a, self.tp, days=-3)
         self._activity(self.player, self.tp, days=-1)
         self._activity(self.event, self.tp, days=2)  # upcoming: not counted
-        self.assertEqual(self.url_open(COUNT_URL).json(), {'count': 2})
+        self.assertEqual(self.url_open(COUNT_URL).json(), {'count': 6})
         # Another user's overdue activity is not mine.
         self._activity(self.team_a, self.coach, days=-3)
         # Mine, overdue, but on a team I do not staff: out of « My Activities ».
         self._activity(self.team_b, self.tp, days=-3)
-        self.assertEqual(self.url_open(COUNT_URL).json(), {'count': 2})
+        self.assertEqual(self.url_open(COUNT_URL).json(), {'count': 6})
         # The coach counts their own.
         self._login_coach()
         self.assertEqual(self.url_open(COUNT_URL).json(), {'count': 1})
 
     def test_count_route_refused_without_staff_role(self):
+        # Task 1804: the kit's route answers 404 outside an app with the
+        # to-dos on (a plain portal user is a client).
+        self._switch(True)
         self._login_plain()
         with mute_logger('odoo.http'):
             resp = self.url_open(COUNT_URL)
-        self.assertEqual(resp.status_code, 403)
-        self.assertEqual(resp.json(), {'error': 'forbidden'})
+        self.assertEqual(resp.status_code, 404)
 
     # -- UC-3 ------------------------------------------------------------
     def _active_tab(self, tree):
-        return tree.xpath('//section[@data-pk-tab-panel][not(@hidden)]/@data-pk-tab-panel')
+        return tree.xpath('//nav[@data-pk-tabs]//a[@aria-selected="true"]/@data-pk-tab')
 
     def test_activities_page_from_clock(self):
+        # Task 1804: the kit's list (/my/app/activities).
         self._switch(True)
         self._login_tp()
-        _text_, tree = self._get('/my/activities?sc_clock=1')
+        _text_, tree = self._get('/my/app/activities?sc_clock=1')
         self.assertEqual(self._active_tab(tree), ['all'])
         late = self._activity(self.player, self.tp, days=-2, summary='Synthetic late task')
-        _text_, tree = self._get('/my/activities?sc_clock=1')
+        _text_, tree = self._get('/my/app/activities?sc_clock=1')
         self.assertEqual(self._active_tab(tree), ['overdue'])
         panel = tree.xpath('//section[@data-pk-tab-panel="overdue"]')[0]
-        self.assertEqual([int(x) for x in panel.xpath('.//@data-sc-activity-row')], [late.id])
+        self.assertEqual([int(x) for x in panel.xpath('.//article/@data-pk-activity')], [late.id])
         # The tab links do not carry the clock marker; an explicit tab wins.
         hrefs = tree.xpath('//a[@data-pk-tab]/@href')
         self.assertTrue(hrefs)
         self.assertFalse([h for h in hrefs if 'sc_clock' in h])
-        _text_, tree = self._get('/my/activities?sc_clock=1&tab=planned')
-        self.assertEqual(self._active_tab(tree), ['planned'])
+        _text_, tree = self._get('/my/app/activities?sc_clock=1&tab=upcoming')
+        self.assertEqual(self._active_tab(tree), ['upcoming'])
         # Without the marker: unchanged (All).
-        _text_, tree = self._get('/my/activities')
+        _text_, tree = self._get('/my/app/activities')
         self.assertEqual(self._active_tab(tree), ['all'])
 
 
@@ -425,14 +433,14 @@ class TestActivityClockI18n1592(Clock1592Mixin, TestAppShellI18n1538):
         self._login_tp()
         tree = lxml_html.fromstring(self._fr('/my/teams'))
         bar = tree.xpath('//a[@data-sc-activity-clock-bar]')[0]
-        self.assertEqual(bar.get('title'), 'Mes activités')
+        self.assertEqual(bar.get('title'), 'Mes tâches')
         self.assertEqual(bar.xpath('.//*[@data-pk-live-count-url]')[0].get('title'),
-                         'Activités en retard')
+                         "En retard ou dues aujourd'hui")
         row = tree.xpath('//a[@data-sc-team-id="%s"]/ancestor::*[contains(@class, "o_pk_link_row")][1]'
                          % self.team_a.id)[0]
         clock = self._clock(row)
-        self.assertEqual(clock.get('aria-label'), 'Mes activités : 2 (1 en retard)')
+        self.assertEqual(clock.get('aria-label'), 'Mes tâches : 2 (1 en retard)')
         tree = lxml_html.fromstring(self._fr('/my/team?team_id=%s&tab=players' % self.team_a.id))
         row = tree.xpath('//*[contains(@class, "o_sc_player_row")][@data-sc-player-id="%s"]'
                          % self.player.id)[0]
-        self.assertEqual(self._clock(row).get('aria-label'), 'Mes activités : 2')
+        self.assertEqual(self._clock(row).get('aria-label'), 'Mes tâches : 2')

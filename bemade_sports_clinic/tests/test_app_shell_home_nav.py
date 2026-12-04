@@ -211,15 +211,15 @@ class TestAppShellHomeNav(Parity1577Common):
     def test_phone_tabs_and_laptop_rail(self):
         _text, tree = self._get('/my/teams')
         self.assertEqual(self._nav_keys(tree, 'o_pk_tabs'),
-                         ['teams', 'players', 'notepad', 'activities', 'more'])
+                         ['teams', 'players', 'notepad', 'pk_activities', 'more'])
         self.assertEqual(self._nav_keys(tree, 'o_pk_rail_nav'),
-                         ['teams', 'players', 'notepad', 'activities',
+                         ['teams', 'players', 'notepad', 'pk_activities',
                           'clinic', 'events', 'timesheets', 'more'])
         _text, tree = self._get('/my/app/more')
         plus = tree.xpath('//main[@id="pk_content"]//a/@data-pk-nav-key')
         for key in ('clinic', 'events', 'timesheets'):
             self.assertIn(key, plus, key)
-        for key in ('teams', 'players', 'notepad', 'activities'):
+        for key in ('teams', 'players', 'notepad', 'pk_activities'):
             self.assertNotIn(key, plus, key)
         # Already on the laptop rail: marked so « More » hides them there.
         railed = tree.xpath('//main[@id="pk_content"]//a[@data-pk-in-rail]/@data-pk-nav-key')
@@ -229,9 +229,9 @@ class TestAppShellHomeNav(Parity1577Common):
         self._login_coach()
         _text, tree = self._get('/my/teams')
         self.assertEqual(self._nav_keys(tree, 'o_pk_tabs'),
-                         ['teams', 'players', 'activities', 'more'])
+                         ['teams', 'players', 'pk_activities', 'more'])
         self.assertEqual(self._nav_keys(tree, 'o_pk_rail_nav'),
-                         ['teams', 'players', 'activities', 'events', 'more'])
+                         ['teams', 'players', 'pk_activities', 'events', 'more'])
         _text, tree = self._get('/my/app/more')
         self.assertIn('events', tree.xpath('//main[@id="pk_content"]//a/@data-pk-nav-key'))
 

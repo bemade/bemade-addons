@@ -9,7 +9,7 @@ class TestCovTaskManagementPortal(PortalCovCommon):
 
     def test_view_activities(self):
         self._login_tp()
-        self.assertEqual(self.url_open('/my/activities').status_code, 200)
+        self.assertEqual(self.url_open('/my/app/activities').status_code, 200)
 
     def test_view_player_activities(self):
         self._login_tp()

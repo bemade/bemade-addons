@@ -110,7 +110,7 @@ class TestChatReminder1796(HttpCase):
         env = cls.env
         env['res.lang']._activate_lang('fr_CA')
         env['ir.module.module']._load_module_terms(
-            ['bemade_portal_kit', 'bemade_portal_kit_chat', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
+            ['bemade_portal_kit', 'bemade_portal_kit_chat', 'bemade_portal_kit_activities', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
         cls.tess.lang = 'fr_CA'
         cls.website_installed = env['ir.module.module']._get('website').state == 'installed'
         if cls.website_installed:

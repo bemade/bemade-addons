@@ -48,7 +48,7 @@ class TestAppShellI18n1539(TestAppShellI18n1538):
         for term in ('Blessures', 'Infos', 'Ajouter une blessure',
                      "Appartenance à l'équipe", 'Ajouter une note de traitement',
                      # Task 1627: the Match / Practice pill dropdowns.
-                     'Ajouter une activité', 'Match : Oui', 'Pratique : Oui', 'Mettre d\'abord Match à Non'):
+                     'Ajouter une tâche', 'Match : Oui', 'Pratique : Oui', 'Mettre d\'abord Match à Non'):
             self.assertIn(term, text, term)
         # The retired edit page's fields, inline on the Info tab (2026-10-10).
         text = self._fr_text('/my/player?player_id=%s&tab=info' % self.player.id)
@@ -76,11 +76,11 @@ class TestAppShellI18n1539(TestAppShellI18n1538):
     def test_activities_in_french(self):
         self._switch(True)
         self._login_tp()
-        text = self._fr_text('/my/activities')
-        # Task 1736 r1 (deliberate update): no « Reprogrammer » — the card's
-        # pencil (« Modifier ») edits the due date in place.
-        for term in ('Toutes (', 'En retard (', "Aujourd'hui (", 'Planifiées (',
-                     "Terminer l'activité", 'aria-label="Modifier"'):
+        text = self._fr_text('/my/app/activities')
+        # Task 1804 (deliberate update): the kit's list — its tabs (with their
+        # count pills), the « Done » sheet, the cards' pencil.
+        for term in ('Toutes', 'En retard', "Aujourd'hui", 'À venir',
+                     'Marquer comme terminée', 'aria-label="Modifier"'):
             self.assertIn(term, text, term)
 
     def test_p2_owl_strings_served_in_french(self):

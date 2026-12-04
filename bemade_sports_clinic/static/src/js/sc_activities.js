@@ -1,43 +1,14 @@
 /*
- * Task 1539 (epic #1535) — activity sheets of the app shell.
- *
- * Replaces, FOR THE SHELL ONLY, the inline scripts of the legacy
- * activity_list_table / reassign modal / assignee warning (those partials
- * stay unchanged for the legacy pages). Progressive enhancement, inert
- * outside .o_pk_app:
- *
- * - a row action ([data-sc-activity-id] + data-pk-sheet-open) fills the
- *   opened sheet's form: activity_id, the current assignee's name
- *   ([data-sc-current-assignee]) and resets the new-assignee select;
- * - an assignee <select data-sc-assignee-select> shows the advisory
- *   « no access to this team » warning (task 1402) for the ids listed in
- *   its data-sc-no-access attribute.
+ * Task 1539 (epic #1535) — the advisory « not on this team's staff »
+ * warning (task 1402) of an assignee <select data-sc-assignee-select>: shown
+ * for the ids listed in its data-sc-no-access attribute. Task 1804: the
+ * select is the kit's create form's (bemade_portal_kit_activities); the
+ * row-action sheet filler is gone (the kit's cards point their own sheets).
+ * Inert outside .o_pk_app.
  */
 function inShell(el) {
     return Boolean(el && el.closest && el.closest(".o_pk_app"));
 }
-
-document.addEventListener("click", (ev) => {
-    const opener = ev.target.closest && ev.target.closest("[data-sc-activity-id][data-pk-sheet-open]");
-    if (!opener || !inShell(opener)) {
-        return;
-    }
-    const sheet = document.getElementById(opener.dataset.pkSheetOpen);
-    if (!sheet) {
-        return;
-    }
-    for (const input of sheet.querySelectorAll('input[name="activity_id"]')) {
-        input.value = opener.dataset.scActivityId;
-    }
-    const current = sheet.querySelector("[data-sc-current-assignee]");
-    if (current) {
-        current.textContent = opener.dataset.scCurrentUser || "";
-    }
-    const select = sheet.querySelector('select[name="new_user_id"]');
-    if (select) {
-        select.value = "";
-    }
-});
 
 function refreshAssigneeWarning(select) {
     const form = select.closest("form") || document;

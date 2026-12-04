@@ -353,3 +353,4 @@ from . import test_chat_nav_1796
 from . import test_kit_digest_api_1802
 from . import test_upgrade_floor_5543
 from . import test_a11y_links_5584
+from . import test_kit_activities_1804

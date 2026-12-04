@@ -75,28 +75,32 @@
             <t t-set="pk_appbar_actions">
                 <!-- Task 1592: the activity clock (the slot the theme toggle
                      left, #1602; both fit when the choice is on). The red
-                     badge = MY overdue activities, fetched by
+                     badge = MY to-dos overdue or due today (task 1804: the
+                     kit's count, the « To-dos » badge's), fetched by
                      pk_live_count.js from a light JSON route (at once, then
                      every 60 s while the tab is visible) — never computed
                      on every page; hidden at 0.
                      Task 1622: its href carries the page it is tapped on
                      (sc_from) — the activities page's way back. -->
                 <t t-if="sc_activity_clock">
-                    <t t-set="sc_clock_label">My activities</t>
-                    <t t-set="sc_clock_badge_label">Overdue activities</t>
+                    <t t-set="sc_clock_label">My to-dos</t>
+                    <t t-set="sc_clock_badge_label">Overdue or due today</t>
                     <a t-att-href="sc_clock_url"
                        class="o_pk_icon_btn o_sc_appbar_clock" data-sc-activity-clock-bar="1"
                        t-att-title="sc_clock_label">
                         <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'clock'"/></t>
                         <span class="visually-hidden" t-out="sc_clock_label"/>
                         <span class="o_sc_appbar_badge" hidden="hidden"
-                              data-pk-live-count-url="/my/activities/overdue/count"
+                              data-pk-live-count-url="/my/app/activities/count"
                               data-pk-live-poll="60" data-pk-live-eager="1" data-pk-live-hide-zero="1"
                               t-att-title="sc_clock_badge_label">0</span>
                     </a>
                 </t>
             </t>
             <t t-set="pk_layout_sheets">
+                <!-- Task 1804: the page's own sheets first (the kit's to-do
+                     pages put their « Done » / « Delete » sheets here). -->
+                <t t-out="pk_layout_sheets"/>
                 <!-- Task 1652: the popups of the red medical pills on this
                      page's player cards — once per player, outside every
                      read fragment (they hold islands). Rendered after the

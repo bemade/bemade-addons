@@ -41,34 +41,5 @@ tours.add("sc_1663_announcement_undo", {
     ],
 });
 
-tours.add("sc_1663_activity_delete", {
-    steps: () => [
-        {
-            // Task 1736 (deliberate update): the delete is the card's red
-            // trash, shown while the activity is being edited.
-            content: "The activity card's pencil",
-            trigger: '[data-pk-edit-card="activity"] [data-pk-card-icons] button[data-pk-edit-toggle]',
-            run: "click",
-        },
-        {
-            content: "« Delete » (the trash) on the activity page",
-            trigger: '[data-pk-edit-card="activity"][data-pk-edit-open] button[data-pk-action="activity.cancel"][aria-label="Delete"]:visible',
-            run: "click",
-        },
-        {
-            content: "The confirm: « Delete this activity? » / « Yes, delete »",
-            trigger: "#sc_activity_cancel_sheet[open] button[data-sc-action='activity.cancel.confirm']",
-            expectUnloadPage: true,
-            run() {
-                const sheet = document.getElementById("sc_activity_cancel_sheet");
-                assert(sheet.textContent.includes("Delete this activity?"), "confirm message missing");
-                assert(this.anchor.textContent.trim() === "Yes, delete", `button reads ${this.anchor.textContent}`);
-                this.anchor.click();
-            },
-        },
-        {
-            content: "Deleted: the page says so",
-            trigger: ".o_pk_banner:contains(Activity deleted.)",
-        },
-    ],
-});
+// Task 1804: the to-do's delete is the kit's (bemade_portal_kit_activities:
+// « Delete to-do », « Undo »), tested by its own suite.

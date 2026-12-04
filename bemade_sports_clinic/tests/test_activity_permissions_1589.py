@@ -24,9 +24,8 @@ Acceptance criteria:
 * UC-P4 An activity a coach creates from the portal (sudo create) has the
   coach as ``create_uid`` — so the coach keeps seeing it once it is
   assigned to someone else.
-* UC-P5 App shell: the detail page's Cancel / Reschedule / Done bar and the
-  list rows' actions are shown only to who may act; the refusal flash reads
-  « Vous ne pouvez pas modifier cette activité. » in fr_CA.
+* UC-P5 App shell: the card's Done / trash / pencil are shown only to who
+  may act (task 1804: the kit's card; a refusal is the kit's 403 / 404).
 * UC-P6 The noupdate-safe migration (migrations/19.0.1.59.0) carries the
   same domain as the XML rule and rewrites an old rule.
 * UC-P7 The daily digest's « verifications pending » count of a coach line
@@ -42,7 +41,6 @@ from odoo import Command, fields
 from odoo.tests import tagged
 from odoo.tools.misc import mute_logger
 
-from odoo.addons.bemade_sports_clinic.controllers.access_control_mixin import AccessControlMixin
 from odoo.addons.bemade_sports_clinic.tests.test_app_shell_switch_1538 import AppShellCommon
 
 
@@ -132,11 +130,12 @@ class ActivityPermissionsCommon(AppShellCommon):
         return bool(activity.exists() and activity.active)
 
     def _detail_status(self, activity):
-        return self.url_open('/my/activity/%s' % activity.id, allow_redirects=False).status_code
+        # Task 1804: the card is the kit's.
+        return self.url_open('/my/app/activities/%s' % activity.id, allow_redirects=False).status_code
 
     @staticmethod
     def _row_ids(tree):
-        return {int(i) for i in tree.xpath('//*[@data-sc-activity-row]/@data-sc-activity-row')}
+        return {int(i) for i in tree.xpath('//article[@data-pk-activity]/@data-pk-activity')}
 
 
 @tagged('post_install', '-at_install')
@@ -158,23 +157,13 @@ class TestActivityPermissions1589(ActivityPermissionsCommon):
     def test_coach_lists_only_own(self):
         self._switch(True)
         self._login('coach')
-        for url in ('/my/activities?model=sports.patient&res_id=%s' % self.player.id,
-                    '/my/player?player_id=%s&tab=activities' % self.player.id):
-            _text, tree = self._get(url)
-            self.assertEqual(self._row_ids(tree), set(self.coach_own.ids), url)
+        _text, tree = self._get('/my/player?player_id=%s&tab=activities' % self.player.id)
+        self.assertEqual(self._row_ids(tree), set(self.coach_own.ids))
         _text, tree = self._get('/my/team?team_id=%s&tab=activities' % self.team_a.id)
         self.assertNotIn(self.act_team.id, self._row_ids(tree))
-        # « My activities »: the ones assigned to the coach in scope.
-        _text, tree = self._get('/my/activities')
+        # « My to-dos » (task 1804: the kit's list): assigned to the coach in scope.
+        _text, tree = self._get('/my/app/activities')
         self.assertEqual(self._row_ids(tree), {self.act_coach_assigned.id})
-
-    def test_coach_legacy_list_only_own(self):
-        self._login('coach')
-        text, _tree = self._get('/my/activities?model=sports.patient&res_id=%s' % self.player.id)
-        self.assertIn('Coach assigned task', text)
-        self.assertIn('Coach created task', text)
-        self.assertNotIn('Player task', text)
-        self.assertNotIn('Injury task', text)
 
     def test_tp_lists_scope(self):
         self._switch(True)
@@ -211,23 +200,18 @@ class TestActivityPermissions1589(ActivityPermissionsCommon):
             with self.subTest(who=who, activity=activity.summary):
                 self.assertEqual(self._detail_status(activity), expected)
 
-    @mute_logger('odoo.http')
-    def test_coach_legacy_edit_page(self):
-        self._login('coach')
-        self.assertEqual(self.url_open('/my/activity/%s/edit' % self.act_coach_created.id).status_code, 200)
-        self.assertEqual(self.url_open('/my/activity/%s/edit' % self.act_player.id).status_code, 404)
-
-    # -- UC-P1 / UC-P3: complete ------------------------------------------
+    # -- UC-P1 / UC-P3: complete (task 1804: the kit's done route; a
+    # to-do outside the viewer's scope answers 404, a non-actor 403) -------
     def _complete(self, activity, **extra):
-        return self._post('/my/activity/complete', activity_id=activity.id,
+        return self._post('/my/app/activities/%s/done' % activity.id,
                           feedback='Synthetic feedback', **extra)
 
     def test_coach_completes_own(self):
+        self._switch(True)
         self._login('coach')
         for activity in self.coach_own:
-            resp = self._complete(activity, return_url='/my/activities')
-            self.assertIn(resp.status_code, (302, 303))
-            self.assertIn('success=activity_done', resp.headers['Location'])
+            resp = self._complete(activity, return_url='/my/app/activities')
+            self.assertEqual(resp.status_code, 303)
             self.assertFalse(self._open(activity))
         # The done message is authored by the coach (sudo keeps the uid).
         message = self.env['mail.message'].search([
@@ -235,16 +219,18 @@ class TestActivityPermissions1589(ActivityPermissionsCommon):
             ('mail_activity_type_id', '!=', False)], order='id desc', limit=1)
         self.assertEqual(message.author_id, self.coach.partner_id)
 
+    @mute_logger('odoo.http')
     def test_complete_refused(self):
+        self._switch(True)
         for who, activity in (('coach', self.act_player), ('coach', self.act_coach_out_of_scope),
                               ('tp_b', self.act_player)):
             self._login(who)
-            resp = self._complete(activity, return_url='/my/activities')
-            self.assertIn(resp.status_code, (302, 303))
-            self.assertIn('error=not_allowed', resp.headers['Location'])
+            resp = self._complete(activity)
+            self.assertIn(resp.status_code, (403, 404))
             self.assertTrue(self._open(activity), who)
 
     def test_complete_allowed_tp_and_admin(self):
+        self._switch(True)
         self._login('tp')
         self._complete(self.act_coach_assigned)
         self.assertFalse(self._open(self.act_coach_assigned))
@@ -252,22 +238,23 @@ class TestActivityPermissions1589(ActivityPermissionsCommon):
         self._complete(self.act_coach_out_of_scope)
         self.assertFalse(self._open(self.act_coach_out_of_scope))
 
-    # -- UC-P1 / UC-P3: cancel --------------------------------------------
+    # -- UC-P1 / UC-P3: delete (the kit's, with « Undo ») ------------------
     def test_cancel_matrix(self):
+        self._switch(True)
         refused = [('coach', self.act_player), ('coach', self.act_team),
                    ('tp_b', self.act_coach_assigned)]
-        for who, activity in refused:
-            self._login(who)
-            resp = self._post('/my/activity/cancel', activity_id=activity.id)
-            self.assertIn('error=not_allowed', resp.headers['Location'])
-            self.assertTrue(self._open(activity), who)
+        with mute_logger('odoo.http'):
+            for who, activity in refused:
+                self._login(who)
+                resp = self._post('/my/app/activities/%s/delete' % activity.id)
+                self.assertIn(resp.status_code, (403, 404))
+                self.assertTrue(self._open(activity), who)
         allowed = [('coach', self.act_coach_assigned), ('coach', self.act_coach_created),
                    ('tp', self.act_team), ('admin', self.act_event)]
         for who, activity in allowed:
             self._login(who)
-            resp = self._post('/my/activity/cancel', activity_id=activity.id,
-                              return_url='/my/activities')
-            self.assertIn('success=activity_cancelled', resp.headers['Location'])
+            resp = self._post('/my/app/activities/%s/delete' % activity.id)
+            self.assertEqual(resp.status_code, 303)
             self.assertFalse(activity.exists(), who)
 
     # -- UC-P1: reschedule ------------------------------------------------
@@ -291,35 +278,21 @@ class TestActivityPermissions1589(ActivityPermissionsCommon):
                    new_deadline=new_day)
         self.assertEqual(fields.Date.to_string(self.act_coach_assigned.date_deadline), new_day)
 
-    # -- UC-P1: reassign --------------------------------------------------
+    # -- UC-P1: reassign (task 1804: the kit card's assignee field) ---------
     def test_reassign_matrix(self):
+        self._switch(True)
         self._login('coach')
-        resp = self._post('/my/activity/reassign', activity_id=self.act_coach_assigned.id,
-                          new_user_id=self.tp.id, return_url='/my/activities')
-        self.assertIn('success=activity_reassigned', resp.headers['Location'])
+        self.assertEqual(self._save(self.act_coach_assigned, 'user_id', self.tp.id).status_code, 200)
         self.assertEqual(self.act_coach_assigned.user_id, self.tp)
-        resp = self._post('/my/activity/reassign', activity_id=self.act_player.id,
-                          new_user_id=self.coach.id)
-        self.assertIn('error=not_allowed', resp.headers['Location'])
-        self.assertEqual(self.act_player.user_id, self.tp)
-        self._login('tp_b')
-        self._post('/my/activity/reassign', activity_id=self.act_player.id,
-                   new_user_id=self.tp_b.id)
+        with mute_logger('odoo.http'):
+            self.assertIn(self._save(self.act_player, 'user_id', self.coach.id).status_code, (403, 404))
+            self.assertEqual(self.act_player.user_id, self.tp)
+            self._login('tp_b')
+            self.assertIn(self._save(self.act_player, 'user_id', self.tp_b.id).status_code, (403, 404))
         self.assertEqual(self.act_player.user_id, self.tp)
         self._login('tp')
-        self._post('/my/activity/reassign', activity_id=self.act_coach_created.id,
-                   new_user_id=self.coach.id)
+        self.assertEqual(self._save(self.act_coach_created, 'user_id', self.coach.id).status_code, 200)
         self.assertEqual(self.act_coach_created.user_id, self.coach)
-
-    def test_update_route(self):
-        self._login('coach')
-        self._post('/my/activity/update', activity_id=self.act_coach_created.id,
-                   summary='Coach renamed')
-        self.assertEqual(self.act_coach_created.summary, 'Coach renamed')
-        resp = self._post('/my/activity/update', activity_id=self.act_player.id,
-                          summary='Nope')
-        self.assertIn('error=not_allowed', resp.headers['Location'])
-        self.assertEqual(self.act_player.summary, 'Player task')
 
     # -- UC-P1: pencil save -----------------------------------------------
     def test_pencil_matrix(self):
@@ -340,11 +313,12 @@ class TestActivityPermissions1589(ActivityPermissionsCommon):
 
     # -- UC-P4 -----------------------------------------------------------
     def test_portal_created_activity_keeps_coach_uid(self):
+        self._switch(True)
         self._login('coach')
         resp = self._post('/my/activity/save', model='sports.patient', res_id=self.player.id,
-                          activity_type_id=self.env.ref('mail.mail_activity_data_todo').id,
                           summary='Coach portal created', user_id=self.tp.id,
-                          date_deadline='2031-01-02', return_url='/my/activities')
+                          date_deadline='2031-01-02',
+                          return_url='/my/player?player_id=%s&tab=activities' % self.player.id)
         self.assertIn('success=activity_created', resp.headers['Location'])
         created = self.env['mail.activity'].search([('summary', '=', 'Coach portal created')])
         self.assertEqual(len(created), 1)
@@ -358,46 +332,24 @@ class TestActivityPermissions1589(ActivityPermissionsCommon):
     def test_shell_buttons_follow_act_rule(self):
         self._switch(True)
         self._login('coach')
-        _text, tree = self._get('/my/activity/%s' % self.act_coach_created.id)
-        bar = tree.xpath('//div[contains(@class, "o_pk_actionbar")]')
-        self.assertTrue(bar)
-        actions = set(bar[0].xpath('.//@data-sc-action'))
-        # Task 1664 (deliberate update): « Réassigner » on the detail page too.
-        # Task 1736 (deliberate update): the delete moved from the bar to the
-        # card's top-bar trash (edit-only).
-        # Task 1736 r1 (deliberate update): « Reschedule » / « Reassign » are
-        # the pencil's in-place edit; « Done » is the bar's only action.
-        self.assertEqual(actions, {'activity.complete'})
-        self.assertTrue(tree.xpath('//*[@data-pk-edit-card="activity"]//*[@data-pk-card-icons]'
-                                   '//button[@data-pk-action="activity.cancel"]'))
-        self.assertTrue(tree.xpath('//*[@data-pk-edit-card="activity"]'))
-        # Someone who may open but not act (forced) gets no bar / pencil / row actions.
-        with patch.object(AccessControlMixin, '_activity_act_access', return_value=False), \
-                patch.object(AccessControlMixin, '_activity_view_access', return_value=True):
-            _text, tree = self._get('/my/activity/%s' % self.act_coach_created.id)
-            self.assertFalse(tree.xpath('//div[contains(@class, "o_pk_actionbar")]'))
-            self.assertFalse(tree.xpath('//*[@data-pk-edit-card="activity"]'))
+        _text, tree = self._get('/my/app/activities/%s' % self.act_coach_created.id)
+        card = '//article[@data-pk-activity="%s"]' % self.act_coach_created.id
+        self.assertTrue(tree.xpath(card + '//button[@data-pk-action="activity.done"]'))
+        self.assertTrue(tree.xpath(card + '//*[@data-pk-action="activity.delete"]'))
+        self.assertTrue(tree.xpath(card + '[@data-pk-edit-card]'))
+        # Someone who may open but not act (forced) gets no Done / trash / pencil.
+        Kit = type(self.env['portal.kit'])
+        with patch.object(Kit, '_pk_activity_can_act', return_value=False):
+            _text, tree = self._get('/my/app/activities/%s' % self.act_coach_created.id)
+            self.assertFalse(tree.xpath(card + '//button[@data-pk-action="activity.done"]'))
+            self.assertFalse(tree.xpath(card + '[@data-pk-edit-card]'))
             _text, tree = self._get('/my/player?player_id=%s&tab=activities' % self.player.id)
             self.assertTrue(self._row_ids(tree))
-            self.assertFalse(tree.xpath('//*[@data-sc-activity-row]//*[@data-sc-action or @data-pk-action]'))
+            self.assertFalse(tree.xpath('//article[@data-pk-activity]//*[@data-pk-action="activity.done"]'))
         _text, tree = self._get('/my/player?player_id=%s&tab=activities' % self.player.id)
         self.assertTrue(tree.xpath(
-            '//*[@data-sc-activity-row="%s"]//*[@data-sc-action="activity.complete"]'
+            '//article[@data-pk-activity="%s"]//*[@data-pk-action="activity.done"]'
             % self.act_coach_assigned.id))
-
-    def test_refusal_flash(self):
-        self._switch(True)
-        self._login('coach')
-        _text, tree = self._get('/my/activities?error=not_allowed')
-        self.assertIn('You cannot change this activity.', ' '.join(tree.xpath('//text()')))
-
-    def test_refusal_flash_legacy(self):
-        # App shell OFF: the legacy activities page names the refusal
-        # instead of showing an empty red box.
-        self._switch(False)
-        self._login('coach')
-        text, _tree = self._get('/my/activities?error=not_allowed')
-        self.assertIn('You cannot change this activity.', text)
 
     # -- UC-P6 -----------------------------------------------------------
     def test_migration_domain_matches_xml_and_rewrites(self):
@@ -428,35 +380,6 @@ class TestActivityPermissions1589(ActivityPermissionsCommon):
         self.assertEqual(self.coach._digest_pending_verify_count(self.team_a, 'coach'), 0)
         verify.user_id = self.coach
         self.assertEqual(self.coach._digest_pending_verify_count(self.team_a, 'coach'), 1)
-
-
-@tagged('post_install', '-at_install')
-class TestActivityPermissions1589Fr(ActivityPermissionsCommon):
-
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        env = cls.env
-        env['res.lang']._activate_lang('fr_CA')
-        env['ir.module.module']._load_module_terms(
-            ['bemade_portal_kit', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
-        if env['ir.module.module']._get('website').state == 'installed':
-            fr_lang = env['res.lang']._lang_get('fr_CA')
-            for website in env['website'].sudo().search([]):
-                website.language_ids = [Command.link(fr_lang.id)]
-        cls.coach.write({'lang': 'fr_CA'})
-
-    def test_fr_refusal_flash(self):
-        self._switch(True)
-        self._login('coach')
-        self.opener.cookies.set('frontend_lang', 'fr_CA')
-        resp = self._complete_refused()
-        _text, tree = self._get(resp.headers['Location'])
-        self.assertIn('Vous ne pouvez pas modifier cette activité.', ' '.join(tree.xpath('//text()')))
-
-    def _complete_refused(self):
-        return self._post('/my/activity/complete', activity_id=self.act_player.id,
-                          return_url='/my/activities')
 
 
 @tagged('post_install', '-at_install')

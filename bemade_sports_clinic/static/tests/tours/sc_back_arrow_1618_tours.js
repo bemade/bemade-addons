@@ -67,9 +67,10 @@ tours.add("sc_1618_laptop_sideways", {
         {
             // Task 1736 r1 (deliberate update): a tap on the card opens its
             // details popout; the activity PAGE stays the link's target (a
-            // new tab, a notification's deep link) — followed here.
+            // new tab, a notification's deep link) — followed here. Task
+            // 1804: the kit's list and card page.
             content: "Activities list (with its filter): open the activity",
-            trigger: '.o_pk_app [data-sc-activity-row] a.o_pk_link_row_main[href^="/my/activity/"]',
+            trigger: '.o_pk_app article[data-pk-activity] a.o_pk_link_row_main[href^="/my/app/activities/"]',
             run() {
                 reloadIfRestored();
                 window.location.assign(this.anchor.href);
@@ -80,7 +81,7 @@ tours.add("sc_1618_laptop_sideways", {
             content: "Activity page (parent = the player): arrow AND trail",
             trigger: ".o_pk_app.o_pk_back_useful a.o_pk_back[data-pk-back]",
             run() {
-                assert(window.location.pathname.startsWith("/my/activity/"), window.location.href);
+                assert(window.location.pathname.startsWith("/my/app/activities/"), window.location.href);
                 assert(visible("nav.o_pk_crumbs"), "laptop: no trail");
                 assert(visible(".o_pk_back"), "sideways: back arrow hidden on a laptop");
                 const href = document.querySelector("a.o_pk_back").getAttribute("href");
@@ -91,9 +92,9 @@ tours.add("sc_1618_laptop_sideways", {
         },
         {
             content: "Back on the activities list we came from, its filter kept",
-            trigger: ".o_pk_app [data-sc-activity-row]",
+            trigger: ".o_pk_app article[data-pk-activity]",
             run() {
-                assert(window.location.pathname === "/my/activities", window.location.href);
+                assert(window.location.pathname === "/my/app/activities", window.location.href);
                 assert(window.location.search.includes("sc_clock=1"), window.location.href);
             },
         },

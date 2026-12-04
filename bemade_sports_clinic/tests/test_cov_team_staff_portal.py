@@ -77,7 +77,7 @@ class TestCovTeamStaffPortal(HttpCase):
         resp = self.url_open('/my')
         self.assertEqual(resp.status_code, 200)
         # The Activities home card is hidden for roles without activity ACLs.
-        self.assertNotIn('/my/activities', resp.text)
+        self.assertNotIn('/my/app/activities', resp.text)
 
 
     # ----- /my/teams -----

@@ -95,11 +95,6 @@ class AppDashboardPortal(TeamManagementPortal, TaskManagementPortal):
         })
         values.update(self._sc_injury_card_options())
         values['sc_dash_kept_rows'] = self._sc_dash_kept_rows(ctx)
-        if ctx['activity_sheets']:
-            values.update({
-                'sc_dash_available_users': self._activity_assignable_users_for(env.user),
-                'sc_dash_today': fields.Date.to_string(values['today_date']),
-            })
         return values
 
     def _sc_dash_scope_rows(self, ctx, row_scope, teams, rows, changed=False):
@@ -254,12 +249,12 @@ class AppDashboardPortal(TeamManagementPortal, TaskManagementPortal):
             due_today = activities - overdue
             if overdue:
                 lines.append({'kind': 'activities_overdue', 'tone': 'red',
-                              'label': env._("Overdue activities"), 'card': 'activity',
-                              'url': '/my/activities?tab=overdue', 'cards': overdue})
+                              'label': env._("Overdue to-dos"), 'card': 'activity',
+                              'url': '/my/app/activities?tab=overdue', 'cards': overdue})
             if due_today:
                 lines.append({'kind': 'activities_today', 'tone': 'secondary',
-                              'label': env._("Activities due today"), 'card': 'activity',
-                              'url': '/my/activities?tab=today', 'cards': due_today})
+                              'label': env._("To-dos due today"), 'card': 'activity',
+                              'url': '/my/app/activities?tab=today', 'cards': due_today})
             if activities:
                 ctx['activity_sheets'] = True
         data = Dash._sc_data_todo(teams, kinds, ctx['viewer'])

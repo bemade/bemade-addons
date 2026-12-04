@@ -21,6 +21,7 @@ import importlib.util
 import os
 
 from odoo import fields
+from odoo.tools.misc import mute_logger
 from odoo.tests import tagged
 
 from .portal_cov_common import PortalCovCommon
@@ -157,47 +158,58 @@ class TestActivitiesOnPatients1409(PortalCovCommon):
     # ------------------------------------------------------------------
     # AC1 — portal surface
     # ------------------------------------------------------------------
+    def _kit_on(self):
+        # Task 1804: the list, the card and the create form are the kit's.
+        self.env['ir.config_parameter'].sudo().set_param('bemade_portal_kit.enabled', 'True')
+
     def test_create_form_rejects_injury_model(self):
+        self._kit_on()
         self._login_tp()
-        resp = self.url_open(
-            f'/my/activity/create?model=sports.patient.injury&res_id={self.injury.id}',
-            allow_redirects=False)
-        self.assertIn(resp.status_code, (302, 303))
-        self.assertIn('/my/activities', resp.headers.get('Location', ''))
+        with mute_logger('odoo.http'):
+            resp = self.url_open(
+                f'/my/app/activities/new?model=sports.patient.injury&res_id={self.injury.id}')
+        self.assertEqual(resp.status_code, 404)
 
     def test_save_post_rejects_injury_model(self):
         self._login_tp()
-        resp = self.url_open('/my/activity/save', data={
-            'csrf_token': self._csrf(),
-            'model': 'sports.patient.injury',
-            'res_id': self.injury.id,
-            'activity_type_id': self.env.ref('mail.mail_activity_data_todo').id,
-            'summary': 'ForgedInjuryActivity1409',
-            'user_id': self.tp.id,
-            'date_deadline': fields.Date.today().strftime('%Y-%m-%d'),
-        })
-        self.assertIn(resp.status_code, (200, 302))
+        with mute_logger('odoo.http'):
+            resp = self.url_open('/my/activity/save', data={
+                'csrf_token': self._csrf(),
+                'model': 'sports.patient.injury',
+                'res_id': self.injury.id,
+                'summary': 'ForgedInjuryActivity1409',
+                'user_id': self.tp.id,
+                'date_deadline': fields.Date.today().strftime('%Y-%m-%d'),
+            }, allow_redirects=False)
+        self.assertIn(resp.status_code, (302, 303))
         self.assertFalse(self.env['mail.activity'].sudo().search(
             [('summary', '=', 'ForgedInjuryActivity1409')]),
             "a forged injury-target POST must not create anything")
+        with mute_logger('odoo.http'):
+            resp = self.url_open('/my/app/activities/create', data={
+                'csrf_token': self._csrf(), 'model': 'sports.patient.injury', 'res_id': self.injury.id,
+                'summary': 'ForgedInjuryActivity1409', 'user_id': self.tp.id,
+                'date_deadline': fields.Date.today().strftime('%Y-%m-%d')}, allow_redirects=False)
+        self.assertEqual(resp.status_code, 404)
+        self.assertFalse(self.env['mail.activity'].sudo().search(
+            [('summary', '=', 'ForgedInjuryActivity1409')]))
 
     def test_activities_list_has_no_injury_branch(self):
         """A backend-scheduled activity ON an injury never surfaces in the
-        portal list; the injury-model filter is empty; patient activities
-        (incl. the injury-prefixed one) list as before."""
+        portal list; patient activities (incl. the injury-prefixed one) list
+        as before (task 1804: the kit's list and card page)."""
+        self._kit_on()
         self._injury_scoped_activity('LegacyInjuryOnly1409')
         self._login_tp()
-        resp = self.url_open('/my/activities?model=sports.patient.injury')
+        resp = self.url_open('/my/app/activities')
         self.assertEqual(resp.status_code, 200)
         self.assertNotIn('LegacyInjuryOnly1409', resp.text)
-        self.assertNotIn('Injury task', resp.text)
-        resp = self.url_open(
-            f'/my/activities?model=sports.patient&res_id={self.player.id}')
+        resp = self.url_open(f'/my/player?player_id={self.player.id}&tab=activities')
         self.assertEqual(resp.status_code, 200)
         self.assertIn('[Injury: Sprain] Injury task', resp.text)
         self.assertNotIn('LegacyInjuryOnly1409', resp.text)
-        # The injury-prefixed activity's detail page renders (patient context).
-        resp = self.url_open(f'/my/activity/{self.act_injury.id}')
+        # The injury-prefixed activity's card page renders (patient context).
+        resp = self.url_open(f'/my/app/activities/{self.act_injury.id}')
         self.assertEqual(resp.status_code, 200)
         self.assertIn('[Injury: Sprain] Injury task', resp.text)
         self.assertNotIn('/my/injury/activities', resp.text)

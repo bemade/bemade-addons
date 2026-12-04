@@ -127,19 +127,15 @@ class TestPortalReturnUrl1544(PortalCovCommon):
         }, allow_redirects=False)
         self._assert_location(resp, '/my/clinic/1?patient=%s&error=no_file' % self.player.id)
 
-    def test_activity_update_and_reassign(self):
+    def test_activity_reschedule_return_url(self):
+        # Task 1804: update / reassign are the kit's save route; the
+        # reschedule route keeps its same-site return URL.
         self._login_tp()
-        resp = self._post('/my/activity/update', {
-            'activity_id': self.act_player.id,
-            'activity_type_id': self.act_player.activity_type_id.id,
-            'summary': 'Player task', 'date_deadline': str(self.act_player.date_deadline),
+        resp = self._post('/my/activity/reschedule', {
+            'activity_id': self.act_player.id, 'new_deadline': '2031-01-02',
             'return_url': 'https://evil.example/x'})
-        self._assert_location(resp, '/my/activities')
-        resp = self._post('/my/activity/reassign', {
-            'activity_id': self.act_player.id, 'new_user_id': self.tp.id,
-            'return_url': '//evil.example/x'})
-        self._assert_location(resp, '/my/activities')
-        resp = self._post('/my/activity/reassign', {
-            'activity_id': self.act_player.id, 'new_user_id': self.tp.id,
+        self._assert_location(resp, '/my/app/activities/%s?success=activity_updated' % self.act_player.id)
+        resp = self._post('/my/activity/reschedule', {
+            'activity_id': self.act_player.id, 'new_deadline': '2031-01-03',
             'return_url': '/my/player?player_id=%s' % self.player.id})
-        self._assert_location(resp, '/my/player?player_id=%s' % self.player.id)
+        self._assert_location(resp, '/my/player?player_id=%s&success=activity_updated' % self.player.id)

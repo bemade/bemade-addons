@@ -350,30 +350,7 @@ class TestCardTopBars1736(TopBars1736Common):
         self.assertTrue(hero.xpath('.//button[@data-sc-action="event.restore"]'))
         self.assertFalse(hero.xpath('.//button[@data-sc-action="event.cancel"]'))
 
-    # -- AC-7: activities -----------------------------------------------------
-    def test_activity_row_and_detail(self):
-        self._login_tp()
-        _text, tree = self._get('/my/activities')
-        # (an activity may be listed in more than one group: the first)
-        row = tree.xpath('//*[@data-sc-activity-row="%s"]' % self.act_team.id)[0]
-        # Task 1736 r1 (deliberate update): the card has a pencil — the
-        # trash shows while editing only.
-        self._assert_order(row, ('o_pk_card_trash', 'o_pk_card_edit'))
-        trash = self._one(row, './/button[contains(@class, "o_pk_card_trash")]')
-        self.assertEqual(trash.get('hidden'), 'hidden')
-        self.assertEqual(trash.get('data-pk-edit-only'), '1')
-        self.assertEqual(trash.get('data-sc-activity-id'), str(self.act_team.id))
-        self.assertEqual(trash.get('data-pk-sheet-open'), 'sc_activity_cancel_sheet')
-        actions = row.xpath('.//*[contains(@class, "o_sc_activity_actions")]/button/@data-sc-action')
-        self.assertEqual(actions[-1], 'activity.complete')
-        self.assertNotIn('activity.cancel', actions)
-        _text, tree = self._get('/my/activity/%s' % self.act_team.id)
-        card = self._one(tree, '//section[@data-pk-section="activity.detail"]')
-        self._assert_order(card, ('o_pk_card_trash', 'o_pk_card_edit'))
-        self.assertEqual(self._one(card, './/button[contains(@class, "o_pk_card_trash")]').get('hidden'), 'hidden')
-        bar = tree.xpath('//*[contains(@class, "o_pk_actionbar")]/button/@data-sc-action')
-        self.assertEqual(bar[-1], 'activity.complete')
-        self.assertNotIn('activity.cancel', bar)
+    # -- AC-7: activities — task 1804: the kit's card (its suite). -------
 
     # -- AC-1 / AC-3: team announcement ---------------------------------------
     def test_announcement_archive_before_pencil(self):
@@ -423,7 +400,7 @@ class TestCardTopBarsI18n1736(TopBars1736Common):
         env['res.lang']._activate_lang('fr_CA')
         # Task 5371: the toast host (« Annuler ») is the kit's.
         env['ir.module.module']._load_module_terms(
-            ['bemade_portal_kit', 'bemade_portal_kit_dashboard', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
+            ['bemade_portal_kit', 'bemade_portal_kit_dashboard', 'bemade_portal_kit_activities', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
         if env['ir.module.module']._get('website').state == 'installed':
             fr_lang = env['res.lang']._lang_get('fr_CA')
             for website in env['website'].sudo().search([]):
@@ -444,7 +421,7 @@ class TestCardTopBarsI18n1736(TopBars1736Common):
         _text, tree = self._fr('/my/event/%s' % self.event.id)
         hero = self._one(tree, '//section[@data-pk-section="event.hero"]')
         self.assertEqual(self._one(hero, './/a[contains(@class, "o_pk_card_clock")]').get('aria-label'),
-                         'Mes activités : 1')
+                         'Mes tâches : 1')
         # Task 1736 r1 (deliberate update): its own red button again.
         self.assertEqual(self._one(hero, './/button[@data-sc-action="event.cancel"]').text_content().strip(),
                          "Annuler l'événement")

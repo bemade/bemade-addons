@@ -13,6 +13,7 @@ from . import patient_incomplete_todo
 from . import res_partner
 from . import sc_app_roles
 from . import sc_app_nav
+from . import sc_activity_scope
 from . import res_users
 from . import res_groups
 from . import sports_team

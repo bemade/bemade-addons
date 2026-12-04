@@ -53,7 +53,7 @@ class TestBackArrowLaptop1618(_Tours1618):
         self.start_tour(self.players_url, 'sc_1618_laptop_drill_down', login='pc.tp@example.com')
 
     def test_sideways_arrival_shows_the_arrow(self):
-        self.start_tour('/my/activities?sc_clock=1', 'sc_1618_laptop_sideways',
+        self.start_tour('/my/app/activities?sc_clock=1', 'sc_1618_laptop_sideways',
                         login='pc.tp@example.com')
 
     def test_installed_app_shows_the_arrow(self):

@@ -66,21 +66,21 @@ tours.add("sc_1624_dashboard_round1", {
             // Task 1736 r1 (deliberate update): « Reschedule » is the card's
             // pencil — the due date is edited in place, on the dashboard.
             content: "Its activity cards, with their actions",
-            trigger: `${TODO} details[data-sc-todo="activities_overdue"][open] [data-sc-activity-row] button[data-pk-action="activity.edit"]`,
+            trigger: `${TODO} details[data-sc-todo="activities_overdue"][open] article[data-pk-activity] button[data-pk-action="activity.edit"]`,
             run: "click",
         },
         {
             content: "The card is edited in place on the dashboard (its due date)",
-            trigger: `${TODO} details[data-sc-todo="activities_overdue"][open] [data-sc-activity-row][data-pk-edit-open] [data-pk-edit-view="edit"]:not([hidden]) input[type="date"]`,
+            trigger: `${TODO} details[data-sc-todo="activities_overdue"][open] article[data-pk-activity][data-pk-edit-open] [data-pk-edit-view="edit"]:not([hidden]) input[type="date"]`,
             run() {
-                const card = this.anchor.closest("[data-sc-activity-row]");
-                assert(card.querySelector('[data-sc-action="activity.complete"]'), "« Done » stays");
+                const card = this.anchor.closest("article[data-pk-activity]");
+                assert(card.querySelector('[data-pk-action="activity.done"]'), "« Done » stays");
                 card.querySelector("button[data-pk-edit-toggle]").click();
             },
         },
         {
             content: "Closed again",
-            trigger: `${TODO} details[data-sc-todo="activities_overdue"][open] [data-sc-activity-row]:not([data-pk-edit-open]) button[data-pk-action="activity.edit"]`,
+            trigger: `${TODO} details[data-sc-todo="activities_overdue"][open] article[data-pk-activity]:not([data-pk-edit-open]) button[data-pk-action="activity.edit"]`,
         },
         {
             content: "Fold out an upcoming event's « Details »",

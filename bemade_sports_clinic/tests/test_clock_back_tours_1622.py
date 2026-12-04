@@ -24,7 +24,7 @@ class _Tours1622(Clock1622Common):
         self.start_tour(self.player_url, 'sc_1622_clock_back', login='pc.tp@example.com')
 
     def _clock_back_deep_link(self):
-        url = '/my/activities?sc_clock=1&sc_from=%s' % quote(self.player_url, safe='')
+        url = '/my/app/activities?sc_clock=1&sc_from=%s' % quote(self.player_url, safe='')
         self.start_tour(url, 'sc_1622_clock_back_deep_link', login='pc.tp@example.com')
 
 

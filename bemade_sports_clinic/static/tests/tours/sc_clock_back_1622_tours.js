@@ -35,7 +35,7 @@ function activitiesSteps() {
             content: "Activities from the clock: the back arrow shows",
             trigger: ".o_pk_app.o_pk_back_useful a.o_pk_back[data-pk-back]",
             run() {
-                assert(window.location.pathname.endsWith("/my/activities"), window.location.href);
+                assert(window.location.pathname.endsWith("/my/app/activities"), window.location.href);
                 assert(visible(".o_pk_back"), "clock: back arrow hidden");
                 assert(!document.querySelector(".o_pk_appbar a.o_pk_logo"), "clock: logo instead of back");
                 const href = document.querySelector("a.o_pk_back").getAttribute("href");
@@ -43,13 +43,17 @@ function activitiesSteps() {
             },
         },
         {
-            content: "Switch to the All tab",
-            trigger: '.o_pk_app a[data-pk-tab="all"]',
+            // Task 1804: the kit's list (one tab per page load; the clock
+            // opened « All »): another tab.
+            content: "Switch to the Today tab",
+            trigger: '.o_pk_app a[data-pk-tab="today"]',
             run: "click",
+            // Task 1804: the kit's list renders one tab per page load.
+            expectUnloadPage: true,
         },
         {
-            content: "All tab: the arrow is still there; go back",
-            trigger: '.o_pk_app section[data-pk-tab-panel="all"]:not([hidden])',
+            content: "Today tab: the arrow is still there; go back",
+            trigger: '.o_pk_app section[data-pk-tab-panel="today"]',
             run() {
                 assert(window.location.search.includes("sc_from="), window.location.href);
                 assert(visible(".o_pk_back"), "tab switch: back arrow gone");

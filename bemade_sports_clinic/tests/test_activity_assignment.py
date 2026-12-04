@@ -163,6 +163,8 @@ class TestActivityAssignment(PortalCovCommon):
         }
 
         cls.todo_type = env.ref('mail.mail_activity_data_todo')
+        # Task 1804: the create form and the cards are the kit's pages.
+        env['ir.config_parameter'].sudo().set_param('bemade_portal_kit.enabled', 'True')
 
     # -- helpers -----------------------------------------------------------
 
@@ -200,23 +202,17 @@ class TestActivityAssignment(PortalCovCommon):
         """Restrict a rendered name set to the synthetic fixture personas."""
         return {n for n in names if n.startswith(('PC ', 'ZZ '))}
 
-    def _post_reassign(self, activity, new_user, return_url=None, **kw):
-        data = {
-            'csrf_token': self._csrf(), 'activity_id': activity.id,
-            'new_user_id': new_user.id,
-        }
-        if return_url:
-            data['return_url'] = return_url
-        return self.url_open('/my/activity/reassign', data=data, **kw)
+    def _post_reassign(self, activity, new_user, **kw):
+        """Task 1804: the kit card's assignee field (the save route); 200 =
+        saved, 400 = refused (outside the assignee rule)."""
+        from odoo import fields as odoo_fields
+        activity.invalidate_recordset()
+        return self.url_open('/my/app/save/mail.activity/%s' % activity.id, data={
+            'field': 'user_id', 'value': new_user.id, 'csrf_token': self._csrf(),
+            'write_date': odoo_fields.Datetime.to_string(activity.sudo().write_date)},
+            allow_redirects=False)
 
-    def _post_update(self, activity, new_user):
-        return self.url_open('/my/activity/update', data={
-            'csrf_token': self._csrf(), 'activity_id': activity.id,
-            'activity_type_id': activity.activity_type_id.id,
-            'summary': activity.summary, 'note': activity.note or '',
-            'date_deadline': str(activity.date_deadline),
-            'user_id': new_user.id,
-        })
+    _post_update = _post_reassign
 
     def _assignee_of(self, activity):
         activity.invalidate_recordset(['user_id'])
@@ -251,7 +247,7 @@ class TestActivityAssignment(PortalCovCommon):
     def test_internal_tp_sees_all_tps_and_can_assign_others(self):
         self._login('zz.internal.tp@example.com', 'zz-internal-tp')
         resp = self.url_open(
-            f'/my/activity/create?model=sports.patient&res_id={self.player.id}')
+            f'/my/app/activities/new?model=sports.patient&res_id={self.player.id}')
         self.assertEqual(resp.status_code, 200)
         select = self._assignee_select(resp.text)
         self.assertIn('PC TP', select)
@@ -272,7 +268,7 @@ class TestActivityAssignment(PortalCovCommon):
         field, so the helper must match on ``all_group_ids``."""
         self._login('zz.internal.tp@example.com', 'zz-internal-tp')
         resp = self.url_open(
-            f'/my/activity/create?model=sports.patient&res_id={self.player.id}')
+            f'/my/app/activities/new?model=sports.patient&res_id={self.player.id}')
         self.assertEqual(resp.status_code, 200)
         self.assertIn('ZZ Admin TP', self._assignee_select(resp.text))
 
@@ -287,7 +283,7 @@ class TestActivityAssignment(PortalCovCommon):
     def test_portal_tp_player_dropdown_all_tps_and_coaches(self):
         self._login_tp()
         resp = self.url_open(
-            f'/my/activity/create?model=sports.patient&res_id={self.player.id}')
+            f'/my/app/activities/new?model=sports.patient&res_id={self.player.id}')
         self.assertEqual(resp.status_code, 200)
         select = self._assignee_select(resp.text)
         self.assertIn('PC TP', select)
@@ -304,7 +300,7 @@ class TestActivityAssignment(PortalCovCommon):
     def test_portal_tp_team_dropdown_is_tps_not_everyone(self):
         self._login_tp()
         resp = self.url_open(
-            f'/my/activity/create?model=sports.team&res_id={self.team_a.id}')
+            f'/my/app/activities/new?model=sports.team&res_id={self.team_a.id}')
         self.assertEqual(resp.status_code, 200)
         select = self._assignee_select(resp.text)
         self.assertIn('PC TP', select)
@@ -321,8 +317,8 @@ class TestActivityAssignment(PortalCovCommon):
         therapist, the head therapist, the second coach, the internal TP,
         even the role='other' staffers) and nobody else."""
         self._login_coach()
-        for url in (f'/my/activity/create?model=sports.team&res_id={self.team_a.id}',
-                    f'/my/activity/create?model=sports.patient&res_id={self.player.id}'):
+        for url in (f'/my/app/activities/new?model=sports.team&res_id={self.team_a.id}',
+                    f'/my/app/activities/new?model=sports.patient&res_id={self.player.id}'):
             resp = self.url_open(url)
             self.assertEqual(resp.status_code, 200, url)
             names = self._fixture_names(
@@ -367,7 +363,7 @@ class TestActivityAssignment(PortalCovCommon):
         self.act_team = self._coach_team_activity()
         self._login_coach()
         resp = self.url_open(
-            f'/my/activities?model=sports.team&res_id={self.team_a.id}')
+            f'/my/team?team_id={self.team_a.id}&tab=activities')
         self.assertEqual(resp.status_code, 200)
         # Task 1541: the list row's in-place edit (the reassign modal is gone).
         names = self._fixture_names(self._card_user_options(resp.text, self.act_team))
@@ -375,14 +371,12 @@ class TestActivityAssignment(PortalCovCommon):
 
         # In rule: accepted.
         resp = self._post_reassign(self.act_team, self.head_tp_a)
-        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.status_code, 200, resp.text)
         self.assertEqual(self._assignee_of(self.act_team), self.head_tp_a,
                          "a coach reassigning to their team's head therapist must succeed")
         # Out of rule: rejected with error=invalid_user, assignee unchanged.
-        resp = self._post_reassign(self.act_team, self.tp_b,
-                                   return_url='/my/activities')
-        self.assertEqual(resp.status_code, 200)
-        self.assertIn('error=invalid_user', resp.url)
+        resp = self._post_reassign(self.act_team, self.tp_b)
+        self.assertEqual(resp.status_code, 400)
         self.assertEqual(self._assignee_of(self.act_team), self.head_tp_a,
                          "a coach reassigning to another team's TP must be rejected")
         resp = self._post_reassign(self.act_team, self.tp_offteam)
@@ -397,29 +391,24 @@ class TestActivityAssignment(PortalCovCommon):
         # TP: may move the activity to a TP off the team.
         self._login_tp()
         resp = self._post_update(self.act_player, self.tp_offteam)
-        self.assertEqual(resp.status_code, 200)
-        self.assertNotIn('error=', resp.url)
+        self.assertEqual(resp.status_code, 200, resp.text)
         self.assertEqual(self._assignee_of(self.act_player), self.tp_offteam,
                          "a TP's edit-page assignee change must persist")
 
         # Coach: the edit page offers the team-A staff; in rule persists.
         self._login_coach()
         # Task 1541: the detail page's in-place edit (the edit page is gone).
-        resp = self.url_open(f'/my/activity/{self.act_team.id}')
+        resp = self.url_open(f'/my/app/activities/{self.act_team.id}')
         self.assertEqual(resp.status_code, 200)
         names = self._fixture_names(self._card_user_options(resp.text, self.act_team))
         self.assertEqual(names, self.coach_a_list_names)
         resp = self._post_update(self.act_team, self.coach_two_a)
-        self.assertEqual(resp.status_code, 200)
-        self.assertNotIn('error=', resp.url)
+        self.assertEqual(resp.status_code, 200, resp.text)
         self.assertEqual(self._assignee_of(self.act_team), self.coach_two_a,
                          "a coach's in-rule edit-page assignee change must persist")
         # Out of rule: rejected, unchanged.
         resp = self._post_update(self.act_team, self.tp_b)
-        self.assertEqual(resp.status_code, 200)
-        self.assertIn('error=invalid_user', resp.url)
-        # The refused update lands on the activity (its edit URL redirects).
-        self.assertIn(f'/my/activity/{self.act_team.id}', resp.url)
+        self.assertEqual(resp.status_code, 400)
         self.assertEqual(self._assignee_of(self.act_team), self.coach_two_a,
                          "an out-of-rule edit-page assignee change must be rejected")
 
@@ -429,7 +418,7 @@ class TestActivityAssignment(PortalCovCommon):
         teams; no plain portal users, no internal non-TP staff."""
         self._login_tp()
         for url, name in (
-                (f'/my/activity/create?model=sports.patient&res_id={self.player.id}', 'user_id'),
+                (f'/my/app/activities/new?model=sports.patient&res_id={self.player.id}', 'user_id'),
                 (f'/my/player?player_id={self.player.id}', 'user_id'),
                 (f'/my/team?team_id={self.team_a.id}', 'user_id')):
             resp = self.url_open(url)
@@ -439,8 +428,8 @@ class TestActivityAssignment(PortalCovCommon):
             self.assertEqual(names, self.tp_list_fixture_names, url)
         # Task 1541: the in-place edit (detail page, list row) replaced the
         # edit page and the reassign modal — the same exact list.
-        for url in (f'/my/activity/{self.act_player.id}',
-                    f'/my/activities?model=sports.patient&res_id={self.player.id}'):
+        for url in (f'/my/app/activities/{self.act_player.id}',
+                    f'/my/player?player_id={self.player.id}&tab=activities'):
             resp = self.url_open(url)
             self.assertEqual(resp.status_code, 200, url)
             names = self._fixture_names(self._card_user_options(resp.text, self.act_player))
@@ -467,9 +456,8 @@ class TestActivityAssignment(PortalCovCommon):
         self.assertTrue(self._activity_exists('plain-self-assign'),
                         "self-assignment stays allowed for a plain staffer")
         before = self._assignee_of(self.act_team)
-        resp = self._post_reassign(self.act_team, self.coach, allow_redirects=False)
-        self.assertEqual(resp.status_code, 303)
-        self.assertIn('error=invalid_user', resp.headers.get('Location', ''))
+        resp = self._post_reassign(self.act_team, self.coach)
+        self.assertIn(resp.status_code, (400, 403, 404))
         self.assertEqual(self._assignee_of(self.act_team), before,
                          "a plain staffer must not reassign to anyone else")
 
@@ -506,7 +494,7 @@ class TestActivityAssignment(PortalCovCommon):
     def test_access_map_rendered_and_never_blocks(self):
         self._login_tp()
         resp = self.url_open(
-            f'/my/activity/create?model=sports.patient&res_id={self.player.id}')
+            f'/my/app/activities/new?model=sports.patient&res_id={self.player.id}')
         html = resp.text
         # Task 1541 (rewritten for the app's form): the advisory « no access
         # to this team » users ride on the assignee select
@@ -533,7 +521,7 @@ class TestActivityAssignment(PortalCovCommon):
     def test_list_reassign_modal_offers_both_tp_groups(self):
         self._login_tp()
         resp = self.url_open(
-            f'/my/activities?model=sports.patient&res_id={self.player.id}')
+            f'/my/player?player_id={self.player.id}&tab=activities')
         self.assertEqual(resp.status_code, 200)
         # Task 1541: the list row's in-place edit (the reassign modal is gone).
         select = ' | '.join(sorted(self._card_user_options(resp.text, self.act_player)))
@@ -545,7 +533,7 @@ class TestActivityAssignment(PortalCovCommon):
     def test_edit_page_offers_both_tp_groups(self):
         self._login_tp()
         # Task 1541: the detail page's in-place edit (the edit page is gone).
-        resp = self.url_open(f'/my/activity/{self.act_player.id}')
+        resp = self.url_open(f'/my/app/activities/{self.act_player.id}')
         self.assertEqual(resp.status_code, 200)
         select = ' | '.join(sorted(self._card_user_options(resp.text, self.act_player)))
         self.assertIn('PC TP', select)
@@ -555,10 +543,7 @@ class TestActivityAssignment(PortalCovCommon):
 
     def test_reassign_post_still_accepts_internal_tp(self):
         self._login_tp()
-        self.url_open('/my/activity/reassign', data={
-            'csrf_token': self._csrf(), 'activity_id': self.act_player.id,
-            'new_user_id': self.tp_internal.id,
-        })
+        self._post_reassign(self.act_player, self.tp_internal)
         self.act_player.invalidate_recordset(['user_id'])
         self.assertEqual(self.act_player.user_id, self.tp_internal,
                          "reassigning to an internal TP must keep working")

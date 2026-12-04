@@ -95,7 +95,7 @@ tours.add("sc_1624_dashboard_round2", {
                 await clickKeepsTop(summary, "expand");
                 const line = summary.parentElement;
                 assert(line.open, "open");
-                assert(line.querySelectorAll("[data-sc-activity-row]").length >= 8, "8+ cards");
+                assert(line.querySelectorAll("article[data-pk-activity]").length >= 8, "8+ cards");
                 const more = line.querySelector("details[data-sc-dw-more] > summary");
                 assert(more, "« See the N others »");
                 await clickKeepsTop(more, "see the others");

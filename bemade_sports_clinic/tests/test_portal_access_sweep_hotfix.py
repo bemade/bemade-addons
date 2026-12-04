@@ -217,7 +217,7 @@ class TestPortalAccessSweepHotfix(PortalCovCommon):
         self._get_ok(f'/my/team/{self.team_a.id}')
         self._get_ok('/my/teams')
         self._get_ok('/my/players')
-        self._get_ok('/my/activities')
+        self._get_ok('/my/app/activities')
         self._get_ok('/my/events')
         self._get_ok(f'/my/event/{self.event.id}')
 
@@ -237,7 +237,7 @@ class TestPortalAccessSweepHotfix(PortalCovCommon):
         self._login_tp()
         self._get_ok(f'/my/player?player_id={self.player.id}&team_id={self.team_a.id}')
         self._get_ok(f'/my/team/{self.team_a.id}')
-        self._get_ok('/my/activities')
+        self._get_ok('/my/app/activities')
         self._get_ok('/my/events')
         self._get_ok('/my/events/calendar/data')
         self._get_ok(f'/my/event/{self.event.id}')

@@ -268,12 +268,12 @@ class TestPlayerInline(PlayerInlineCommon):
             self.assertEqual(add[0].get('action'), '/my/activity/save', url)
             self.assertFalse(panel.xpath('.//*[@data-pk-sheet-open="sc_activity_add_sheet"]'), url)
             self.assertFalse(tree.xpath('//dialog[@id="sc_activity_add_sheet"]'), url)
-            rows = panel.xpath('.//*[@data-sc-activity-row]')
+            rows = panel.xpath('.//*[@data-pk-activity]')
             self.assertTrue(rows, url)
             for row in rows:
                 self.assertIn('o_pk_card', row.get('class').split(), url)
                 self.assertTrue(row.xpath('.//*[contains(@class, "o_pk_card_actions")]'
-                                          '//button[@data-sc-action="activity.complete"]'), url)
+                                          '//button[@data-pk-action="activity.done"]'), url)
 
     # -- UC-10 -----------------------------------------------------------
     def test_new_injury_inline(self):

@@ -91,7 +91,7 @@ class TestCoveredEventActivities1714(AppShellCommon):
         self._login_tp()
         resp = self._post('/my/activity/save', model='sports.event', res_id=self.event_b.id,
                           activity_type_id=self.todo.id, summary='CV created on covered event',
-                          user_id=self.tp.id, date_deadline='2031-01-02', return_url='/my/activities')
+                          user_id=self.tp.id, date_deadline='2031-01-02', return_url='/my/app/activities')
         self.assertIn(resp.status_code, (302, 303))
         created = self.env['mail.activity'].search([('summary', '=', 'CV created on covered event')])
         self.assertEqual(len(created), 1)
@@ -109,7 +109,7 @@ class TestCoveredEventActivities1714(AppShellCommon):
     def test_created_on_covered_event_is_listed(self):
         created = self._create_on_covered()
         self.assertTrue(self._orm_sees(self.tp, created))
-        self.assertTrue(self._listed('/my/activities', created))
+        self.assertTrue(self._listed('/my/app/activities', created))
         self.assertTrue(self._listed('/my/event/activities?event_id=%s' % self.event_b.id, created))
         # AC-2: the other staff member's activity on the covered event.
         self.assertTrue(self._orm_sees(self.tp, self.act_b_other))
@@ -122,7 +122,7 @@ class TestCoveredEventActivities1714(AppShellCommon):
     def test_assigned_to_me_on_uncovered_event(self):
         self._login_tp()
         self.assertTrue(self._orm_sees(self.tp, self.act_c_mine))
-        self.assertTrue(self._listed('/my/activities', self.act_c_mine))
+        self.assertTrue(self._listed('/my/app/activities', self.act_c_mine))
         self.assertFalse(self._orm_sees(self.tp, self.act_c_own))
         self.assertFalse(self._listed('/my/event/activities?event_id=%s' % self.event_c.id, self.act_c_own))
 
@@ -134,7 +134,7 @@ class TestCoveredEventActivities1714(AppShellCommon):
         with mute_logger('odoo.addons.base.models.ir_rule'), self.assertRaises(AccessError):
             created.with_user(self.tp_c).read(['summary'])
         self.authenticate('cv.tpc@example.com', 'cv-tpc')
-        self.assertFalse(self._listed('/my/activities', created))
+        self.assertFalse(self._listed('/my/app/activities', created))
 
     # -- AC-5 --------------------------------------------------------------
     def test_coach_of_event_team_existing_rule(self):
@@ -146,7 +146,7 @@ class TestCoveredEventActivities1714(AppShellCommon):
     def test_assigned_on_own_team_player_unchanged(self):
         self._login_tp()
         self.assertTrue(self._orm_sees(self.tp, self.act_player))
-        self.assertTrue(self._listed('/my/activities', self.act_player))
+        self.assertTrue(self._listed('/my/app/activities', self.act_player))
         # Team B's player activity (not covered, not mine) stays hidden.
         other = self.env['mail.activity'].create({
             'res_model_id': self.env['ir.model']._get('sports.patient').id, 'res_id': self.player_b.id,

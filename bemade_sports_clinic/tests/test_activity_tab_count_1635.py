@@ -71,7 +71,7 @@ class TabCount1635Mixin(Clock1592Mixin):
 
     def _panel_rows(self, tree):
         panel = tree.xpath('//section[@data-pk-tab-panel="activities"]')[0]
-        return panel.xpath('.//*[@data-sc-activity-row]')
+        return panel.xpath('.//article[@data-pk-activity]')  # task 1804: the kit's card
 
     def _player_activities(self):
         return self.env['mail.activity'].search([
@@ -154,7 +154,9 @@ class TestActivityTabCount1635(TabCount1635Mixin, AppShellCommon):
         _t, tree = self._get(self.team_url)
         for key in ('dashboard', 'players'):
             self.assertIsNone(self._badge(self._tab(tree, key)), key)
-        for url in ('/my/activities', '/my/events?no_default_dates=1'):
+        # Task 1804 (deliberate update): the to-dos list is the kit's, whose
+        # tabs carry their counts; the events page is unchanged.
+        for url in ('/my/events?no_default_dates=1',):
             _t, tree = self._get(url)
             self.assertTrue(tree.xpath('//nav[@data-pk-tabs]/a'), url)
             self.assertFalse(tree.xpath('//*[contains(@class, "o_pk_tab_badge")]'), url)
@@ -186,8 +188,8 @@ class TestActivityTabCountI18n1635(TabCount1635Mixin, TestAppShellI18n1538):
         url = '/my/player?player_id=%s&team_id=%s' % (self.player.id, self.team_a.id)
         tree = lxml_html.fromstring(self._fr(url))
         badge = self._assert_badge(tree, 'activities', 2, overdue=False)
-        self.assertEqual(badge.get('aria-label'), '2 activités ouvertes')
+        self.assertEqual(badge.get('aria-label'), '2 tâches ouvertes')
         self._activity(self.team_a, self.tp, days=-2)
         tree = lxml_html.fromstring(self._fr('/my/team?team_id=%s' % self.team_a.id))
         badge = self._assert_badge(tree, 'activities', 2, overdue=True)
-        self.assertEqual(badge.get('aria-label'), '2 activités ouvertes, dont 1 en retard')
+        self.assertEqual(badge.get('aria-label'), '2 tâches ouvertes, dont 1 en retard')

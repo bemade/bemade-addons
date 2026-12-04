@@ -11,6 +11,19 @@ from ..models import sc_app_nav
 from datetime import date, timedelta
 from urllib.parse import quote, urlencode
 
+import base64
+
+import werkzeug.exceptions
+
+from odoo.addons.bemade_portal_kit_activities.controllers.activities import PortalKitActivities
+
+KIT_LIST_URL = '/my/app/activities'
+# Task 1804: the old list's tabs on the kit's (« planned » is « upcoming »).
+OLD_TABS = {'all': 'all', 'overdue': 'overdue', 'today': 'today', 'planned': 'upcoming',
+            'upcoming': 'upcoming'}
+# An attachment of a to-do (task 1804: the clinic's upload): 10 MB.
+SC_ACTIVITY_ATTACHMENT_MAX = 10 * 1024 * 1024
+
 _logger = logging.getLogger(__name__)
 
 
@@ -49,273 +62,46 @@ class TaskManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             or user.has_group('bemade_sports_clinic.group_sports_clinic_treatment_professional')
         )
 
-    def _activity_record_teams(self, model, record):
-        """Team scope of an activity's target record, for the advisory
-        access warning (task 1402). Returns an empty recordset when no team
-        scope is resolvable (-> no warning)."""
-        if model == 'sports.patient':
-            return record.team_ids
-        if model == 'sports.team':
-            return record
-        if model == 'sports.event':
-            return record.team_ids
-        return request.env['sports.team']
-
-    def _activity_assignee_team_access(self, model, record, users):
-        """Advisory access map (task 1402): user_id -> whether that assignee
-        has access to the record's team scope (partner is staff on one of
-        the teams). Drives the non-blocking warning next to the assignee
-        dropdown (create + edit pages). None when no team scope resolves.
-        sudo(): the map needs staff lists of teams the REQUESTER may not
-        staff (e.g. another team of the same patient), which the portal
-        record rules would block; only booleans reach the template."""
-        record_teams = self._activity_record_teams(model, record)
-        if not record_teams:
-            return None
-        staff_partner_ids = set(record_teams.sudo().staff_ids.partner_id.ids)
-        return {u.id: u.partner_id.id in staff_partner_ids for u in users}
-
     @staticmethod
     def _activity_team_access_domain(scope_teams, user=None):
-        """The team-based access domain of the activities lists (patients,
-        teams and events of ``scope_teams``). Task 1409: activities live on
-        patients, teams and events only — no injury branch (an explicit
-        ?model=sports.patient.injury filter therefore yields an empty
-        list). Record rules provide broad CRUD access, the controller
-        enforces team-based security.
-
-        Task 1714: with ``user`` (not a coach-only viewer), also every
-        activity on an event ``user`` is assigned to (covering another
-        team's event) and the activities assigned to ``user`` on any event
-        — the portal therapist mail.activity rule's same two branches."""
-        covered = []
-        if user is not None:
-            covered = [
-                '&', '&',
-                ('res_model', '=', 'sports.event'),
-                ('res_id', '!=', False),
-                ('res_id', 'in', user.sudo().sc_assigned_event_ids.ids or [0]),
-                '&', '&',
-                ('res_model', '=', 'sports.event'),
-                ('res_id', '!=', False),
-                ('user_id', '=', user.id),
-            ]
-        return ['|', '|'] * bool(covered) + covered + [
-            '|', '|',
-            '&', '&',
-            ('res_model', '=', 'sports.patient'),
-            ('res_id', '!=', False),
-            ('res_id', 'in', scope_teams.mapped('patient_ids.id') or [0]),
-            '&', '&',
-            ('res_model', '=', 'sports.team'),
-            ('res_id', '!=', False),
-            ('res_id', 'in', scope_teams.ids or [0]),
-            '&', '&',
-            ('res_model', '=', 'sports.event'),
-            ('res_id', '!=', False),
-            ('res_id', 'in', scope_teams.mapped('event_ids.id') or [0])
-        ]
+        """The team-based access domain of the activities lists (task 1409 /
+        1714). Task 1804: ``portal.kit``'s rule, request-free."""
+        return request.env['portal.kit']._sc_activity_team_access_domain(scope_teams, user)
 
     def _sc_my_activities_domain(self, extra=None):
-        """« My Activities » (bare /my/activities): the activities assigned
-        to me AND in my team scope (task 1714: with my covered events), OR
-        my notepad reminders (task 1664) — AND ``extra`` (e.g. a deadline
-        bound). ONE definition shared by the list, the app bar clock's
-        overdue badge and the dashboard's « À faire » (task 1624)."""
-        user = request.env.user
-        mine = ['&', ('user_id', '=', user.id)] + self._activity_team_access_domain(
-            self._activity_scope_teams(), self._activity_cover_user())
-        domain = ['|'] + mine + self._activity_quick_note_domain(user)
-        extra = list(extra or [])
-        if extra:
-            domain = ['&'] * len(extra) + extra + domain
-        return domain
-
-    @http.route(['/my/activities/overdue/count'], type='http', auth='user', website=True,
-                methods=['GET'], multilang=False, sitemap=False)
-    def sc_activities_overdue_count(self, **kw):
-        """Task 1592 — the app bar clock's badge as JSON ``{count: N}``: MY
-        overdue activities, the same domain as « My Activities »
-        (/my/activities: assigned to me AND in my team scope) with a
-        deadline before today (the viewer's day). Polled by
-        sc_live_count.js (at once, then every 60 s while the tab is
-        visible), never computed on every page. Same gate as the clock: the
-        staff app roles; anyone else gets a 403. Never cached."""
+        """« My to-dos » (the kit's list, its badge, the dashboard's
+        « À faire »): ``portal.kit._sc_my_activities_domain`` for the
+        viewer, AND ``extra``."""
         env = request.env
-        user = env.user
-        roles = user._sc_app_roles()
-        if not env['portal.kit'].pk_can('app.activity_clock', roles,
-                                        is_system=user.has_group('base.group_system')):
-            response = request.make_json_response({'error': 'forbidden'}, status=403)
-        else:
-            count = env['mail.activity'].search_count(self._sc_my_activities_domain(
-                [('date_deadline', '<', fields.Date.context_today(user))]))
-            response = request.make_json_response({'count': count})
-        response.headers['Cache-Control'] = 'no-store'
-        return response
+        return env['portal.kit']._sc_my_activities_domain(env.user, extra)
 
+    # ------------------------------------------------------------------
+    # Task 1804: the list and the card are the kit's
+    # (bemade_portal_kit_activities: /my/app/activities, /my/app/activities/<id>,
+    # /my/app/activities/new); the old URLs redirect there.
+    # ------------------------------------------------------------------
     @http.route(['/my/activities'], type='http', auth='user', website=True)
     @sc_app_page
-    def view_activities(self, model=None, res_id=None, simplified=False, team_id=None, **kw):
-        """Display list of activities accessible to the current user through team relationships.
-
-        When ``simplified`` is True (used by object-specific wrappers), the
-        template renders a single list view without the global dashboard tabs.
-        """
-        user = request.env.user
-
-        # Team scope (task 1577 review, 2026-09-29): every team for a clinic
-        # administrator, the staffed teams for everyone else — the same rule
-        # as the other lists; never a bare search([]) for a non-admin.
-        scope_teams = self._activity_scope_teams()
-
-        team_access_domain = self._activity_team_access_domain(scope_teams, self._activity_cover_user())
-
-        # Activities are scoped strictly by the team-based access domain. We used to
-        # OR-in `(user_id == self) AND res_model in [...]` so a portal user could see
-        # activities personally assigned to them, but that left orphan assignee
-        # activities (e.g. cron-created "Verify injury" tasks left over after a TP
-        # was unstaffed from a team) visible while their related record was no
-        # longer readable, causing 403s when the template browsed the related
-        # injury for display. Aligning with the ir.rule keeps the listing
-        # consistent with what the user can actually open.
-
-        if model:
-            domain = ['&', ('res_model', '=', model)] + team_access_domain
-            if res_id:
-                domain = ['&', ('res_id', '=', int(res_id))] + domain
-        else:
-            # Bare "My Activities" (/my/activities): scope to activities assigned
-            # to the current user AND within their team-based access. The AND (not
-            # OR) is deliberate — OR-ing user_id back in reintroduced orphan
-            # assignee activities whose related record is unreadable (see comment
-            # above), causing 403s. ANDing keeps My Activities to records the user
-            # is assigned to AND can actually open. The per-context callers pass a
-            # `model` and hit the branch above, keeping their broad context scope.
-            # Task 1664: plus MY notepad reminders (« Note rapide en attente »)
-            # — on notes I may read (the mail.activity rules: my own notes).
-            # Task 1624: the one shared definition.
-            domain = self._sc_my_activities_domain()
-        
-        # Search for activities with both assignment and team-based access control
-        activities = request.env['mail.activity'].search(domain, order='date_deadline asc')
-        
-        # Group activities by model
-        patient_activities = activities.filtered(lambda a: a.res_model == 'sports.patient')
-        team_activities = activities.filtered(lambda a: a.res_model == 'sports.team')
-        event_activities = activities.filtered(lambda a: a.res_model == 'sports.event')
-
-        # Resolve optional context records for breadcrumbs
-        context_team = None
-        context_patient = None
-        context_event = None
-
-        if model and res_id:
-            try:
-                if model == 'sports.team':
-                    context_team = request.env['sports.team'].browse(int(res_id))
-                elif model == 'sports.patient':
-                    context_patient = request.env['sports.patient'].browse(int(res_id))
-                elif model == 'sports.event':
-                    context_event = request.env['sports.event'].browse(int(res_id))
-            except Exception:
-                # If anything goes wrong resolving context, fall back to global view
-                context_team = context_patient = context_event = None
-
-        # Optional explicit team context (used when viewing a player's activities
-        # from a team page). The wrapper routes have already validated team_id via
-        # _check_team_access, so here we only need to resolve the record for breadcrumbs.
-        if team_id:
-            try:
-                explicit_team = request.env['sports.team'].browse(int(team_id))
-                if explicit_team.exists():
-                    context_team = explicit_team
-            except Exception:
-                # If team resolution fails, keep existing context_team (if any)
-                pass
-        
-        # Get activity types for filtering
-        activity_types = request.env['mail.activity.type'].search([])
-        
-        # Available users for the reassign modal: the per-actor rule (task
-        # 1500) — all TPs + coaches for a TP, own-teams staff for a coach.
-        available_users = self._activity_assignable_users_for(user)
-
-        values = {
-            'activities': activities,
-            'patient_activities': patient_activities,
-            'team_activities': team_activities,
-            'event_activities': event_activities,
-            'activity_types': activity_types,
-            'available_users': available_users,
-            'page_name': 'activities',
-            'today': date.today().strftime('%Y-%m-%d'),
-            'show_assignee': bool(model),  # Show assignee column when viewing specific records
-            'context_model': model,
-            'context_res_id': res_id,
-            'context_team': context_team,
-            'context_patient': context_patient,
-            'context_event': context_event,
-            'simplified': bool(simplified),
-        }
-        
-        # Also for the /my/team/activities and /my/event/activities wrappers.
-        values.update(self._sc_activities_values(values))
-        return self._sc_render('bemade_sports_clinic.sc_app_activities', values)
-
-    def _sc_activities_values(self, values):
-        env = request.env
-        today = fields.Date.context_today(env.user)
-        activities = values['activities']
-        overdue = activities.filtered(lambda a: a.date_deadline < today)
-        due_today = activities.filtered(lambda a: a.date_deadline == today)
-        planned = activities.filtered(lambda a: a.date_deadline > today)
-        tab = request.params.get('tab')
-        keys = ('all', 'overdue', 'today', 'planned')
-        # Task 1592: from the app bar clock (?sc_clock=1) — the Overdue tab
-        # when I have overdue activities, else All (deadline order, so the
-        # overdue ones come first anyway). An explicit ?tab= wins.
-        if tab not in keys and request.params.get('sc_clock'):
-            tab = 'overdue' if overdue else 'all'
-        base = request.httprequest.path
-        args = {k: v for k, v in request.httprequest.args.items()
-                if k not in ('tab', 'success', 'error', 'sc_clock')}
-        query = '&'.join('%s=%s' % (k, quote(str(v), safe='')) for k, v in args.items())
-        sep = '?' + query + '&' if query else '?'
-        labels = {
-            'all': env._("All (%(count)s)", count=len(activities)),
-            'overdue': env._("Overdue (%(count)s)", count=len(overdue)),
-            'today': env._("Today (%(count)s)", count=len(due_today)),
-            'planned': env._("Planned (%(count)s)", count=len(planned)),
-        }
-        context_title = ''
-        if values.get('context_patient'):
-            context_title = values['context_patient'].name
-        elif values.get('context_team'):
-            context_title = values['context_team'].name
-        elif values.get('context_event'):
-            context_title = values['context_event'].display_name
-        return {
-            'today_date': today,
-            'sc_activity_groups': {
-                'all': activities, 'overdue': overdue, 'today': due_today, 'planned': planned},
-            'sc_activity_tabs': [(key, labels[key], '%s%stab=%s' % (base, sep, key)) for key in keys],
-            'sc_activity_active_tab': tab if tab in keys else 'all',
-            'sc_activities_return': base + ('?' + query if query else ''),
-            'sc_add_activity_url': (
-                '/my/activity/create?model=%s&res_id=%s&return_url=%s' % (
-                    quote(values['context_model'], safe=''),
-                    quote(str(values['context_res_id']), safe=''),
-                    quote(base + ('?' + query if query else ''), safe=''))
-                if values.get('context_model') and values.get('context_res_id') else False),
-            'sc_context_title': context_title,
-            'pk_flash': self._sc_activity_flash(),
-            # Task 1622: opened from the app bar clock — the page it was
-            # tapped on (kept by the tab links), the way back. Not on the
-            # record wrappers: they have their own parent.
-            'sc_clock_from': False if values.get('simplified') else (
-                sc_app_nav.clock_origin(request.params.get('sc_from')) or False),
-        }
+    def view_activities(self, model=None, res_id=None, tab=None, **kw):
+        """The old list: to the kit's (``tab=planned`` → ``upcoming``; the
+        clock's ``sc_clock`` / ``sc_from`` kept). A record context
+        (``model`` + ``res_id``) lands on that record's to-dos."""
+        record_id = self._int_or_none(res_id)
+        if model and record_id:
+            url = {
+                'sports.patient': '/my/player?player_id=%s&tab=activities' % record_id,
+                'sports.team': '/my/team?team_id=%s&tab=activities' % record_id,
+                'sports.event': '/my/event/activities?event_id=%s' % record_id,
+            }.get(model)
+            if url:
+                return request.redirect(url, code=301)
+        args = []
+        if tab in OLD_TABS:
+            args.append(('tab', OLD_TABS[tab]))
+        for key in ('sc_clock', 'sc_from'):
+            if kw.get(key):
+                args.append((key, kw[key]))
+        return request.redirect(KIT_LIST_URL + ('?' + urlencode(args) if args else ''), code=301)
 
     @staticmethod
     def _sc_activity_flash():
@@ -323,16 +109,13 @@ class TaskManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
         params = request.params
         return {
             'success': {
-                'activity_created': env._("Activity created successfully."),
-                'activity_updated': env._("Activity updated."),
-                'activity_reassigned': env._("Activity reassigned."),
-                'activity_done': env._("Activity marked as done."),
-                'activity_cancelled': env._("Activity deleted."),
+                'activity_created': env._("To-do created successfully."),
+                'activity_updated': env._("To-do updated."),
             }.get(params.get('success')),
             'error': {
                 'missing_fields': env._("Please fill in all required fields."),
-                'invalid_user': env._("You cannot assign this activity to that user."),
-                'not_allowed': env._("You cannot change this activity."),
+                'invalid_user': env._("You cannot assign this to-do to that user."),
+                'not_allowed': env._("You cannot change this to-do."),
                 # Task 1744.
                 'past_deadline': sc_past_deadline_message(env),
             }.get(params.get('error')),
@@ -340,114 +123,13 @@ class TaskManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
 
     @http.route(['/my/activity/create'], type='http', auth='user', website=True)
     @sc_app_page
-    def create_activity_form(self, model=None, res_id=None, **kw):
-        """Display form to create a new activity"""
-        # Validate model and res_id (task 1409: no injury context — activities
-        # are scheduled on the patient; an injury URL falls back to the list).
-        valid_models = ['sports.patient', 'sports.team', 'sports.event']
-        if model not in valid_models or not res_id:
-            return request.redirect('/my/activities')
-            
-        record = self._check_access_to_task_model(model, res_id)
-
-        # Get activity types
-        activity_types = request.env['mail.activity.type'].search([])
-        # Determine default activity type robustly
-        # 1) Try canonical XML-ID from mail: 'mail.mail_activity_data_todo'
-        default_activity_type = request.env.ref('mail.mail_activity_data_todo', raise_if_not_found=False)
-        # 2) Fallback: category 'todo'
-        if not default_activity_type:
-            default_activity_type = request.env['mail.activity.type'].search([('category', '=', 'todo')], limit=1)
-        # 3) Fallback: name contains 'todo'
-        if not default_activity_type:
-            default_activity_type = request.env['mail.activity.type'].search([('name', 'ilike', 'todo')], limit=1)
-        
-        # Users that can be assigned to activities: the per-actor rule of
-        # _activity_assignable_users_for (task 1500) — a TP / admin may
-        # assign to any TP or coach, a coach to the staff of their own
-        # teams, anyone else only to themself. No unbounded search — the
-        # advisory warning below flags assignees without team access.
-        assignable_users = self._activity_assignable_users_for(request.env.user)
-
-        # Advisory access map (task 1402) for the non-blocking warning.
-        assignee_team_access = self._activity_assignee_team_access(
-            model, record, assignable_users)
-        
-        # Prepare record name for display
-        record_name = record.name if hasattr(record, 'name') else record.display_name
-        
-        # Clinic navigation context (task 1410): validated, dropped if invalid.
-        clinic_event = self._clinic_context(kw) if model == 'sports.patient' else request.env['sports.event']
-
-        # Default return URL (when no explicit return_url query param is provided)
-        team_id_param = kw.get('team_id') or request.params.get('team_id')
-
-        if model == 'sports.patient':
-            # Optional team_id can be passed for team-aware navigation, but
-            # explicit return_url (if present) always wins.
-            if team_id_param:
-                try:
-                    team_id_int = int(team_id_param)
-                except Exception:
-                    team_id_int = None
-                if team_id_int:
-                    return_url = f'/my/player?player_id={res_id}&team_id={team_id_int}'
-                else:
-                    return_url = f'/my/player?player_id={res_id}'
-            else:
-                team_id_param = None
-                return_url = f'/my/player?player_id={res_id}'
-            return_url = self._with_clinic(return_url, clinic_event)
-        elif model == 'sports.team':
-            return_url = f'/my/team?team_id={res_id}'
-        else:  # sports.event
-            return_url = f'/my/event?event_id={res_id}'
-            
-        from datetime import date
-
-        raw_return_url = kw.get('return_url')
-        if raw_return_url and isinstance(raw_return_url, str) and '&amp;' in raw_return_url:
-            raw_return_url = raw_return_url.replace('&amp;', '&')
-        if not raw_return_url or raw_return_url in ('None', 'none', 'null', 'NULL'):
-            raw_return_url = None
-        # Task 1544: same-site paths only (was: any '/…', incl. '//host').
-        raw_return_url = self._safe_return_url(raw_return_url, None)
-    
-        values = {
-            'activity_types': activity_types,
-            'assignable_users': assignable_users,
-            'assignee_team_access': assignee_team_access,
-            'record': record,
-            'record_name': record_name,
-            'model': model,
-            'res_id': res_id,
-            'default_user_id': request.env.user.id,
-            'default_activity_type_id': default_activity_type.id if default_activity_type else False,
-            'return_url': raw_return_url or return_url,
-            'team_id': team_id_param if model == 'sports.patient' else None,
-            'clinic_event': clinic_event,
-            'page_name': 'create_activity',
-            'today': date.today().strftime('%Y-%m-%d'),
-        }
-        
-        values.update(self._sc_activity_form_values(values))
-        return self._sc_render('bemade_sports_clinic.sc_app_activity_form', values)
-
-    @staticmethod
-    def _sc_activity_form_values(values):
-        """The advisory « no access to this team » ids (task 1402) for the
-        shell's assignee select (sc_activities.js)."""
-        access = values.get('assignee_team_access') or {}
-        # The create and edit pages share the template: the keys only one
-        # of them provides default to False (QWeb raises on unknown names).
-        for key in ('activity', 'record_name', 'model', 'res_id', 'return_url', 'team_id',
-                    'clinic_event', 'default_activity_type_id', 'default_user_id',
-                    'assignable_users', 'available_users'):
-            values.setdefault(key, False)
-        return {
-            'sc_no_access_ids': ' '.join(str(uid) for uid, ok in access.items() if not ok),
-            'pk_flash': TaskManagementPortal._sc_activity_flash(),
-        }
+    def create_activity_form(self, model=None, res_id=None, return_url=None, **kw):
+        """The old create page: the kit's (same ``model`` / ``res_id`` /
+        ``return_url``)."""
+        args = [(key, value) for key, value in (('model', model), ('res_id', res_id),
+                                                 ('return_url', self._safe_return_url(return_url, None)))
+                if value]
+        return request.redirect('/my/app/activities/new' + ('?' + urlencode(args) if args else ''), code=301)
 
     @http.route(['/my/player/activities'], type='http', auth='user', website=True)
     @sc_app_page
@@ -482,15 +164,12 @@ class TaskManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
     @http.route(['/my/team/activities'], type='http', auth='user', website=True)
     @sc_app_page
     def view_team_activities(self, team_id=None, **kw):
-        """Object-specific wrapper: activities for a single team."""
+        """Back-compat redirect (task 1804): the team page's to-dos tab.
+        Access is still gated (raises -> 403 for outsiders)."""
         if not team_id:
             return request.redirect('/my/teams')
-
-        # raises AccessError -> 403. Task 1577 review: a clinic admin opens
-        # the activities of ANY team; everyone else needs a staff row.
-        team = self._check_team_access(
-            team_id, check_staff=not self._is_clinic_admin())
-        return self.view_activities(model='sports.team', res_id=team.id, simplified=True)
+        team = self._check_team_access(team_id, check_staff=not self._is_clinic_admin())
+        return request.redirect('/my/team?team_id=%s&tab=activities' % team.id)
 
     @http.route(['/my/injury/activities'], type='http', auth='user', website=True)
     @sc_app_page
@@ -524,14 +203,26 @@ class TaskManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
     @http.route(['/my/event/activities'], type='http', auth='user', website=True)
     @sc_app_page
     def view_event_activities(self, event_id=None, **kw):
-        """Object-specific wrapper: activities for a single event."""
+        """An event's to-dos (the kit's cards, task 1804) with the inline
+        « Add »."""
         if not event_id:
             return request.redirect('/my/events')
-
         event = self._check_access_to_task_model('sports.event', event_id)
+        activities = request.env['mail.activity'].search([
+            ('res_model', '=', 'sports.event'), ('res_id', '=', event.id),
+        ], order='date_deadline asc, id asc')
+        return_url = '/my/event/activities?event_id=%s' % event.id
+        values = {
+            'event': event,
+            'context_event': event,
+            'activities': activities,
+            'page_name': 'activities',
+            'sc_activities_return': return_url,
+            'assignable_users': self._activity_assignable_users_for(request.env.user),
+            'pk_flash': self._sc_activity_flash(),
+        }
+        return self._sc_render('bemade_sports_clinic.sc_app_event_activities', values)
 
-        return self.view_activities(model='sports.event', res_id=event.id, simplified=True)
-    
     @http.route(['/my/activity/save'], type='http', auth='user', website=True, methods=['POST'])
     def create_activity_submit(self, **post):
         """Process form submission to create a new activity"""
@@ -541,7 +232,7 @@ class TaskManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
         # Validate model and res_id (task 1409: no injury target)
         valid_models = ['sports.patient', 'sports.team', 'sports.event']
         if model not in valid_models or not res_id:
-            return request.redirect('/my/activities')
+            return request.redirect(KIT_LIST_URL)
             
         record = self._check_access_to_task_model(model, res_id)
 
@@ -560,7 +251,7 @@ class TaskManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             # Task 1544: same-site paths only (was: any '/…', incl. '//host').
             return self._safe_return_url(val, default)
 
-        default_return_url = '/my/activities'
+        default_return_url = KIT_LIST_URL
         if model == 'sports.patient':
             default_return_url = f'/my/player?player_id={int(res_id)}'
         elif model == 'sports.team':
@@ -628,129 +319,25 @@ class TaskManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
 
         return request.redirect(_append_query(return_url, 'success=activity_created'))
     
-    @http.route(['/my/activity/update'], type='http', auth='user', website=True, methods=['POST'])
-    def update_activity(self, **post):
-        """Update an existing activity"""
-        activity_id = post.get('activity_id')
-        if not activity_id:
-            return request.redirect('/my/activities')
-            
-        activity = request.env['mail.activity'].browse(int(activity_id))
-        
-        # Check if the activity exists
-        if not activity.exists():
-            return request.redirect('/my/activities')
-        
-        # Task 1589: the one act rule (coaches: their own activities only).
-        user = request.env.user
-        if not self._activity_act_access(activity):
-            return self._sc_activity_refused(post)
-
-        # Update activity fields
-        update_vals = {}
-        if 'summary' in post:
-            update_vals['summary'] = post['summary']
-        if 'note' in post:
-            update_vals['note'] = post['note']
-        if 'date_deadline' in post:
-            update_vals['date_deadline'] = parse_portal_date(post['date_deadline'])  # task 1640
-            # Task 1744: a CHANGED due date may not be in the past.
-            if sc_deadline_in_past(update_vals['date_deadline'], activity.date_deadline):
-                return request.redirect(_append_query(
-                    f'/my/activity/{activity.id}/edit', 'error=past_deadline'))
-
-        # Assignee change from the edit page (task 1500): honoured, and
-        # validated with the SAME per-actor rule as save / reassign. Outside
-        # the rule nothing is written and the edit page is re-shown with the
-        # invalid_user error.
-        if post.get('user_id'):
-            try:
-                new_user = request.env['res.users'].browse(int(post['user_id']))
-            except ValueError:
-                new_user = request.env['res.users']
-            if new_user != activity.user_id:
-                if new_user not in self._activity_assignable_users_for(user):
-                    return request.redirect(_append_query(
-                        f'/my/activity/{activity.id}/edit', 'error=invalid_user'))
-                update_vals['user_id'] = new_user.id
-
-        if update_vals:
-            # sudo(): coaches hold a read-only mail.activity ACL; the team-
-            # based access check above is the authorization (same as
-            # /my/activity/reassign).
-            activity.sudo().write(update_vals)
-        
-        # Redirect to activities page or return URL
-        return_url = self._safe_return_url(post.get('return_url'), '/my/activities')
-        return request.redirect(_append_query(return_url, 'success=activity_updated'))
-    
-    def _sc_activity_done_redirect(self, post, success):
-        """Where complete / cancel / reschedule land. Today's modals post no
-        ``return_url`` and keep landing on /my/activities exactly as before;
-        the app shell's sheets (task 1539) post the page they were opened
-        from (same-site paths only, task 1544) and get a confirmation."""
-        return_url = self._safe_return_url(post.get('return_url'), None)
-        if not return_url:
-            return request.redirect('/my/activities')
-        return request.redirect(_append_query(return_url, 'success=%s' % success))
-
     def _sc_activity_refused(self, post):
-        """Task 1589: an act (complete / cancel / reschedule / reassign /
-        update) refused by ``_activity_act_access`` — back to the page it was
-        posted from (same-site paths only) or the list, with the error."""
-        return_url = self._safe_return_url(post.get('return_url'), None) or '/my/activities'
+        """Task 1589: an act refused by ``_activity_act_access`` — back to the
+        page it was posted from (same-site paths only) or the list."""
+        return_url = self._safe_return_url(post.get('return_url'), None) or KIT_LIST_URL
         return request.redirect(_append_query(return_url, 'error=not_allowed'))
 
-    @http.route(['/my/activity/complete'], type='http', auth='user', website=True, methods=['POST'])
-    def complete_activity(self, **post):
-        """Mark an activity as done"""
-        activity_id = post.get('activity_id')
-        if not activity_id:
-            return request.redirect('/my/activities')
-            
-        activity = request.env['mail.activity'].browse(int(activity_id))
-        
-        if not activity.exists():
-            return request.redirect('/my/activities')
-        # Task 1589: the one act rule, then sudo() — coaches hold a
-        # read-only mail.activity ACL (sudo keeps the uid: the done message
-        # is still authored by the user).
-        if not self._activity_act_access(activity):
-            return self._sc_activity_refused(post)
-
-        feedback = post.get('feedback', '')
-        activity.sudo().action_feedback(feedback=feedback)
-        return self._sc_activity_done_redirect(post, 'activity_done')
-
-    @http.route(['/my/activity/cancel'], type='http', auth='user', website=True, methods=['POST'])
-    def cancel_activity(self, **post):
-        """Cancel (delete) an activity."""
-        activity_id = post.get('activity_id')
-        if not activity_id:
-            return request.redirect('/my/activities')
-
-        activity = request.env['mail.activity'].browse(int(activity_id))
-        if not activity.exists():
-            return request.redirect('/my/activities')
-
-        # Task 1589: the one act rule, then sudo() (coaches: read-only ACL).
-        if not self._activity_act_access(activity):
-            return self._sc_activity_refused(post)
-
-        activity.sudo().unlink()
-        return self._sc_activity_done_redirect(post, 'activity_cancelled')
-    
     @http.route(['/my/activity/reschedule'], type='http', auth='user', website=True, methods=['POST'])
     def reschedule_activity(self, **post):
-        """Reschedule an activity to a new date"""
+        """Reschedule an activity to a new date (``new_deadline``). Task
+        1804: kept for a post from an old page; the app reschedules on the
+        kit card's due date (edited in place, as since task 1736 r1)."""
         activity_id = post.get('activity_id')
         if not activity_id:
-            return request.redirect('/my/activities')
+            return request.redirect(KIT_LIST_URL)
             
         activity = request.env['mail.activity'].browse(int(activity_id))
         
         if not activity.exists():
-            return request.redirect('/my/activities')
+            return request.redirect(KIT_LIST_URL)
         # Task 1589: whoever may act on the activity may reschedule it (was:
         # the assignee only), then sudo() (coaches: read-only ACL).
         if not self._activity_act_access(activity):
@@ -758,7 +345,7 @@ class TaskManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
 
         new_deadline = post.get('new_deadline')
         if not new_deadline:
-            return request.redirect('/my/activities')
+            return request.redirect(KIT_LIST_URL)
         # Task 1744: parsed like the other routes (task 1640); never a NEW
         # due date in the past.
         try:
@@ -766,69 +353,21 @@ class TaskManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
         except ValidationError:
             new_deadline = False
         if not new_deadline or sc_deadline_in_past(new_deadline, activity.date_deadline):
-            return_url = self._safe_return_url(post.get('return_url'), '/my/activities')
+            return_url = self._safe_return_url(post.get('return_url'), KIT_LIST_URL)
             return request.redirect(_append_query(
                 return_url, 'error=past_deadline' if new_deadline else 'error=missing_fields'))
 
         activity.sudo().write({'date_deadline': new_deadline})
-        
-        # Redirect to activities page
-        return self._sc_activity_done_redirect(post, 'activity_updated')
+        # Task 1804: back to the page it was posted from, else the card.
+        return_url = self._safe_return_url(post.get('return_url'), None) \
+            or '/my/app/activities/%s' % activity.id
+        return request.redirect(_append_query(return_url, 'success=activity_updated'))
     
-    @http.route(['/my/activity/reassign'], type='http', auth='user', website=True, methods=['POST'])
-    def reassign_activity(self, **post):
-        """Reassign an activity to a different user"""
-        activity_id = post.get('activity_id')
-        new_user_id = post.get('new_user_id')
-        
-        if not activity_id or not new_user_id:
-            return request.redirect('/my/activities')
-            
-        activity = request.env['mail.activity'].browse(int(activity_id))
-        new_user = request.env['res.users'].browse(int(new_user_id))
-        
-        # Check if the activity exists and user has access to it
-        if not activity.exists() or not new_user.exists():
-            return request.redirect('/my/activities')
-            
-        # Verify the new user is in the REQUESTER's per-actor list (task
-        # 1500): all TPs + coaches for a TP, the staff of their own teams for
-        # a coach, nobody else for anyone else. Do not use has_group() on
-        # arbitrary users; membership is checked against the helper's search
-        # result to avoid security restrictions.
-        if new_user not in self._activity_assignable_users_for(request.env.user):
-            return request.redirect(_append_query(
-                self._local_return_url(post.get('return_url'), '/my/activities'),
-                'error=invalid_user'))
-            
-        # Task 1589: the one act rule (coaches: their own activities only).
-        if not self._activity_act_access(activity):
-            return self._sc_activity_refused(post)
-
-        # Reassign the activity
-        # Perform the actual reassignment with sudo to bypass mail.activity ACL
-        # constraints for portal coaches. This is safe because we've already
-        # validated:
-        # - the activity exists
-        # - the new user is in the requester's assignable list (task 1500)
-        # - the current user may act on the activity (task 1589).
-        activity.sudo().write({'user_id': new_user.id})
-        
-        # Determine return URL based on context
-        return_url = self._safe_return_url(post.get('return_url'), '/my/activities')
-        return request.redirect(_append_query(return_url, 'success=activity_reassigned'))
-
     @http.route(['/my/activity/<int:activity_id>/edit'], type='http', auth='user', website=True)
     @sc_app_page
     def edit_activity_form(self, activity_id, **kw):
-        """Task 1541: an old link / bookmark — the activity is edited in
-        place (pencil card) on its page (owner review 2026-10-11)."""
-        url = '/my/activity/%s' % int(activity_id)
-        # A refused /my/activity/update still lands here with its message.
-        flash = [(key, kw[key]) for key in ('error', 'success') if kw.get(key)]
-        if flash:
-            url += '?' + urlencode(flash)
-        return request.redirect(url, code=301)
+        """Task 1541 / 1804: an old link — the kit's card (edited in place)."""
+        return request.redirect('/my/app/activities/%s' % int(activity_id), code=301)
 
     @http.route(['/my/activity/<int:activity_id>/attachment/<int:attachment_id>'],
                 type='http', auth='user', methods=['GET'])
@@ -864,86 +403,71 @@ class TaskManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             'act_links': self._sc_activity_related(activity),
             'act_state': 'overdue' if deadline < today else ('today' if deadline == today else 'planned'),
             'attachments': self._activity_attachments(activity),
+            # Task 1804: the kit's « Created by » (« Created automatically »
+            # for the system's).
+            'act_creator': request.env['portal.kit'].pk_activity_created_by(activity),
             'sc_file_size': lambda size: sc_file_size(size, request.env),
         })
+
+    @http.route(['/my/activity/<int:activity_id>/attachment/upload'], type='http', auth='user',
+                website=True, methods=['POST'])
+    def upload_activity_attachment(self, activity_id, attachment=None, return_url=None, **kw):
+        """Task 1804: attach a file to a to-do (the kit's card page). Whoever
+        may act on it (``_activity_act_access``) may; anyone else gets a
+        404. sudo() after that check: coaches have no ir.attachment write on
+        mail.activity. Back to the card (or ``return_url``)."""
+        activity = request.env['mail.activity'].browse(activity_id)
+        if not activity.exists() or not self._activity_act_access(activity):
+            raise request.not_found()
+        back = self._safe_return_url(return_url, None) or '/my/app/activities/%s' % activity.id
+        upload = attachment if hasattr(attachment, 'read') else None
+        data = upload.read() if upload else b''
+        error = None
+        if not data:
+            error = request.env._("Please fill in all required fields.")
+        elif len(data) > SC_ACTIVITY_ATTACHMENT_MAX:
+            error = request.env._("The file is too large (10 MB maximum).")
+        if error:
+            request.session['notification'] = {'type': 'danger', 'title': '', 'message': error}
+            return request.redirect(back)
+        request.env['ir.attachment'].sudo().create({
+            'name': upload.filename or 'file',
+            'datas': base64.b64encode(data),
+            'res_model': 'mail.activity',
+            'res_id': activity.id,
+            'mimetype': upload.content_type or None,
+        })
+        request.session['notification'] = {
+            'type': 'success', 'title': '', 'message': request.env._("File attached.")}
+        return request.redirect(back)
 
     @http.route(['/my/activity/<int:activity_id>'], type='http', auth='user', website=True)
     @sc_app_page
     def view_activity_detail(self, activity_id, **kw):
-        """Display detailed view of a specific activity"""
-        activity = request.env['mail.activity'].browse(activity_id)
-        
-        # Check if the activity exists and user has access to it
-        if not activity.exists():
-            raise request.not_found()
-            
-        # Task 1586: one rule for the page and its attachment downloads.
-        has_access = self._activity_view_access(activity)
-        
-        if not has_access:
-            raise request.not_found()
-        
-        # Get related record details and context for breadcrumbs
-        related_record = None
-        related_record_name = ''
-        context_team = None
-        context_patient = None
-        context_event = None
+        """Task 1804: an old link (notifications, bookmarks) — the kit's
+        card."""
+        return request.redirect('/my/app/activities/%s' % int(activity_id), code=301)
 
-        if activity.res_model and activity.res_id:
-            try:
-                related_record = request.env[activity.res_model].browse(activity.res_id)
-                if related_record.exists():
-                    if activity.res_model == 'sports.patient':
-                        context_patient = related_record
-                        related_record_name = f"{related_record.first_name} {related_record.last_name}"
-                    elif activity.res_model == 'sports.team':
-                        context_team = related_record
-                        related_record_name = related_record.display_name
-                    elif activity.res_model == 'sports.event':
-                        context_event = related_record
-                        related_record_name = related_record.display_name
-                    else:
-                        related_record_name = related_record.display_name
-            except Exception:
-                pass
-        
-        # Get attachments for this activity (sudo inside: the access check
-        # above is the authorization — coaches have no ir.attachment read on
-        # mail.activity).
-        attachments = self._activity_attachments(activity)
-        
-        from datetime import date
-        
-        values = {
-            'activity': activity,
-            'related_record': related_record,
-            'related_record_name': related_record_name,
-            'attachments': attachments,
-            'page_name': 'activity_detail',
-            'today': date.today().strftime('%Y-%m-%d'),
-            'context_team': context_team,
-            'context_patient': context_patient,
-            'context_event': context_event,
-        }
-        
-        # Task 1595: the related records' links, each gated by the
-        # page it leads to (no link to a record the viewer may not open).
-        related_links = self._sc_activity_related(activity)
-        related_url = related_links[0]['url'] if related_links else False
-        assignable = self._activity_assignable_users_for(request.env.user)
-        users = (assignable | activity.sudo().user_id).sorted('name')
-        values.update({
-            'sc_related_url': related_url,
-            'sc_related_links': related_links,
-            'today_date': fields.Date.context_today(request.env.user),
-            'pk_flash': self._sc_activity_flash(),
-            # Owner review 2026-10-11: the pencil card's assignee choices.
-            # Task 1589: pencil + Cancel / Reschedule / Done follow the
-            # one act rule.
-            'sc_activity_editable': self._activity_act_access(activity),
-            'sc_activity_user_options': [(u.id, u.name) for u in users],
-            # Task 1664: the reassign sheet of the detail page.
-            'sc_activity_reassign_users': assignable.sorted('name'),
-        })
-        return self._sc_render('bemade_sports_clinic.sc_app_activity_detail', values)
+
+class ScKitActivities(PortalKitActivities):
+    """Task 1804: the clinic's touches on the kit's to-do list.
+
+    * from the app bar clock (``?sc_clock=1``): the Overdue tab when there
+      are overdue to-dos, else All (an explicit ``tab`` wins) — task 1592;
+    * the clock's way back (``sc_from``, task 1622) is kept by the tab
+      links (the page's return URL: ``sc_app_nav``)."""
+
+    @http.route()
+    def pk_activity_page_list(self, tab=None, **kw):
+        kit = request.env['portal.kit']
+        if kw.get('sc_clock') and tab not in ('all', 'overdue', 'today', 'upcoming') \
+                and kit._pk_activities_active():
+            tab = 'overdue' if kit.pk_activity_groups()['overdue'] else 'all'
+        response = super().pk_activity_page_list(tab=tab, **kw)
+        origin = sc_app_nav.clock_origin(kw.get('sc_from'))
+        qcontext = getattr(response, 'qcontext', None)
+        if origin and isinstance(qcontext, dict) and qcontext.get('pk_activity_tabs'):
+            suffix = '&sc_from=' + quote(origin, safe='')
+            qcontext['pk_activity_tabs'] = [(key, label, url + suffix)
+                                            for key, label, url in qcontext['pk_activity_tabs']]
+        return response

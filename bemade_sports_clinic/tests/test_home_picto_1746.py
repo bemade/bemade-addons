@@ -59,7 +59,7 @@ class _Picto1746(Nav1579Common):
             '/my/activity/%s' % cls.activity.id,
             '/my/app/settings',
         ]
-        cls.top_pages = [HOME, '/my/teams', '/my/players', '/my/activities', '/my/app/more']
+        cls.top_pages = [HOME, '/my/teams', '/my/players', '/my/app/activities', '/my/app/more']
 
 
 @tagged('post_install', '-at_install')

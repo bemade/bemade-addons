@@ -434,7 +434,7 @@ class TestInjuryCard1616(InjuryCard1616Mixin, FragmentsMixin, AppShellCommon):
     # -- AC-10 -----------------------------------------------------------
     def test_activity_related_link_opens_the_card(self):
         self._login_tp()
-        text, tree = self._get('/my/activity/%s' % self.act_injury.id)
+        text, tree = self._get('/my/app/activities/%s' % self.act_injury.id)
         hrefs = tree.xpath('//a[contains(@href, "injury=%s")]/@href' % self.injury.id)
         self.assertTrue(hrefs, 'the related injury links to its card')
         self.assertTrue(all('tab=injuries' in href for href in hrefs))

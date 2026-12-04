@@ -383,7 +383,7 @@ class TeamManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
                 values['error'] = {
                     'past_deadline': sc_past_deadline_message(request.env),
                     'missing_fields': _("Please fill in all required fields."),
-                    'invalid_user': _("You cannot assign this activity to that user."),
+                    'invalid_user': _("You cannot assign this to-do to that user."),
                 }.get(error, error)
             
             # Task 1542: the app shell (switch on) or today's template, byte

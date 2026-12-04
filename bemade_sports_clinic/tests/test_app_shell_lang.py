@@ -47,7 +47,7 @@ class TestAppShellLang1588(AppShellCommon):
         cls.fr = env['res.lang']._activate_lang('fr_CA')
         cls.en = env['res.lang']._activate_lang('en_US')
         env['ir.module.module']._load_module_terms(
-            ['bemade_portal_kit', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
+            ['bemade_portal_kit', 'bemade_portal_kit_activities', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
         cls.website_installed = env['ir.module.module']._get('website').state == 'installed'
         if cls.website_installed:
             for website in env['website'].sudo().search([]):

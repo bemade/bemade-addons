@@ -22,7 +22,7 @@ class TestAppShellI18n1538(AppShellCommon):
         env = cls.env
         env['res.lang']._activate_lang('fr_CA')
         env['ir.module.module']._load_module_terms(
-            ['bemade_portal_kit', 'bemade_portal_kit_pwa', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
+            ['bemade_portal_kit', 'bemade_portal_kit_pwa', 'bemade_portal_kit_activities', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
         if env['ir.module.module']._get('website').state == 'installed':
             fr_lang = env['res.lang']._lang_get('fr_CA')
             for website in env['website'].sudo().search([]):
@@ -43,7 +43,7 @@ class TestAppShellI18n1538(AppShellCommon):
         text = self._fr('/my/home')
         # Task 1624 (deliberate update): the dashboard's widget sections
         # replaced « Mes équipes » / « À venir » on the home.
-        for term in ('Équipes', 'Joueurs', 'Clinique', 'Activités', 'Plus',
+        for term in ('Équipes', 'Joueurs', 'Clinique', 'Tâches', 'Plus',
                      'Aujourd&#39;hui', 'Couvertures à venir', 'Blessés', 'Disponibles',
                      'Basculer le thème'):
             self.assertIn(term, text, term)

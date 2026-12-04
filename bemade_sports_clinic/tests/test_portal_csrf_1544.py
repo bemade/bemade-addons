@@ -87,15 +87,11 @@ class TestPortalCsrf1544(PortalCovCommon):
                 'activity_type_id': self.env.ref('mail.mail_activity_data_todo').id,
                 'summary': 'ZZ 1544 new', 'user_id': self.tp.id,
                 'date_deadline': '2026-12-31'},
-            '/my/activity/update': {
-                'activity_id': self.act_player.id,
-                'activity_type_id': self.act_player.activity_type_id.id,
-                'summary': 'ZZ 1544 updated',
-                'date_deadline': str(self.act_player.date_deadline)},
-            '/my/activity/reassign': {
-                'activity_id': self.act_team.id, 'new_user_id': self.coach.id},
-            '/my/activity/complete': {'activity_id': self.act_event.id},
-            '/my/activity/cancel': {'activity_id': self.act_injury.id},
+            # Task 1804: done / delete are the kit's routes.
+            '/my/app/activities/%s/done' % self.act_event.id: {'feedback': ''},
+            '/my/app/activities/%s/delete' % self.act_injury.id: {'return_url': '/my/app/activities'},
+            '/my/activity/reschedule': {
+                'activity_id': self.act_player.id, 'new_deadline': '2031-01-02'},
         }
 
     @mute_logger('odoo.http')
@@ -107,12 +103,12 @@ class TestPortalCsrf1544(PortalCovCommon):
             self.assertEqual(resp.status_code, 400, url)
         self.assertFalse(Activity.search_count([('summary', '=', 'ZZ 1544 new')]))
         self.act_player.invalidate_recordset()
-        self.assertEqual(self.act_player.summary, 'Player task')
-        self.assertEqual(self.act_team.user_id, self.tp)
+        self.assertNotEqual(str(self.act_player.date_deadline), '2031-01-02')
         self.assertTrue(self.act_event.exists() and self.act_event.active)
         self.assertTrue(self.act_injury.exists())
 
     def test_activity_posts_with_token_work(self):
+        self.env['ir.config_parameter'].sudo().set_param('bemade_portal_kit.enabled', 'True')  # task 1804
         self._login_tp()
         Activity = self.env['mail.activity']
         for url, data in self._activity_posts().items():
@@ -121,9 +117,7 @@ class TestPortalCsrf1544(PortalCovCommon):
             self.assertIn(resp.status_code, (302, 303), url)
         self.assertEqual(Activity.search_count([('summary', '=', 'ZZ 1544 new')]), 1)
         self.act_player.invalidate_recordset()
-        self.assertEqual(self.act_player.summary, 'ZZ 1544 updated')
-        self.act_team.invalidate_recordset()
-        self.assertEqual(self.act_team.user_id, self.coach)
+        self.assertEqual(str(self.act_player.date_deadline), '2031-01-02')
         # Completed: removed, or archived as done (activity type keep_done).
         self.assertFalse(self.act_event.exists() and self.act_event.active)
         self.assertFalse(self.act_injury.exists())
@@ -131,21 +125,21 @@ class TestPortalCsrf1544(PortalCovCommon):
     def test_activity_forms_carry_token(self):
         """Every form posting to an activity route on the pages that show them
         carries a csrf_token input (the routes now enforce it)."""
+        self.env['ir.config_parameter'].sudo().set_param('bemade_portal_kit.enabled', 'True')  # task 1804
         self._login_tp()
         pages = [
-            '/my/activities',
+            '/my/app/activities',
             '/my/player?player_id=%s' % self.player.id,
             '/my/team/%s' % self.team_a.id,
-            '/my/activity/%s' % self.act_player.id,
-            '/my/activity/%s/edit' % self.act_player.id,
-            '/my/activity/create?model=sports.patient&res_id=%s' % self.player.id,
+            '/my/app/activities/%s' % self.act_player.id,
+            '/my/app/activities/new?model=sports.patient&res_id=%s' % self.player.id,
         ]
         seen = 0
         for page in pages:
             resp = self.url_open(page)
             self.assertEqual(resp.status_code, 200, page)
             for attrs, body in re.findall(
-                    r'<form([^>]*action="/my/activity/(?:save|update|complete|cancel|reassign)"'
+                    r'<form([^>]*action="/my/(?:activity/save|app/activities[^"]*)"'
                     r'[^>]*)>(.*?)</form>', resp.text, re.S):
                 seen += 1
                 self.assertIn('name="csrf_token"', body, '%s: %s' % (page, attrs))
