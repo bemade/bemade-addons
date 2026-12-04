@@ -5,12 +5,14 @@
 accessors.
 
 Hooks (the manifest documents them): ``_pk_activities_enabled(app)``,
-``_pk_activity_domain(user)``, ``_pk_activity_record_link(activity)``,
+``_pk_activity_domain(user)``, ``_pk_activity_view_domain(user)``,
+``_pk_activity_record_link(activity)``,
 ``_pk_activity_create_on(user, model, res_id)``, and this addon's defaults
 of the kit's ``_pk_activity_can_act(activity)`` and
 ``_pk_activity_assignable_users(activity)``, in an app with the to-dos on.
 
-Every read is ``sudo()`` over ``_pk_activity_domain``: the addon grants no
+Every read is ``sudo()`` over ``_pk_activity_domain`` (the list) or
+``_pk_activity_view_domain`` (one to-do's card): the addon grants no
 access right or record rule on ``mail.activity``.
 """
 from datetime import datetime
@@ -54,6 +56,14 @@ class PortalKit(models.AbstractModel):
     def _pk_activity_domain(self, user):
         """The domain of the to-dos ``user`` sees. Default: their own."""
         return [('user_id', '=', user.id)]
+
+    @api.model
+    def _pk_activity_view_domain(self, user):
+        """Task 5692: the domain of the to-dos ``user`` may OPEN (the card,
+        « Done », « Delete », the undo, the e-mail's link), which may be wider
+        than the list's ``_pk_activity_domain`` (e.g. a colleague's to-do on
+        a record of the user's team). Default: the list's domain."""
+        return self._pk_activity_domain(user)
 
     @api.model
     def _pk_activity_record_link(self, activity):
@@ -208,13 +218,16 @@ class PortalKit(models.AbstractModel):
 
     @api.model
     def pk_activity_get(self, activity_id, user=None):
-        """The to-do ``activity_id`` (sudo) when ``user`` sees it, else an
-        empty recordset."""
+        """The to-do ``activity_id`` (sudo) when ``user`` may open it
+        (``_pk_activity_view_domain``), else an empty recordset. An accessor,
+        not an extension point: a consumer widens the view domain hook."""
+        user = user or self.env.user
         try:
             activity_id = int(activity_id)
         except (TypeError, ValueError):
             return self.env['mail.activity'].sudo()
-        return self.pk_activity_search(user, [('id', '=', activity_id)])[:1]
+        domain = [('id', '=', activity_id)] + list(self._pk_activity_view_domain(user))
+        return self.env['mail.activity'].sudo().search(domain, limit=1)
 
     @api.model
     def pk_activity_state(self, activity, today):

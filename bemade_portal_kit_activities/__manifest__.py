@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: To-dos',
-    'version': '19.0.1.1.3',
+    'version': '19.0.1.2.0',
     'category': 'Website/Portal',
     'summary': "The user's to-dos (mail.activity) in the portal app: a list with tabs, "
                'cards to edit, finish or delete them, a create form, an e-mail and a phone notification '
@@ -31,9 +31,16 @@ Hooks (``portal.kit``, extend with ``super()``)
   Default: the app's registration ``_pk_apps()[app]['activities']``
   (``'activities': True``).
 * ``_pk_activity_domain(user)``: the domain of the to-dos ``user`` sees
-  (the list, the counts, the badge, the card). Per user, never cached.
+  in the list (the tabs, the counts, the badge). Per user, never cached.
   Default: ``[('user_id', '=', user.id)]``, the user's own. A consumer
   widens it (e.g. a team's to-dos).
+* ``_pk_activity_view_domain(user)``: the domain of the to-dos ``user``
+  may OPEN (the card, « Done », « Delete », the undo, the e-mail's
+  link), when wider than the list (e.g. a colleague's to-do on a record
+  of the user's team). Acting still goes through ``_pk_activity_can_act``.
+  Default: ``_pk_activity_domain(user)``. ``pk_activity_get(id, user)``
+  is the accessor that applies it, not an extension point: override this
+  hook instead.
 * ``_pk_activity_can_act(activity)`` (the kit's hook): who may edit, finish
   or delete it. This addon's default, in an app with the to-dos on: its
   assignee or its creator, else ``super()`` (the kit: the write right).
@@ -56,7 +63,7 @@ Routes (``auth='user'``; 404 while the to-dos are off for the viewer's app)
 ---------------------------------------------------------------------------
 * ``GET /my/app/activities?tab=all|overdue|today|upcoming``: the list;
 * ``GET /my/app/activities/<id>``: the card (the e-mail's link); a to-do
-  outside the viewer's domain answers 404;
+  outside the viewer's view domain answers 404;
 * ``GET /my/app/activities/new?model=&res_id=&return_url=``: the create
   form; ``POST /my/app/activities/create`` (``summary``, ``date_deadline``,
   ``user_id``, ``note``, ``model``, ``res_id``, ``return_url``): a past
@@ -131,7 +138,8 @@ every phone kind of the app).
 Access
 ------
 No access right and no record rule is added on ``mail.activity``: every
-read goes through ``sudo()`` with ``_pk_activity_domain``, every write
+read goes through ``sudo()`` with ``_pk_activity_domain`` (or
+``_pk_activity_view_domain`` for one to-do), every write
 through ``sudo()`` after ``_pk_activity_can_act``. Record rules of
 different groups add up, so a generic portal rule would widen a
 consumer's own rules. Another user's to-do never shows; its card answers

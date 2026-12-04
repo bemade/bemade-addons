@@ -14,7 +14,7 @@ while the to-dos are off for the viewer's app,
 * ``POST /my/app/activities/restore/<token>`` the undo (of a done or a delete)
 * ``GET  /my/app/activities/count``           ``{count}`` (overdue + today), JSON
 
-A to-do outside the viewer's ``_pk_activity_domain`` answers 404; an act of
+A to-do outside the viewer's ``_pk_activity_view_domain`` answers 404; an act of
 a non-actor (``_pk_activity_can_act``) 403. Reads and writes go through
 ``sudo()`` after those checks (no access right on ``mail.activity`` is
 granted). The POST routes answer a redirect with a toast (the kit's form
