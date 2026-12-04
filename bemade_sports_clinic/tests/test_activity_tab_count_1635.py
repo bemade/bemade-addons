@@ -71,7 +71,7 @@ class TabCount1635Mixin(Clock1592Mixin):
 
     def _panel_rows(self, tree):
         panel = tree.xpath('//section[@data-pk-tab-panel="activities"]')[0]
-        return panel.xpath('.//*[@data-sc-activity-row]')
+        return panel.xpath('.//article[@data-pk-activity]')  # task 1804: the kit's card
 
     def _player_activities(self):
         return self.env['mail.activity'].search([
@@ -154,7 +154,9 @@ class TestActivityTabCount1635(TabCount1635Mixin, AppShellCommon):
         _t, tree = self._get(self.team_url)
         for key in ('dashboard', 'players'):
             self.assertIsNone(self._badge(self._tab(tree, key)), key)
-        for url in ('/my/activities', '/my/events?no_default_dates=1'):
+        # Task 1804 (deliberate update): the to-dos list is the kit's, whose
+        # tabs carry their counts; the events page is unchanged.
+        for url in ('/my/events?no_default_dates=1',):
             _t, tree = self._get(url)
             self.assertTrue(tree.xpath('//nav[@data-pk-tabs]/a'), url)
             self.assertFalse(tree.xpath('//*[contains(@class, "o_pk_tab_badge")]'), url)

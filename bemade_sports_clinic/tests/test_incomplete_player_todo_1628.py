@@ -57,7 +57,7 @@ class IncompleteTodoCommon(HttpCase):
         env = cls.env
         env['res.lang']._activate_lang('fr_CA')
         env['ir.module.module']._load_module_terms(
-            ['bemade_portal_kit', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
+            ['bemade_portal_kit', 'bemade_portal_kit_activities', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
 
         portal = env.ref('base.group_portal').id
         internal = env.ref('base.group_user').id
@@ -355,7 +355,7 @@ class TestIncompletePlayerTodoPortal1628(IncompleteTodoCommon):
         self._run()
         self.assertEqual(self._todos(player).user_id, self.head_therapist)
         self.authenticate('it.headtherapist@example.com', 'it.headtherapist')
-        resp = self.url_open('/my/activities')
+        resp = self.url_open('/my/app/activities')
         self.assertEqual(resp.status_code, 200)
         self.assertIn("Complete the player&#39;s file", resp.text)
         self.assertIn('Visible1628', resp.text)

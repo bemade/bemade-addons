@@ -10,7 +10,7 @@
 #
 {
     'name': 'Sports Clinic Management',
-    'version': "19.0.2.3.6",
+    'version': "19.0.2.4.0",
     'summary': 'Comprehensive sports medicine clinic management with portal access and activity tracking.',
     'description': """
 Sports Clinic Management System
@@ -31,6 +31,26 @@ Key Features:
 - Clinic worklist for therapists and a self-service sign-in kiosk for patients
 
 This module provides a complete sports medicine clinic management solution with robust portal access, activity tracking, and team collaboration features while maintaining strict security and data privacy controls.
+
+To-dos on the kit (task 1804)
+-----------------------------
+The app's to-dos are ``bemade_portal_kit_activities``' pages: the list
+(/my/app/activities, tabs All / Overdue / Today / Upcoming), the card
+(/my/app/activities/<id>) and the create form; the « Activities » tab, the
+app bar clock and the app icon show its badge (overdue + due today). The
+clinic plugs its rules into the kit's hooks, request-free
+(models/sc_activity_scope.py): who sees which to-dos (« My to-dos »: assigned
+to the user in their team scope, plus their notepad reminders), who opens
+and acts on one (the task 1589 rule), to whom one may be assigned (task
+1500), the linked record and the records a to-do may be created on (a
+patient, team or event of the user's). On top of the kit's pages the clinic
+keeps the to-do lists of a player, team and event and the dashboard's
+« À faire » (the kit's cards), a tap that opens the details popout, the
+attachments (list, download, upload) of a card page and the create form's
+« not on this team's staff » warning. A portal assignee gets the kit's
+e-mail (« Open the to-do ») and, when allowed, a phone notification; internal
+users keep Odoo's. The old URLs (/my/activities, /my/activity/<id>…)
+redirect to the kit's.
 
 Clinic sign-in kiosk (Law 25)
 -----------------------------
@@ -158,6 +178,7 @@ nothing; PDF reports never carry it.
         "bemade_portal_kit_pwa",  # Task 5201: the installable app (manifest, worker, offline / install pages)
         "bemade_portal_kit_dashboard",  # Task 5202: the configurable dashboard (engine, page frame, configure sheet)
         "bemade_portal_kit_chat",  # Task 1796: staff and client conversations, team channels
+        "bemade_portal_kit_activities",  # Task 1804: the to-dos' pages, badge, e-mail and push
         "contacts",
         "base_setup",  # For res.config.settings base view inheritance
         "phone_validation",  # For phone number formatting in patient contacts

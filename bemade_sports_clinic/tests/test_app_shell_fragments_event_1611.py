@@ -139,7 +139,8 @@ class TestFragmentsEvent1611(FragmentsCommon):
     # -- AC-E5 -------------------------------------------------------------
     def test_activity_refreshes_chip_title_note_and_badge(self):
         self._login_tp()
-        url = '/my/activity/%s' % self.act_player.id
+        # Task 1804: the kit's card page (its head is the title + state chip).
+        url = '/my/app/activities/%s' % self.act_player.id
         akey = 'mail.activity:%s:%%s' % self.act_player.id
         past = fields.Date.to_string(fields.Date.today() - timedelta(days=3))
         # Task 1744: the portal refuses a NEW past due date — the activity is
@@ -147,9 +148,9 @@ class TestFragmentsEvent1611(FragmentsCommon):
         self.act_player.sudo().date_deadline = past
         payload = self._saved(self.act_player, 'date_deadline', past)
         self.assertTrue(payload['live_counts'])
-        for part in ('chips', 'read', 'appbar'):
+        for part in ('head', 'read', 'appbar'):
             self.assertRefreshes(payload, akey % part)
-        chips = self._fragment(url, akey % 'chips')
+        chips = self._fragment(url, akey % 'head')
         self.assertIn('Overdue', self._text(chips))
         self._saved(self.act_player, 'summary', 'Synthetic follow-up')
         self._saved(self.act_player, 'note', 'Synthetic note body')
@@ -157,7 +158,7 @@ class TestFragmentsEvent1611(FragmentsCommon):
         self.assertIn('Synthetic follow-up', answer['title'])
         self.assertIn('Synthetic follow-up', answer['fragments'][akey % 'appbar'])
         self.assertIn('Synthetic note body', answer['fragments'][akey % 'read'])
-        count = self.url_open('/my/activities/overdue/count').json()['count']
+        count = self.url_open('/my/app/activities/count').json()['count']
         self.assertGreaterEqual(count, 1)
 
     # -- AC-E6 -------------------------------------------------------------

@@ -148,20 +148,20 @@ class TestDashboardRound1_1624(Dashboard1624Common):
         todo = self._section(tree, 'todo')
         overdue = todo.xpath('.//details[@data-sc-todo="activities_overdue"]')
         self.assertEqual(len(overdue), 1)
-        rows = overdue[0].xpath('.//*[@data-sc-activity-row]')
+        rows = overdue[0].xpath('.//*[@data-pk-activity]')
         self.assertGreaterEqual(len(rows), 10)
         # 8 shown, the others folded.
-        folded = overdue[0].xpath('.//details[@data-sc-dw-more]//*[@data-sc-activity-row]')
+        folded = overdue[0].xpath('.//details[@data-sc-dw-more]//*[@data-pk-activity]')
         self.assertEqual(len(rows) - len(folded), 8)
         # The activity cards' actions and the sheets they open.
-        self.assertTrue(overdue[0].xpath('.//button[@data-sc-action="activity.complete"]'))
+        self.assertTrue(overdue[0].xpath('.//button[@data-pk-action="activity.done"]'))
         # Task 1736 r1 (deliberate update): « Reschedule » is the card's
         # pencil (inline edit); a tap on the card opens the details popout.
         self.assertTrue(overdue[0].xpath('.//button[@data-pk-action="activity.edit"]'))
         self.assertFalse(overdue[0].xpath('.//button[@data-sc-action="activity.reschedule"]'))
-        for sheet in ('sc_activity_complete_sheet', 'sc_activity_detail_sheet'):
+        for sheet in ('pk_activity_done_sheet', 'sc_activity_detail_sheet'):
             self.assertEqual(len(tree.xpath('//dialog[@id="%s"]' % sheet)), 1, sheet)
-        self.assertEqual(tree.xpath('//dialog[@id="sc_activity_complete_sheet"]'
+        self.assertEqual(tree.xpath('//dialog[@id="pk_activity_done_sheet"]'
                                     '//input[@name="return_url"]/@value'), ['/my/home'])
         due = todo.xpath('.//details[@data-sc-todo="activities_today"]')[0]
         self.assertIn('Synthetic due today', due.text_content())

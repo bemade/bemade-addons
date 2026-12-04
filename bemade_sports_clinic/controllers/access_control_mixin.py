@@ -289,59 +289,32 @@ class AccessControlMixin:
     # reassign. Writes run with sudo() only AFTER this check.
     # ------------------------------------------------------------------
 
+    # Task 1804: the rules live on ``portal.kit`` (models/sc_activity_scope.py),
+    # request-free; these delegate with the request's user.
     def _activity_coach_only(self):
         """A portal coach who is neither a therapist (portal or internal)
         nor a clinic / system administrator (task 1589)."""
-        user = http.request.env.user
-        return (
-            user.has_group('bemade_sports_clinic.group_portal_team_coach')
-            and not self._is_tp_or_system()
-            and not self._is_clinic_admin())
+        env = http.request.env
+        return env['portal.kit']._sc_activity_coach_only(env.user)
 
     def _activity_cover_user(self):
         """Task 1714: the user whose covered events (and own event
         activities) widen the activity lists — the viewer, unless a
         coach-only viewer (the #1589 coach rule is unchanged)."""
-        if self._activity_coach_only():
-            return None
-        return http.request.env.user
+        env = http.request.env
+        return env['portal.kit']._sc_activity_cover_user(env.user)
 
     def _activity_in_scope(self, activity, covered=True):
         """Is ``activity``'s related patient / team / event in the viewer's
-        team scope (``_activity_scope_teams``)? sudo(): only to read the
-        related record's teams for the comparison. Task 1714: an event the
-        viewer is assigned to (covers) is in scope too (``covered``; never
-        for a coach-only viewer)."""
-        activity = activity.sudo()
-        if activity.res_model not in ('sports.patient', 'sports.team', 'sports.event'):
-            return False
-        record = http.request.env[activity.res_model].sudo().browse(activity.res_id)
-        if not activity.res_id or not record.exists():
-            return False
-        if covered and activity.res_model == 'sports.event' \
-                and http.request.env.user in record.assigned_staff_ids:
-            return True
-        teams = self._activity_scope_teams()
-        if activity.res_model == 'sports.team':
-            return bool(teams & record)
-        return bool(teams.ids and set(teams.ids) & set(record.team_ids.ids))
+        team scope? Task 1714: an event the viewer covers too (``covered``)."""
+        env = http.request.env
+        return env['portal.kit']._sc_activity_in_scope(activity, env.user, covered=covered)
 
     def _activity_act_access(self, activity):
         """May the current user ACT on ``activity`` (edit, complete, cancel,
         reschedule, reassign)? See the rules above (task 1589)."""
         env = http.request.env
-        activity = activity.sudo()
-        if not activity.exists():
-            return False
-        if self._is_clinic_admin():
-            return True
-        user = env.user
-        if self._activity_coach_only():
-            return ((activity.user_id == user or activity.create_uid == user)
-                    and self._activity_in_scope(activity, covered=False))
-        if activity.user_id == user:
-            return True
-        return self._activity_in_scope(activity)
+        return env['portal.kit']._sc_activity_act_access(activity, env.user)
 
     def _activity_view_access(self, activity):
         """May the current user OPEN ``activity`` — the detail page and its
@@ -349,6 +322,32 @@ class AccessControlMixin:
         may open it, and nobody else (a coach never opens another's
         activity)."""
         return self._activity_act_access(activity)
+
+    def _activity_record_teams(self, model, record):
+        """Team scope of an activity's target record, for the advisory
+        access warning (task 1402). Returns an empty recordset when no team
+        scope is resolvable (-> no warning)."""
+        if model == 'sports.patient':
+            return record.team_ids
+        if model == 'sports.team':
+            return record
+        if model == 'sports.event':
+            return record.team_ids
+        return http.request.env['sports.team']
+
+    def _activity_assignee_team_access(self, model, record, users):
+        """Advisory access map (task 1402): user_id -> whether that assignee
+        has access to the record's team scope (partner is staff on one of
+        the teams). Drives the non-blocking warning next to the assignee
+        dropdown (create + edit pages). None when no team scope resolves.
+        sudo(): the map needs staff lists of teams the REQUESTER may not
+        staff (e.g. another team of the same patient), which the portal
+        record rules would block; only booleans reach the template."""
+        record_teams = self._activity_record_teams(model, record)
+        if not record_teams:
+            return None
+        staff_partner_ids = set(record_teams.sudo().staff_ids.partner_id.ids)
+        return {u.id: u.partner_id.id in staff_partner_ids for u in users}
 
     @staticmethod
     def _activity_attachments(activity):
@@ -377,12 +376,8 @@ class AccessControlMixin:
 
     @staticmethod
     def _activity_quick_note_domain(user):
-        """Task 1664: the notepad reminders assigned to ``user`` (the
-        « Note rapide en attente » To-Dos on ``sports.quick.note``). The
-        mail.activity rules keep them to notes the user may read (a
-        therapist: their own notes)."""
-        return ['&', '&', ('res_model', '=', 'sports.quick.note'),
-                ('res_id', '!=', False), ('user_id', '=', user.id)]
+        """Task 1664: the notepad reminders assigned to ``user``."""
+        return request.env['portal.kit']._sc_activity_quick_note_domain(user)
 
     def _check_quick_note_owner(self, note_id):
         """Task 1664: the notepad lists the viewer's OWN notes only."""
@@ -464,55 +459,6 @@ class AccessControlMixin:
                 links.append(link)
         return links
 
-    @staticmethod
-    def _sc_title_find(title, name):
-        """Case-insensitive position of ``name`` in ``title`` (-1 if absent)."""
-        if not name:
-            return -1
-        lowered = title.lower()
-        if len(lowered) != len(title):
-            return title.find(name)
-        return lowered.find(name.lower())
-
-    def _sc_activity_title_parts(self, title, links):
-        """Owner review 2026-10-14: an activity row's title split so the
-        related record's name in it is a link to that record — ``[{text[,
-        url, model]}]`` segments, the first (earliest, then longest) name of
-        an ALLOWED link of ``links`` (``_sc_activity_related``: a record the
-        viewer may not open has no url and stays plain text). The names
-        looked for: the link's label and the record's own name / display
-        name (« One, Pat » or « Pat One »). One plain segment when no name
-        shows in the title."""
-        title = title or ''
-        best = None
-        for link in links or ():
-            if not link.get('url') or not link.get('model') or not link.get('id'):
-                continue
-            # sudo: names only, of a record the link gate already allowed.
-            record = request.env[link['model']].sudo().browse(link['id'])
-            names = {link.get('name') or ''}
-            if 'name' in record._fields:
-                names.add(record.name or '')
-            names.add(record.display_name or '')
-            for name in sorted({n.strip() for n in names if n and n.strip()}, key=len, reverse=True):
-                pos = self._sc_title_find(title, name)
-                if pos < 0:
-                    continue
-                if best is None or (pos, -len(name)) < (best[0], -best[1]):
-                    best = (pos, len(name), link)
-                break
-        if best is None:
-            return [{'text': title}]
-        pos, length, link = best
-        parts = [{'text': title[:pos]}] if pos else []
-        parts.append({'text': title[pos:pos + length], 'url': link['url'], 'model': link['model']})
-        if title[pos + length:]:
-            parts.append({'text': title[pos + length:]})
-        return parts
-
-    # ------------------------------------------------------------------
-    # Task 1593 — player rows carry the legacy card's content
-    # ------------------------------------------------------------------
     def _sc_team_links(self, teams):
         """``{team_id: link}`` for ``teams`` (sc_row_links dicts: name, url,
         icon, model). ``url`` is False — the name stays plain text — when the
@@ -703,16 +649,10 @@ class AccessControlMixin:
     @classmethod
     def _activity_scope_teams(cls):
         """The teams whose activities the viewer lists / acts on (task 1577
-        review, 2026-09-29): EVERY team for a clinic administrator (or
-        system admin), the teams they staff first; the teams the viewer
-        staffs (their staff rows, unchanged) for everyone else. Never a
-        bare ``search([])`` for a non-admin."""
+        review): every team for a clinic administrator (their own first), the
+        staffed teams otherwise. Task 1804: ``portal.kit``'s rule."""
         env = http.request.env
-        staffed = env.user.partner_id.team_staff_rel_ids.mapped('team_id')
-        if cls._is_clinic_admin():
-            return cls._staffed_first(
-                env['sports.team'].search([], order='name'), staffed)
-        return staffed
+        return env['portal.kit']._sc_activity_scope_teams(env.user)
 
     @staticmethod
     def _access_denied_message(kind='team'):
@@ -939,82 +879,26 @@ class AccessControlMixin:
         return flash.get('error'), dict(flash.get('data') or {})
 
     def _activity_assignable_users(self):
-        """Active users in either treatment-professional group OR the
-        portal team-coach group, name order.
-
-        The single source of truth for who can be assigned an activity from
-        the portal (task 1402, shared here since task 1408 so the player-
-        and team-page Activities tabs use the SAME list): ALL treatment
-        professionals and ALL team coaches (task 1426), everywhere — no
-        team-staff narrowing, no plain portal users, no internal non-TP
-        staff. Access gaps are flagged by the advisory warning at assignment
-        time instead of by narrowing this list. This is the TP / admin
-        branch of :meth:`_activity_assignable_users_for`, which is the
-        per-actor rule every dropdown and POST guard goes through (task
-        1500).
-
-        sudo(): the base record rule ``base.res_users_rule_portal`` restricts
-        portal users to users of their own commercial partner, which would
-        collapse this list to "self" for every portal TP. The owner-approved
-        scope is ALL treatment professionals; only ids and names from this
-        recordset are ever rendered, and the POST guards only use it for a
-        membership check.
-
-        ``all_group_ids`` (not ``group_ids``): in Odoo 19 ``group_ids`` holds
-        only the DIRECTLY assigned groups, so an internal user who is a TP by
-        implication (clinic Administrator implies the internal TP group) was
-        silently missing from the picker while ``has_group`` said yes.
-        """
-        portal_tp = http.request.env.ref('bemade_sports_clinic.group_portal_treatment_professional')
-        internal_tp = http.request.env.ref('bemade_sports_clinic.group_sports_clinic_treatment_professional')
-        coach = http.request.env.ref('bemade_sports_clinic.group_portal_team_coach')
-        return http.request.env['res.users'].sudo().search(
-            [('all_group_ids', 'in', [portal_tp.id, internal_tp.id, coach.id]), ('active', '=', True)],
-            order='name')
+        """Every active therapist (portal or internal) and coach, by name
+        (task 1402 / 1426). Task 1804: ``portal.kit``'s rule."""
+        return http.request.env['portal.kit']._sc_activity_all_assignable()
 
     def _activity_assignable_users_for(self, user=None):
         """Users ``user`` (default: the current user) may assign an activity
-        to — the ONE per-actor rule behind every assignee dropdown AND every
-        POST guard of the activity portal (task 1500):
-
-        * a treatment professional (portal or internal) or an admin → the
-          full list of :meth:`_activity_assignable_users` (all TPs + all
-          coaches), unchanged;
-        * a portal team coach → the STAFF OF THE COACH'S OWN TEAMS: every
-          active user whose partner holds a ``sports.team.staff`` row (any
-          role, any source) on a team where the coach's partner also holds
-          one, plus the coach themself — never staff of other teams or
-          organizations, never a TP who staffs none of those teams;
-        * anyone else → themself only.
-
-        The dropdowns render only ids/names from the result; the guards use
-        it for a membership check only, so a forged POST can never widen it.
-
-        sudo(): same rationale as :meth:`_activity_assignable_users` — the
-        portal record rules on res.users / sports.team.staff would collapse
-        the searches to the actor's own commercial partner or teams.
-        """
+        to — the ONE per-actor rule (task 1500). Task 1804: ``portal.kit``'s
+        rule (``_sc_activity_assignable_for``), memoised for the request."""
         env = http.request.env
-        user = (user or env.user).sudo()
-        if (user.has_group('bemade_sports_clinic.group_portal_treatment_professional')
-                or user.has_group('bemade_sports_clinic.group_sports_clinic_treatment_professional')
-                or user.has_group('base.group_system')):
-            return self._activity_assignable_users()
-        Users = env['res.users'].sudo()
-        if not user.has_group('bemade_sports_clinic.group_portal_team_coach'):
-            return Users.browse(user.id)
-        Staff = env['sports.team.staff'].sudo()
-        own_teams = Staff.search([('partner_id', '=', user.partner_id.id)]).team_id
-        partners = Staff.search([('team_id', 'in', own_teams.ids)]).partner_id
-        # head_coach_id / head_therapist_id are computed FROM the staff rows
-        # (sports.team._compute_head_coach_id / _compute_head_therapist_id),
-        # so this union is a no-op today; kept so the rule survives a future
-        # de-materialisation of those fields.
-        partners |= own_teams.head_coach_id | own_teams.head_therapist_id
-        return Users.search([
-            '&', ('active', '=', True),
-            '|', ('id', '=', user.id), ('partner_id', 'in', partners.ids),
-        ], order='name')
+        user = user or env.user
+        memo = getattr(http.request, '_sc_assignable_memo', None)
+        if not isinstance(memo, dict):
+            memo = {}
+            try:
+                http.request._sc_assignable_memo = memo
+            except AttributeError:
+                pass
+        if user.id not in memo:
+            memo[user.id] = env['portal.kit']._sc_activity_assignable_for(user)
+        return memo[user.id].with_env(env).sudo()
 
     # ------------------------------------------------------------------
     # Clinic navigation context (task 1410).

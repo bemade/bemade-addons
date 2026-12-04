@@ -15,8 +15,8 @@ Acceptance criteria covered here:
   a link to (nor the diagnosis of) an injury hidden from coaches; a related
   record whose page refuses the viewer is plain text (the activity's own
   ``res_name``), never a link.
-* UC-4 The activity page shows « Créée le » (creation date + time) and the
-  related record through the same access-gated links.
+* UC-4 The card page (task 1804: the kit's) shows « Created on » and the
+  related record through the same access-gated link; the popout both.
 * UC-5 French (fr_CA): « Créée le » and the related-record label render
   translated.
 """
@@ -24,10 +24,8 @@ from unittest.mock import patch
 
 from lxml import html as lxml_html
 
-from odoo.exceptions import AccessError
 from odoo.tests import tagged
 
-from odoo.addons.bemade_sports_clinic.controllers.access_control_mixin import AccessControlMixin
 from odoo.addons.bemade_sports_clinic.tests.test_app_shell_i18n_1538 import TestAppShellI18n1538
 from odoo.addons.bemade_sports_clinic.tests.test_app_shell_switch_1538 import AppShellCommon
 
@@ -40,8 +38,8 @@ class _ActivityRowsMixin:
 
     @staticmethod
     def _row(tree, activity):
-        rows = tree.xpath('//section[@data-pk-tab-panel="all"]//*[@data-sc-activity-row="%s"]'
-                          % activity.id) or tree.xpath('//*[@data-sc-activity-row="%s"]' % activity.id)
+        rows = tree.xpath('//section[@data-pk-tab-panel="all"]//*[@data-pk-activity="%s"]'
+                          % activity.id) or tree.xpath('//*[@data-pk-activity="%s"]' % activity.id)
         return rows[0] if rows else None
 
     @staticmethod
@@ -57,7 +55,7 @@ class TestAppShellActivityRows1595(_ActivityRowsMixin, AppShellCommon):
     def test_row_type_and_related_links(self):
         self._switch(True)
         self._login_tp()
-        _text_, tree = self._get('/my/activities')
+        _text_, tree = self._get('/my/app/activities')
         expected = {
             self.act_player: ('sports.patient', '/my/player?player_id=%s' % self.player.id, 'One, Pat'),
             self.act_team: ('sports.team', '/my/team?team_id=%s' % self.team_a.id, 'PC Team A'),
@@ -68,7 +66,7 @@ class TestAppShellActivityRows1595(_ActivityRowsMixin, AppShellCommon):
             self.assertIsNotNone(row, activity.summary)
             main = row.xpath('.//a[contains(@class, "o_pk_link_row_main")]')
             self.assertEqual(len(main), 1, activity.summary)
-            self.assertEqual(main[0].get('href'), '/my/activity/%s' % activity.id)
+            self.assertEqual(main[0].get('href'), '/my/app/activities/%s' % activity.id)
             self.assertEqual(_text(main[0]), activity.summary)
             # Task 1739 review (owner 2026-11-02): no type label — every
             # activity is a To-Do « À faire » now.
@@ -82,7 +80,7 @@ class TestAppShellActivityRows1595(_ActivityRowsMixin, AppShellCommon):
         self.act_team.summary = False
         self._switch(True)
         self._login_tp()
-        _text_, tree = self._get('/my/activities')
+        _text_, tree = self._get('/my/app/activities')
         row = self._row(tree, self.act_team)
         self.assertEqual(_text(row.xpath('.//a[contains(@class, "o_pk_link_row_main")]')[0]),
                          self.act_team.activity_type_id.name)
@@ -98,20 +96,19 @@ class TestAppShellActivityRows1595(_ActivityRowsMixin, AppShellCommon):
         _text_, tree = self._get('/my/player?player_id=%s&tab=activities' % self.player.id)
         row = self._row(tree, self.act_player)
         self.assertEqual(self._related(row)[0][1], '/my/player?player_id=%s' % self.player.id)
-        self.assertFalse(tree.xpath('//*[@data-sc-activity-row]//a//a'))
+        self.assertFalse(tree.xpath('//*[@data-pk-activity]//a//a'))
 
     # -- UC-2 ------------------------------------------------------------
     def test_injury_activity_links_the_injury(self):
         self._switch(True)
         self._login_tp()
-        _text_, tree = self._get('/my/activities')
+        _text_, tree = self._get('/my/app/activities')
         row = self._row(tree, self.act_injury)
+        # Task 1804 (deliberate update): the kit's card links ONE record —
+        # the player; the injury is named by the summary's prefix (the
+        # details popout still links both).
         self.assertEqual(self._related(row), [
-            ('sports.patient', '/my/player?player_id=%s' % self.player.id, 'One, Pat'),
-            # Task 1616: the injury's open card (no injury page any more).
-            ('sports.patient.injury', '/my/player?player_id=%s&tab=injuries&injury=%s#injury-%s' % (
-                self.player.id, self.injury.id, self.injury.id), 'Sprain'),
-        ])
+            ('sports.patient', '/my/player?player_id=%s' % self.player.id, 'One, Pat')])
 
     # -- UC-3 ------------------------------------------------------------
     def test_coach_gets_no_link_to_hidden_injury(self):
@@ -119,7 +116,7 @@ class TestAppShellActivityRows1595(_ActivityRowsMixin, AppShellCommon):
         self.act_injury.user_id = self.coach
         self._switch(True)
         self._login_coach()
-        _text_, tree = self._get('/my/activities')
+        _text_, tree = self._get('/my/app/activities')
         row = self._row(tree, self.act_injury)
         self.assertIsNotNone(row)
         self.assertEqual(self._related(row), [
@@ -130,9 +127,9 @@ class TestAppShellActivityRows1595(_ActivityRowsMixin, AppShellCommon):
     def test_refused_record_is_plain_text(self):
         self._switch(True)
         self._login_tp()
-        with patch.object(AccessControlMixin, '_check_access_to_patient',
-                          side_effect=AccessError('refused')):
-            _text_, tree = self._get('/my/activities')
+        Kit = type(self.env['portal.kit'])
+        with patch.object(Kit, '_sc_user_may_open', return_value=False):
+            _text_, tree = self._get('/my/app/activities')
         row = self._row(tree, self.act_player)
         self.assertEqual(self._related(row), [])
         plain = row.xpath('.//*[@data-pk-row-link-plain="sports.patient"]')
@@ -140,24 +137,22 @@ class TestAppShellActivityRows1595(_ActivityRowsMixin, AppShellCommon):
         self.assertEqual(_text(plain[0]), self.act_player.res_name)
         self.assertNotIn('/my/player?player_id=', lxml_html.tostring(row).decode())
 
-    # -- UC-4 ------------------------------------------------------------
+    # -- UC-4 (task 1804: the kit's card page) ----------------------------
     def test_detail_creation_date_and_related(self):
         self._switch(True)
         self._login_tp()
-        _text_, tree = self._get('/my/activity/%s' % self.act_injury.id)
-        created = tree.xpath('//*[@data-sc-activity-created]')
-        self.assertEqual(len(created), 1)
-        self.assertIn(str(self.act_injury.create_date.year), _text(created[0]))
-        dt = created[0].xpath('ancestor::dd[1]/preceding-sibling::dt[1]')[0]
-        self.assertEqual(_text(dt), 'Created')
+        _text_, tree = self._get('/my/app/activities/%s' % self.act_injury.id)
+        terms = [_text(dt) for dt in tree.xpath('//article[@data-pk-activity]//dt')]
+        self.assertIn('Created on', terms)
+        self.assertIn('Linked to', terms)
+        related = tree.xpath('//*[@data-pk-activity-link]//a/@href')
+        self.assertEqual(related, ['/my/player?player_id=%s' % self.player.id])
+        # The popout keeps both links (the player, the injury).
+        _text_, tree = self._get('/my/activity/%s/popout' % self.act_injury.id)
         related = tree.xpath('//*[@data-pk-section="activity.related"]//a/@href')
         self.assertEqual(related, ['/my/player?player_id=%s' % self.player.id,
                                    '/my/player?player_id=%s&tab=injuries&injury=%s#injury-%s' % (
                                        self.player.id, self.injury.id, self.injury.id)])
-        # The sheets still return to the related record.
-        form = tree.xpath('//dialog[@id="sc_activity_complete_sheet"]//form')[0]
-        self.assertEqual(form.xpath('.//input[@name="return_url"]/@value'),
-                         ['/my/player?player_id=%s' % self.player.id])
 
 
 @tagged('post_install', '-at_install')
@@ -170,7 +165,7 @@ class TestAppShellActivityRowsI18n1595(_ActivityRowsMixin, TestAppShellI18n1538)
     def test_detail_in_french(self):
         self._switch(True)
         self._login_tp()
-        tree = lxml_html.fromstring(self._fr('/my/activity/%s' % self.act_player.id))
-        terms = [_text(dt) for dt in tree.xpath('//*[@data-pk-section="activity.detail"]//dt')]
+        tree = lxml_html.fromstring(self._fr('/my/app/activities/%s' % self.act_player.id))
+        terms = [_text(dt) for dt in tree.xpath('//article[@data-pk-activity]//dt')]
         self.assertIn('Créée le', terms)
-        self.assertIn('Enregistrement associé', terms)
+        self.assertIn('Liée à', terms)

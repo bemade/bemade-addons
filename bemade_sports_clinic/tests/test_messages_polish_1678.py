@@ -130,7 +130,7 @@ class TestMessagesFrench1678(TestAppShellI18n1538):
     def test_activity_comment_label_in_french(self):
         self._switch(True)
         self._login_tp()
-        text = self._fr('/my/activities')
+        text = self._fr('/my/app/activities')
         self.assertIn('Commentaire (facultatif)', text)
         self.assertNotIn('Feedback (optionnel)', text)
 

@@ -35,7 +35,7 @@ class Messages1663Common(PlayerAdd1655Common):
         super().setUpClass()
         env = cls.env
         env['res.lang']._activate_lang('fr_CA')
-        env['ir.module.module']._load_module_terms(['bemade_portal_kit', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
+        env['ir.module.module']._load_module_terms(['bemade_portal_kit', 'bemade_portal_kit_activities', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
         if env['ir.module.module']._get('website').state == 'installed':
             fr_lang = env['res.lang']._lang_get('fr_CA')
             for website in env['website'].sudo().search([]):
@@ -188,29 +188,22 @@ class TestMessagesAnnuler1663(Messages1663Common):
 
     # -- AC-3 -------------------------------------------------------------
     def test_activity_delete_wording(self):
+        # Task 1804: the to-do's delete is the kit's sheet (« Supprimer la
+        # tâche »), never « Annuler ».
+        self.env['ir.config_parameter'].sudo().set_param('bemade_portal_kit.enabled', 'True')
         self._french()
         self._login_tp()
-        text, tree = self._page('/my/activities')
-        sheet = tree.xpath('//dialog[@id="sc_activity_cancel_sheet"]')[0]
+        text, tree = self._page('/my/app/activities')
+        sheet = tree.xpath('//dialog[@id="pk_activity_delete_sheet"]')[0]
         sheet_text = ' '.join(sheet.text_content().split())
-        self.assertIn("Supprimer l'activité", sheet_text)
-        self.assertIn('Supprimer cette activité ?', sheet_text)
+        self.assertIn('Supprimer la tâche', sheet_text)
+        self.assertIn('Supprimer cette tâche ?', sheet_text)
         self.assertEqual(sheet.xpath('.//button[@type="submit"]')[0].text_content().strip(), 'Oui, supprimer')
-        buttons = tree.xpath('//button[@data-pk-action="activity.cancel"]')
+        buttons = tree.xpath('//button[@data-pk-action="activity.delete"]')
         self.assertTrue(buttons)
-        # Task 1736 (deliberate update): the red trash icon — its name.
         for button in buttons:
             self.assertEqual(button.get('aria-label'), 'Supprimer')
-        self.assertNotIn("Annuler l'activité", text)
-        _text, tree = self._page('/my/activity/%s' % self.act_player.id)
-        detail = tree.xpath('//button[@data-pk-action="activity.cancel"]')
-        self.assertEqual([b.get('aria-label') for b in detail], ['Supprimer'])
-        resp = self.url_open('/my/activity/cancel', data={
-            'csrf_token': self._csrf(), 'activity_id': self.act_team.id,
-            'return_url': '/my/activities?tab=today'}, allow_redirects=False)
-        self.assertFalse(self.act_team.exists())
-        text, _tree = self._page(resp.headers['Location'])
-        self.assertIn('Activité supprimée.', text)
+        self.assertNotIn('Annuler la tâche', text)
 
 
 @tagged('post_install', '-at_install')
@@ -223,8 +216,3 @@ class TestMessagesAnnulerTours1663(Messages1663Common):
                         login='pc.tp@example.com')
         self.env.invalidate_all()
         self.assertEqual(self.team_a.announcement, 'Synthetic tour announcement')
-
-    def test_activity_delete_tour(self):
-        target = self.act_player
-        self.start_tour('/my/activity/%s' % target.id, 'sc_1663_activity_delete', login='pc.tp@example.com')
-        self.assertFalse(target.exists())

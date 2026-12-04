@@ -38,9 +38,6 @@
                      (Fait, Reprogrammer, …), once on the page; back home after. -->
                 <t t-if="sc_dash_activity_sheets" t-call="bemade_sports_clinic.sc_activity_sheets">
                     <t t-set="return_url" t-value="'/my/home'"/>
-                    <t t-set="available_users" t-value="sc_dash_available_users"/>
-                    <t t-set="can_reassign" t-value="sc_can('activities.reassign')"/>
-                    <t t-set="today" t-value="sc_dash_today"/>
                 </t>
             </t>
         </t>
@@ -75,7 +72,7 @@
 
     <!-- « À faire »: one line per kind (a count chip); review round 1
          (owner 2026-10-29): each line folds out inline into its real cards —
-         the activity cards (sc_activity_row, their sheets once on the home),
+         the activity cards (task 1804: the kit's pk_activity_card, its sheets once on the home),
          the injury cards (sc_injury_card), the player cards
          (sc_player_row) — ROWS_SHOWN of them, the others under « See the N
          others ». -->
@@ -125,12 +122,9 @@
     <template id="sc_dw_todo_cards" name="App dashboard: to do cards">
         <div class="o_pk_list">
             <t t-if="line['card'] == 'activity'">
+                <!-- Task 1804: the kit's to-do card. -->
                 <t t-foreach="sc_dw_cards" t-as="activity">
-                    <t t-set="related_links" t-value="sc_activity_related(activity)"/>
-                    <t t-call="bemade_sports_clinic.sc_activity_row">
-                        <t t-set="show_assignee" t-value="False"/>
-                        <t t-set="can_reassign" t-value="sc_can('activities.reassign')"/>
-                    </t>
+                    <t t-call="bemade_portal_kit_activities.pk_activity_card"><t t-set="full" t-value="False"/></t>
                 </t>
             </t>
             <t t-elif="line['card'] == 'injury'">

@@ -103,7 +103,7 @@ class TestListHeader1607(ListHeader1607Common):
     # -- UC-H1 -----------------------------------------------------------
     def test_app_bar_has_no_page_action(self):
         self._login_tp()
-        for url in ('/my/players', '/my/events', '/my/events/calendar', '/my/activities',
+        for url in ('/my/players', '/my/events', '/my/events/calendar', '/my/app/activities',
                     '/my/clinic/%s' % self.clinic.id, '/my/event/%s' % self.event.id,
                     '/my/team?team_id=%s' % self.team_a.id, '/my/teams', '/my/notepad',
                     '/my/sc/timesheets', '/my/player?player_id=%s' % self.player.id):
@@ -173,23 +173,15 @@ class TestListHeader1607(ListHeader1607Common):
 
     # -- activities ----------------------------------------------------------
     def test_activities_header_add(self):
+        # Task 1804: the to-dos list is the kit's — its header's « New to-do »
+        # opens the kit's create form.
         self._login_tp()
-        url = '/my/team/activities?team_id=%s' % self.team_a.id
-        _text, tree = self._get(url)
+        _text, tree = self._get('/my/app/activities')
         header = self._header(tree, 'activities.header')
         add = self._add(header)
-        self.assertEqual(add.tag, 'a')
-        self.assertEqual((add.get('title'), add.get('data-pk-action')), ('Add Activity', 'activity.add'))
-        path, query = _q(add.get('href'))
-        self.assertEqual((path, query['model'], query['res_id']),
-                         ('/my/activity/create', 'sports.team', str(self.team_a.id)))
-        # Above the lists: the tabs, then the header, then the tab panels.
-        following = header.getnext()
-        self.assertTrue(following.get('data-pk-tab-panel') or following.get('data-pk-section') == 'activities.list',
-                        following.attrib)
-        # The plain « my activities » list has nothing to add to.
-        _text, tree = self._get('/my/activities')
-        self.assertFalse(self._headers(tree, 'activities.header'))
+        self.assertEqual((add.tag, add.get('data-pk-action')), ('a', 'activity.new'))
+        path, _query = _q(add.get('href'))
+        self.assertEqual(path, '/my/app/activities/new')
 
     # -- clinic ------------------------------------------------------------
     def test_clinic_worklist_and_dossier_headers(self):
@@ -378,7 +370,7 @@ class TestListHeaderI18n1607(ListHeader1607Common):
         super().setUpClass()
         env = cls.env
         env['res.lang']._activate_lang('fr_CA')
-        env['ir.module.module']._load_module_terms(['bemade_portal_kit', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
+        env['ir.module.module']._load_module_terms(['bemade_portal_kit', 'bemade_portal_kit_activities', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
         if env['ir.module.module']._get('website').state == 'installed':
             fr_lang = env['res.lang']._lang_get('fr_CA')
             for website in env['website'].sudo().search([]):

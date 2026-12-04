@@ -65,7 +65,7 @@ class TestAddCancel1724(PlayerAdd1655Common):
         env = self.env
         env['res.lang']._activate_lang('fr_CA')
         # Task 5369: « Annuler » is the kit's (pk_list_add_cancel).
-        env['ir.module.module']._load_module_terms(['bemade_portal_kit', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
+        env['ir.module.module']._load_module_terms(['bemade_portal_kit', 'bemade_portal_kit_activities', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
         if env['ir.module.module']._get('website').state == 'installed':
             fr_lang = env['res.lang']._lang_get('fr_CA')
             for website in env['website'].sudo().search([]):

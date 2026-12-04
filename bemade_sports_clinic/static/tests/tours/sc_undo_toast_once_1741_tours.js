@@ -43,7 +43,7 @@ tours.add("sc_1741_undo_toast_once", {
         },
         {
             content: "Another tab",
-            trigger: ".o_pk_tabs a[href^='/my/activities']",
+            trigger: ".o_pk_tabs a[href^='/my/app/activities']",
             expectUnloadPage: true,
             run: "click",
         },

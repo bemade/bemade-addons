@@ -1688,6 +1688,7 @@ msgstr "Activités à faire aujourd'hui"
 #. module: bemade_sports_clinic
 #: model:ir.model,name:bemade_sports_clinic.model_mail_activity
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_sheets
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_pk_activity_sheets
 msgid "Activity"
 msgstr "Activité"
 
@@ -6582,7 +6583,7 @@ msgid "No active injury left"
 msgstr "Plus aucune blessure active"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_activities
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_event_activities
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team
 msgid "No activities found"
 msgstr "Aucune activité trouvée"
@@ -11405,6 +11406,7 @@ msgstr "Cette personne figure déjà dans le personnel de l'organisation."
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_activity_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_pk_activity_page_new
 msgid ""
 "This person is not on the staff of this team and may not be able to open the"
 " activity."
@@ -13385,3 +13387,30 @@ msgstr "Nouveaux messages"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_chat_reminder
 msgid "For medical details, use the player's file."
 msgstr "Pour les détails médicaux, utilisez la fiche du joueur."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_pk_activity_page_card
+msgid "Attach"
+msgstr "Joindre"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_pk_activity_page_card
+msgid "Attach a file"
+msgstr "Joindre un fichier"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/task_management_portal.py:0
+msgid "File attached."
+msgstr "Fichier joint."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_app_nav.py:0
+msgid "New to-do"
+msgstr "Nouvelle tâche"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_layout
+msgid "Overdue or due today"
+msgstr "En retard ou dues aujourd'hui"

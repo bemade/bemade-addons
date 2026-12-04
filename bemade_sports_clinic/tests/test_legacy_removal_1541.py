@@ -72,8 +72,9 @@ class TestLegacyRemoval1541(AppShellCommon):
                                          ('add', '1')]), '')
         return [
             ('/my/event/%s/edit' % self.event.id, ('/my/event/%s' % self.event.id, [], '')),
+            # Task 1804: the kit's card page.
             ('/my/activity/%s/edit' % self.act_player.id,
-             ('/my/activity/%s' % self.act_player.id, [], '')),
+             ('/my/app/activities/%s' % self.act_player.id, [], '')),
             ('/my/player/create', ('/my/players', [('add', '1')], '')),
             ('/my/player/edit?patient_id=%s' % pid, info),
             ('/my/player/contact/add?patient_id=%s' % pid, info),
@@ -166,7 +167,7 @@ class TestLegacyRemoval1541(AppShellCommon):
         env = self.env
         env['res.lang']._activate_lang('fr_CA')
         env['ir.module.module']._load_module_terms(
-            ['bemade_portal_kit', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
+            ['bemade_portal_kit', 'bemade_portal_kit_activities', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
         if env['ir.module.module']._get('website').state == 'installed':
             fr_lang = env['res.lang']._lang_get('fr_CA')
             for website in env['website'].sudo().search([]):
@@ -201,7 +202,7 @@ class TestLegacyRemoval1541(AppShellCommon):
         for login in (self._login_coach, self._login_tp):
             login()
             for url in ('/my/teams', '/my/players', '/my/player?player_id=%s' % self.player.id,
-                        '/my/team?team_id=%s' % self.team_a.id, '/my/events', '/my/activities',
+                        '/my/team?team_id=%s' % self.team_a.id, '/my/events', '/my/app/activities',
                         '/my/event/%s' % self.event.id):
                 with self.subTest(user=login.__name__, url=url):
                     text, tree = self._get(url)

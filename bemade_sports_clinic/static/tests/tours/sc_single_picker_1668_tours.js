@@ -40,7 +40,7 @@ function pick(select, text) {
     item.click();
 }
 
-const USER = "select#sc_act_user";
+const USER = "select#pk_activity_new_user"; // task 1804: the kit's create form
 
 tours.add("sc_1668_activity_form", {
     steps: () => [
@@ -68,14 +68,14 @@ tours.add("sc_1668_activity_form", {
                 type(select, "zed");
                 pick(select, "Zed");
                 assert(!document.querySelector("[data-sc-assignee-warning]").hidden, "warning not back");
-                const summary = document.querySelector("#sc_act_summary");
+                const summary = document.querySelector("#pk_activity_new_summary");
                 summary.value = "T1668 synthetic activity";
                 summary.dispatchEvent(new Event("input", { bubbles: true }));
             },
         },
         {
             content: "Save",
-            trigger: 'form[data-sc-form="activity.form"] button[type="submit"]',
+            trigger: 'form[data-pk-activity-form="create"] button[type="submit"]',
             run: "click",
             expectUnloadPage: true,
         },
@@ -90,15 +90,15 @@ tours.add("sc_1668_activity_detail", {
     steps: () => [
         {
             content: "Edit the activity (pencil)",
-            trigger: '[data-pk-edit-card="activity"] button[data-pk-edit-toggle]',
+            trigger: '[data-pk-edit-card^="activity-"] button[data-pk-edit-toggle]',
             run: "click",
         },
         {
             content: "« Assigned To » is a picker: pick by typing",
-            trigger: '[data-pk-edit-card="activity"] .o_pk_autosave[data-pk-autosave-field="user_id"] .o_pk_picker_input',
+            trigger: '[data-pk-edit-card^="activity-"] .o_pk_autosave[data-pk-autosave-field="user_id"] .o_pk_picker_input',
             run() {
                 const select = document.querySelector(
-                    '[data-pk-edit-card="activity"] .o_pk_autosave[data-pk-autosave-field="user_id"] select'
+                    '[data-pk-edit-card^="activity-"] .o_pk_autosave[data-pk-autosave-field="user_id"] select'
                 );
                 type(select, "zed");
                 pick(select, "Zed");
@@ -106,7 +106,7 @@ tours.add("sc_1668_activity_detail", {
         },
         {
             content: "Saved on pick",
-            trigger: '[data-pk-edit-card="activity"] .o_pk_autosave[data-pk-autosave-field="user_id"][data-pk-autosave-state="saved"]',
+            trigger: '[data-pk-edit-card^="activity-"] .o_pk_autosave[data-pk-autosave-field="user_id"][data-pk-autosave-state="saved"]',
         },
     ],
 });

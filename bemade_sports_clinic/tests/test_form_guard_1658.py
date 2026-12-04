@@ -67,12 +67,7 @@ class TestFormGuard1658(Guard1658Common):
                 '/my/injury/note/add': ('fetch', {'patient_id', 'injury_id'}),
                 '/my/activity/save': ('fetch', {'summary', 'date_deadline', 'user_id'}),  # #1739: no type
             },
-            '/my/activities': {
-                '/my/activity/complete': ('fetch', {'activity_id', 'feedback'}),
-                # Task 1736 r1 (deliberate update): no reschedule / reassign
-                # sheets — the cards are edited in place (autosave fields).
-                '/my/activity/cancel': ('fetch', {'activity_id'}),
-            },
+            # Task 1804: the to-dos' sheets are the kit's (its suite).
             '/my/event/%s' % self.clinic_event.id: {
                 '/my/event/%s/timesheet/add' % self.clinic_event.id: (
                     'fetch', {'travel_start', 'coverage_start', 'coverage_end', 'travel_end'}),

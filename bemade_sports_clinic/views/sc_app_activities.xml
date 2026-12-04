@@ -1,30 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Task 1539 (epic #1535) — activities on the portal app shell: the shared
-    list + sheets (player page, team page, /my/activities and its wrappers)
-    and the activity pages (list, create, edit, detail).
+    Task 1539 (epic #1535) — activities on the portal app shell.
 
-    Every sheet posts to the SAME route as today's modals (CSRF token in each
-    form, task 1544); the legacy partials (activity_list_table,
-    portal_activity_reassign_modal, portal_activity_add_header,
-    portal_activity_assignee_access_warning) stay unchanged for the legacy
-    pages — their inline scripts are replaced, in the shell only, by
-    static/src/js/sc_activities.js. Assignable users come from
-    _activity_assignable_users_for (task 1500). No inline script / style.
+    Task 1804: the to-dos' list, card and create form are
+    bemade_portal_kit_activities' pages (/my/app/activities…). The clinic
+    keeps its extras ON TOP of them (template inheritance, no copy of a kit
+    template):
+
+    * the record-context lists (player / team tabs, an event's to-dos, the
+      dashboard's « À faire ») render the kit's card (sc_activity_list) with
+      the kit's « Done » / « Delete » sheets (sc_activity_sheets) and the
+      inline « Add » (sc_activity_add_sheet, /my/activity/save: back to the
+      record);
+    * a tap on a card opens the details popout (task 1736 r1);
+    * the card page lists the to-do's attachments (download) and takes a new
+      one (upload);
+    * the create form's advisory « not on this team's staff » warning (task
+      1402, sc_activities.js).
 -->
 <odoo>
 
     <!--
-        Activity rows. Variables: activities, today_date, show_assignee,
-        can_reassign, empty_message.
+        To-do cards (the kit's). Variables: activities, empty_message.
     -->
     <template id="sc_activity_list" name="App shell: activity list">
-        <div t-if="activities" class="o_pk_list" data-pk-section="activities.list">
+        <div t-if="activities" class="o_pk_list o_pk_activity_list" data-pk-section="activities.list">
             <t t-foreach="activities" t-as="activity">
-                <!-- Task 1595: computed in the controller, access-gated
-                     (was a non-sudo browse here). -->
-                <t t-set="related_links" t-value="sc_activity_related(activity)"/>
-                <t t-call="bemade_sports_clinic.sc_activity_row"/>
+                <t t-call="bemade_portal_kit_activities.pk_activity_card"><t t-set="full" t-value="False"/></t>
             </t>
         </div>
         <t t-else="" t-call="bemade_portal_kit.pk_empty_state">
@@ -32,58 +34,10 @@
         </t>
     </template>
 
-    <!--
-        The row-action sheets (one of each per page; sc_activities.js fills
-        activity_id from the clicked row). Variables: return_url.
-        Task 1736 r1: no « Reschedule » / « Reassign » sheets (the cards are
-        edited in place); the details popout.
-    -->
+    <!-- The kit's « Done » / « Delete » sheets (one of each per page) and the
+         clinic's details popout. Variables: return_url. -->
     <template id="sc_activity_sheets" name="App shell: activity sheets">
-        <t t-call="bemade_portal_kit.pk_sheet">
-            <t t-set="sheet_id" t-value="'sc_activity_complete_sheet'"/>
-            <t t-set="title">Complete Activity</t>
-            <t t-set="lazy_url" t-value="False"/>
-            <form method="post" action="/my/activity/complete" class="o_pk_form" data-sc-form="activity.complete" data-pk-guard="1" data-pk-guard-mode="fetch">
-                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                <input type="hidden" name="activity_id" value=""/>
-                <input type="hidden" name="return_url" t-att-value="return_url"/>
-                <div class="o_pk_field">
-                    <label for="sc_activity_feedback" class="o_pk_field_label">Comment (optional)</label>
-                    <textarea id="sc_activity_feedback" name="feedback" class="o_pk_input o_pk_textarea" rows="3"/>
-                </div>
-                <div class="o_pk_form_actions">
-                    <button type="button" class="o_pk_btn o_pk_btn_ghost" data-pk-sheet-close="1">Cancel</button>
-                    <button type="submit" class="o_pk_btn o_pk_btn_primary">Complete Activity</button>
-                </div>
-                <t t-call="bemade_portal_kit.pk_form_guard_slots"><t t-set="guard_id" t-value="'sc_activity_complete'"/></t>
-            </form>
-        </t>
-        <t t-call="bemade_portal_kit.pk_sheet">
-            <t t-set="sheet_id" t-value="'sc_activity_cancel_sheet'"/>
-            <!-- Task 1663: « Supprimer » (it deletes the activity) — never
-                 « Annuler », which is the undo everywhere else. -->
-            <t t-set="title">Delete activity</t>
-            <t t-set="lazy_url" t-value="False"/>
-            <form method="post" action="/my/activity/cancel" class="o_pk_form" data-sc-form="activity.cancel" data-pk-guard="1" data-pk-guard-mode="fetch">
-                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                <input type="hidden" name="activity_id" value=""/>
-                <input type="hidden" name="return_url" t-att-value="return_url"/>
-                <p class="o_pk_confirm_message">Delete this activity?</p>
-                <div class="o_pk_form_actions">
-                    <button type="button" class="o_pk_btn o_pk_btn_ghost" data-pk-sheet-close="1">No</button>
-                    <button type="submit" class="o_pk_btn o_pk_btn_danger" data-sc-action="activity.cancel.confirm">Yes, delete</button>
-                </div>
-                <t t-call="bemade_portal_kit.pk_form_guard_slots"><t t-set="guard_id" t-value="'sc_activity_cancel'"/></t>
-            </form>
-        </t>
-        <!-- Task 1736 r1 (owner 2026-11-01): the details popout of a card
-             (read-only; its body is fetched on every open from
-             /my/activity/<id>/popout — the card's data-pk-sheet-url). -->
-        <t t-call="bemade_portal_kit.pk_sheet">
-            <t t-set="sheet_id" t-value="'sc_activity_detail_sheet'"/>
-            <t t-set="title">Activity</t>
-            <t t-set="lazy_url" t-value="False"/>
-        </t>
+        <t t-call="bemade_portal_kit_activities.pk_activity_sheets"/>
     </template>
 
     <!--
@@ -142,141 +96,11 @@
         </details>
     </template>
 
-    <!-- Task 1607: the activities page's list header — « + Ajouter » (the
-         add-activity page, was the app bar's « Add Activity »). -->
-    <template id="sc_activities_header" name="App shell: activities list header">
-        <t t-call="bemade_portal_kit.pk_list_header">
-            <t t-set="header_section" t-value="'activities.header'"/>
-            <t t-if="sc_add_activity_url">
-                <t t-set="add_label">Add Activity</t>
-                <t t-set="add_url" t-value="sc_add_activity_url"/>
-                <t t-set="add_key" t-value="'activity.add'"/>
-            </t>
-        </t>
-    </template>
-
-    <!-- /my/activities (+ ?model=&res_id= context views, /my/team/activities,
-         /my/event/activities) in the shell. -->
-    <template id="sc_app_activities" name="Sports Clinic App: activities">
-        <t t-call="bemade_sports_clinic.sc_app_layout">
-            <t t-set="pk_title" t-value="sc_nav_labels['activities']"/>
-            <t t-set="pk_active_nav" t-value="'activities'"/>
-            <t t-call="bemade_portal_kit.pk_flash_banners"/>
-            <!-- Task 1664: « Réassigner » on every list (Mes activités too),
-                 same right as before (the route re-checks). -->
-            <t t-set="sc_can_reassign" t-value="sc_can('activities.reassign')"/>
-            <t t-if="simplified">
-                <t t-call="bemade_sports_clinic.sc_activities_header"/>
-                <t t-call="bemade_sports_clinic.sc_activity_list">
-                    <t t-set="show_assignee" t-value="True"/>
-                    <t t-set="can_reassign" t-value="sc_can_reassign"/>
-                    <t t-set="empty_message">No activities found</t>
-                </t>
-            </t>
-            <t t-else="">
-                <t t-call="bemade_portal_kit.pk_page_tabs">
-                    <t t-set="tabs" t-value="sc_activity_tabs"/>
-                    <t t-set="active" t-value="sc_activity_active_tab"/>
-                </t>
-                <t t-call="bemade_sports_clinic.sc_activities_header"/>
-                <t t-foreach="sc_activity_tabs" t-as="atab">
-                    <section class="o_pk_tab_panel" t-att-data-pk-tab-panel="atab[0]" role="tabpanel"
-                             t-att-hidden="None if sc_activity_active_tab == atab[0] else 'hidden'">
-                        <t t-call="bemade_sports_clinic.sc_activity_list">
-                            <t t-set="activities" t-value="sc_activity_groups[atab[0]]"/>
-                            <!-- Task 1736 r1: an activity is in « All » and in its
-                                 state's tab — unique field ids per tab. -->
-                            <t t-set="act_scope" t-value="atab[0]"/>
-                            <t t-set="show_assignee" t-value="show_assignee"/>
-                            <t t-set="can_reassign" t-value="sc_can_reassign"/>
-                            <t t-set="empty_message">No activities found</t>
-                        </t>
-                    </section>
-                </t>
-            </t>
-            <t t-call="bemade_sports_clinic.sc_activity_sheets">
-                <t t-set="return_url" t-value="sc_activities_return"/>
-                <t t-set="can_reassign" t-value="sc_can_reassign"/>
-            </t>
-        </t>
-    </template>
-
-    <!-- /my/activity/create and /my/activity/<id>/edit (shell): the same
-         POST routes as today (/my/activity/save, /my/activity/update). -->
-    <template id="sc_app_activity_form" name="Sports Clinic App: activity form">
-        <t t-call="bemade_sports_clinic.sc_app_layout">
-            <t t-if="activity">
-                <t t-set="pk_title">Edit Activity</t>
-                <t t-set="sc_form_back" t-value="'/my/activity/%s' % activity.id"/>
-            </t>
-            <t t-else="">
-                <t t-set="pk_title">Add Activity</t>
-                <t t-set="sc_form_back" t-value="return_url"/>
-            </t>
-            <t t-set="pk_active_nav" t-value="'activities'"/>
-            <t t-call="bemade_portal_kit.pk_flash_banners"/>
-            <form t-att-action="'/my/activity/update' if activity else '/my/activity/save'" method="post"
-                  class="o_pk_card o_pk_form" data-sc-form="activity.form">
-                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                <t t-if="activity">
-                    <input type="hidden" name="activity_id" t-att-value="activity.id"/>
-                    <input type="hidden" name="return_url" t-att-value="sc_form_back"/>
-                </t>
-                <t t-else="">
-                    <input type="hidden" name="model" t-att-value="model"/>
-                    <input type="hidden" name="res_id" t-att-value="res_id"/>
-                    <input type="hidden" name="return_url" t-att-value="return_url"/>
-                    <input t-if="team_id" type="hidden" name="team_id" t-att-value="team_id"/>
-                    <input t-if="clinic_event" type="hidden" name="clinic_id" t-att-value="clinic_event.id"/>
-                </t>
-                <!-- Task 1739: no type choice (all To-Do). -->
-                <div class="o_pk_field">
-                    <label for="sc_act_summary" class="o_pk_field_label">Summary</label>
-                    <input type="text" id="sc_act_summary" name="summary" class="o_pk_input" required="required"
-                           t-att-value="activity.summary if activity else ''"/>
-                </div>
-                <div class="o_pk_field">
-                    <label for="sc_act_deadline" class="o_pk_field_label">Due Date</label>
-                    <!-- Task 1744: no NEW due date in the past (the server
-                         refuses it too; a stored overdue one stays). -->
-                    <input type="date" id="sc_act_deadline" name="date_deadline" class="o_pk_input" required="required"
-                           t-att-min="min(sc_today, activity.date_deadline.isoformat()) if activity else sc_today"
-                           t-att-value="activity.date_deadline.isoformat() if activity else sc_today"/>
-                </div>
-                <div class="o_pk_field">
-                    <label for="sc_act_user" class="o_pk_field_label">Assigned To</label>
-                    <t t-set="sc_users" t-value="available_users if activity else assignable_users"/>
-                    <t t-set="sc_selected_user" t-value="activity.user_id.id if activity else default_user_id"/>
-                    <select id="sc_act_user" data-pk-picker="1" data-pk-picker-key="user" name="user_id" class="o_pk_input o_pk_select" required="required"
-                            data-sc-assignee-select="1" t-att-data-sc-no-access="sc_no_access_ids">
-                        <t t-foreach="sc_users" t-as="au">
-                            <option t-att-value="au.id" t-out="au.name"
-                                    t-att-selected="'selected' if au.id == sc_selected_user else None"/>
-                        </t>
-                    </select>
-                    <div class="o_pk_banner o_pk_banner_warn" data-sc-assignee-warning="1" hidden="hidden" role="status">
-                        This person is not on the staff of this team and may not be able to open the activity.
-                    </div>
-                </div>
-                <div class="o_pk_field">
-                    <label for="sc_act_note" class="o_pk_field_label">Notes</label>
-                    <textarea id="sc_act_note" name="note" class="o_pk_input o_pk_textarea" rows="4"
-                              t-out="(activity and activity.note and activity.note.striptags()) or ''"/>
-                </div>
-                <div class="o_pk_form_actions">
-                    <a t-att-href="sc_form_back" class="o_pk_btn o_pk_btn_ghost">Cancel</a>
-                    <button type="submit" class="o_pk_btn o_pk_btn_primary" data-sc-action="activity.form.submit">Save</button>
-                </div>
-            </form>
-        </t>
-    </template>
-
     <!--
         Task 1736 r1 (owner 2026-11-01) — the read-only details of an
-        activity: its page (/my/activity/<id>, kept for deep links and
-        notifications) and the cards' details popout. Variables: activity,
-        act_links (sc_activity_related), act_popout (in the popout: no
-        in-place refresh keys — the popout is fetched on every open).
+        activity: its page the cards' details popout (task 1804: the page is the kit's card).
+        Variables: activity, act_links (sc_activity_related), act_creator,
+        act_popout (no in-place refresh keys — fetched on every open).
     -->
     <template id="sc_activity_detail_read" name="App shell: activity details">
         <dl class="o_pk_kv">
@@ -295,8 +119,8 @@
             <!-- Task 1595: « Créée le ». Task 1736 r1: and by whom. -->
             <dt>Created</dt>
             <dd><span data-sc-activity-created="1" t-field="activity.create_date" t-options="{'widget': 'datetime', 'hide_seconds': True}"/></dd>
-            <!-- Task 1744: « Créé automatiquement » for the system's. -->
-            <t t-set="act_creator" t-value="activity.sudo().sc_created_by_label"/>
+            <!-- Task 1744: « Créé automatiquement » for the system's.
+                 Task 1804: the kit's label (pk_activity_created_by). -->
             <t t-if="act_creator">
                 <dt>Created by</dt>
                 <dd><span data-sc-activity-creator="1" t-out="act_creator"/></dd>
@@ -344,68 +168,102 @@
         </div>
     </template>
 
-    <!-- /my/activity/<id> (shell) -->
-    <template id="sc_app_activity_detail" name="Sports Clinic App: activity detail">
+    <!-- Task 1804: an event's to-dos (/my/event/activities): the kit's cards
+         and the inline « Add ». Variables: event, activities,
+         sc_activities_return, assignable_users. -->
+    <template id="sc_app_event_activities" name="Sports Clinic App: event to-dos">
         <t t-call="bemade_sports_clinic.sc_app_layout">
-            <t t-set="pk_title" t-value="activity.summary or activity.activity_type_id.name"/>
-            <!-- Task 1611: a save refreshes the title, the state chip and the
-                 read view in place (and the app bar's overdue badge). -->
-            <t t-set="pk_page_key" t-value="'mail.activity:%s' % activity.id"/>
-            <t t-set="pk_active_nav" t-value="'activities'"/>
+            <t t-set="pk_title" t-value="sc_nav_labels.get('pk_activities')"/>
+            <t t-set="pk_active_nav" t-value="'pk_activities'"/>
             <t t-call="bemade_portal_kit.pk_flash_banners"/>
-            <t t-set="act_state" t-value="'overdue' if activity.date_deadline &lt; today_date else ('today' if activity.date_deadline == today_date else 'planned')"/>
-            <!-- Owner review 2026-10-11: the pencil edit paradigm — the
-                 activity is edited in place (was a separate edit page); the
-                 type stays read-only, as the edit route always treated it. -->
-            <section t-attf-class="o_pk_card #{'o_pk_edit_card' if sc_activity_editable else ''}" data-pk-section="activity.detail"
-                     t-att-data-pk-edit-card="'activity' if sc_activity_editable else None">
-                <div class="o_pk_edit_card_head">
-                    <span class="o_pk_chips" t-att-data-pk-fragment="pk_fragment_key(activity, 'chips')">
-                        <span t-if="act_state == 'overdue'" class="o_pk_chip o_pk_chip_red">Overdue</span>
-                        <span t-elif="act_state == 'today'" class="o_pk_chip o_pk_chip_yellow">Today</span>
-                        <span t-else="" class="o_pk_chip o_pk_chip_ghost">Planned</span>
-                    </span>
-                    <!-- Task 1736 (owner 2026-11-01): the shared top bar — the
-                         red trash (it asks first) next to the ✓ while
-                         editing, the pencil. -->
-                    <t t-call="bemade_portal_kit.pk_card_icons">
-                        <t t-set="ci_trash" t-value="sc_activity_editable and {'sheet': 'sc_activity_cancel_sheet', 'key': 'activity.cancel', 'attrs': {'data-sc-activity-id': activity.id}}"/>
-                        <t t-set="ci_editable" t-value="sc_activity_editable"/>
-                    </t>
-                </div>
-                <div data-pk-edit-view="read" t-att-data-pk-fragment="pk_fragment_key(activity, 'read')">
-                    <t t-call="bemade_sports_clinic.sc_activity_detail_read">
-                        <t t-set="act_links" t-value="sc_related_links"/>
-                    </t>
-                </div>
-                <div t-if="sc_activity_editable" class="o_pk_fields" data-pk-edit-view="edit" hidden="hidden">
-                    <t t-set="lbl">Summary</t>
-                    <t t-call="bemade_portal_kit.pk_field_autosave"><t t-set="props" t-value="pk_field_props(activity, 'summary', lbl)"/></t>
-                    <t t-set="lbl">Due Date</t>
-                    <t t-call="bemade_portal_kit.pk_field_autosave"><t t-set="props" t-value="pk_field_props(activity, 'date_deadline', lbl, 'date', min=sc_today)"/></t>
-                    <t t-set="lbl">Assigned To</t>
-                    <t t-call="bemade_portal_kit.pk_field_autosave"><t t-set="props" t-value="pk_field_props(activity, 'user_id', lbl, 'select', options=sc_activity_user_options, picker=True, pickerKey='user')"/></t>
-                    <t t-set="lbl">Note</t>
-                    <t t-call="bemade_portal_kit.pk_field_autosave"><t t-set="props" t-value="pk_field_props(activity, 'note', lbl, 'textarea', clearable=True)"/></t>
-                    <t t-call="bemade_portal_kit.pk_edit_card_done"/>
-                </div>
-            </section>
-            <t t-call="bemade_sports_clinic.sc_activity_attachments"/>
-            <!-- Task 1589: Done only for who may act on the activity (the
-                 route re-checks). Task 1736: the delete is the card's trash;
-                 r1 (owner 2026-11-01): « Reschedule » / « Reassign » are the
-                 pencil's in-place edit (due date, assignee). -->
-            <div t-if="sc_activity_editable" class="o_pk_actionbar">
-                <button type="button" class="o_pk_btn o_pk_btn_primary" data-pk-sheet-open="sc_activity_complete_sheet"
-                        t-att-data-sc-activity-id="activity.id" data-sc-action="activity.complete">Done</button>
-            </div>
-            <t t-call="bemade_sports_clinic.sc_activity_sheets">
-                <t t-set="return_url" t-value="sc_related_url or '/my/activities'"/>
-                <t t-set="available_users" t-value="sc_activity_reassign_users"/>
-                <t t-set="can_reassign" t-value="sc_activity_editable and sc_can('activities.reassign')"/>
-                <t t-set="today" t-value="today"/>
+            <t t-call="bemade_sports_clinic.sc_activity_add_sheet">
+                <t t-set="add_model" t-value="'sports.event'"/>
+                <t t-set="add_res_id" t-value="event.id"/>
+                <t t-set="add_return_url" t-value="sc_activities_return"/>
+                <t t-set="add_team_id" t-value="False"/>
+            </t>
+            <t t-call="bemade_sports_clinic.sc_activity_list">
+                <t t-set="empty_message">No activities found</t>
+            </t>
+            <t t-set="pk_layout_sheets">
+                <t t-call="bemade_sports_clinic.sc_activity_sheets">
+                    <t t-set="return_url" t-value="sc_activities_return"/>
+                </t>
             </t>
         </t>
+    </template>
+
+    <!-- ============ On top of the kit's pages (task 1804) ============== -->
+
+    <!-- The list's title is the clinic's « Activities » (its tab's label),
+         not the kit's « To-dos ». -->
+    <template id="sc_pk_activity_page_list" name="Clinic to-dos: list title" inherit_id="bemade_portal_kit_activities.pk_activity_page_list">
+        <xpath expr="//t[@t-set='pk_title']" position="after">
+            <t t-if="sc_nav_labels and sc_nav_labels.get('pk_activities')" t-set="pk_title" t-value="sc_nav_labels['pk_activities']"/>
+        </xpath>
+    </template>
+
+    <!-- A tap on a card of a list opens the details popout (task 1736 r1;
+         the card page on a new-tab click). Clinic app only
+         (pk_activity_popout, AppShellMixin._sc_app_values). -->
+    <template id="sc_pk_activity_card" name="Clinic to-dos: card popout" inherit_id="bemade_portal_kit_activities.pk_activity_card">
+        <xpath expr="//t[@t-call='bemade_portal_kit.pk_link_row']" position="inside">
+            <t t-if="pk_activity_popout and not full" t-set="main_attrs" t-value="{'data-pk-sheet-open': 'sc_activity_detail_sheet', 'data-pk-sheet-url': '/my/activity/%s/popout' % activity.id, 'data-sc-activity-popout': activity.id, 'aria-haspopup': 'dialog'}"/>
+        </xpath>
+        <!-- The card page: the injury the to-do is ABOUT (task 1409's
+             injury_id) next to its player, when the viewer may open it
+             (task 1595 / 1616: its open card). -->
+        <xpath expr="//dd[@data-pk-activity-link]" position="inside">
+            <t t-set="sc_injury_link" t-value="sc_activity_injury_link and sc_activity_injury_link(activity)"/>
+            <t t-if="sc_injury_link" t-call="bemade_portal_kit.pk_row_links"><t t-set="links" t-value="[sc_injury_link]"/></t>
+        </xpath>
+    </template>
+
+    <template id="sc_pk_activity_sheets" name="Clinic to-dos: popout sheet" inherit_id="bemade_portal_kit_activities.pk_activity_sheets">
+        <xpath expr="." position="inside">
+            <t t-if="pk_activity_popout" t-call="bemade_portal_kit.pk_sheet">
+                <t t-set="sheet_id" t-value="'sc_activity_detail_sheet'"/>
+                <t t-set="title">Activity</t>
+                <t t-set="lazy_url" t-value="False"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- The card page: the attachments (download) and « Attach a file ». -->
+    <template id="sc_pk_activity_page_card" name="Clinic to-dos: attachments" inherit_id="bemade_portal_kit_activities.pk_activity_page_card">
+        <xpath expr="//t[@t-call='bemade_portal_kit_activities.pk_activity_card']" position="after">
+            <t t-if="sc_activity_attachments_of">
+                <t t-set="activity" t-value="pk_activity"/>
+                <t t-set="attachments" t-value="sc_activity_attachments_of(pk_activity)"/>
+                <t t-call="bemade_sports_clinic.sc_activity_attachments"/>
+                <form t-if="pk_activity_card(pk_activity)['can_act']" method="post" enctype="multipart/form-data"
+                      t-attf-action="/my/activity/#{pk_activity.id}/attachment/upload"
+                      class="o_pk_card o_pk_form o_sc_activity_upload" data-pk-section="activity.attachments.upload">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="o_pk_field">
+                        <label for="sc_activity_attachment" class="o_pk_field_label">Attach a file</label>
+                        <input type="file" id="sc_activity_attachment" name="attachment" class="o_pk_input" required="required"/>
+                    </div>
+                    <div class="o_pk_form_actions">
+                        <button type="submit" class="o_pk_btn o_pk_btn_primary" data-sc-action="activity.attachment.upload">Attach</button>
+                    </div>
+                </form>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- The create form: the advisory « not on this team's staff » warning
+         (task 1402) beside the assignee (sc_activities.js). -->
+    <template id="sc_pk_activity_page_new" name="Clinic to-dos: assignee warning" inherit_id="bemade_portal_kit_activities.pk_activity_page_new">
+        <xpath expr="//select[@name='user_id']" position="attributes">
+            <attribute name="data-sc-assignee-select">1</attribute>
+            <attribute name="t-att-data-sc-no-access">sc_activity_no_access and sc_activity_no_access(pk_activity_model, pk_activity_res_id)</attribute>
+        </xpath>
+        <xpath expr="//select[@name='user_id']" position="after">
+            <div t-if="sc_activity_no_access" class="o_pk_banner o_pk_banner_warn" data-sc-assignee-warning="1" hidden="hidden" role="status">
+                This person is not on the staff of this team and may not be able to open the activity.
+            </div>
+        </xpath>
     </template>
 
 </odoo>

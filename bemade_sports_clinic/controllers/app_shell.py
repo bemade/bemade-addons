@@ -1114,19 +1114,48 @@ class AppShellMixin:
         except AccessError:
             return False
 
-    def _sc_activity_user_options_for(self, user):
-        """Task 1736 r1: ``activity -> [(id, name)]``, the assignee choices of
-        an activity card's inline edit — the same list as the detail page's
-        (``_activity_assignable_users_for`` + the current assignee; the save
-        route re-checks). The assignable users are searched once per page."""
-        cache = {}
+    def _sc_kit_activity_values(self):
+        """Task 1804: what the kit's to-do card (``pk_activity_card``) needs
+        on a clinic page (``pk_activity_card``, ``pk_activity_today_str``,
+        ``pk_activity_note_text``: the kit controller's own builders) and the
+        clinic's extras: ``sc_activity_injury_link`` (the card page's link to
+        the injury a to-do is about), ``pk_activity_popout`` (a tap opens the details
+        popout), ``sc_activity_attachments_of`` (the card page's files),
+        ``sc_activity_no_access`` (the create form's advisory warning) and
+        ``sc_clock_from`` (the list's way back to where the clock was
+        tapped)."""
+        from odoo.addons.bemade_portal_kit_activities.controllers.activities import PortalKitActivities
+        values = PortalKitActivities()._pk_activity_common({})
+        path = request.httprequest.path
 
-        def options(activity):
-            if 'users' not in cache:
-                cache['users'] = self._activity_assignable_users_for(user)
-            users = (cache['users'] | activity.sudo().user_id).sorted('name')
-            return [(u.id, u.name) for u in users]
-        return options
+        def no_access(model, res_id):
+            try:
+                record = request.env[model].browse(int(res_id)) if model in (
+                    'sports.patient', 'sports.team', 'sports.event') else None
+            except (TypeError, ValueError):
+                record = None
+            if not record or not record.exists():
+                return None
+            access = self._activity_assignee_team_access(
+                model, record.sudo(), self._activity_assignable_users_for(request.env.user))
+            return ' '.join(str(uid) for uid, ok in (access or {}).items() if not ok) or None
+
+        def injury_link(activity):
+            act = activity.sudo()
+            if not act.injury_id or (act.res_model == 'sports.patient.injury' and act.res_id == act.injury_id.id):
+                return None
+            link = self._sc_activity_record_link(request.env['sports.patient.injury'].browse(act.injury_id.id))
+            return link if link and link.get('url') else None
+
+        values.update({
+            'sc_activity_injury_link': injury_link,
+            'pk_activity_popout': True,
+            'sc_activity_attachments_of': self._activity_attachments,
+            'sc_activity_no_access': no_access,
+            'sc_clock_from': (sc_app_nav.clock_origin(request.params.get('sc_from')) or False)
+            if path == sc_app_nav.CLOCK_PATH else False,
+        })
+        return values
 
     @staticmethod
     def _sc_stash_proposal(proposal):
@@ -1227,19 +1256,11 @@ class AppShellMixin:
             'pk_contact_href': pk_contact_href,
             # Task 1586: an attachment row's file size.
             'sc_file_size': lambda size: sc_file_size(size, request.env),
-            # Task 1589: an activity row's Done / Reschedule / Reassign /
-            # Cancel buttons follow the one act rule (the routes re-check).
-            'sc_activity_can_act': self._activity_act_access,
-            # Task 1736 r1 (owner 2026-11-01): an activity card edited in
-            # place — its assignee choices (the per-actor rule of
-            # /my/activity/reassign, task 1500, plus the current assignee).
-            'sc_activity_assignee_options': self._sc_activity_user_options_for(user),
-            # Task 1595: an activity row's related-record links (player /
-            # team / event, the injury it is about), access-gated.
-            'sc_activity_related': self._sc_activity_related,
-            # Owner review 2026-10-14: the related record's name in an
-            # activity title is a link too.
-            'sc_activity_title_parts': self._sc_activity_title_parts,
+            # Task 1804: the kit's to-do cards on the clinic's pages (player /
+            # team tabs, an event's to-dos, the dashboard) and the clinic's
+            # extras on the kit's pages (the popout, the attachments, the
+            # create form's advisory warning).
+            **self._sc_kit_activity_values(),
             # Task 1603: a follow-up proposal left by a POST round-trip.
             'sc_proposal_json': self._sc_pop_proposal(),
         }

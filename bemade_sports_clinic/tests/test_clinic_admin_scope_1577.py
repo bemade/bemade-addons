@@ -251,18 +251,20 @@ class TestClinicAdminScope1577(Parity1577Common):
 
     def test_clinic_admin_sees_unstaffed_team_activities(self):
         self._team_b_activities()
-        for shell in (False, True):
+        # Task 1804: the to-dos list is the kit's (the app only).
+        for shell in (True,):
             self._switch(shell)
             self._login_cadmin()
-            text, _tree = self._get('/my/activities')
+            text, _tree = self._get('/my/app/activities')
             self.assertIn('P77 admin team B task', text)
             text, _tree = self._get('/my/team/activities?team_id=%s' % self.team_b.id)
             self.assertIn('P77 admin team B task', text)
 
     def test_internal_tp_does_not_see_unstaffed_team_activities(self):
         admin_team, _itp_player = self._team_b_activities()
+        self._switch(True)  # task 1804: the kit's list
         self._login_itp()
-        text, _tree = self._get('/my/activities')
+        text, _tree = self._get('/my/app/activities')
         self.assertNotIn('P77 itp player B task', text)
         # Nor may they open another user's activity on that team.
         resp = self.url_open('/my/activity/%s/edit' % admin_team.id)
@@ -280,7 +282,7 @@ class TestTeamRefusalFrench1577(Parity1577Common):
         env = cls.env
         env['res.lang']._activate_lang('fr_CA')
         env['ir.module.module']._load_module_terms(
-            ['bemade_portal_kit', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
+            ['bemade_portal_kit', 'bemade_portal_kit_activities', 'bemade_sports_clinic'], ['fr_CA'], overwrite=True)
         if env['ir.module.module']._get('website').state == 'installed':
             fr_lang = env['res.lang']._lang_get('fr_CA')
             for website in env['website'].sudo().search([]):

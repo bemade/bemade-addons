@@ -150,6 +150,9 @@ class SportsClinicPortalKit(models.AbstractModel):
             # summary choice (task 1665) is a notification kind now
             # (« Settings › Notifications », _pk_notification_kinds below).
             'chat': True,
+            # Task 1804: the to-dos are bemade_portal_kit_activities' pages
+            # (models/sc_activity_scope.py holds the clinic's rules).
+            'activities': True,
             'search_placeholder': _lt("Players, teams, events…"),
             # The dashboard's home (/my/home, bemade_portal_kit_dashboard):
             # sc_app_home with the clinic's shell values
@@ -221,7 +224,9 @@ class SportsClinicPortalKit(models.AbstractModel):
             pk_nav('players', _lt('Players'), 'players', '/my/players', STAFF, 20, TAB_RAIL),
             pk_nav('notepad', _lt('Notepad'), 'note', '/my/notepad', TP, 30, TAB_RAIL,
                    subtitle=_lt('Your quick notes')),
-            pk_nav('activities', _lt('Activities'), 'activities', '/my/activities', STAFF, 40,
+            # Task 1804: the kit's to-dos page (its key, re-declared: one
+            # entry, a phone tab and the rail, for the staff roles).
+            pk_nav('pk_activities', _lt('Activities'), 'activities', '/my/app/activities', STAFF, 40,
                    TAB_RAIL),
             pk_nav('clinic', _lt('Clinic'), 'clinic', '/my/clinics', TP, 50, RAIL_PLUS),
             pk_nav('events', _lt('Events and calendar'), 'calendar', '/my/events', STAFF, 60,
@@ -339,7 +344,8 @@ class SportsClinicPortalKit(models.AbstractModel):
             'documents.delete': {'include': TP},
             'notes.add': {'include': TP},
             'activities.reassign': {'include': STAFF},
-            # Task 1592 — the app bar's activity clock (+ its overdue count route).
+            # Task 1592 — the app bar's activity clock (task 1804: its badge is
+            # the kit's count, overdue + today).
             'app.activity_clock': {'include': STAFF},
         })
         return keys
@@ -411,27 +417,8 @@ class SportsClinicPortalKit(models.AbstractModel):
         from ..controllers.app_shell import sc_fill_moved_row_fragments
         return list(super()._pk_fragment_fillers()) + [sc_fill_moved_row_fragments]
 
-    @staticmethod
-    def _sc_access_controller():
-        from ..controllers.app_shell import AppShellPortal
-        return AppShellPortal()
-
-    @api.model
-    def _pk_activity_can_act(self, activity):
-        """Task 1589: the one act rule of the activity portal
-        (``AccessControlMixin._activity_act_access``), in the clinic's app."""
-        if not self._sc_is_app():
-            return super()._pk_activity_can_act(activity)
-        return bool(self._sc_access_controller()._activity_act_access(activity))
-
-    @api.model
-    def _pk_activity_assignable_users(self, activity):
-        """Task 1500: the per-actor assignee rule
-        (``AccessControlMixin._activity_assignable_users_for``), in the
-        clinic's app."""
-        if not self._sc_is_app():
-            return super()._pk_activity_assignable_users(activity)
-        return self._sc_access_controller()._activity_assignable_users_for(self.env.user)
+    # Task 1804: the to-dos' hooks (_pk_activity_*) are in
+    # models/sc_activity_scope.py, request-free.
 
 
 # ---------------------------------------------------------------------------

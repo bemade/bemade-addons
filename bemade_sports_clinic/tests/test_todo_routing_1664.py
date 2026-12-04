@@ -135,18 +135,18 @@ class TestTodoRouting1664(Routing1664Common):
         reminder.date_deadline = fields.Date.today() - timedelta(days=1)
         self._switch(True)
         self._login_tp()
-        resp = self.url_open('/my/activities')
+        resp = self.url_open('/my/app/activities')
         tree = lxml_html.fromstring(resp.text)
-        row = tree.xpath('//*[@data-sc-activity-row="%s"]' % reminder.id)
+        row = tree.xpath('//*[@data-pk-activity="%s"]' % reminder.id)
         self.assertTrue(row, 'the notepad reminder is listed')
         self.assertTrue(row[0].xpath('.//a[@href="/my/notepad#note-%s"]' % note.id))
         self.assertNotIn('Synthetic reminder', resp.text, 'never the note text in the list')
-        count = self.url_open('/my/activities/overdue/count').json()['count']
+        count = self.url_open('/my/app/activities/count').json()['count']
         self.assertGreaterEqual(count, 1)
         # Another therapist: not listed.
         self.authenticate('r1664.second@example.com', 'r1664.second@example.com')
-        tree = lxml_html.fromstring(self.url_open('/my/activities').text)
-        self.assertFalse(tree.xpath('//*[@data-sc-activity-row="%s"]' % reminder.id))
+        tree = lxml_html.fromstring(self.url_open('/my/app/activities').text)
+        self.assertFalse(tree.xpath('//*[@data-pk-activity="%s"]' % reminder.id))
         # The owner opens it.
         self._login_tp()
         self.assertEqual(self.url_open('/my/activity/%s' % reminder.id).status_code, 200)
@@ -159,8 +159,8 @@ class TestTodoRouting1664(Routing1664Common):
         # assignee field of every activity card (pencil) and of the detail
         # page's pencil card — no button, no sheet.
         user_field = './/owl-component[contains(@props, \'"field": "user_id"\')]/@props'
-        tree = lxml_html.fromstring(self.url_open('/my/activities').text)
-        self.assertTrue(tree.xpath('//*[@data-sc-activity-row]' + user_field[1:]))
+        tree = lxml_html.fromstring(self.url_open('/my/app/activities').text)
+        self.assertTrue(tree.xpath('//*[@data-pk-activity]' + user_field[1:]))
         self.assertFalse(tree.xpath('//button[@data-sc-action="activity.reassign"]'))
         tree = lxml_html.fromstring(self.url_open(
             '/my/player?player_id=%s&tab=activities' % self.player.id).text)
@@ -168,8 +168,8 @@ class TestTodoRouting1664(Routing1664Common):
         props = panel.xpath(user_field)
         self.assertTrue(props)
         self.assertTrue(json.loads(props[0])['options'])
-        tree = lxml_html.fromstring(self.url_open('/my/activity/%s' % self.act_player.id).text)
-        props = tree.xpath('//*[@data-pk-edit-card="activity"]' + user_field[1:])
+        tree = lxml_html.fromstring(self.url_open('/my/app/activities/%s' % self.act_player.id).text)
+        props = tree.xpath('//*[@data-pk-edit-card="activity-%s"]' % self.act_player.id + user_field[1:])
         self.assertIn(str(self.tp.id), [str(o[0]) for o in json.loads(props[0])['options']])
 
     # -- AC-4 -------------------------------------------------------------

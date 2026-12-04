@@ -33,7 +33,7 @@ from odoo.tests import tagged
 
 from odoo.addons.bemade_sports_clinic.tests.test_app_shell_nav_1579 import HOME, Nav1579Common
 
-CLOCK = '/my/activities?sc_clock=1'
+CLOCK = '/my/app/activities?sc_clock=1'  # task 1804: the kit's list
 
 
 def _q(url):
@@ -69,7 +69,7 @@ class TestClockBack1622(Clock1622Common):
         self.assertEqual(href, CLOCK + '&sc_from=' + _q(self.player_url))
 
     def test_clock_link_on_the_activities_page(self):
-        self.assertEqual(self._clock_href('/my/activities'), CLOCK)
+        self.assertEqual(self._clock_href('/my/app/activities'), CLOCK)
         self.assertEqual(self._clock_href(CLOCK), CLOCK)
         self.assertEqual(self._clock_href(CLOCK + '&sc_from=' + _q(self.player_url)),
                          CLOCK + '&sc_from=' + _q(self.player_url))
@@ -86,7 +86,7 @@ class TestClockBack1622(Clock1622Common):
         self.assertEqual(crumbs, [(HOME, 'Dashboard')])
 
     def test_without_origin_stays_top_level(self):
-        for url in ('/my/activities', CLOCK):
+        for url in ('/my/app/activities', CLOCK):
             _text, tree = self._get(url)
             self.assertTrue(tree.xpath('//a[contains(@class, "o_pk_logo")]'), url)
             back, crumbs, _current, _context = self._nav(url)
@@ -101,7 +101,7 @@ class TestClockBack1622(Clock1622Common):
             self.assertIn('sc_from=' + _q(self.player_url), href)
             self.assertNotIn('sc_clock', href)
         back, _crumbs, _current, _context = self._nav(
-            '/my/activities?sc_from=%s&tab=all' % _q(self.player_url))
+            '/my/app/activities?sc_from=%s&tab=all' % _q(self.player_url))
         self.assertEqual(back, [self.player_url])
 
     # -- UC-C4 -----------------------------------------------------------
@@ -122,6 +122,8 @@ class TestClockBack1622(Clock1622Common):
 
     # -- UC-C5 -----------------------------------------------------------
     def test_record_wrappers_keep_their_parent(self):
-        url = '/my/team/activities?team_id=%s&sc_from=%s' % (self.team_a.id, _q(HOME))
+        # Task 1804: /my/team/activities redirects to the team page's tab; an
+        # event's to-dos page keeps the event as its parent.
+        url = '/my/event/activities?event_id=%s&sc_from=%s' % (self.event.id, _q(HOME))
         back, _crumbs, _current, _context = self._nav(url)
-        self.assertEqual(back, [self.team_url + '&tab=activities'])
+        self.assertEqual(back, ['/my/event/%s' % self.event.id])

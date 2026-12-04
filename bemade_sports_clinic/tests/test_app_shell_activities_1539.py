@@ -2,8 +2,8 @@
 
 Acceptance criteria covered here:
 
-* UC-A1 (AC1) Switch OFF: /my/activities, the create / edit / detail pages
-  and the /my/team/activities wrapper render today's templates.
+Task 1804: the list, the card and the create form are the kit's
+(bemade_portal_kit_activities); these check them in the clinic's app.
 * UC-A2 (AC2) /my/activities in the shell: segmented tabs (all / overdue /
   today / planned) with counts; activity rows with their due-date chip;
   the complete / reschedule / cancel sheets post to today's routes with a
@@ -20,7 +20,6 @@ Acceptance criteria covered here:
 """
 import json
 from datetime import timedelta
-from urllib.parse import quote
 
 from odoo import fields
 from odoo.tests import tagged
@@ -40,90 +39,54 @@ class TestAppShellActivities1539(AppShellCommon):
         cls.act_event.date_deadline = today + timedelta(days=5)
 
 
-    # -- UC-A2 -----------------------------------------------------------
+    # -- UC-A2 (task 1804: the kit's list in the clinic's app) -------------
     def test_my_activities_in_shell(self):
         self._switch(True)
         self._login_tp()
-        text, tree = self._get('/my/activities')
+        text, tree = self._get('/my/app/activities')
         self.assertIsNotNone(self._shell(tree))
         self.assertEqual(tree.xpath('//nav[@data-pk-tabs]/a/@data-pk-tab'),
-                         ['all', 'overdue', 'today', 'planned'])
-        overdue = tree.xpath('//section[@data-pk-tab-panel="overdue"]//*[@data-sc-activity-row]'
-                             '/@data-sc-activity-row')
-        self.assertEqual(overdue, [str(self.act_player.id)])
-        states = tree.xpath('//section[@data-pk-tab-panel="all"]//*[@data-sc-activity-row="%s"]'
-                            '/@data-sc-activity-state' % self.act_team.id)
+                         ['all', 'overdue', 'today', 'upcoming'])
+        states = tree.xpath('//article[@data-pk-activity="%s"]/@data-pk-activity-state' % self.act_team.id)
         self.assertEqual(states, ['today'])
-        # Task 1736 r1 (deliberate update): no « Reschedule » sheet — the
-        # cards are edited in place (the due date is a field of the pencil).
-        for sheet in ('complete', 'cancel'):
-            form = tree.xpath('//dialog[@id="sc_activity_%s_sheet"]//form' % sheet)[0]
-            self.assertEqual(form.get('action'), '/my/activity/%s' % sheet)
+        for sheet in ('done', 'delete'):
+            form = tree.xpath('//dialog[@id="pk_activity_%s_sheet"]//form' % sheet)[0]
             self.assertTrue(form.xpath('.//input[@name="csrf_token"]/@value')[0])
-            self.assertEqual(form.xpath('.//input[@name="return_url"]/@value'), ['/my/activities'])
-        # Task 1664 (deliberate update): « Réassigner » on « Mes activités » too.
-        # Task 1736 r1 (deliberate update): it is the card's inline assignee
-        # field (no sheet); the details popout sheet is on the page.
-        self.assertFalse(tree.xpath('//dialog[@id="sc_activity_reassign_sheet"]'))
+            self.assertEqual(form.xpath('.//input[@name="return_url"]/@value'), ['/my/app/activities?tab=all'])
         self.assertTrue(tree.xpath('//dialog[@id="sc_activity_detail_sheet"]'))
-        self.assertTrue(tree.xpath('//*[@data-sc-activity-row="%s"]//owl-component[contains(@props, \'"field": "user_id"\')]'
+        self.assertTrue(tree.xpath('//article[@data-pk-activity="%s"]//owl-component[contains(@props, \'"field": "user_id"\')]'
                                    % self.act_team.id))
-        # ?tab= deep link.
-        _text, tree = self._get('/my/activities?tab=planned')
-        self.assertIsNone(tree.xpath('//section[@data-pk-tab-panel="planned"]')[0].get('hidden'))
-
-    def test_cancel_from_sheet_returns(self):
-        self._switch(True)
-        self._login_tp()
-        resp = self.url_open('/my/activity/cancel', data={
-            'csrf_token': self._csrf(), 'activity_id': self.act_team.id,
-            'return_url': '/my/activities?tab=today'}, allow_redirects=False)
-        self.assertIn('/my/activities?tab=today&success=activity_cancelled',
-                      resp.headers['Location'])
-        self.assertFalse(self.act_team.exists())
+        _text, tree = self._get('/my/app/activities?tab=overdue')
+        self.assertEqual(tree.xpath('//section[@data-pk-tab-panel="overdue"]//article/@data-pk-activity'),
+                         [str(self.act_player.id)])
 
     # -- UC-A3 -----------------------------------------------------------
-    def test_team_context_view_reassign(self):
+    def test_team_context_view(self):
+        # Task 1804: the old team wrapper is the team page's tab.
         self._switch(True)
         self._login_tp()
-        url = '/my/team/activities?team_id=%s' % self.team_a.id
-        _text, tree = self._get(url)
-        self.assertIsNotNone(self._shell(tree))
-        # Task 1736 r1 (deliberate update): the reassign sheet became the
-        # card's inline assignee field — the same choices (the coach too).
-        self.assertFalse(tree.xpath('//dialog[@id="sc_activity_reassign_sheet"]'))
-        props = tree.xpath('//*[@data-sc-activity-row="%s"]//owl-component[contains(@props, \'"field": "user_id"\')]/@props'
+        resp = self.url_open('/my/team/activities?team_id=%s' % self.team_a.id, allow_redirects=False)
+        self.assertTrue(resp.headers['Location'].endswith('/my/team?team_id=%s&tab=activities' % self.team_a.id))
+        _text, tree = self._get('/my/team?team_id=%s&tab=activities' % self.team_a.id)
+        props = tree.xpath('//article[@data-pk-activity="%s"]//owl-component[contains(@props, \'"field": "user_id"\')]/@props'
                            % self.act_team.id)[0]
         self.assertIn(str(self.coach.id), [str(o[0]) for o in json.loads(props)['options']])
-        # Task 1607 (deliberate update): « + Ajouter » is in the list header.
-        add = tree.xpath('//div[contains(@class, "o_pk_list_header")]//a[@data-pk-action="activity.add"]/@href')
-        self.assertEqual(add, ['/my/activity/create?model=sports.team&res_id=%s&return_url=%s'
-                               % (self.team_a.id, quote(url, safe=''))])
-        resp = self.url_open('/my/activity/reassign', data={
-            'csrf_token': self._csrf(), 'activity_id': self.act_team.id,
-            'new_user_id': self.coach.id, 'return_url': url}, allow_redirects=False)
-        self.assertIn('success=activity_reassigned', resp.headers['Location'])
-        self.assertEqual(self.act_team.user_id, self.coach)
 
     # -- UC-A4 -----------------------------------------------------------
     def test_create_edit_detail_in_shell(self):
         self._switch(True)
         self._login_tp()
-        _text, tree = self._get('/my/activity/create?model=sports.patient&res_id=%s' % self.player.id)
-        form = tree.xpath('//form[@data-sc-form="activity.form"]')[0]
-        self.assertEqual(form.get('action'), '/my/activity/save')
+        _text, tree = self._get('/my/app/activities/new?model=sports.patient&res_id=%s' % self.player.id)
+        form = tree.xpath('//form[@data-pk-activity-form="create"]')[0]
+        self.assertEqual(form.get('action'), '/my/app/activities/create')
         select = form.xpath('.//select[@name="user_id"]')[0]
         self.assertEqual(select.get('data-sc-assignee-select'), '1')
-        self.assertIsNotNone(select.get('data-sc-no-access'))
-        # Owner review 2026-10-11: the activity is edited in place (pencil
-        # card, test_app_shell_pencil UC-PE5); the edit page leads there.
+        self.assertTrue(form.xpath('.//*[@data-sc-assignee-warning]'))
         resp = self.url_open('/my/activity/%s/edit' % self.act_player.id, allow_redirects=False)
         self.assertEqual(resp.status_code, 301)  # task 1541: a permanent redirect
-        _text, tree = self._get('/my/activity/%s' % self.act_player.id)
-        self.assertTrue(tree.xpath('//*[@data-pk-section="activity.detail"][@data-pk-edit-card="activity"]'))
-        form = tree.xpath('//dialog[@id="sc_activity_complete_sheet"]//form')[0]
-        self.assertEqual(form.xpath('.//input[@name="return_url"]/@value'),
-                         ['/my/player?player_id=%s' % self.player.id])
+        _text, tree = self._get('/my/app/activities/%s' % self.act_player.id)
+        self.assertTrue(tree.xpath('//article[@data-pk-activity="%s"][@data-pk-edit-card]' % self.act_player.id))
+        self.assertTrue(tree.xpath('//dialog[@id="pk_activity_done_sheet"]//form'))
 
     # -- UC-A5 -----------------------------------------------------------
     def test_team_page_tab_uses_shell_list(self):
@@ -134,12 +97,12 @@ class TestAppShellActivities1539(AppShellCommon):
         self._login_coach()
         _text, tree = self._get('/my/team?team_id=%s&tab=activities' % self.team_a.id)
         panel = tree.xpath('//section[@data-pk-tab-panel="activities"]')[0]
-        self.assertFalse(panel.xpath('.//*[@data-sc-activity-row="%s"]' % self.act_team.id))
+        self.assertFalse(panel.xpath('.//*[@data-pk-activity="%s"]' % self.act_team.id))
         self.act_team.user_id = self.coach
         _text, tree = self._get('/my/team?team_id=%s&tab=activities' % self.team_a.id)
         panel = tree.xpath('//section[@data-pk-tab-panel="activities"]')[0]
         self.assertFalse(panel.xpath('.//*[contains(@class, "o_pk_legacy")]'))
-        self.assertTrue(panel.xpath('.//*[@data-sc-activity-row="%s"]' % self.act_team.id))
+        self.assertTrue(panel.xpath('.//*[@data-pk-activity="%s"]' % self.act_team.id))
         form = panel.xpath('.//details[@data-pk-section="activity.add"]//form')[0]
         self.assertEqual(form.get('action'), '/my/activity/save')
         count = self.env['mail.activity'].search_count([('res_model', '=', 'sports.team')])

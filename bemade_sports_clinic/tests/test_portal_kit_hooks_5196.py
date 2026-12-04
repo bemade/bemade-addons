@@ -58,7 +58,7 @@ class TestPortalKitHooks5196(TransactionCase):
         self.assertFalse(roles['internal']['app'])
         self.assertNotIn('internal', kit.pk_app_roles())
         keys = [entry['key'] for entry in kit.pk_nav_entries(app=SC_APP)]
-        for key in ('teams', 'players', 'notepad', 'activities', 'clinic', 'events',
+        for key in ('teams', 'players', 'notepad', 'pk_activities', 'clinic', 'events',
                     'timesheets', 'more', 'digests', 'backend', 'install'):
             self.assertIn(key, keys)
         self.assertIn('patient.medical_alerts', kit.pk_visibility())

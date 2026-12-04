@@ -1171,7 +1171,7 @@ class TeamStaff(models.Model):
         # injuries that still point at ex-staff users — the activity rule
         # won't grant access to the ex-staff user anymore, so leaving the
         # activity assigned to them produces a 403 in the portal next time
-        # they open /my/activities. Reassign to a current team therapist or
+        # they open their to-dos (/my/app/activities). Reassign to a current team therapist or
         # drop.
         if patients:
             patients.injury_ids.sudo()._cleanup_stale_mail_activities()

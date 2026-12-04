@@ -13,6 +13,9 @@
  * - the trash (while editing) asks first (« No » keeps it);
  * - a tap on the card opens its details popout (no page change);
  * - « Done » completes it.
+ *
+ * Task 1804: the card is bemade_portal_kit_activities' (pk_activity_card),
+ * with its « Done » / « Delete » sheets; the popout is the clinic's.
  */
 import { registry } from "@web/core/registry";
 
@@ -42,10 +45,10 @@ function noHorizontalScroll() {
 }
 
 const PANEL = 'section[data-pk-tab-panel="activities"]';
-const CARD = `${PANEL} [data-sc-activity-row]`;
+const CARD = `${PANEL} article[data-pk-activity]`;
 
 function card() {
-    return document.querySelector(`${CARD}[data-sc-activity-row="${param("x1736")}"]`);
+    return document.querySelector(`${CARD}[data-pk-activity="${param("x1736")}"]`);
 }
 
 function setValue(el, value) {
@@ -132,9 +135,10 @@ tours.add("sc_1736r1_activity_card", {
         },
         {
             content: "The confirmation, for this activity; « No » keeps it",
-            trigger: "dialog#sc_activity_cancel_sheet[open]",
+            trigger: "dialog#pk_activity_delete_sheet[open]",
             run() {
-                assert(this.anchor.querySelector('input[name="activity_id"]').value === param("x1736"), "another activity");
+                const action = this.anchor.querySelector("form").getAttribute("action");
+                assert(action === `/my/app/activities/${param("x1736")}/delete`, `another activity: ${action}`);
                 this.anchor.querySelector("[data-pk-sheet-close]").click();
                 card().querySelector("button[data-pk-edit-toggle]").click();
             },
@@ -162,17 +166,17 @@ tours.add("sc_1736r1_activity_card", {
         },
         {
             content: "« Done » (last) completes it",
-            trigger: `${CARD} .o_sc_activity_actions button[data-sc-action="activity.complete"]`,
+            trigger: `${CARD} .o_pk_activity_actions button[data-pk-action="activity.done"]`,
             run() {
-                const actions = card().querySelector(".o_sc_activity_actions");
+                const actions = card().querySelector(".o_pk_activity_actions");
                 const buttons = [...actions.querySelectorAll("button")];
-                assert(buttons[buttons.length - 1].dataset.scAction === "activity.complete", "« Done » is not last");
+                assert(buttons[buttons.length - 1].dataset.pkAction === "activity.done", "« Done » is not last");
                 buttons[buttons.length - 1].click();
             },
         },
         {
             content: "Submit",
-            trigger: "dialog#sc_activity_complete_sheet[open] button[type=submit]",
+            trigger: "dialog#pk_activity_done_sheet[open] button[type=submit]",
             run: "click",
             expectUnloadPage: true,
         },
@@ -180,7 +184,8 @@ tours.add("sc_1736r1_activity_card", {
             content: "Completed",
             trigger: PANEL,
             run() {
-                assert(window.location.search.includes("success=activity_done"), window.location.search);
+                assert(!window.location.search.includes("error="), window.location.search);
+                assert(!card(), "the completed to-do is still listed");
             },
         },
     ],
