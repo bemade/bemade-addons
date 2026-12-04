@@ -9,9 +9,9 @@ while the to-dos are off for the viewer's app,
 * ``GET  /my/app/activities/<id>``            the card (the e-mail's link)
 * ``GET  /my/app/activities/new``             the create form (``model``, ``res_id``, ``return_url``)
 * ``POST /my/app/activities/create``          creates a To-Do
-* ``POST /my/app/activities/<id>/done``       ``feedback`` (optional)
+* ``POST /my/app/activities/<id>/done``       ``feedback`` (optional), with « Undo »
 * ``POST /my/app/activities/<id>/delete``     with « Undo »
-* ``POST /my/app/activities/restore/<token>`` the undo
+* ``POST /my/app/activities/restore/<token>`` the undo (of a done or a delete)
 * ``GET  /my/app/activities/count``           ``{count}`` (overdue + today), JSON
 
 A to-do outside the viewer's ``_pk_activity_domain`` answers 404; an act of
@@ -20,15 +20,18 @@ a non-actor (``_pk_activity_can_act``) 403. Reads and writes go through
 granted). The POST routes answer a redirect with a toast (the kit's form
 guard, fetch mode); a refused form comes back with an error toast.
 """
+import time
 import uuid
 from urllib.parse import urlencode, urlsplit
 
 import werkzeug.exceptions
 
 from odoo import fields, http
+from odoo.fields import Command
 from odoo.exceptions import ValidationError
 from odoo.http import request
 from odoo.tools import html2plaintext, plaintext2html
+from odoo.tools.misc import clean_context
 
 from odoo.addons.bemade_portal_kit.controllers.pk_shell import PortalKitShell
 from odoo.addons.bemade_portal_kit.tools import pk_parse_date
@@ -38,6 +41,8 @@ from ..models.portal_kit import TABS
 LIST_URL = '/my/app/activities'
 UNDO_KEY = 'pk_activity_undo'
 UNDO_MAX = 10
+# An undo token lives in the user's session, once, for this many seconds.
+UNDO_TTL = 15 * 60
 SUMMARY_MAX = 200
 NOTE_MAX = 4000
 RESTORED_FIELDS = ('summary', 'note', 'date_deadline', 'user_id', 'res_model_id', 'res_id', 'activity_type_id')
@@ -237,9 +242,23 @@ class PortalKitActivities(PortalKitShell):
         activity = self._pk_activity_or_404(activity_id)
         self._pk_activity_actor_or_403(activity)
         feedback = (feedback or '').strip()[:NOTE_MAX]
-        # sudo keeps the uid: the done message is the user's.
-        activity.action_feedback(feedback=feedback or False)
-        self._pk_activity_notify(request.env._("To-do done."))
+        # Task 5698: what the undo needs to put it back as it was. Odoo moves
+        # the to-do's own attachments onto the done message.
+        attachments = request.env['ir.attachment'].sudo().search(
+            [('res_model', '=', 'mail.activity'), ('res_id', '=', activity.id)])
+        undo = {
+            'kind': 'done',
+            'activity_id': activity.id,
+            'feedback': activity.feedback or False,
+            'attachment_ids': attachments.ids,
+        }
+        # sudo keeps the uid: the done message is the user's (action_feedback,
+        # with the next activities it may chain).
+        messages, next_activities = activity.with_context(
+            clean_context(activity.env.context))._action_done(feedback=feedback or False)
+        undo.update(message_ids=messages.ids, next_ids=next_activities.ids)
+        token = self._pk_activity_store_undo(undo)
+        self._pk_offer_undo(request.env._("To-do done."), '/my/app/activities/restore/%s' % token)
         return request.redirect(self._pk_activity_return(return_url), code=303)
 
     @http.route(['/my/app/activities/<int:activity_id>/delete'], type='http', auth='user', website=True,
@@ -260,31 +279,85 @@ class PortalKitActivities(PortalKitShell):
             vals[name] = value
         vals['create_uid'] = activity.create_uid.id
         activity.unlink()
-        token = uuid.uuid4().hex
-        stored = dict(request.session.get(UNDO_KEY) or {})
-        stored[token] = vals
-        request.session[UNDO_KEY] = dict(list(stored.items())[-UNDO_MAX:])
+        token = self._pk_activity_store_undo({'kind': 'delete', 'vals': vals})
         self._pk_offer_undo(request.env._("To-do deleted."), '/my/app/activities/restore/%s' % token)
         return request.redirect(self._pk_activity_return(return_url), code=303)
 
-    @http.route(['/my/app/activities/restore/<string:token>'], type='http', auth='user', website=True,
-                methods=['POST'], sitemap=False)
-    def pk_activity_restore(self, token, **kw):
-        """The undo of a delete: the same to-do again (its fields and
-        creator), quietly: no e-mail, no message. The values are the
-        session's (never the client's)."""
-        self._pk_activity_guard()
+    @staticmethod
+    def _pk_activity_store_undo(payload):
+        """Keep ``payload`` in the session under a new single-use token (the
+        last ``UNDO_MAX``, ``UNDO_TTL`` seconds); return the token."""
+        token = uuid.uuid4().hex
         stored = dict(request.session.get(UNDO_KEY) or {})
-        vals = stored.pop(token, None)
-        request.session[UNDO_KEY] = stored
+        stored[token] = dict(payload, uid=request.env.uid, ts=time.time())
+        request.session[UNDO_KEY] = dict(list(stored.items())[-UNDO_MAX:])
+        return token
+
+    @staticmethod
+    def _pk_activity_pop_undo(token):
+        """The payload of ``token`` (removed: single use), or None when it is
+        unknown, another user's or expired."""
+        stored = dict(request.session.get(UNDO_KEY) or {})
+        payload = stored.pop(token, None)
+        now = time.time()
+        # Drop the expired ones on the way.
+        request.session[UNDO_KEY] = {
+            key: value for key, value in stored.items()
+            if isinstance(value, dict) and now - (value.get('ts') or 0) <= UNDO_TTL}
+        if (not isinstance(payload, dict) or payload.get('uid') != request.env.uid
+                or now - (payload.get('ts') or 0) > UNDO_TTL):
+            return None
+        return payload
+
+    def _pk_activity_undo_delete(self, payload):
+        """The same to-do again (its fields and creator), quietly: no e-mail,
+        no message."""
+        vals = dict(payload.get('vals') or {})
         if not vals:
-            return request.redirect(LIST_URL, code=303)
-        vals = dict(vals)
+            return None
         env = request.env
         creator = env['res.users'].sudo().browse(vals.pop('create_uid', None) or env.uid).exists()
         Activity = env['mail.activity'].with_user(creator or env.user).sudo().with_context(
             mail_activity_quick_update=True, pk_activity_quiet=True)
-        activity = Activity.create(vals)
+        return Activity.create(vals)
+
+    def _pk_activity_undo_done(self, payload):
+        """Task 5698: the done to-do open again, as it was: the same record
+        (assignee, due date, note, type, linked record, creator untouched),
+        its attachments back on it, the done message and any activity it
+        chained removed. Only for someone who may act on it."""
+        env = request.env
+        activity = env['mail.activity'].sudo().with_context(active_test=False).browse(
+            payload.get('activity_id')).exists()
+        if not activity or activity.active:
+            return None
+        self._pk_activity_actor_or_403(activity)
+        attachments = env['ir.attachment'].sudo().browse(payload.get('attachment_ids') or []).exists()
+        messages = env['mail.message'].sudo().browse(payload.get('message_ids') or []).exists()
+        if attachments:
+            # Off the message first: unlinking it deletes the attachments it owns.
+            messages.write({'attachment_ids': [Command.unlink(att.id) for att in attachments]})
+            attachments.write({'res_model': 'mail.activity', 'res_id': activity.id})
+        messages.unlink()
+        env['mail.activity'].sudo().browse(payload.get('next_ids') or []).exists().unlink()
+        activity.with_context(mail_activity_quick_update=True, pk_activity_quiet=True).write({
+            'active': True, 'feedback': payload.get('feedback') or False})
+        return activity
+
+    @http.route(['/my/app/activities/restore/<string:token>'], type='http', auth='user', website=True,
+                methods=['POST'], sitemap=False)
+    def pk_activity_restore(self, token, **kw):
+        """The undo of a done or a delete (a single-use token of the user's
+        session, ``UNDO_TTL`` seconds; the values are the session's, never
+        the client's)."""
+        self._pk_activity_guard()
+        payload = self._pk_activity_pop_undo(token)
+        handler = {'done': self._pk_activity_undo_done, 'delete': self._pk_activity_undo_delete}.get(
+            (payload or {}).get('kind'))
+        activity = handler(payload) if handler else None
+        if not activity:
+            return request.redirect(LIST_URL, code=303)
+        env = request.env
         self._pk_activity_notify(env._("To-do restored."))
         # Back to the page the toast was on (the list it was deleted from).
         back = urlsplit(request.httprequest.referrer or '')

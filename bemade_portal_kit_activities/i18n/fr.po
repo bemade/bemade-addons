@@ -20,7 +20,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/bemade_portal_kit_activities/models/mail_activity.py:0
 msgid "\"%(activity_name)s: %(summary)s\" assigned to you"
-msgstr "L'activité \"%(activity_name)s: %(summary)s\" vous est attribuée"
+msgstr "La tâche \"%(activity_name)s: %(summary)s\" vous est attribuée"
 
 #. module: bemade_portal_kit_activities
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_mail_assigned
@@ -281,14 +281,13 @@ msgstr "Oui, supprimer"
 #. odoo-python
 #: code:addons/bemade_portal_kit_activities/controllers/activities.py:0
 msgid "You cannot assign this activity to that user."
-msgstr "Vous ne pouvez pas assigner cette activité à cet utilisateur."
+msgstr "Vous ne pouvez pas assigner cette tâche à cet utilisateur."
 
 #. module: bemade_portal_kit_activities
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_mail_assigned
 msgid "You choose these e-mails in the app: Settings › Notifications."
-msgstr "Vous choisissez ces courriels dans l'application : Paramètres › Notifications."
-"Vous choisissez ces courriels dans l'application : Paramètres › "
-"Notifications."
+msgstr ""
+"Vous choisissez ces courriels dans l'application : Réglages › Notifications."
 
 #. module: bemade_portal_kit_activities
 #. odoo-python

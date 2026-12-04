@@ -12,6 +12,8 @@ Acceptance criteria:
 * UC-T2 « New to-do » from the list: the form, saved; its card opens.
 * UC-T3 On a card: the pencil, the trash, confirm; the list's toast
   « Undo » puts it back.
+* UC-T4 (task 5698) On a card: « Done », confirm; the list's toast
+  « Undo » puts it back open, without its done message.
 Synthetic users only.
 """
 from odoo.tests import HttpCase, tagged
@@ -57,6 +59,15 @@ class PkActivityTours:
     def test_delete_undo(self):
         self.start_tour('/my/app/activities/%s' % self.later.id, 'pk_activity_delete_undo', login='pka_avery')
         self.assertEqual(self.env['mail.activity'].sudo().search_count([('summary', '=', 'Tour later visit')]), 1)
+
+    # UC-T4
+    def test_done_undo(self):
+        self.start_tour('/my/app/activities/%s' % self.later.id, 'pk_activity_done_undo', login='pka_avery')
+        self.assertTrue(self.later.sudo().active)
+        self.assertFalse(self.later.sudo().date_done)
+        self.assertFalse(self.env['mail.message'].sudo().search([
+            ('model', '=', 'res.partner'), ('res_id', '=', self.avery.partner_id.id),
+            ('mail_activity_type_id', '=', self.env.ref('mail.mail_activity_data_todo').id)]))
 
 
 @tagged('post_install', '-at_install')

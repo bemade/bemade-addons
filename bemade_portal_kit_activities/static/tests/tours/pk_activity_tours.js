@@ -70,3 +70,19 @@ tours.add("pk_activity_delete_undo", {
         { content: "It is back", trigger: "[data-pk-activity-tab-count=all]:contains(3)" },
     ],
 });
+
+// Task 5698: « Done » offers « Undo » too; the to-do comes back open.
+tours.add("pk_activity_done_undo", {
+    steps: () => [
+        { content: "« Done »", trigger: ".o_pk_activity [data-pk-activity-done]", run: "click" },
+        {
+            content: "Confirm",
+            trigger: "#pk_activity_done_sheet[open] [data-pk-action='activity.done.confirm']",
+            run: "click",
+            expectUnloadPage: true,
+        },
+        { content: "Back on the list, without it", trigger: "[data-pk-activity-tab-count=all]:contains(2)" },
+        { content: "« Undo »", trigger: ".o_pk_toast:not([hidden]) [data-pk-toast-action]", run: "click", expectUnloadPage: true },
+        { content: "It is back", trigger: "[data-pk-activity-tab-count=all]:contains(3)" },
+    ],
+});

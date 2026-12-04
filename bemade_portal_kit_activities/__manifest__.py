@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: To-dos',
-    'version': '19.0.1.1.1',
+    'version': '19.0.1.1.2',
     'category': 'Website/Portal',
     'summary': "The user's to-dos (mail.activity) in the portal app: a list with tabs, "
                'cards to edit, finish or delete them, a create form, an e-mail and a phone notification '
@@ -15,8 +15,8 @@ Bemade Portal Kit: To-dos
 The user's to-dos (``mail.activity``) in the portal app: « To-dos » under
 « More » (a consumer may move it to a tab like any ``pk_nav`` entry), a
 list with the tabs All / Overdue / Today / Upcoming and their counts, one
-card per to-do (edit in place, mark done with an optional comment, delete
-with « Undo »), « New to-do », a badge with the overdue and today count on
+card per to-do (edit in place, mark done with an optional comment, delete;
+both with « Undo »), « New to-do », a badge with the overdue and today count on
 the nav entry and on the installed app's icon, and an e-mail (and, with
 the phone switch on, a phone notification) to a portal assignee that
 opens the to-do's card in the app.
@@ -63,10 +63,14 @@ Routes (``auth='user'``; 404 while the to-dos are off for the viewer's app)
   date, an assignee outside the set or a refused record is refused; a
   to-do for oneself sends no e-mail (``mail_activity_quick_update``);
 * ``POST /my/app/activities/<id>/done`` (``feedback``, optional):
-  ``action_feedback``; 403 for a non-actor;
+  ``action_feedback``, with « Undo »; 403 for a non-actor;
 * ``POST /my/app/activities/<id>/delete``: deleted, with « Undo »
-  (``_pk_offer_undo``); ``POST /my/app/activities/restore/<token>`` puts it
-  back with the same fields, quietly (no e-mail);
+  (``_pk_offer_undo``);
+* ``POST /my/app/activities/restore/<token>``: the undo. After a delete,
+  the to-do again with the same fields, quietly (no e-mail); after a done,
+  the same to-do open again with its attachments, and the done message
+  (and any to-do it chained) removed; only for someone who may act on it.
+  A token is the user's session's, single-use, for 15 minutes;
 * ``GET /my/app/activities/count``: ``{count}`` (overdue + today), JSON,
   never cached: the live badge;
 * the inline edits use the kit's ``POST /my/app/save/mail.activity/<id>``
