@@ -69,7 +69,7 @@ class TestAppShellI18n1542(TestAppShellI18n1538):
         modules = resp.json()['modules']
         messages = {
             m['id']: m['string']
-            for name in ('bemade_portal_kit', 'bemade_portal_kit_activities', 'bemade_sports_clinic')
+            for name in ('bemade_portal_kit', 'bemade_sports_clinic')
             for m in modules[name]['messages']}
         for source, french in (('Draft restored', 'Brouillon restauré'),
                                ('Saving…', 'Enregistrement…'),

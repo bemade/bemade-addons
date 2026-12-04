@@ -145,14 +145,17 @@ class TestAppShellActivityRows1595(_ActivityRowsMixin, AppShellCommon):
         terms = [_text(dt) for dt in tree.xpath('//article[@data-pk-activity]//dt')]
         self.assertIn('Created on', terms)
         self.assertIn('Linked to', terms)
+        both = ['/my/player?player_id=%s' % self.player.id,
+                '/my/player?player_id=%s&tab=injuries&injury=%s#injury-%s' % (
+                    self.player.id, self.injury.id, self.injury.id)]
+        # Task 1804: the card page links the player AND the injury (the
+        # clinic's extra next to the kit's one record link).
         related = tree.xpath('//*[@data-pk-activity-link]//a/@href')
-        self.assertEqual(related, ['/my/player?player_id=%s' % self.player.id])
+        self.assertEqual(related, both)
         # The popout keeps both links (the player, the injury).
         _text_, tree = self._get('/my/activity/%s/popout' % self.act_injury.id)
         related = tree.xpath('//*[@data-pk-section="activity.related"]//a/@href')
-        self.assertEqual(related, ['/my/player?player_id=%s' % self.player.id,
-                                   '/my/player?player_id=%s&tab=injuries&injury=%s#injury-%s' % (
-                                       self.player.id, self.injury.id, self.injury.id)])
+        self.assertEqual(related, both)
 
 
 @tagged('post_install', '-at_install')
