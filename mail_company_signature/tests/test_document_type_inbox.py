@@ -188,6 +188,20 @@ class TestDocumentTypeInbox(SenderCommon):
         self.assertEqual(new.company_id, self.company_a)
         self.assertEqual(new.model_name, "hr.department")
 
+    def test_ac8_remove_line(self):
+        """A line can be removed from the list the settings button opens: each
+        row carries a remove button (Barry, round 4: « no way to remove »)."""
+        line = self._map()
+        views = self.Line.get_views([(False, "list")])
+        self.assertIn('name="action_remove"', views["views"]["list"]["arch"])
+        line.action_remove()
+        self.assertFalse(line.exists())
+        self.assertFalse(self.Line._mail_sender_alias("res.partner", self.company_a))
+        # Only settings administrators may remove one.
+        other = self._map(model="hr.job")
+        with self.assertRaises(AccessError):
+            other.with_user(self.u_full).action_remove()
+
     def test_ac8_access(self):
         line = self._map()
         self.assertEqual(self.Line.with_user(self.u_full).search([]), line)
