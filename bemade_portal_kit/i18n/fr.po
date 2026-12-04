@@ -1472,7 +1472,7 @@ msgstr "Mot de passe erroné."
 #. odoo-python
 #: code:addons/bemade_portal_kit/tools/activity.py:0
 msgid "You cannot assign this activity to that user."
-msgstr "Vous ne pouvez pas assigner cette activité à cet utilisateur."
+msgstr "Vous ne pouvez pas assigner cette tâche à cet utilisateur."
 
 #. module: bemade_portal_kit
 #. odoo-python
@@ -1484,7 +1484,7 @@ msgstr "Vous ne pouvez pas modifier cet enregistrement."
 #. odoo-python
 #: code:addons/bemade_portal_kit/tools/activity.py:0
 msgid "You do not have access to this activity."
-msgstr "Vous n'avez pas accès à cette activité."
+msgstr "Vous n'avez pas accès à cette tâche."
 
 #. module: bemade_portal_kit
 #. odoo-javascript
