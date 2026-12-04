@@ -477,3 +477,8 @@ msgstr ""
 "Lorsque cette option est activée, la signature courriel de chaque "
 "utilisateur interne de cette entreprise qui y a une fiche employé est "
 "générée à partir du modèle et ne peut pas être modifiée."
+
+#. module: mail_company_signature
+#: model_terms:ir.ui.view,arch_db:mail_company_signature.mail_signature_model_alias_view_list
+msgid "Remove"
+msgstr "Retirer"

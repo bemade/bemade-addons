@@ -55,3 +55,8 @@ class MailSignatureModelAlias(models.Model):
             [("company_id", "=", company.id), ("model_name", "=", model_name)], limit=1
         )
         return line.alias_id
+
+    def action_remove(self):
+        """Remove the line (the trash button on each row of the list)."""
+        self.unlink()
+        return True

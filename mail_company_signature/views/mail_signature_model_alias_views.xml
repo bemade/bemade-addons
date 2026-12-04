@@ -9,6 +9,7 @@
                 <field name="model_id" options="{'no_create': True}" />
                 <field name="alias_id" options="{'no_create': True}" />
                 <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" />
+                <button name="action_remove" type="object" icon="fa-trash-o" title="Remove" />
             </list>
         </field>
     </record>
