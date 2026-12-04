@@ -34,7 +34,7 @@ class TestAppShellI18n1542(TestAppShellI18n1538):
         # The frontend JS (OWL _t) picks its language from <html lang>.
         html_tag = text[text.index('<html'):text.index('>', text.index('<html')) + 1]
         self.assertIn('lang="fr-CA"', html_tag)
-        for term in ('Aperçu', 'Joueurs', 'Activités', 'Ajouter un joueur',
+        for term in ('Aperçu', 'Joueurs', 'Tâches', 'Ajouter un joueur',
                      'Changements récents', 'Blessés', 'En reprise', 'Disponibles',
                      "Annonce d'équipe", 'Publier', 'Historique',
                      'Événements à venir', 'Par statut', 'Par numéro',

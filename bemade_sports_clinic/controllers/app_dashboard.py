@@ -249,11 +249,11 @@ class AppDashboardPortal(TeamManagementPortal, TaskManagementPortal):
             due_today = activities - overdue
             if overdue:
                 lines.append({'kind': 'activities_overdue', 'tone': 'red',
-                              'label': env._("Overdue activities"), 'card': 'activity',
+                              'label': env._("Overdue to-dos"), 'card': 'activity',
                               'url': '/my/app/activities?tab=overdue', 'cards': overdue})
             if due_today:
                 lines.append({'kind': 'activities_today', 'tone': 'secondary',
-                              'label': env._("Activities due today"), 'card': 'activity',
+                              'label': env._("To-dos due today"), 'card': 'activity',
                               'url': '/my/app/activities?tab=today', 'cards': due_today})
             if activities:
                 ctx['activity_sheets'] = True

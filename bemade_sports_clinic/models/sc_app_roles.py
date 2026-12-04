@@ -226,7 +226,7 @@ class SportsClinicPortalKit(models.AbstractModel):
                    subtitle=_lt('Your quick notes')),
             # Task 1804: the kit's to-dos page (its key, re-declared: one
             # entry, a phone tab and the rail, for the staff roles).
-            pk_nav('pk_activities', _lt('Activities'), 'activities', '/my/app/activities', STAFF, 40,
+            pk_nav('pk_activities', _lt('To-dos'), 'activities', '/my/app/activities', STAFF, 40,
                    TAB_RAIL),
             pk_nav('clinic', _lt('Clinic'), 'clinic', '/my/clinics', TP, 50, RAIL_PLUS),
             pk_nav('events', _lt('Events and calendar'), 'calendar', '/my/events', STAFF, 60,

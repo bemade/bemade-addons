@@ -256,7 +256,7 @@ class TestListHeader1607(ListHeader1607Common):
         panel = tree.xpath('//section[@data-pk-tab-panel="activities"]')
         if panel:
             add, _panel = self.assertPanelFollows(self._header(panel[0], 'activity.add.header'), 'sc_activity_add')
-            self.assertEqual(add.get('title'), 'Add Activity')
+            self.assertEqual(add.get('title'), 'Add To-do')
 
     # -- teams list ------------------------------------------------------------
     def test_teams_sort_in_the_header(self):
@@ -278,7 +278,7 @@ class TestListHeader1607(ListHeader1607Common):
         expected = (
             ('injuries', 'injury.new.header', 'sc_new_injury', 'Add Injury'),
             ('notes', 'notes.add.header', 'sc_note_add', 'Add Treatment Note'),
-            ('activities', 'activity.add.header', 'sc_activity_add', 'Add Activity'),
+            ('activities', 'activity.add.header', 'sc_activity_add', 'Add To-do'),
         )
         for tab, section, panel_id, label in expected:
             panel = tree.xpath('//section[@data-pk-tab-panel="%s"]' % tab)[0]

@@ -53,7 +53,7 @@
 
             <t t-set="sc_tab_dashboard">Overview</t>
             <t t-set="sc_tab_players">Players</t>
-            <t t-set="sc_tab_activities">Activities</t>
+            <t t-set="sc_tab_activities">To-dos</t>
             <t t-set="sc_team_tabs" t-value="[('dashboard', sc_tab_dashboard, sc_team_url + '&amp;tab=dashboard'), ('players', sc_tab_players, sc_team_url + '&amp;tab=players')] + ([('activities', sc_tab_activities, sc_team_url + '&amp;tab=activities', '', sc_team_activities_badge)] if sc_show_activities else [])"/>
             <t t-set="sc_active_tab" t-value="active_tab if (active_tab != 'activities' or sc_show_activities) else 'dashboard'"/>
             <t t-call="bemade_portal_kit.pk_page_tabs">
@@ -375,7 +375,7 @@
                 <!-- Task 1804: the kit's to-do cards and sheets. -->
                 <t t-call="bemade_sports_clinic.sc_activity_list">
                     <t t-set="activities" t-value="team_activities"/>
-                    <t t-set="empty_message">No activities found</t>
+                    <t t-set="empty_message">No to-dos found</t>
                 </t>
                 <t t-call="bemade_sports_clinic.sc_activity_sheets">
                     <t t-set="return_url" t-value="sc_team_activities_return"/>

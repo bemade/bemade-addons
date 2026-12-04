@@ -1083,7 +1083,7 @@ class TeamStaffPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
         if is_tp and kit.pk_can('patient.notes.tab', roles):
             tabs.append(('notes', env._("Notes")))
         if can_activities and kit.pk_can('patient.activities.tab', roles):
-            tabs.append(('activities', env._("Activities")))
+            tabs.append(('activities', env._("To-dos")))
         keys = [key for key, _label in tabs]
         requested = self.SC_PLAYER_TAB_MOVED.get(kw.get('tab'), kw.get('tab'))
         active_tab = requested if requested in keys else 'injuries'
@@ -1186,11 +1186,11 @@ class TeamStaffPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             'note_added': env._("Treatment note added successfully."),
             'note_updated': env._("Treatment note updated."),
             'document_uploaded': env._("Document uploaded."),
-            'activity_created': env._("Activity created successfully."),
-            'activity_updated': env._("Activity updated."),
-            'activity_reassigned': env._("Activity reassigned."),
-            'activity_done': env._("Activity marked as done."),
-            'activity_cancelled': env._("Activity deleted."),
+            'activity_created': env._("To-do created successfully."),
+            'activity_updated': env._("To-do updated."),
+            'activity_reassigned': env._("To-do reassigned."),
+            'activity_done': env._("To-do marked as done."),
+            'activity_cancelled': env._("To-do deleted."),
             'injury_deleted': env._("Injury deleted."),
             'injury_undone': env._("Injury creation undone."),
             'player_updated': env._("Player updated."),
@@ -1204,7 +1204,7 @@ class TeamStaffPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             'file_too_large': env._("The file is too large (10 MB maximum)."),
             'upload_failed': env._("The upload failed."),
             'missing_fields': env._("Please fill in all required fields."),
-            'invalid_user': env._("You cannot assign this activity to that user."),
+            'invalid_user': env._("You cannot assign this to-do to that user."),
             'past_deadline': sc_past_deadline_message(env),  # task 1744
             'injury_visibility': env._("Please choose whether coaches can see this injury."),
             'injury_diagnosis': env._("Please enter a diagnosis."),

@@ -865,7 +865,7 @@
                 <!-- Task 1804: the kit's to-do cards and sheets. -->
                 <t t-call="bemade_sports_clinic.sc_activity_list">
                     <t t-set="activities" t-value="player_activities"/>
-                    <t t-set="empty_message">No activities recorded</t>
+                    <t t-set="empty_message">No to-dos recorded</t>
                 </t>
                 <t t-call="bemade_sports_clinic.sc_activity_sheets">
                     <t t-set="return_url" t-value="sc_activities_return"/>

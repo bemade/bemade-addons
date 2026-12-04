@@ -44,7 +44,8 @@ Acceptance criteria:
   shows the same details, « Created by » included).
 * AC-9 Event hero: « Cancel Event » is a red action button (its reason
   sheet), not an archive icon; « Restore event » is its counterpart.
-* AC-10 fr_CA: « Créé par », the popout's « Activité ».
+* AC-10 fr_CA: « Créée par », « Assignée à », the popout's « Tâche »
+  (#1804 review: « Tâches » everywhere).
 
 Task 1804: the card is the kit's (pk_activity_card); AC-1 … AC-5 and the
 card's French are covered by bemade_portal_kit_activities' suite, the page
@@ -126,7 +127,7 @@ class TestActivityCards1736r1(ActivityCards1736r1Common):
         self.assertTrue(root)
         text = ' '.join(root[0].text_content().split())
         for expected in ('Coach created task', 'Due Date', 'Assigned To', 'PC TP', 'Created',
-                         'Created by', 'PC Coach', 'SC1736r1 coach note', 'sc1736r1-synthetic.txt'):
+                         'Added by', 'PC Coach', 'SC1736r1 coach note', 'sc1736r1-synthetic.txt'):
             self.assertIn(expected, text)
         self.assertTrue(root[0].xpath('.//*[@data-pk-section="activity.related"]//a[@href]'),
                         'the related record link')
@@ -195,9 +196,10 @@ class TestActivityCards1736r1I18n(ActivityCards1736r1Common):
         self._login('coach')
         self.opener.cookies.set('frontend_lang', 'fr_CA')
         _text, tree = self._get('/my/player?player_id=%s&tab=activities' % self.player.id)
-        self.assertEqual(tree.xpath('//dialog[@id="sc_activity_detail_sheet"]//h2/text()'), ['Activité'])
+        self.assertEqual(tree.xpath('//dialog[@id="sc_activity_detail_sheet"]//h2/text()'), ['Tâche'])
         resp = self.url_open('/my/activity/%s/popout' % self.act_coach_created.id)
         text = ' '.join(lxml_html.fromstring(resp.text).text_content().split())
-        self.assertIn('Créé par', text)
+        self.assertIn('Créée par', text)
+        self.assertIn('Assignée à', text)
         self.assertIn('Créée le', text)
         self.assertIn("Date d'échéance", text)

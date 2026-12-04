@@ -615,9 +615,9 @@ class AccessControlMixin:
             total, overdue = counts.get(record.id, (0, 0))
             if not total:
                 continue
-            label = (env._("My activities: %(count)s (%(overdue)s overdue)",
+            label = (env._("My to-dos: %(count)s (%(overdue)s overdue)",
                            count=total, overdue=overdue)
-                     if overdue else env._("My activities: %(count)s", count=total))
+                     if overdue else env._("My to-dos: %(count)s", count=total))
             clocks[record.id] = {
                 'count': total,
                 'overdue': overdue,
@@ -641,9 +641,9 @@ class AccessControlMixin:
         today = fields.Date.context_today(env.user)
         overdue = len(activities.filtered(
             lambda a: a.date_deadline and a.date_deadline < today))
-        label = (env._("%(count)s open activities, %(overdue)s overdue",
+        label = (env._("%(count)s open to-dos, %(overdue)s overdue",
                        count=count, overdue=overdue)
-                 if overdue else env._("%(count)s open activities", count=count))
+                 if overdue else env._("%(count)s open to-dos", count=count))
         return {'count': count, 'tone': 'red' if overdue else 'neutral', 'label': label}
 
     @classmethod

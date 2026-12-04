@@ -162,6 +162,7 @@ class TestFormGuardTours1658(Guard1658Common):
             'field': 'user_id', 'value': str(self.plain.id), 'csrf_token': self._csrf(),
             'write_date': fields.Datetime.to_string(self.act_player.write_date)}, allow_redirects=False)
         self.assertEqual(resp.status_code, 400)
+        # The kit's inline save (/my/app/save) raises the kit's own message.
         self.assertIn('You cannot assign this activity to that user.', resp.json()['message'])
         self.act_player.invalidate_recordset()
         self.assertEqual(self.act_player.user_id, self.tp)

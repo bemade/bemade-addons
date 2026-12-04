@@ -41,7 +41,7 @@
     </template>
 
     <!--
-        « Ajouter une activité » — an inline card at the top of the tab, like
+        « Ajouter une tâche » — an inline card at the top of the tab, like
         « Add Emergency Contact » / « Upload Document » (owner review
         2026-10-10: same UX across the tabs; was a button opening a dialog).
         Variables: add_model, add_res_id, add_return_url, add_team_id,
@@ -51,14 +51,14 @@
         <!-- Task 1607: opened by the list header's « + Ajouter ». -->
         <t t-call="bemade_portal_kit.pk_list_header">
             <t t-set="header_section" t-value="'activity.add.header'"/>
-            <t t-set="add_label">Add Activity</t>
+            <t t-set="add_label">Add To-do</t>
             <t t-set="add_panel" t-value="'sc_activity_add'"/>
             <t t-set="add_key" t-value="'activity.add'"/>
         </t>
         <details class="o_pk_card o_pk_disclosure o_pk_list_add_panel" id="sc_activity_add" data-pk-section="activity.add">
             <summary class="o_pk_disclosure_summary">
                 <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'plus'"/></t>
-                <span>Add Activity</span>
+                <span>Add To-do</span>
             </summary>
             <form action="/my/activity/save" method="post" class="o_pk_form" data-sc-form="activity.add" data-pk-guard="1" data-pk-guard-mode="fetch">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
@@ -71,7 +71,7 @@
                 <div class="o_pk_field">
                     <label for="sc_add_activity_summary" class="o_pk_field_label">Summary</label>
                     <input type="text" id="sc_add_activity_summary" name="summary" class="o_pk_input" required="required"
-                           placeholder="Brief description of the activity"/>
+                           placeholder="Brief description of the to-do"/>
                 </div>
                 <div class="o_pk_field">
                     <label for="sc_add_activity_deadline" class="o_pk_field_label">Due Date</label>
@@ -89,7 +89,7 @@
                 </div>
                 <div class="o_pk_form_actions">
                     <t t-call="bemade_portal_kit.pk_list_add_cancel"/>
-                    <button type="submit" class="o_pk_btn o_pk_btn_primary">Add Activity</button>
+                    <button type="submit" class="o_pk_btn o_pk_btn_primary">Add To-do</button>
                 </div>
                 <t t-call="bemade_portal_kit.pk_form_guard_slots"><t t-set="guard_id" t-value="'sc_activity_add'"/></t>
             </form>
@@ -122,7 +122,7 @@
             <!-- Task 1744: « Créé automatiquement » for the system's.
                  Task 1804: the kit's label (pk_activity_created_by). -->
             <t t-if="act_creator">
-                <dt>Created by</dt>
+                <dt>Added by</dt>
                 <dd><span data-sc-activity-creator="1" t-out="act_creator"/></dd>
             </t>
         </dl>
@@ -183,7 +183,7 @@
                 <t t-set="add_team_id" t-value="False"/>
             </t>
             <t t-call="bemade_sports_clinic.sc_activity_list">
-                <t t-set="empty_message">No activities found</t>
+                <t t-set="empty_message">No to-dos found</t>
             </t>
             <t t-set="pk_layout_sheets">
                 <t t-call="bemade_sports_clinic.sc_activity_sheets">
@@ -195,8 +195,8 @@
 
     <!-- ============ On top of the kit's pages (task 1804) ============== -->
 
-    <!-- The list's title is the clinic's « Activities » (its tab's label),
-         not the kit's « To-dos ». -->
+    <!-- The list's title is the clinic's « To-dos » label (« Tâches », its
+         tab's label), not the kit's « À faire ». -->
     <template id="sc_pk_activity_page_list" name="Clinic to-dos: list title" inherit_id="bemade_portal_kit_activities.pk_activity_page_list">
         <xpath expr="//t[@t-set='pk_title']" position="after">
             <t t-if="sc_nav_labels and sc_nav_labels.get('pk_activities')" t-set="pk_title" t-value="sc_nav_labels['pk_activities']"/>
@@ -223,7 +223,7 @@
         <xpath expr="." position="inside">
             <t t-if="pk_activity_popout" t-call="bemade_portal_kit.pk_sheet">
                 <t t-set="sheet_id" t-value="'sc_activity_detail_sheet'"/>
-                <t t-set="title">Activity</t>
+                <t t-set="title">To-do</t>
                 <t t-set="lazy_url" t-value="False"/>
             </t>
         </xpath>
@@ -261,7 +261,7 @@
         </xpath>
         <xpath expr="//select[@name='user_id']" position="after">
             <div t-if="sc_activity_no_access" class="o_pk_banner o_pk_banner_warn" data-sc-assignee-warning="1" hidden="hidden" role="status">
-                This person is not on the staff of this team and may not be able to open the activity.
+                This person is not on the staff of this team and may not be able to open the to-do.
             </div>
         </xpath>
     </template>

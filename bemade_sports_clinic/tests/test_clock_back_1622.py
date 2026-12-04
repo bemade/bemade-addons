@@ -80,7 +80,7 @@ class TestClockBack1622(Clock1622Common):
         self.assertEqual(back, [self.player_url])
         self.assertEqual(crumbs[-1], (self.player_url, self.player_name))
         self.assertEqual(crumbs[:2], [('/my/teams', 'Teams'), (self.players_tab, 'PC Team A')])
-        self.assertEqual(current, 'Activities')
+        self.assertEqual(current, 'To-dos')
         back, crumbs, _current, _context = self._nav(CLOCK + '&sc_from=' + _q(HOME))
         self.assertEqual(back, [HOME])
         self.assertEqual(crumbs, [(HOME, 'Dashboard')])

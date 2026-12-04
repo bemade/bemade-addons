@@ -126,7 +126,7 @@ class TestActivityClockAppBar1592(Clock1592Common):
             self.assertEqual(len(bar), 1)
             # Task 1622: the href carries the page it is tapped on.
             self.assertEqual(bar[0].get('href'), '/my/app/activities?sc_clock=1&sc_from=%2Fmy%2Fhome')
-            self.assertEqual(bar[0].get('title'), 'My activities')
+            self.assertEqual(bar[0].get('title'), 'My to-dos')
             badge = bar[0].xpath('.//*[@data-pk-live-count-url]')[0]
             self.assertEqual(badge.get('data-pk-live-count-url'), COUNT_URL)
             self.assertEqual(badge.get('data-pk-live-eager'), '1')
@@ -433,14 +433,14 @@ class TestActivityClockI18n1592(Clock1592Mixin, TestAppShellI18n1538):
         self._login_tp()
         tree = lxml_html.fromstring(self._fr('/my/teams'))
         bar = tree.xpath('//a[@data-sc-activity-clock-bar]')[0]
-        self.assertEqual(bar.get('title'), 'Mes activités')
+        self.assertEqual(bar.get('title'), 'Mes tâches')
         self.assertEqual(bar.xpath('.//*[@data-pk-live-count-url]')[0].get('title'),
                          "En retard ou dues aujourd'hui")
         row = tree.xpath('//a[@data-sc-team-id="%s"]/ancestor::*[contains(@class, "o_pk_link_row")][1]'
                          % self.team_a.id)[0]
         clock = self._clock(row)
-        self.assertEqual(clock.get('aria-label'), 'Mes activités : 2 (1 en retard)')
+        self.assertEqual(clock.get('aria-label'), 'Mes tâches : 2 (1 en retard)')
         tree = lxml_html.fromstring(self._fr('/my/team?team_id=%s&tab=players' % self.team_a.id))
         row = tree.xpath('//*[contains(@class, "o_sc_player_row")][@data-sc-player-id="%s"]'
                          % self.player.id)[0]
-        self.assertEqual(self._clock(row).get('aria-label'), 'Mes activités : 2')
+        self.assertEqual(self._clock(row).get('aria-label'), 'Mes tâches : 2')

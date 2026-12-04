@@ -43,7 +43,7 @@ class TestAppShellI18n1538(AppShellCommon):
         text = self._fr('/my/home')
         # Task 1624 (deliberate update): the dashboard's widget sections
         # replaced « Mes équipes » / « À venir » on the home.
-        for term in ('Équipes', 'Joueurs', 'Clinique', 'Activités', 'Plus',
+        for term in ('Équipes', 'Joueurs', 'Clinique', 'Tâches', 'Plus',
                      'Aujourd&#39;hui', 'Couvertures à venir', 'Blessés', 'Disponibles',
                      'Basculer le thème'):
             self.assertIn(term, text, term)

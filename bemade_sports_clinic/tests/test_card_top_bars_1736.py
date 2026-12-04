@@ -421,7 +421,7 @@ class TestCardTopBarsI18n1736(TopBars1736Common):
         _text, tree = self._fr('/my/event/%s' % self.event.id)
         hero = self._one(tree, '//section[@data-pk-section="event.hero"]')
         self.assertEqual(self._one(hero, './/a[contains(@class, "o_pk_card_clock")]').get('aria-label'),
-                         'Mes activités : 1')
+                         'Mes tâches : 1')
         # Task 1736 r1 (deliberate update): its own red button again.
         self.assertEqual(self._one(hero, './/button[@data-sc-action="event.cancel"]').text_content().strip(),
                          "Annuler l'événement")

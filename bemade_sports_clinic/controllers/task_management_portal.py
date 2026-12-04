@@ -109,13 +109,13 @@ class TaskManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
         params = request.params
         return {
             'success': {
-                'activity_created': env._("Activity created successfully."),
-                'activity_updated': env._("Activity updated."),
+                'activity_created': env._("To-do created successfully."),
+                'activity_updated': env._("To-do updated."),
             }.get(params.get('success')),
             'error': {
                 'missing_fields': env._("Please fill in all required fields."),
-                'invalid_user': env._("You cannot assign this activity to that user."),
-                'not_allowed': env._("You cannot change this activity."),
+                'invalid_user': env._("You cannot assign this to-do to that user."),
+                'not_allowed': env._("You cannot change this to-do."),
                 # Task 1744.
                 'past_deadline': sc_past_deadline_message(env),
             }.get(params.get('error')),
