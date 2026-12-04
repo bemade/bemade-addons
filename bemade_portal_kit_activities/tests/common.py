@@ -40,7 +40,7 @@ TZ = 'America/Toronto'
 
 @contextmanager
 def pk_activity_shell(env, enabled=True, domain=None, can_act=None, assignable=None, link=None, create_on=None,
-                      view_domain=None):
+                      view_domain=None, links=None):
     from odoo.addons.bemade_portal_kit.models.portal_kit import PortalKit
     kit_cls = type(env['portal.kit'])
     with ExitStack() as stack:
@@ -61,6 +61,7 @@ def pk_activity_shell(env, enabled=True, domain=None, can_act=None, assignable=N
             '_pk_activity_can_act': can_act and (lambda self, activity: can_act(self, activity)),
             '_pk_activity_assignable_users': assignable and (lambda self, activity: assignable(self, activity)),
             '_pk_activity_record_link': link and (lambda self, activity: link(self, activity)),
+            '_pk_activity_record_links': links and (lambda self, activity: links(self, activity)),
             '_pk_activity_create_on': create_on and (
                 lambda self, user, model, res_id: create_on(self, user, model, res_id)),
         }

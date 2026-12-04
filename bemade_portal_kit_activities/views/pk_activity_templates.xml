@@ -73,10 +73,10 @@
                 <t t-set="act_note" t-value="pk_activity_note_text(activity)"/>
                 <p t-if="act_note" class="o_pk_activity_note o_pk_pre" t-out="act_note"/>
                 <dl class="o_pk_kv">
-                    <t t-if="card['link']">
+                    <t t-if="card['links']">
                         <dt>Linked to</dt>
                         <dd class="o_pk_row_links" data-pk-activity-link="1">
-                            <t t-call="bemade_portal_kit.pk_row_links"><t t-set="links" t-value="[card['link']]"/></t>
+                            <t t-call="bemade_portal_kit.pk_row_links"><t t-set="links" t-value="card['links']"/></t>
                         </dd>
                     </t>
                     <t t-if="not card['mine']">

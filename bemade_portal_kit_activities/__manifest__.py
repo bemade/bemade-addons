@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: To-dos',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.3.0',
     'category': 'Website/Portal',
     'summary': "The user's to-dos (mail.activity) in the portal app: a list with tabs, "
                'cards to edit, finish or delete them, a create form, an e-mail and a phone notification '
@@ -54,6 +54,11 @@ Hooks (``portal.kit``, extend with ``super()``)
   ``None``, the card's « linked record » row. Default: the record's
   ``access_url`` when it is a ``portal.mixin`` the user can read, else
   ``None``.
+* ``_pk_activity_record_links(activity)``: the card's linked records, a
+  list of such links in order (e.g. a player and their injury; ``url``
+  False: plain text). The card page shows them all under « Linked to »,
+  a list row the first only. Default: ``_pk_activity_record_link``'s one
+  link, if any.
 * ``_pk_activity_create_on(user, model, res_id)``: the record a new to-do
   attaches to, or ``None`` to refuse. No ``model``: the user's own partner
   (a personal to-do). With a ``model``: ``None`` unless a consumer allows
@@ -99,7 +104,7 @@ state chip, the trash while editing, the pencil) is a read fragment
 ``pk_field_autosave`` fields for the summary, the due date (no new date in
 the past), the note and, when allowed, the assignee; « Done » opens the
 done sheet (an optional comment). The card page adds the note, the linked
-record, who created it (« Created automatically » for the system's) and
+records, who created it (« Created automatically » for the system's) and
 the creation date. A non-actor sees a read-only card. The pages are
 ``pk_activity_page_list``, ``pk_activity_page_card`` and
 ``pk_activity_page_new`` (a consumer re-declares them to move them).

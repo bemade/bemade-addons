@@ -7,6 +7,7 @@ accessors.
 Hooks (the manifest documents them): ``_pk_activities_enabled(app)``,
 ``_pk_activity_domain(user)``, ``_pk_activity_view_domain(user)``,
 ``_pk_activity_record_link(activity)``,
+``_pk_activity_record_links(activity)``,
 ``_pk_activity_create_on(user, model, res_id)``, and this addon's defaults
 of the kit's ``_pk_activity_can_act(activity)`` and
 ``_pk_activity_assignable_users(activity)``, in an app with the to-dos on.
@@ -77,6 +78,16 @@ class PortalKit(models.AbstractModel):
         if not record or 'access_url' not in record._fields or not record.has_access('read'):
             return None
         return {'url': record.access_url, 'label': record.display_name, 'icon': 'documents'}
+
+    @api.model
+    def _pk_activity_record_links(self, activity):
+        """Task 5693: the card's linked records, in order (e.g. a player and
+        their injury): a list of ``{'url', 'label', 'icon'}`` (``url``
+        False: plain text; optional ``model``, ``title``). The card page
+        shows them all, a list row the first only. Default:
+        ``_pk_activity_record_link``'s one link, if any."""
+        link = self._pk_activity_record_link(activity)
+        return [link] if link else []
 
     @api.model
     def _pk_activity_create_on(self, user, model, res_id):
