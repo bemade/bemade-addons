@@ -17,8 +17,15 @@ Acceptance criteria:
   refused (an error toast back on the form), nothing created.
 * UC-N5 An internal user who assigns a to-do to another user: that user is
   the assignee (and is e-mailed through Odoo's own path).
+* UC-N6 (task 5695) A create that carries a safe ``return_url`` (a record's
+  page) lands back there with « To-do created. »; without one (the list's
+  « New to-do ») it opens the new card; an unsafe one (off-site,
+  ``//host``) counts as absent (the card), never an off-site redirect. The
+  form carries no ``return_url`` field when the link gave none (its Cancel
+  goes to the list).
 Synthetic users only.
 """
+import re
 from datetime import timedelta
 
 from odoo import fields
@@ -47,6 +54,10 @@ class TestPkActivityCreate(HttpCase):
 
     def _found(self, summary='Pack the bags'):
         return self.env['mail.activity'].sudo().search([('summary', '=', summary)])
+
+    @staticmethod
+    def _cancel_href(form):
+        return re.search(r'<a class="o_pk_btn o_pk_btn_ghost" href="([^"]*)"', form).group(1)
 
     def _mails_to(self, user):
         return self.env['mail.mail'].sudo().search([('recipient_ids', 'in', user.partner_id.ids)])
@@ -133,3 +144,54 @@ class TestPkActivityCreate(HttpCase):
         todo = self._found()
         self.assertEqual(todo.user_id, self.env.ref('base.user_admin'))
         self.assertEqual((todo.res_model, todo.res_id), ('res.partner', self.dana.partner_id.id))
+
+    # UC-N6
+    def test_return_url_lands_back(self):
+        enter(self, pk_activity_shell(self.env))
+        res = self._create(return_url='/my/app/more?from=record')
+        self.assertEqual(res.status_code, 303, res.text)
+        self.assertTrue(self._found())
+        self.assertTrue(res.headers['Location'].endswith('/my/app/more?from=record'), res.headers['Location'])
+        page = self.url_open(res.headers['Location']).text
+        self.assertIn('To-do created.', page)
+
+    def test_unsafe_return_url_opens_card(self):
+        enter(self, pk_activity_shell(self.env))
+        for index, unsafe in enumerate(('https://evil.example/', '//evil.example/x', '/\\evil.example', ' ')):
+            with self.subTest(return_url=unsafe):
+                summary = 'Unsafe %s' % index
+                res = self._create(summary=summary, return_url=unsafe)
+                self.assertEqual(res.status_code, 303, res.text)
+                todo = self._found(summary)
+                self.assertEqual(len(todo), 1)
+                self.assertTrue(res.headers['Location'].endswith('/my/app/activities/%s' % todo.id),
+                                res.headers['Location'])
+                self.assertNotIn('evil', res.headers['Location'])
+
+    def test_list_new_link_opens_card(self):
+        enter(self, pk_activity_shell(self.env))
+        self.authenticate('pka_avery', 'pka_avery')
+        page = self.url_open('/my/app/activities?tab=today').text
+        self.assertIn('href="/my/app/activities/new"', page)
+        self.assertNotIn('/my/app/activities/new?return_url', page)
+
+    def test_form_return_url_field(self):
+        enter(self, pk_activity_shell(self.env))
+        self.authenticate('pka_avery', 'pka_avery')
+        form = self.url_open('/my/app/activities/new').text.split('data-pk-activity-form="create"')[1]
+        self.assertNotIn('name="return_url"', form.split('</form>')[0])
+        self.assertEqual(self._cancel_href(form), '/my/app/activities')
+        form = self.url_open('/my/app/activities/new?return_url=/my/app/more').text.split(
+            'data-pk-activity-form="create"')[1].split('</form>')[0]
+        self.assertIn('name="return_url" value="/my/app/more"', form)
+        self.assertEqual(self._cancel_href(form), '/my/app/more')
+        form = self.url_open('/my/app/activities/new?return_url=//evil.example').text.split(
+            'data-pk-activity-form="create"')[1].split('</form>')[0]
+        self.assertNotIn('evil', form)
+
+    def test_refusal_keeps_no_return_url_noise(self):
+        enter(self, pk_activity_shell(self.env))
+        res = self._create(summary='  ')
+        self.assertNotIn('return_url', res.headers['Location'])
+        res = self._create(summary='  ', return_url='/my/app/more')
+        self.assertIn('return_url=%2Fmy%2Fapp%2Fmore', res.headers['Location'])

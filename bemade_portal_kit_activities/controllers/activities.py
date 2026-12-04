@@ -123,7 +123,8 @@ class PortalKitActivities(PortalKitShell):
             'pk_activity_counts': {key: len(groups[key]) for key in TABS},
             'pk_activities': groups[tab],
             'pk_activity_return_url': '%s?tab=%s' % (LIST_URL, tab),
-            'pk_activity_new_url': '/my/app/activities/new?' + urlencode({'return_url': '%s?tab=%s' % (LIST_URL, tab)}),
+            # Task 5695: no return_url, so a create from the list opens the new card.
+            'pk_activity_new_url': '/my/app/activities/new',
         })
         return self._pk_page('bemade_portal_kit_activities.pk_activity_page_list', self._pk_activity_common(values))
 
@@ -149,7 +150,10 @@ class PortalKitActivities(PortalKitShell):
         values.update({
             'pk_activity_model': model or '',
             'pk_activity_res_id': res_id or '',
-            'pk_activity_return_url': self._pk_activity_return(return_url),
+            # Task 5695: only a link's own (safe) return_url; empty = the
+            # list on Cancel, the new card after the create.
+            'pk_activity_return_url': self._pk_activity_return(return_url, ''),
+            'pk_activity_list_url': LIST_URL,
             'pk_activity_assignees': assignable if assignable - request.env.user else None,
         })
         return self._pk_page('bemade_portal_kit_activities.pk_activity_page_new', self._pk_activity_common(values))
@@ -229,6 +233,11 @@ class PortalKitActivities(PortalKitShell):
             'date_deadline': day,
         })
         self._pk_activity_notify(env._("To-do created."))
+        # Task 5695: back where the create link came from (a record's page),
+        # when it said so; an unsafe return_url counts as absent.
+        back = self._pk_activity_return(return_url, None)
+        if back:
+            return request.redirect(back, code=303)
         if kit.pk_activity_get(activity.id):
             return request.redirect('/my/app/activities/%s' % activity.id, code=303)
         return request.redirect(self._pk_activity_return(return_url), code=303)
