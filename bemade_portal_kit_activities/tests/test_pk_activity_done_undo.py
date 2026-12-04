@@ -65,7 +65,7 @@ class TestPkActivityDoneUndo(HttpCase):
                    return_url='/my/app/activities?tab=upcoming', **data)
         self.assertEqual(res.status_code, 303, res.text)
         page = self.url_open(res.headers['Location']).text
-        match = re.search(r'action="(/my/app/activities/restore/\w+)"', page)
+        match = re.search(r'action="([^"]*/my/app/activities/restore/\w+)"', page)
         return page, match and match.group(1)
 
     def _snapshot(self):
@@ -91,6 +91,9 @@ class TestPkActivityDoneUndo(HttpCase):
         page, undo_url = self._done()
         self.assertIn('data-pk-toast-action="Annuler"', page)
         self.assertTrue(undo_url)
+        # With ``website``, the action carries the language prefix: it still undoes.
+        post(self, undo_url, 'pka_avery')
+        self.assertTrue(self.todo.sudo().active)
 
     # UC-U2, UC-U3
     def test_undo_restores_everything(self):
@@ -154,7 +157,7 @@ class TestPkActivityDoneUndo(HttpCase):
         other = make_todo(self.env, self.avery, 1, 'Delete me')
         res = post(self, '/my/app/activities/%s/delete' % other.id, 'pka_avery')
         page = self.url_open(res.headers['Location']).text
-        undo_url = re.search(r'action="(/my/app/activities/restore/\w+)"', page).group(1)
+        undo_url = re.search(r'action="([^"]*/my/app/activities/restore/\w+)"', page).group(1)
         with patch.object(ctrl.time, 'time', return_value=later):
             post(self, undo_url, 'pka_avery')
         self.assertFalse(self.env['mail.activity'].sudo().search_count([('summary', '=', 'Delete me')]))
