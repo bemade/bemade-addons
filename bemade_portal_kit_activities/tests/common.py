@@ -6,8 +6,9 @@ consumer is installed (one app per instance; the CI installs every
 consumer), with SYNTHETIC people only.
 
 ``pk_activity_shell(env, enabled=, domain=, can_act=, assignable=, link=,
-create_on=)``: ``pk_kit_shell`` + a synthetic app ``pkact`` (portal users
-and internal users hold its roles) with the to-dos on (``enabled``), this
+create_on=, standalone=)``: ``pk_kit_shell`` + a synthetic app ``pkact``
+(portal users and internal users hold its roles) with the to-dos on
+(``enabled``), registered ``'standalone'`` (task 5694) when asked, this
 addon's nav entry and pages, and, when given, the hooks as a consumer
 would override them:
 
@@ -40,12 +41,12 @@ TZ = 'America/Toronto'
 
 @contextmanager
 def pk_activity_shell(env, enabled=True, domain=None, can_act=None, assignable=None, link=None, create_on=None,
-                      view_domain=None, links=None):
+                      view_domain=None, links=None, standalone=False):
     from odoo.addons.bemade_portal_kit.models.portal_kit import PortalKit
     kit_cls = type(env['portal.kit'])
     with ExitStack() as stack:
         stack.enter_context(pk_kit_shell(env, roles=ROLES))
-        stack.enter_context(pk_hook(env, '_pk_apps', lambda _orig: {APP: {'activities': enabled}}))
+        stack.enter_context(pk_hook(env, '_pk_apps', lambda _orig: {APP: {'activities': enabled, 'standalone': standalone}}))
         # pk_kit_shell keeps the kit's own pages and no nav: add this addon's.
         stack.enter_context(patch.object(
             kit_cls, '_pk_pages', lambda self: PortalKit._pk_pages(self) + self._pk_activity_pages()))

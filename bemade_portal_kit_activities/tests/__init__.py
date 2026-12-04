@@ -14,3 +14,4 @@ from . import test_pk_activity_no_leak
 from . import test_pk_activity_hoot
 from . import test_pk_activity_tours
 from . import test_pk_activity_push
+from . import test_pk_activity_standalone

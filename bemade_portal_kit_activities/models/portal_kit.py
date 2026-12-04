@@ -198,11 +198,12 @@ class PortalKit(models.AbstractModel):
     # ------------------------------------------------------------------
     @api.model
     def _pk_activities_on_for(self, user):
-        """The kit's switch is on, ``user`` is in an app and the to-dos are
-        on for it."""
-        if not user or user._is_public() or not self._pk_shell_enabled():
+        """``user`` is in a served app (``_pk_app_live``: the kit's switch is
+        on, or task 5694, the app is registered ``'standalone': True``) and
+        the to-dos are on for it."""
+        if not user or user._is_public():
             return False
-        app = self._pk_app(user)
+        app = self._pk_app_live(user)
         return bool(app) and self._pk_activities_enabled(app)
 
     @api.model
