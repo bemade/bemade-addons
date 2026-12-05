@@ -57,6 +57,20 @@
         }
     }
 
+    // Task 5690: « Postpone »'s sheet: the two shortcuts side by side, full
+    // width (a thumb's reach on a phone), above « Pick a date ».
+    .o_pk_activity_postpone_quick {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--pk-space-2);
+        margin-bottom: var(--pk-space-3);
+
+        .o_pk_btn {
+            justify-content: center;
+            min-height: var(--pk-tap);
+        }
+    }
+
     .o_pk_activity_details {
         margin-top: var(--pk-space-3);
 

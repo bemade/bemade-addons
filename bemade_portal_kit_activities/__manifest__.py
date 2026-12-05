@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: To-dos',
-    'version': '19.0.1.6.0',
+    'version': '19.0.1.7.0',
     'category': 'Website/Portal',
     'summary': "The user's to-dos (mail.activity) in the portal app: a list with tabs, "
                'cards to edit, finish or delete them, a create form, an e-mail and a phone notification '
@@ -42,6 +42,12 @@ off). A list row shows a paperclip chip with the number of files
 quick edit (a row's pencil) has the same files block for an actor; its
 forms come back to the list with ``pk_activity_open=<id>``, that row's
 quick edit open again and its chip up to date.
+
+Postpone (task 5690): « Postpone » next to « Done » (a list row and the
+card page, for whoever may act on it) opens a sheet: « Tomorrow », « In a
+week » (both from the user's today, in their time zone) or « Pick a date »
+(not in the past). The toast « To-do postponed to <date>. » carries
+« Undo », which puts the previous due date back.
 
 Hooks (``portal.kit``, extend with ``super()``)
 -----------------------------------------------
@@ -98,7 +104,12 @@ Routes (``auth='user'``; 404 while the to-dos are off for the viewer's app)
   ``action_feedback``, with « Undo »; 403 for a non-actor;
 * ``POST /my/app/activities/<id>/delete``: deleted, with « Undo »
   (``_pk_offer_undo``);
-* ``POST /my/app/activities/restore/<token>``: the undo. After a delete,
+* ``POST /my/app/activities/<id>/postpone`` (``when`` = ``tomorrow`` |
+  ``week`` | ``date``, with ``date``; ``return_url``): the new due date,
+  with « Undo »; 403 for a non-actor, a past or missing date comes back as
+  an error toast;
+* ``POST /my/app/activities/restore/<token>``: the undo. After a postpone,
+  the previous due date (back on the page the toast was on). After a delete,
   the to-do again with the same fields and its files (detached by the
   delete, purged by the kit's cron if not undone), quietly (no e-mail);
   after a done,
@@ -129,8 +140,12 @@ the creation date, then its files. A non-actor sees a read-only card. The pages 
 ``pk_activity_page_list``, ``pk_activity_page_card`` and
 ``pk_activity_page_new`` (a consumer re-declares them to move them).
 
-Script ``pk_activities.js``: the done and delete sheets post for the card
-that opened them (``data-pk-activity-done`` / ``data-pk-activity-delete``).
+Script ``pk_activities.js``: the done, delete and postpone sheets post for
+the card that opened them (``data-pk-activity-done`` /
+``data-pk-activity-delete`` / ``data-pk-activity-postpone``). The postpone
+sheet is in ``pk_activity_sheets``: a page that renders the cards with
+those sheets gets it (``postpone_return_url``: where a postpone lands,
+default ``return_url``).
 
 Notifications (e-mail and phone)
 --------------------------------

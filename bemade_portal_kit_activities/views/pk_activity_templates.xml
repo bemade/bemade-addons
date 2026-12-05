@@ -5,8 +5,9 @@
     * pk_activity_badge        the live badge (overdue + today) of the nav entry,
                                on the rail, the phone tabs and « More »;
     * pk_activity_card         one to-do's edit card (the list's and the page's);
-    * pk_activity_sheets       the « Done » and « Delete » sheets (one of each per
-                               page; pk_activities.js points them at the card);
+    * pk_activity_sheets       the « Done », « Delete » and « Postpone » sheets
+                               (one of each per page; pk_activities.js points
+                               them at the card);
     * pk_activity_page_list / _card / _new  the pages.
 -->
 <odoo>
@@ -134,6 +135,13 @@
                 <t t-call="bemade_portal_kit.pk_edit_card_done"/>
             </div>
             <div t-if="card['can_act']" class="o_pk_card_actions o_pk_activity_actions">
+                <!-- Task 5690: « Postpone » (tomorrow, in a week, a date),
+                     before « Done », which stays last. -->
+                <button type="button" class="o_pk_btn o_pk_btn_ghost o_pk_btn_sm" data-pk-sheet-open="pk_activity_postpone_sheet"
+                        t-att-data-pk-activity-postpone="activity.id" data-pk-action="activity.postpone">
+                    <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'calendar'"/></t>
+                    <span>Postpone</span>
+                </button>
                 <button type="button" class="o_pk_btn o_pk_btn_ghost o_pk_btn_sm" data-pk-sheet-open="pk_activity_done_sheet"
                         t-att-data-pk-activity-done="activity.id" data-pk-action="activity.done">
                     <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'check'"/></t>
@@ -143,9 +151,12 @@
         </article>
     </template>
 
-    <!-- The « Done » and « Delete » sheets. Variable: return_url (where the
-         act lands). pk_activities.js sets each form's action from the card
-         button that opened it. -->
+    <!-- The « Done », « Delete » and « Postpone » sheets. Variables:
+         return_url (where the act lands), postpone_return_url (where a
+         postpone lands, default return_url: the card page stays on the
+         card), pk_activity_today_str (the date input's minimum).
+         pk_activities.js sets each form's action from the card button that
+         opened it. -->
     <template id="pk_activity_sheets" name="Portal kit to-dos: sheets">
         <t t-call="bemade_portal_kit.pk_sheet">
             <t t-set="sheet_id" t-value="'pk_activity_done_sheet'"/>
@@ -180,6 +191,35 @@
                     <button type="submit" class="o_pk_btn o_pk_btn_danger" data-pk-action="activity.delete.confirm">Yes, delete</button>
                 </div>
                 <t t-call="bemade_portal_kit.pk_form_guard_slots"><t t-set="guard_id" t-value="'pk_activity_delete'"/></t>
+            </form>
+        </t>
+        <!-- Task 5690: « Tomorrow » and « In a week » post at once (from the
+             user's today); « Pick a date » takes the date input. -->
+        <t t-call="bemade_portal_kit.pk_sheet">
+            <t t-set="sheet_id" t-value="'pk_activity_postpone_sheet'"/>
+            <t t-set="title">Postpone to-do</t>
+            <t t-set="lazy_url" t-value="False"/>
+            <form method="post" action="/my/app/activities" class="o_pk_form o_pk_activity_postpone" data-pk-activity-form="postpone"
+                  data-pk-guard="1" data-pk-guard-mode="fetch">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="return_url" t-att-value="postpone_return_url or return_url"/>
+                <div class="o_pk_activity_postpone_quick">
+                    <button type="submit" name="when" value="tomorrow" class="o_pk_btn o_pk_btn_ghost"
+                            data-pk-action="activity.postpone.tomorrow">Tomorrow</button>
+                    <button type="submit" name="when" value="week" class="o_pk_btn o_pk_btn_ghost"
+                            data-pk-action="activity.postpone.week">In a week</button>
+                </div>
+                <div class="o_pk_field">
+                    <label for="pk_activity_postpone_date" class="o_pk_field_label">Pick a date</label>
+                    <input type="date" id="pk_activity_postpone_date" name="date" class="o_pk_input"
+                           t-att-min="pk_activity_today_str"/>
+                </div>
+                <div class="o_pk_form_actions">
+                    <button type="button" class="o_pk_btn o_pk_btn_ghost" data-pk-sheet-close="1">Cancel</button>
+                    <button type="submit" name="when" value="date" class="o_pk_btn o_pk_btn_primary"
+                            data-pk-action="activity.postpone.date">Postpone</button>
+                </div>
+                <t t-call="bemade_portal_kit.pk_form_guard_slots"><t t-set="guard_id" t-value="'pk_activity_postpone'"/></t>
             </form>
         </t>
     </template>
@@ -234,6 +274,7 @@
             <t t-set="pk_layout_sheets">
                 <t t-call="bemade_portal_kit_activities.pk_activity_sheets">
                     <t t-set="return_url" t-value="pk_activity_return_url"/>
+                    <t t-set="postpone_return_url" t-value="'/my/app/activities/%s' % pk_activity.id"/>
                 </t>
             </t>
         </t>

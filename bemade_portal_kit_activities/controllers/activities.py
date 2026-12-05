@@ -11,7 +11,8 @@ while the to-dos are off for the viewer's app,
 * ``POST /my/app/activities/create``          creates a To-Do
 * ``POST /my/app/activities/<id>/done``       ``feedback`` (optional), with « Undo »
 * ``POST /my/app/activities/<id>/delete``     with « Undo »
-* ``POST /my/app/activities/restore/<token>`` the undo (of a done or a delete)
+* ``POST /my/app/activities/<id>/postpone``   ``when`` = tomorrow | week | date (+ ``date``), with « Undo »
+* ``POST /my/app/activities/restore/<token>`` the undo (of a done, a delete or a postpone)
 * ``GET  /my/app/activities/count``           ``{count}`` (overdue + today), JSON
 
 A to-do outside the viewer's ``_pk_activity_view_domain`` answers 404; an act of
@@ -22,6 +23,7 @@ guard, fetch mode); a refused form comes back with an error toast.
 """
 import time
 import uuid
+from datetime import timedelta
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
 import werkzeug.exceptions
@@ -47,6 +49,8 @@ UNDO_MAX = 10
 UNDO_TTL = 15 * 60
 SUMMARY_MAX = 200
 NOTE_MAX = 4000
+# Task 5690: « Postpone »'s shortcuts, in days from the user's today.
+POSTPONE_DAYS = {'tomorrow': 1, 'week': 7}
 RESTORED_FIELDS = ('summary', 'note', 'date_deadline', 'user_id', 'res_model_id', 'res_id', 'activity_type_id')
 
 
@@ -350,6 +354,42 @@ class PortalKitActivities(PortalKitShell):
         self._pk_offer_undo(request.env._("To-do deleted."), '/my/app/activities/restore/%s' % token)
         return request.redirect(self._pk_activity_return(return_url), code=303)
 
+    @http.route(['/my/app/activities/<int:activity_id>/postpone'], type='http', auth='user', website=True,
+                methods=['POST'], sitemap=False)
+    def pk_activity_postpone(self, activity_id, when=None, date=None, return_url=None, **kw):
+        """Task 5690: a new due date in one tap, counted from the user's
+        today (their time zone): ``tomorrow``, ``week`` (+ 7 days) or
+        ``date`` (the picked ``date``, not in the past), with « Undo »."""
+        activity = self._pk_activity_or_404(activity_id)
+        self._pk_activity_actor_or_403(activity)
+        if when not in POSTPONE_DAYS and when != 'date':
+            raise werkzeug.exceptions.BadRequest()
+        env = request.env
+        back = self._pk_activity_return(return_url)
+        today = env['portal.kit'].pk_activity_today(env.user)
+        try:
+            if when == 'date':
+                day = pk_parse_date(date)
+                if not day:
+                    raise ValidationError(env._("Please choose a date."))
+                if day < today:
+                    raise ValidationError(env._("The due date cannot be in the past."))
+            else:
+                day = today + timedelta(days=POSTPONE_DAYS[when])
+        except ValidationError as error:
+            self._pk_activity_notify(error.args[0], 'error')
+            return request.redirect(back, code=303)
+        undo = {
+            'kind': 'postpone',
+            'activity_id': activity.id,
+            'date_deadline': fields.Date.to_string(activity.date_deadline),
+        }
+        activity.with_context(mail_activity_quick_update=True).write({'date_deadline': day})
+        token = self._pk_activity_store_undo(undo)
+        self._pk_offer_undo(env._("To-do postponed to %s.", pk_format_date(env, day)),
+                            '/my/app/activities/restore/%s' % token)
+        return request.redirect(back, code=303)
+
     @staticmethod
     def _pk_activity_store_undo(payload):
         """Keep ``payload`` in the session under a new single-use token (the
@@ -414,24 +454,39 @@ class PortalKitActivities(PortalKitShell):
             'active': True, 'feedback': payload.get('feedback') or False})
         return activity
 
+    def _pk_activity_undo_postpone(self, payload):
+        """Task 5690: the due date the to-do had before « Postpone ». Only
+        for someone who may act on it."""
+        activity = request.env['mail.activity'].sudo().browse(payload.get('activity_id')).exists()
+        day = payload.get('date_deadline')
+        if not activity or not day:
+            return None
+        self._pk_activity_actor_or_403(activity)
+        activity.with_context(mail_activity_quick_update=True, pk_activity_quiet=True).write({'date_deadline': day})
+        return activity
+
     @http.route(['/my/app/activities/restore/<string:token>'], type='http', auth='user', website=True,
                 methods=['POST'], sitemap=False)
     def pk_activity_restore(self, token, **kw):
-        """The undo of a done or a delete (a single-use token of the user's
+        """The undo of a done, a delete or a postpone (a single-use token of the user's
         session, ``UNDO_TTL`` seconds; the values are the session's, never
         the client's)."""
         self._pk_activity_guard()
         payload = self._pk_activity_pop_undo(token)
-        handler = {'done': self._pk_activity_undo_done, 'delete': self._pk_activity_undo_delete}.get(
-            (payload or {}).get('kind'))
+        kind = (payload or {}).get('kind')
+        handler = {'done': self._pk_activity_undo_done, 'delete': self._pk_activity_undo_delete,
+                   'postpone': self._pk_activity_undo_postpone}.get(kind)
         activity = handler(payload) if handler else None
         if not activity:
             return request.redirect(LIST_URL, code=303)
         env = request.env
-        self._pk_activity_notify(env._("To-do restored."))
+        self._pk_activity_notify(env._("Due date restored.") if kind == 'postpone' else env._("To-do restored."))
         # Back to the page the toast was on (the list it was deleted from).
         back = urlsplit(request.httprequest.referrer or '')
         url = back.path + ('?' + back.query if back.query else '') if back.path else ''
+        # Task 5690: a postponed to-do never left its page (a record's too).
+        if kind == 'postpone' and url:
+            return request.redirect(self._pk_activity_return(url), code=303)
         if not url.startswith('/my/app/activities') and env['portal.kit'].pk_activity_get(activity.id):
             url = '/my/app/activities/%s' % activity.id
         return request.redirect(self._pk_activity_return(url), code=303)

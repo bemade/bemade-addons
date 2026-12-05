@@ -231,3 +231,55 @@ tours.add("pk_activity_attachments_quick_edit", {
         { content: "The chip says 1 again", trigger: `${QUICK} .o_pk_chip_files[data-pk-activity-files="1"]` },
     ],
 });
+
+// Task 5690: « Reporter » (run in fr_CA at 360 px): from a list row
+// « Demain », the toast, « Annuler » restores; on the card « Choisir une
+// date » with a past date is refused.
+tours.add("pk_activity_postpone", {
+    steps: () => [
+        {
+            content: "A list row: « Reporter » next to « Terminé »",
+            trigger: ".o_pk_activity_list .o_pk_activity_actions:has([data-pk-activity-done]) [data-pk-activity-postpone]:contains(Reporter)",
+            run: "click",
+        },
+        {
+            content: "« Demain »",
+            trigger: "#pk_activity_postpone_sheet[open] [data-pk-action='activity.postpone.tomorrow']:contains(Demain)",
+            run: "click",
+            expectUnloadPage: true,
+        },
+        {
+            content: "« Tâche reportée au … » · Annuler",
+            trigger: ".o_pk_toast:not([hidden]):contains(Tâche reportée au) [data-pk-toast-action]:contains(Annuler)",
+            run: "click",
+            expectUnloadPage: true,
+        },
+        { content: "« Échéance rétablie. »", trigger: ".o_pk_toast:not([hidden]):contains(Échéance rétablie.)" },
+        {
+            content: "Open the card",
+            trigger: ".o_pk_activity:has(.o_pk_row_title:contains(Synthetic tour postpone)) .o_pk_link_row_main",
+            run: "click",
+            expectUnloadPage: true,
+        },
+        { content: "The card page", trigger: ".o_pk_activity_details [data-pk-activity-creator]" },
+        { content: "« Reporter »", trigger: ".o_pk_activity [data-pk-activity-postpone]", run: "click" },
+        {
+            content: "« Choisir une date »: a past date",
+            trigger: "#pk_activity_postpone_sheet[open] input[type=date][name=date]",
+            run() {
+                this.anchor.value = "2020-01-02";
+                this.anchor.dispatchEvent(new Event("input", { bubbles: true }));
+                this.anchor.dispatchEvent(new Event("change", { bubbles: true }));
+            },
+        },
+        {
+            content: "« Reporter »",
+            trigger: "#pk_activity_postpone_sheet[open] [data-pk-action='activity.postpone.date']",
+            run: "click",
+        },
+        {
+            content: "Refused: the sheet stays open with the error",
+            trigger: "#pk_activity_postpone_sheet[open]:contains(ne peut pas être dans le passé)",
+        },
+    ],
+});

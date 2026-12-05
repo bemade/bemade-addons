@@ -7,7 +7,10 @@
  *                                        posts to /my/app/activities/<id>/done,
  *                                        its comment cleared;
  *   [data-pk-activity-delete="<id>"]  → form[data-pk-activity-form="delete"]
- *                                        posts to /my/app/activities/<id>/delete.
+ *                                        posts to /my/app/activities/<id>/delete;
+ *   [data-pk-activity-postpone="<id>"] → form[data-pk-activity-form="postpone"]
+ *                                        posts to /my/app/activities/<id>/postpone,
+ *                                        its date cleared (task 5690).
  *
  * The click runs in the capture phase, before the kit's sheet opener
  * (pk_sheets), so the form is ready when the sheet shows. Inert outside
@@ -17,6 +20,7 @@
 const KINDS = {
     done: { attr: "pkActivityDone", selector: "[data-pk-activity-done]" },
     delete: { attr: "pkActivityDelete", selector: "[data-pk-activity-delete]" },
+    postpone: { attr: "pkActivityPostpone", selector: "[data-pk-activity-postpone]" },
 };
 
 /** Point the ``kind`` form of ``root`` at to-do ``id``; the form or null. */
@@ -27,7 +31,7 @@ export function pointActivityForm(root, kind, id) {
     }
     form.setAttribute("action", `/my/app/activities/${id}/${kind}`);
     form.dataset.pkActivityId = String(id);
-    for (const field of form.querySelectorAll("textarea")) {
+    for (const field of form.querySelectorAll("textarea, input[type=date]")) {
         field.value = "";
     }
     return form;
