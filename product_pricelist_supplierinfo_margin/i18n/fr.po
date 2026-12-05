@@ -1,0 +1,53 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* product_pricelist_supplierinfo_margin
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-05 13:08+0000\n"
+"PO-Revision-Date: 2026-12-05 12:54+0000\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: product_pricelist_supplierinfo_margin
+#: model_terms:ir.ui.view,arch_db:product_pricelist_supplierinfo_margin.product_pricelist_item_form_view
+msgid "<span>%</span>"
+msgstr ""
+
+#. module: product_pricelist_supplierinfo_margin
+#. odoo-python
+#: code:addons/product_pricelist_supplierinfo_margin/models/product_pricelist_item.py:0
+msgid "A target margin must be under 100 %."
+msgstr "Une marge visée doit être inférieure à 100 %."
+
+#. module: product_pricelist_supplierinfo_margin
+#: model:ir.model.fields,help:product_pricelist_supplierinfo_margin.field_product_pricelist_item__price_target_margin
+msgid ""
+"Margin on the sale price. A target margin of 38 % sells at the vendor price "
+"× 1.6129. Saved as the equivalent negative discount."
+msgstr ""
+"Marge sur le prix de vente. Une marge visée de 38 % vend au prix fournisseur"
+" × 1,6129. Enregistrée sous forme de la remise négative équivalente."
+
+#. module: product_pricelist_supplierinfo_margin
+#: model:ir.model,name:product_pricelist_supplierinfo_margin.model_product_pricelist_item
+msgid "Pricelist Rule"
+msgstr "Règle de liste de prix"
+
+#. module: product_pricelist_supplierinfo_margin
+#: model:ir.model.fields,field_description:product_pricelist_supplierinfo_margin.field_product_pricelist_item__price_target_margin
+msgid "Target Margin"
+msgstr "Marge visée"
+
+#. module: product_pricelist_supplierinfo_margin
+#. odoo-python
+#: code:addons/product_pricelist_supplierinfo_margin/models/product_pricelist_item.py:0
+msgid "Target margin too high"
+msgstr "Marge visée trop élevée"
