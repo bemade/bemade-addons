@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit',
-    'version': '19.0.1.24.0',
+    'version': '19.0.1.25.0',
     'category': 'Website/Portal',
     'summary': 'Reusable portal app shell toolkit: roles, navigation, visibility and page registries.',
     'description': """
@@ -32,7 +32,8 @@ app (below, « Several apps on one site »); version 1.21 draws the app pages
 on the slim shell (below), without the website / portal frontend;
 version 1.22 makes lazy sheet bodies behave like inline ones (below,
 « Lazy sheet bodies »); version 1.24 lets an app be served without the
-switch (``'standalone'``, below, « Apps »).
+switch (``'standalone'``, below, « Apps »); version 1.25 shows dates in the
+reader's language (below, « Dates »).
 
 Registries
 ----------
@@ -548,6 +549,22 @@ first consumer like the 1.5 templates):
 * Shell boot (``pk_shell``): foreign drafts purged, ``data-pk-draft-clear``
   drops a prefix's drafts on load, the logout link clears every draft, the
   test database ribbon's height (``--pk-ribbon-h``).
+
+Dates
+-----
+Version 1.25 (task 5696). Odoo formats a date with the language's
+``date_format``, ISO (``2026-12-04``) for fr_CA and en_CA. Every date the
+kit shows goes through ``tools/dates.pk_format_date(env, value, lang=None,
+fmt='medium', tz=None)``: babel's ``medium`` style, « 4 déc. 2026 » in
+French, « Dec 4, 2026 » in English (``lang`` defaults to ``env.lang``; a
+datetime is its date in ``tz``, else the context's, else the user's time
+zone). Templates call ``pk_date(value)`` (a render helper, bound to the
+request: ``pk_render_helpers``); ``pk_display`` echoes a Date field the
+same way, so the first render matches a save's echo. Styleguide rule: a
+template that shows a date uses ``pk_date``, never Odoo's ``date`` widget
+or a ``t-field`` on a date. Date inputs stay native ``<input type=date>``
+(ISO values). ``pk_locale(lang)``: the babel locale of an Odoo language
+code (``en_US`` when unknown), shared with the calendar.
 
 Lazy sheet bodies
 -----------------

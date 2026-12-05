@@ -15,10 +15,15 @@ is available (``portal.kit._pk_push_available()``, the pwa addon) and their
 phone switch of the kind is on: the summary, who assigned it and the due
 date, never the note; a tap opens the card. The context key ``pk_activity_quiet`` (the undo's
 restore) sends nothing at all.
+
+Task 5696: the due date in the assignee's language, « 4 déc. 2026 »
+(the kit's ``pk_format_date``, kit 1.25).
 """
 from odoo import models
-from odoo.tools import format_date, html2plaintext, is_html_empty
+from odoo.tools import html2plaintext, is_html_empty
 from odoo.tools.misc import get_lang
+
+from odoo.addons.bemade_portal_kit.tools import pk_format_date
 
 from .portal_kit import KIND_ASSIGNED
 
@@ -84,7 +89,7 @@ class MailActivity(models.Model):
             'user': user,
             'summary': summary,
             'assigner': assigner,
-            'deadline': format_date(env, activity.date_deadline, lang_code=get_lang(env).code),
+            'deadline': pk_format_date(env, activity.date_deadline, lang=get_lang(env).code),
             'note': '' if is_html_empty(activity.note) else html2plaintext(activity.note or '').strip(),
             'url': base.rstrip('/') + '/my/app/activities/%s' % activity.id,
         })
@@ -110,7 +115,7 @@ class MailActivity(models.Model):
         assigner = self._pk_activity_assigner()
         env = self.with_context(lang=user.lang).env
         activity = self.with_env(env).sudo()
-        deadline = format_date(env, activity.date_deadline, lang_code=get_lang(env).code)
+        deadline = pk_format_date(env, activity.date_deadline, lang=get_lang(env).code)
         if assigner:
             body = env._("From %(assigner)s · due %(date)s", assigner=assigner, date=deadline)
         else:

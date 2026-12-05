@@ -34,7 +34,7 @@ from odoo.tools import html2plaintext, plaintext2html
 from odoo.tools.misc import clean_context
 
 from odoo.addons.bemade_portal_kit.controllers.pk_shell import PortalKitShell
-from odoo.addons.bemade_portal_kit.tools import pk_parse_date
+from odoo.addons.bemade_portal_kit.tools import pk_format_date, pk_parse_date
 
 from ..models.portal_kit import TABS
 
@@ -97,6 +97,10 @@ class PortalKitActivities(PortalKitShell):
             'link': links[0] if links else None,
             'created_by': kit.pk_activity_created_by(activity),
             'mine': activity.user_id == request.env.user,
+            # Task 5696: the dates in the viewer's language (« 4 déc. 2026 »,
+            # kit 1.25), the same string a deadline save echoes.
+            'deadline': pk_format_date(request.env, activity.date_deadline),
+            'created_on': pk_format_date(request.env, activity.create_date),
         }
 
     def _pk_activity_common(self, values):

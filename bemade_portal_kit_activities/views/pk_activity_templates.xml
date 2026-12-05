@@ -53,7 +53,7 @@
                     <t t-set="title" t-value="activity.summary or activity.activity_type_id.name"/>
                     <t t-set="dot" t-value="'red' if act_state == 'overdue' else ('yellow' if act_state == 'today' else 'green')"/>
                     <t t-set="subtitle">
-                        <span t-out="activity.date_deadline" t-options="{'widget': 'date'}"/>
+                        <span data-pk-activity-deadline="1" t-out="card['deadline']"/>
                         <t t-if="not card['mine'] and activity.user_id"> · <t t-out="activity.user_id.name"/></t>
                     </t>
                     <t t-set="links" t-value="[card['link']] if card['link'] and not full else None"/>
@@ -86,7 +86,7 @@
                     <dt>Created by</dt>
                     <dd data-pk-activity-creator="1" t-out="card['created_by']"/>
                     <dt>Created on</dt>
-                    <dd t-out="activity.create_date" t-options="{'widget': 'date'}"/>
+                    <dd data-pk-activity-created-on="1" t-out="card['created_on']"/>
                 </dl>
             </div>
             <div t-if="card['can_act']" class="o_pk_fields o_pk_activity_edit" data-pk-edit-view="edit"

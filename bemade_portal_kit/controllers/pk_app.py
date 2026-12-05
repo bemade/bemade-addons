@@ -29,8 +29,8 @@ from odoo.addons.portal.controllers.portal import CustomerPortal
 
 from ..tools import (
     PK_FRAGMENTS_HEADER, PK_GUARD_HEADER, pk_contact_href, pk_display, pk_display_key, pk_draft_props,
-    pk_extract_fragments, pk_field_props, pk_form_props, pk_fragment_key, pk_now_ms, pk_parse_fragment_keys,
-    pk_save_value, pk_validate_save_spec,
+    pk_extract_fragments, pk_field_props, pk_form_props, pk_format_date, pk_fragment_key, pk_now_ms,
+    pk_parse_fragment_keys, pk_save_value, pk_validate_save_spec,
 )
 
 _logger = logging.getLogger(__name__)
@@ -38,9 +38,15 @@ _logger = logging.getLogger(__name__)
 _TEXT_TYPES = ('char', 'text', 'html')
 
 
+def pk_date(value, fmt='medium'):
+    """Task 5696: ``value`` (a date or datetime) in the request's language
+    and the user's time zone, « 4 déc. 2026 » (``tools.dates``)."""
+    return pk_format_date(request.env, value, fmt=fmt)
+
+
 def pk_render_helpers():
     """The kit's render helpers a page (and a lazy body) passes to its
-    templates: fragments, autosave field, read view."""
+    templates: fragments, autosave field, read view, dates."""
     return {
         'pk_fragment_key': pk_fragment_key,
         'pk_field_props': pk_field_props,
@@ -49,6 +55,7 @@ def pk_render_helpers():
         'pk_display': pk_display,
         'pk_display_key': pk_display_key,
         'pk_contact_href': pk_contact_href,
+        'pk_date': pk_date,
     }
 
 

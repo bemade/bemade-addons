@@ -318,7 +318,7 @@
                                     <ul class="o_pk_security_devices">
                                         <li t-foreach="env.user.totp_trusted_device_ids" t-as="td">
                                             <span class="o_pk_security_device_name" t-field="td.name"/>
-                                            <span class="o_pk_meta" t-field="td.create_date"/>
+                                            <span class="o_pk_meta" t-out="pk_date(td.create_date)"/>
                                             <i class="fa fa-trash text-danger o_pk_security_device_remove" role="button"
                                                tabindex="0" t-att-id="td.id" aria-label="Remove this device" title="Remove this device"/>
                                         </li>
@@ -364,8 +364,8 @@
                                 <tr t-foreach="env.user.api_key_ids" t-as="key">
                                     <td><span t-field="key.name"/></td>
                                     <td><span t-field="key.scope"/></td>
-                                    <td><span t-field="key.create_date"/></td>
-                                    <td><span t-field="key.expiration_date"/></td>
+                                    <td><span t-out="pk_date(key.create_date)"/></td>
+                                    <td><span t-out="pk_date(key.expiration_date)"/></td>
                                     <td><i class="fa fa-trash text-danger o_portal_remove_api_key" role="button" t-att-id="key.id"/></td>
                                 </tr>
                             </tbody>
