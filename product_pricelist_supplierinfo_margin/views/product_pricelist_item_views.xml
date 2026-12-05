@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="product_pricelist_item_form_view" model="ir.ui.view">
+        <field name="name">product.pricelist.item.form.target.margin</field>
+        <field name="model">product.pricelist.item</field>
+        <field name="inherit_id" ref="product.product_pricelist_item_form_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[field[@name='price_discount']]" position="after">
+                <label for="price_target_margin" invisible="base != 'supplierinfo'" />
+                <div
+          class="o_row"
+          invisible="base != 'supplierinfo'"
+          style="width: 40% !important;"
+        >
+                    <field name="price_target_margin" />
+                    <span>%</span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>
