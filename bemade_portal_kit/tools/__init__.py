@@ -45,3 +45,5 @@ from .shell_assets import pk_frontend_only_leaks, pk_kit_dependents
 from .dates import pk_format_date, pk_locale
 # Task 5655: the calendar's first view.
 from .calendar import pk_calendar_initial, pk_calendar_week
+# Task 5691: the attachments' size helper and constants.
+from .files import PK_ATTACHMENT_MAX, PK_DETACHED_MODEL, pk_file_size, pk_size_mb

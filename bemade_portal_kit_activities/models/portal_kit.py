@@ -36,6 +36,16 @@ def _activities_enabled(kit, app):
     return kit._pk_activities_enabled(app)
 
 
+def _activity_files_view(activity, user):
+    kit = activity.env['portal.kit'].with_user(user)
+    return kit._pk_activities_on_for(user) and bool(kit.pk_activity_get(activity.id, user))
+
+
+def _activity_files_edit(activity, user):
+    kit = activity.env['portal.kit'].with_user(user)
+    return bool(kit._pk_activity_can_act(activity.with_user(user)))
+
+
 def _card_from_url(env, match, args):
     activity = env['portal.kit'].pk_activity_get(int(match.group(1)))
     return {'pk_activity': activity} if activity else None
@@ -152,6 +162,19 @@ class PortalKit(models.AbstractModel):
     @api.model
     def _pk_pages(self):
         return super()._pk_pages() + self._pk_activity_pages()
+
+    @api.model
+    def _pk_attachment_specs(self):
+        """Task 5691: a to-do's files (kit 1.26). Whoever may open its card
+        downloads them; whoever may act on it adds and deletes them. Its
+        files: its own and those of its ``attachment_ids``."""
+        specs = super()._pk_attachment_specs()
+        specs['mail.activity'] = {
+            'can_view': _activity_files_view,
+            'can_edit': _activity_files_edit,
+            'fields': ('attachment_ids',),
+        }
+        return specs
 
     @api.model
     def _pk_nav(self):

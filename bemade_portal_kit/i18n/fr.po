@@ -1883,3 +1883,104 @@ msgstr "Entraînement d'équipe"
 #: code:addons/bemade_portal_kit/controllers/styleguide.py:0
 msgid "Weekend tournament"
 msgstr "Tournoi de fin de semaine"
+
+#. module: bemade_portal_kit
+#. odoo-python
+#: code:addons/bemade_portal_kit/controllers/pk_attachments.py:0
+msgid "%(count)s files attached."
+msgstr "%(count)s fichiers joints."
+
+#. module: bemade_portal_kit
+#. odoo-python
+#: code:addons/bemade_portal_kit/models/portal_kit_attachments.py:0
+msgid "%(max)s MB maximum per file."
+msgstr "%(max)s Mo maximum par fichier."
+
+#. module: bemade_portal_kit
+#. odoo-python
+#: code:addons/bemade_portal_kit/tools/files.py:0
+msgid "%s B"
+msgstr "%s o"
+
+#. module: bemade_portal_kit
+#. odoo-python
+#: code:addons/bemade_portal_kit/tools/files.py:0
+msgid "%s KB"
+msgstr "%s Ko"
+
+#. module: bemade_portal_kit
+#. odoo-python
+#: code:addons/bemade_portal_kit/tools/files.py:0
+msgid "%s MB"
+msgstr "%s Mo"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_attachments
+msgid "Add a file"
+msgstr "Ajouter un fichier"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_attachments
+msgid "Attach"
+msgstr "Joindre"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_attachments
+msgid "Delete file"
+msgstr "Supprimer le fichier"
+
+#. module: bemade_portal_kit
+#. odoo-python
+#: code:addons/bemade_portal_kit/controllers/pk_attachments.py:0
+msgid "File attached."
+msgstr "Fichier joint."
+
+#. module: bemade_portal_kit
+#. odoo-python
+#: code:addons/bemade_portal_kit/controllers/pk_attachments.py:0
+msgid "File deleted."
+msgstr "Fichier supprimé."
+
+#. module: bemade_portal_kit
+#. odoo-python
+#: code:addons/bemade_portal_kit/controllers/pk_attachments.py:0
+msgid "File restored."
+msgstr "Fichier rétabli."
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_attachments
+msgid "Files"
+msgstr "Fichiers"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_attachments
+msgid "No files."
+msgstr "Aucun fichier."
+
+#. module: bemade_portal_kit
+#. odoo-python
+#: code:addons/bemade_portal_kit/controllers/pk_attachments.py:0
+msgid "Please choose a file."
+msgstr "Veuillez choisir un fichier."
+
+#. module: bemade_portal_kit
+#: model:ir.actions.server,name:bemade_portal_kit.ir_cron_pk_attachment_purge_ir_actions_server
+msgid "Portal kit: purge deleted attachments"
+msgstr "Kit portail : purger les fichiers supprimés"
+
+#. module: bemade_portal_kit
+#. odoo-python
+#: code:addons/bemade_portal_kit/controllers/pk_attachments.py:0
+#: code:addons/bemade_portal_kit/models/portal_kit_attachments.py:0
+msgid "The file is too large (%(max)s MB maximum)."
+msgstr "Le fichier est trop volumineux (%(max)s Mo maximum)."
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_attachments
+msgid "Uploading…"
+msgstr "Téléversement…"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide
+msgid "<span>Files</span>"
+msgstr "<span>Fichiers</span>"

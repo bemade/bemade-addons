@@ -39,3 +39,4 @@ from . import test_pk_lazy_sheet_body
 from . import test_pk_calendar_initial
 from . import test_pk_app_live
 from . import test_pk_dates
+from . import test_pk_attachments

@@ -72,6 +72,8 @@ KIT_JS = (
     # Task 5200 (P5): matching, picker, search, help, guide videos,
     # calendar, « My account ».
     'match', 'picker', 'search', 'help', 'guide_video', 'calendar', 'account',
+    # Task 5691: « Add a file » of the attachments.
+    'attachments',
 )
 # Task 5589: plain scripts of the deferred minimal bundle.
 KIT_MINIMAL_JS = ('back_stale',)

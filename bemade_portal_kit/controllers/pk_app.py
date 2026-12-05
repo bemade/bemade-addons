@@ -44,9 +44,15 @@ def pk_date(value, fmt='medium'):
     return pk_format_date(request.env, value, fmt=fmt)
 
 
+def pk_attachments(record, return_url=None, can_edit=None):
+    """Task 5691: what ``bemade_portal_kit.pk_attachments`` draws for
+    ``record`` and the viewer (``portal.kit.pk_attachment_view``)."""
+    return request.env['portal.kit'].pk_attachment_view(record, return_url=return_url, can_edit=can_edit)
+
+
 def pk_render_helpers():
     """The kit's render helpers a page (and a lazy body) passes to its
-    templates: fragments, autosave field, read view, dates."""
+    templates: fragments, autosave field, read view, dates, files."""
     return {
         'pk_fragment_key': pk_fragment_key,
         'pk_field_props': pk_field_props,
@@ -56,6 +62,7 @@ def pk_render_helpers():
         'pk_display_key': pk_display_key,
         'pk_contact_href': pk_contact_href,
         'pk_date': pk_date,
+        'pk_attachments': pk_attachments,
     }
 
 
