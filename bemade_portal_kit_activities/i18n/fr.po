@@ -299,3 +299,51 @@ msgstr "chaque"
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_card
 msgid "Files"
 msgstr "Fichiers"
+
+#. module: bemade_portal_kit_activities
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_card
+msgid "<span>Postpone</span>"
+msgstr "<span>Reporter</span>"
+
+#. module: bemade_portal_kit_activities
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_sheets
+msgid "Postpone"
+msgstr "Reporter"
+
+#. module: bemade_portal_kit_activities
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_sheets
+msgid "Postpone to-do"
+msgstr "Reporter la tâche"
+
+#. module: bemade_portal_kit_activities
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_sheets
+msgid "Tomorrow"
+msgstr "Demain"
+
+#. module: bemade_portal_kit_activities
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_sheets
+msgid "In a week"
+msgstr "Dans une semaine"
+
+#. module: bemade_portal_kit_activities
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_sheets
+msgid "Pick a date"
+msgstr "Choisir une date"
+
+#. module: bemade_portal_kit_activities
+#. odoo-python
+#: code:addons/bemade_portal_kit_activities/controllers/activities.py:0
+msgid "Please choose a date."
+msgstr "Veuillez choisir une date."
+
+#. module: bemade_portal_kit_activities
+#. odoo-python
+#: code:addons/bemade_portal_kit_activities/controllers/activities.py:0
+msgid "To-do postponed to %s."
+msgstr "Tâche reportée au %s."
+
+#. module: bemade_portal_kit_activities
+#. odoo-python
+#: code:addons/bemade_portal_kit_activities/controllers/activities.py:0
+msgid "Due date restored."
+msgstr "Échéance rétablie."
