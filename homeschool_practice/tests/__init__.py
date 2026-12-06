@@ -34,3 +34,5 @@ from . import test_uc32_quit_not_finished
 from . import test_uc33_sittings
 from . import test_uc34_long_goals
 from . import test_uc35_sitting_portal
+from . import test_uc36_card_versions
+from . import test_uc37_generators
