@@ -222,7 +222,7 @@
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                 <input t-if="pk_activity_model" type="hidden" name="model" t-att-value="pk_activity_model"/>
                 <input t-if="pk_activity_res_id" type="hidden" name="res_id" t-att-value="pk_activity_res_id"/>
-                <input type="hidden" name="return_url" t-att-value="pk_activity_return_url"/>
+                <input t-if="pk_activity_return_url" type="hidden" name="return_url" t-att-value="pk_activity_return_url"/>
                 <div class="o_pk_field">
                     <label for="pk_activity_new_summary" class="o_pk_field_label">Summary</label>
                     <input type="text" id="pk_activity_new_summary" name="summary" class="o_pk_input"
@@ -248,7 +248,7 @@
                     <textarea id="pk_activity_new_note" name="note" class="o_pk_input o_pk_textarea" rows="4"/>
                 </div>
                 <div class="o_pk_form_actions">
-                    <a t-att-href="pk_activity_return_url" class="o_pk_btn o_pk_btn_ghost">Cancel</a>
+                    <a t-att-href="pk_activity_return_url or pk_activity_list_url" class="o_pk_btn o_pk_btn_ghost">Cancel</a>
                     <button type="submit" class="o_pk_btn o_pk_btn_primary" data-pk-action="activity.create">Create</button>
                 </div>
                 <t t-call="bemade_portal_kit.pk_form_guard_slots"><t t-set="guard_id" t-value="'pk_activity_new'"/></t>

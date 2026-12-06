@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: To-dos',
-    'version': '19.0.1.1.2',
+    'version': '19.0.1.1.3',
     'category': 'Website/Portal',
     'summary': "The user's to-dos (mail.activity) in the portal app: a list with tabs, "
                'cards to edit, finish or delete them, a create form, an e-mail and a phone notification '
@@ -61,7 +61,9 @@ Routes (``auth='user'``; 404 while the to-dos are off for the viewer's app)
   form; ``POST /my/app/activities/create`` (``summary``, ``date_deadline``,
   ``user_id``, ``note``, ``model``, ``res_id``, ``return_url``): a past
   date, an assignee outside the set or a refused record is refused; a
-  to-do for oneself sends no e-mail (``mail_activity_quick_update``);
+  to-do for oneself sends no e-mail (``mail_activity_quick_update``). A
+  create that carries a safe ``return_url`` lands back there (a record's
+  page); without one (the list's « New to-do ») it opens the new card;
 * ``POST /my/app/activities/<id>/done`` (``feedback``, optional):
   ``action_feedback``, with « Undo »; 403 for a non-actor;
 * ``POST /my/app/activities/<id>/delete``: deleted, with « Undo »
