@@ -1,0 +1,91 @@
+key;generator;params
+aa-01;fr_homophones.a;kind=avoir_obj
+aa-02;fr_homophones.a;kind=place
+aa-03;fr_homophones.a;kind=avoir_expr
+aa-04;fr_homophones.a;kind=game
+aa-05;fr_homophones.a;kind=aux
+aa-06;fr_homophones.a;kind=time
+aa-07;fr_homophones.a;kind=aux
+aa-08;fr_homophones.a;kind=turn
+aa-09;fr_homophones.a;kind=talk
+aa-10;fr_homophones.a;kind=il_y_a
+aa-11;fr_homophones.a;kind=age
+aa-12;fr_homophones.a;kind=place
+aa-13;fr_homophones.a;kind=noun
+aa-14;fr_homophones.a;kind=aux
+aa-15;fr_homophones.a;kind=noun
+aa-16;fr_homophones.a;kind=aux
+cs-01;fr_homophones.ce;kind=se_verb
+cs-02;fr_homophones.ce;kind=ce_obj
+cs-03;fr_homophones.ce;kind=se_verb
+cs-04;fr_homophones.ce;kind=ce_start
+cs-05;fr_homophones.ce;kind=se_verb
+cs-06;fr_homophones.ce;kind=ce_start
+cs-07;fr_homophones.ce;kind=se_verb
+cs-08;fr_homophones.ce;kind=ce_time
+cs-09;fr_homophones.ce;kind=se_verb
+cs-10;fr_homophones.ce;kind=ce_look
+cs-11;fr_homophones.ce;kind=se_verb
+cs-12;fr_homophones.ce;kind=ce_obj
+cs-13;fr_homophones.ce;kind=se_verb
+cs-14;fr_homophones.ce;kind=se_verb
+vb-01;fr_grammaire.verb;kind=plain
+vb-02;fr_grammaire.verb;kind=plain
+vb-03;fr_grammaire.verb;kind=plain number=p
+vb-04;fr_grammaire.verb;kind=plain
+vb-05;fr_grammaire.verb;kind=plain
+vb-06;fr_grammaire.verb;kind=plain
+vb-07;fr_grammaire.verb;kind=plain number=p
+vb-08;fr_grammaire.verb;kind=plain
+vb-09;fr_grammaire.verb;kind=plain
+vb-10;fr_grammaire.verb;kind=plain
+vb-11;fr_grammaire.verb;kind=cp
+vb-12;fr_grammaire.verb;kind=futur
+vb-13;fr_grammaire.verb;kind=plain number=p
+vb-14;fr_grammaire.verb;kind=plain number=p
+sj-01;fr_grammaire.subject;kind=gn
+sj-02;fr_grammaire.subject;kind=gn
+sj-03;fr_grammaire.subject;kind=gn
+sj-04;fr_grammaire.subject;kind=gn
+sj-05;fr_grammaire.subject;kind=gn
+sj-06;fr_grammaire.subject;kind=gn
+sj-07;fr_grammaire.subject;kind=gn
+sj-08;fr_grammaire.subject;kind=pronoun
+sj-09;fr_grammaire.subject;kind=gn
+sj-10;fr_grammaire.subject;kind=gn
+sj-11;fr_grammaire.subject;kind=cp
+sj-12;fr_grammaire.subject;kind=cp
+sj-13;fr_grammaire.subject;kind=cp
+sj-14;fr_grammaire.subject;kind=coord
+cm-01;fr_grammaire.word_class;target=noun
+cm-02;fr_grammaire.word_class;target=adj
+cm-03;fr_grammaire.word_class;target=det
+cm-04;fr_grammaire.word_class;target=adj
+cm-05;fr_grammaire.word_class;target=det
+cm-06;fr_grammaire.word_class;target=noun
+cm-07;fr_grammaire.word_class;target=det
+cm-08;fr_grammaire.word_class;target=adj
+cm-09;fr_grammaire.word_class;target=det
+cm-10;fr_grammaire.word_class;target=adj
+cm-11;fr_grammaire.word_class;target=noun
+cm-12;fr_grammaire.word_class;target=noun
+cm-13;fr_grammaire.word_class;target=det
+cm-14;fr_grammaire.word_class;target=adj
+cm-15;fr_grammaire.word_class;target=noun
+cm-16;fr_grammaire.word_class;target=det
+gn-01;fr_grammaire.gn_agree;kind=adj_pre gender=f number=s wrong=gender
+gn-02;fr_grammaire.gn_agree;kind=adj_post number=p
+gn-03;fr_grammaire.gn_agree;kind=adj_post gender=f number=s wrong=gender
+gn-04;fr_grammaire.gn_agree;kind=adj_pre number=p
+gn-05;fr_grammaire.gn_agree;kind=adj_post gender=m number=s wrong=gender
+gn-06;fr_grammaire.gn_agree;kind=det_gender
+gn-07;fr_grammaire.gn_agree;kind=det_number number=p
+gn-08;fr_grammaire.gn_agree;kind=det_number number=p
+gn-09;fr_grammaire.gn_agree;kind=adj_post gender=f number=s wrong=gender
+gn-10;fr_grammaire.gn_agree;kind=adj_post3 gender=m number=p
+gn-11;fr_grammaire.gn_agree;kind=adj_post3 gender=m number=s
+gn-12;fr_grammaire.gn_agree;kind=adj_pre gender=f number=p wrong=gender
+gn-13;fr_grammaire.gn_agree;kind=adj_post3 gender=f number=p
+gn-14;fr_grammaire.gn_agree;kind=adj_post3 gender=m number=p
+gn-15;fr_grammaire.gn_agree;kind=adj_e
+gn-16;fr_grammaire.gn_agree;kind=adj_post3 gender=f number=p

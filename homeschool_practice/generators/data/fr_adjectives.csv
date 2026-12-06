@@ -1,0 +1,61 @@
+ms;fs;mp;fp;mv;pos;cats
+petit;petite;petits;petites;;pre;size any
+grand;grande;grands;grandes;;pre;size any
+gros;grosse;gros;grosses;;pre;size thing animal
+joli;jolie;jolis;jolies;;pre;look thing
+beau;belle;beaux;belles;bel;pre;look any
+nouveau;nouvelle;nouveaux;nouvelles;nouvel;pre;age thing
+vieux;vieille;vieux;vieilles;vieil;pre;age any
+long;longue;longs;longues;;post;size thing
+rond;ronde;ronds;rondes;;post;shape thing
+rouge;rouge;rouges;rouges;;post;color thing animal
+jaune;jaune;jaunes;jaunes;;post;color thing
+vert;verte;verts;vertes;;post;color thing
+bleu;bleue;bleus;bleues;;post;color thing
+noir;noire;noirs;noires;;post;color thing animal
+blanc;blanche;blancs;blanches;;post;color thing animal
+gris;grise;gris;grises;;post;color thing animal
+brun;brune;bruns;brunes;;post;color thing animal
+mauve;mauve;mauves;mauves;;post;color thing
+neuf;neuve;neufs;neuves;;post;age thing
+propre;propre;propres;propres;;post;state thing
+sale;sale;sales;sales;;post;state thing animal
+mouillé;mouillée;mouillés;mouillées;;post;state thing animal
+sec;sèche;secs;sèches;;post;state thing
+lourd;lourde;lourds;lourdes;;post;weight thing
+léger;légère;légers;légères;;post;weight thing
+doux;douce;doux;douces;;post;touch thing animal
+chaud;chaude;chauds;chaudes;;post;temp thing
+froid;froide;froids;froides;;post;temp thing
+mûr;mûre;mûrs;mûres;;post;foodstate fruit
+cuit;cuite;cuits;cuites;;post;foodstate food
+cru;crue;crus;crues;;post;foodstate food
+frais;fraîche;frais;fraîches;;post;foodstate food
+délicieux;délicieuse;délicieux;délicieuses;;post;taste food
+content;contente;contents;contentes;;post;feeling animate
+heureux;heureuse;heureux;heureuses;;post;feeling animate
+joyeux;joyeuse;joyeux;joyeuses;;post;feeling animate
+fatigué;fatiguée;fatigués;fatiguées;;post;feeling animate
+malade;malade;malades;malades;;post;feeling animate
+triste;triste;tristes;tristes;;post;feeling animate
+surpris;surprise;surpris;surprises;;post;feeling animate
+inquiet;inquiète;inquiets;inquiètes;;post;feeling animate
+fier;fière;fiers;fières;;post;feeling animate
+gentil;gentille;gentils;gentilles;;post;trait animate
+sage;sage;sages;sages;;post;trait animate
+prudent;prudente;prudents;prudentes;;post;trait animate
+sérieux;sérieuse;sérieux;sérieuses;;post;trait animate
+curieux;curieuse;curieux;curieuses;;post;trait animate
+mignon;mignonne;mignons;mignonnes;;post;look animate
+drôle;drôle;drôles;drôles;;post;trait any
+rapide;rapide;rapides;rapides;;post;speed any
+lent;lente;lents;lentes;;post;speed any
+calme;calme;calmes;calmes;;post;trait any
+prêt;prête;prêts;prêtes;;post;state animate
+amical;amicale;amicaux;amicales;;post;trait animate
+génial;géniale;géniaux;géniales;;post;opinion thing
+spécial;spéciale;spéciaux;spéciales;;post;opinion thing
+ancien;ancienne;anciens;anciennes;;post;age thing
+bon;bonne;bons;bonnes;;pre;taste food
+plein;pleine;pleins;pleines;;post;state container
+vide;vide;vides;vides;;post;state container

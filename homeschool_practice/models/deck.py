@@ -70,6 +70,19 @@ class PracticeDeck(models.Model):
             ("student_id", "=", student.id), ("item_id", "in", items.ids), ("state", "=", "automatic")])
         return automatic == len(items)
 
+    def _varied(self):
+        """Its cards vary (task 135): some item has a generator or several versions. Daily
+        decks (the times tables) never count as varied: repetition is their point."""
+        self.ensure_one()
+        if self.quest_daily:
+            return False
+        Item = self.env["homeschool.practice.item"].sudo()
+        if Item.search_count([("deck_id", "=", self.id), ("generator", "!=", False)], limit=1):
+            return True
+        groups = self.env["homeschool.practice.item.variant"].sudo()._read_group(
+            [("deck_id", "=", self.id)], ["item_id"], ["__count"], having=[("__count", ">", 1)], limit=1)
+        return bool(groups)
+
     def _intervals(self):
         self.ensure_one()
         return [int(x) for x in self.box_intervals.split(",")]
@@ -298,7 +311,30 @@ class PracticeDeck(models.Model):
                      (row.get("figure") or "").strip()))
         for name, unit_cards in cards.items():
             units[name].deck_id._generate_choice_cards(units[name], unit_cards)
+        set_name = cards_path.rsplit("/", 1)[-1].removesuffix("_cards.csv")
+        decks = self.browse([u.deck_id.id for u in units.values()])
+        from .variant import load_variety  # after this module: variant.py extends its models
+        load_variety(self.env, set_name, decks)
         return True
+
+    @api.model
+    def _relink_unit_refs(self, units_path):
+        """Link every loaded unit (all companies, matched by deck and unit name) to the
+        curriculum codes of its row in ``units_path`` where not linked yet (task 135).
+        Codes absent from the database are skipped. Returns the units touched."""
+        Unit = self.env["homeschool.practice.unit"].sudo().with_context(active_test=False)
+        touched = Unit.browse()
+        with io.TextIOWrapper(file_open(units_path, "rb"), encoding="utf-8") as f:
+            for row in csv.DictReader(f, delimiter=";"):
+                codes = (row.get("refs") or "").split()
+                if not codes:
+                    continue
+                for unit in Unit.search([("name", "=", row["unit"]), ("deck_id.name", "=", row["deck"])]):
+                    before = unit.curriculum_item_ids
+                    self._link_curriculum(unit, codes)
+                    if unit.curriculum_item_ids != before:
+                        touched |= unit
+        return touched
 
     @api.model
     def _refresh_unit_texts(self, units_path, unit_name, old_hints=()):

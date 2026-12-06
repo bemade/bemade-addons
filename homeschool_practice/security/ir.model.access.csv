@@ -47,3 +47,6 @@ access_long_goal_achievement_manager,long goal achievement manager,model_homesch
 access_sitting_portal,sitting portal,model_homeschool_practice_sitting,base.group_portal,1,0,0,0
 access_long_goal_portal,long goal portal,model_homeschool_practice_long_goal,base.group_portal,1,0,0,0
 access_long_goal_achievement_portal,long goal achievement portal,model_homeschool_practice_long_goal_achievement,base.group_portal,1,0,0,0
+access_item_variant_manager,item variant manager,model_homeschool_practice_item_variant,homeschool.group_homeschool_manager,1,1,1,1
+access_item_variant_portal,item variant portal,model_homeschool_practice_item_variant,base.group_portal,1,0,0,0
+access_report_manager,report manager,model_homeschool_practice_report,homeschool.group_homeschool_manager,1,1,0,1

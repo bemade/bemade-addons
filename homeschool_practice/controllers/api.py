@@ -35,6 +35,8 @@ def learner_labels(env):
         "nothing": _("Nothing to practice here yet."), "new_unit": _("Something new!"), "got_it": _("Got it!"),
         "well_done": _("Well done for practicing!"), "pick": _("Choose what to practice"), "all": _("All"),
         "figure": _("The figure"), "min": _("min"),
+        # « Bizarre ? » (task 135): after answering only
+        "odd": _("Odd?"), "thanks": _("Thanks!"),
         # sitting mode (task 134): « Séance n » cards; a locked one says « Plus tard », never when
         "sitting": _("Session"), "later": _("Later"), "sitting_done": _("Session complete!"),
         "next_later": _("The next session comes a little later."),
@@ -72,11 +74,14 @@ class PracticeApi(http.Controller):
         first_time = bool(access) and not access.first_served
         if first_time:
             access.first_served = True
+        version = session._shown_version()  # the card is a pattern: this showing's version (task 135)
         return {
-            "item_id": item.id, "prompt": item.prompt, "answer_mode": item.answer_mode, "answer": item.answer,
-            "choices": item._display_choices(),
-            "figure": item._figure_data_uri(),
-            "hint": item.hint or "", "unit": item.unit_id.name,
+            "item_id": item.id, "prompt": version["prompt"], "answer_mode": item.answer_mode,
+            "answer": version["answer"],
+            "choices": session._display_choices(version),
+            "figure": item._figure_uri(version["figure"]) if version["figure"] != item.figure_spec
+            else item._figure_data_uri(),
+            "hint": version["hint"] or "", "unit": item.unit_id.name,
             "intro": (item.unit_id.intro or "") if first_time else "", "first_time": first_time,
             "index": session.position + 1, "total": len(session._queue()),
         }
@@ -242,7 +247,8 @@ class PracticeApi(http.Controller):
             return {"error": "stale", "item": self._item_payload(session), "done": session.state != "open"}
         out = {"correct": attempt.correct}
         if not attempt.correct:
-            out.update(expected=item.answer, hint=item.hint or "")
+            hint = attempt.session_id.sudo()._shown_hint(attempt) or item.hint or ""
+            out.update(expected=attempt.shown_answer or item.answer, hint=hint)
         out.update(self._events_payload(events, student))
         nxt = self._item_payload(session)
         if nxt:
@@ -269,6 +275,28 @@ class PracticeApi(http.Controller):
         session = self._session(student, session_id)
         events = session._finish()
         return {"summary": self._summary(session, events, student)}
+
+    @http.route(API + "/session/report", type="jsonrpc", auth="user")
+    def session_report(self, session_id, item_id):
+        """« Bizarre ? » (task 135): the learner flags the card he has just answered. Only
+        an answered card can be reported (it is not a way to skip one): the report keeps the
+        exact text shown. Once per answer; no effect on anything else."""
+        student = self._student()
+        session = self._session(student, session_id)
+        attempt = request.env["homeschool.practice.attempt"].sudo().search(
+            [("session_id", "=", session.id), ("item_id", "=", int(item_id or 0))], order="id desc", limit=1)
+        if not attempt:
+            raise NotFound()
+        Report = request.env["homeschool.practice.report"].sudo()
+        if not Report.search_count([("attempt_id", "=", attempt.id)]):
+            Report.create({
+                "student_id": student.id, "company_id": student.company_id.id, "item_id": attempt.item_id.id,
+                "attempt_id": attempt.id, "variant_id": attempt.variant_id.id,
+                "prompt": attempt.shown_prompt or attempt.item_id.prompt,
+                "answer": attempt.shown_answer or attempt.item_id.answer,
+                "options": attempt.shown_options, "given": attempt.given,
+            })
+        return {"reported": True}
 
     @http.route(API + "/session/quit", type="jsonrpc", auth="user")
     def session_quit(self, session_id):

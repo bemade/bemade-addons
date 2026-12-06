@@ -1,0 +1,129 @@
+noun;gender;plural;elide;cats
+garçon;m;garçons;0;person kid
+fille;f;filles;0;person kid
+enfant;m;enfants;1;person kid
+élève;m;élèves;1;person kid
+voisin;m;voisins;0;person adult
+voisine;f;voisines;0;person adult
+cousin;m;cousins;0;person kid family
+cousine;f;cousines;0;person kid family
+frère;m;frères;0;person kid family
+sœur;f;sœurs;0;person kid family
+tante;f;tantes;0;person adult family
+oncle;m;oncles;1;person adult family
+grand-mère;f;grands-mères;0;person adult family
+grand-père;m;grands-pères;0;person adult family
+ami;m;amis;1;person kid
+amie;f;amies;1;person kid
+professeur;m;professeurs;0;person adult
+enseignante;f;enseignantes;1;person adult
+facteur;m;facteurs;0;person adult
+pilote;m;pilotes;0;person adult
+joueur;m;joueurs;0;person kid
+joueuse;f;joueuses;0;person kid
+boulanger;m;boulangers;0;person adult
+musicienne;f;musiciennes;0;person adult
+chien;m;chiens;0;animal pet
+chat;m;chats;0;animal pet
+chatte;f;chattes;0;animal pet
+lapin;m;lapins;0;animal pet
+souris;f;souris;0;animal small
+cheval;m;chevaux;0;animal big
+jument;f;juments;0;animal big
+oiseau;m;oiseaux;1;animal bird
+hibou;m;hiboux;0;animal bird
+renard;m;renards;0;animal wild
+écureuil;m;écureuils;1;animal wild
+tortue;f;tortues;0;animal small
+abeille;f;abeilles;1;animal small
+vache;f;vaches;0;animal big
+ours;m;ours;1;animal wild big
+grenouille;f;grenouilles;0;animal small
+animal;m;animaux;1;animal
+pomme;f;pommes;0;food fruit
+poire;f;poires;0;food fruit
+banane;f;bananes;0;food fruit
+fraise;f;fraises;0;food fruit
+orange;f;oranges;1;food fruit
+gâteau;m;gâteaux;0;food sweet
+biscuit;m;biscuits;0;food sweet
+tarte;f;tartes;0;food sweet
+crêpe;f;crêpes;0;food sweet
+soupe;f;soupes;0;food dish
+sandwich;m;sandwichs;0;food dish
+carotte;f;carottes;0;food vegetable
+chou;m;choux;0;food vegetable
+navet;m;navets;0;food vegetable
+ballon;m;ballons;0;object toy ball
+balle;f;balles;0;object toy ball
+jeu;m;jeux;0;object toy
+casse-tête;m;casse-têtes;0;object toy
+cerf-volant;m;cerfs-volants;0;object toy
+livre;m;livres;0;object school read
+roman;m;romans;0;object read
+journal;m;journaux;0;object read
+lettre;f;lettres;0;object read write
+crayon;m;crayons;0;object school
+cahier;m;cahiers;0;object school
+gomme;f;gommes;0;object school
+règle;f;règles;0;object school
+sac;m;sacs;0;object container
+clé;f;clés;0;object small
+caillou;m;cailloux;0;object nature small
+bijou;m;bijoux;0;object small
+cadeau;m;cadeaux;0;object
+chapeau;m;chapeaux;0;clothing
+manteau;m;manteaux;0;clothing
+chandail;m;chandails;0;clothing
+tuque;f;tuques;0;clothing
+mitaine;f;mitaines;0;clothing
+foulard;m;foulards;0;clothing
+robe;f;robes;0;clothing
+jupe;f;jupes;0;clothing
+botte;f;bottes;0;clothing
+soulier;m;souliers;0;clothing
+écharpe;f;écharpes;1;clothing
+maison;f;maisons;0;place building
+école;f;écoles;1;place building
+parc;m;parcs;0;place outside
+jardin;m;jardins;0;place outside
+forêt;f;forêts;0;place outside
+lac;m;lacs;0;place outside
+plage;f;plages;0;place outside
+chalet;m;chalets;0;place building
+bibliothèque;f;bibliothèques;0;place building
+cuisine;f;cuisines;0;place room
+chambre;f;chambres;0;place room
+château;m;châteaux;0;place building
+hôpital;m;hôpitaux;1;place building
+vélo;m;vélos;0;vehicle
+bateau;m;bateaux;0;vehicle
+camion;m;camions;0;vehicle
+train;m;trains;0;vehicle
+avion;m;avions;1;vehicle
+autobus;m;autobus;1;vehicle
+arbre;m;arbres;1;plant
+fleur;f;fleurs;0;plant
+érable;m;érables;1;plant
+feuille;f;feuilles;0;plant
+neige;f;neiges;0;weather
+pluie;f;pluies;0;weather
+vent;m;vents;0;weather
+soleil;m;soleils;0;weather
+porte;f;portes;0;object house door
+fenêtre;f;fenêtres;0;object house door
+table;f;tables;0;object house
+lit;m;lits;0;object house
+lampe;f;lampes;0;object house
+horloge;f;horloges;1;object house
+festival;m;festivals;0;event
+travail;m;travaux;0;abstract
+genou;m;genoux;0;body
+cheveu;m;cheveux;0;body
+œil;m;yeux;1;body
+histoire;f;histoires;1;object read write
+poème;m;poèmes;0;object read write
+carte;f;cartes;0;object write
+boîte;f;boîtes;0;object container
+bouteille;f;bouteilles;0;object container
+verre;m;verres;0;object container

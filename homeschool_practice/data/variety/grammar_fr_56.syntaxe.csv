@@ -1,0 +1,152 @@
+key;generator;params
+spc-01;fr_syntaxe.label;ask=gv cp=none
+spc-02;fr_syntaxe.label;ask=sujet subj=gnexp
+spc-03;fr_syntaxe.label;ask=cp cp=debut tense=passe_compose
+spc-04;fr_syntaxe.role;ask=gv
+spc-05;fr_syntaxe.role;ask=cp
+spc-06;fr_syntaxe.label;ask=sujet subj=name
+spc-07;fr_syntaxe.pronoun;kind=gn
+spc-08;fr_syntaxe.pronoun;kind=coord
+spc-09;fr_syntaxe.erase_move;verb=effacer cp=debut
+spc-10;fr_syntaxe.erase_move;verb=deplacer cp=fin wrong=obj
+spc-11;fr_syntaxe.subject_pronoun_sentence;
+spc-12;fr_syntaxe.label;ask=sujet subj=gnexp four
+spc-13;fr_syntaxe.label;ask=gv cp=debut tense=passe_compose
+spc-14;fr_syntaxe.label;ask=sujet cp=debut trans=0 subj=gn,kin
+cp-01;fr_syntaxe.cp_pick;pos=debut what=time
+cp-02;fr_syntaxe.cp_pick;pos=fin what=place
+cp-03;fr_syntaxe.erase_move;verb=effacer cp=fin trans=0 wrong=verb
+cp-04;fr_syntaxe.cp_move;
+cp-05;fr_syntaxe.cp_pick;pos=fin what=time hint
+cp-06;fr_syntaxe.cp_meaning;meaning=temps pos=fin order=lieu,temps,but,cause
+cp-07;fr_syntaxe.cp_meaning;meaning=lieu pos=debut order=lieu,temps,cause,but
+cp-08;fr_syntaxe.cp_class;kind=adv
+cp-09;fr_syntaxe.cp_class;kind=gn
+cp-10;fr_syntaxe.cp_meaning;meaning=cause pos=fin order=but,temps,cause,lieu
+cp-11;fr_syntaxe.cp_meaning;meaning=but pos=fin order=cause,lieu,temps,but
+cp-12;fr_syntaxe.cp_pick;what=sub
+cp-13;fr_syntaxe.cp_meaning;meaning=temps pos=debut order=cause,temps,but,lieu
+cp-14;fr_syntaxe.cp_pick;what=si
+cp-15;fr_syntaxe.cp_meaning;meaning=lieu pos=debut order=temps,but,lieu,cause
+cp-16;fr_syntaxe.cp_pronoun;
+typ-01;fr_syntaxe.type;type=imp person=1 order=déclaratif,interrogatif,impératif
+typ-02;fr_syntaxe.type;type=int form=estceque order=interrogatif,déclaratif,impératif
+typ-03;fr_syntaxe.type;type=decl order=interrogatif,déclaratif,impératif
+typ-04;fr_syntaxe.type;type=imp person=4 order=déclaratif,impératif,interrogatif
+typ-05;fr_syntaxe.type;type=int form=mot order=déclaratif,impératif,interrogatif
+typ-06;fr_syntaxe.which_sentence;ask=nosubj person=tu
+typ-07;fr_syntaxe.which_sentence;ask=imp person=nous
+typ-08;fr_syntaxe.which_sentence;ask=int
+typ-09;fr_syntaxe.hidden_subject;person=vous
+typ-10;fr_syntaxe.hidden_subject;person=tu
+typ-11;fr_syntaxe.hidden_subject;person=nous
+typ-12;fr_syntaxe.typ_end;
+typ-13;fr_syntaxe.imp_punct;
+typ-14;fr_syntaxe.inverted_subject;
+typ-15;fr_syntaxe.imp_gv;
+typ-16;fr_syntaxe.excl_decl;
+int-01;fr_syntaxe.estceque;vowel=0
+int-02;fr_syntaxe.estceque;vowel=1
+int-03;fr_syntaxe.inversion;t=0 mode=write
+int-04;fr_syntaxe.inversion;t=0
+int-05;fr_syntaxe.qword;meaning=lieu k=4
+int-06;fr_syntaxe.qword;meaning=moment
+int-07;fr_syntaxe.qui_que;
+int-08;fr_syntaxe.inversion;t=il
+int-09;fr_syntaxe.inversion;t=avoir
+int-10;fr_syntaxe.inversion;t=elle
+int-11;fr_syntaxe.quest_ce_qui;
+int-12;fr_syntaxe.question_focus;focus=sujet order=le_sujet,l'attribut_du_sujet,le_complément_de_phrase
+int-13;fr_syntaxe.question_focus;focus=cp order=le_sujet,le_complément_de_phrase,l'attribut_du_sujet
+int-14;fr_syntaxe.question_focus;focus=attr order=le_sujet,le_complément_de_phrase,l'attribut_du_sujet
+int-15;fr_syntaxe.question_focus;focus=cd order=le_sujet,le_complément_direct,le_complément_de_phrase
+int-16;fr_syntaxe.question_focus;focus=ci order=le_sujet,le_complément_direct,le_complément_indirect
+neg-01;fr_syntaxe.neg;kind=first
+neg-02;fr_syntaxe.neg;kind=neslot
+neg-03;fr_syntaxe.neg;kind=rien
+neg-04;fr_syntaxe.neg;kind=plus
+neg-05;fr_syntaxe.neg;kind=rienneg
+neg-06;fr_syntaxe.aucun;gender=m
+neg-07;fr_syntaxe.aucun;gender=f
+neg-08;fr_syntaxe.neg;kind=jamais
+neg-09;fr_syntaxe.neg;kind=pc
+neg-10;fr_syntaxe.neg_infinitive;
+neg-11;fr_syntaxe.neg;kind=which
+neg-12;fr_syntaxe.neg_subject;kind=personne
+neg-13;fr_syntaxe.neg_subject;kind=rien
+neg-14;fr_syntaxe.neg_subject;kind=aucun
+neg-15;fr_syntaxe.rien_pc;
+vir-01;fr_syntaxe.comma_where;what=temps
+vir-02;fr_syntaxe.comma_where;what=temps
+vir-03;fr_syntaxe.comma_yesno;pos=fin
+vir-04;fr_syntaxe.comma_yesno;pos=debut
+vir-05;fr_syntaxe.comma_sub;style=full
+vir-06;fr_syntaxe.comma_sub;style=short
+vir-07;fr_syntaxe.comma_yesno;pos=sub
+vir-08;fr_syntaxe.comma_middle;
+vir-09;fr_syntaxe.comma_where;what=lieu
+vir-11;fr_syntaxe.comma_two;mode=pick
+vir-12;fr_syntaxe.comma_two;mode=where
+vir-13;fr_syntaxe.comma_speech;
+vir-14;fr_syntaxe.comma_incise;who=pron
+vir-15;fr_syntaxe.comma_incise;who=name
+dpg-01;fr_syntaxe.dp_concept;ask=encadre
+dpg-02;fr_syntaxe.dp_concept;ask=annonce
+dpg-03;fr_syntaxe.dp_missing_sign;q=0
+dpg-04;fr_syntaxe.dp_well;
+dpg-05;fr_syntaxe.dp_words;
+dpg-06;fr_syntaxe.dp_where;
+dpg-07;fr_syntaxe.dp_missing_sign;q=1
+dpg-08;fr_syntaxe.dp_what_missing;missing=close
+dpg-09;fr_syntaxe.dp_what_missing;missing=colon
+dpg-10;fr_syntaxe.dp_what_missing;missing=open
+dpg-11;fr_syntaxe.dp_incise_sign;
+dpg-12;fr_syntaxe.dp_incise_words;mode=punct
+dpg-13;fr_syntaxe.dp_comma_end;
+dpg-14;fr_syntaxe.dp_incise_words;mode=words
+gnx-01;fr_syntaxe.gn_noyau;shape=de
+gnx-02;fr_syntaxe.gn_noyau;shape=de
+gnx-03;fr_syntaxe.gn_expansion;shape=de
+gnx-04;fr_syntaxe.gn_expansion;shape=appos
+gnx-05;fr_syntaxe.gn_noyau;shape=appos
+gnx-06;fr_syntaxe.gn_expansion;shape=pour
+gnx-07;fr_syntaxe.gn_expansion;shape=de ask=which
+gnx-08;fr_syntaxe.gn_expansion;shape=de ask=erase
+gnx-09;fr_syntaxe.gn_expansion;shape=pourinf
+gnx-10;fr_syntaxe.gn_count;n=2
+gnx-11;fr_syntaxe.gn_noyau;shape=adjdeadj
+gnx-12;fr_syntaxe.gn_noyau;shape=adjde
+gnx-13;fr_syntaxe.gn_count;n=3
+gnx-14;fr_syntaxe.gn_nodet;
+gnx-15;fr_syntaxe.gn_subject;
+gv-01;fr_syntaxe.gv;kind=noyau
+gv-02;fr_syntaxe.gv;kind=alone
+gv-03;fr_syntaxe.gv;kind=cd
+gv-04;fr_syntaxe.gv;kind=ci
+gv-05;fr_syntaxe.gv;kind=attr
+gv-06;fr_syntaxe.gv_core;
+gv-07;fr_syntaxe.gv_mandatory;
+gv-08;fr_syntaxe.gv;kind=pron
+gv-09;fr_syntaxe.gv;kind=adv order=a
+gv-10;fr_syntaxe.gv;kind=adv order=b
+gv-11;fr_syntaxe.gv_which;ask=alone
+gv-12;fr_syntaxe.gv_which;ask=attr
+gv-13;fr_syntaxe.gv;kind=pc
+gv-14;fr_syntaxe.gv;kind=attrgn
+gv-15;fr_syntaxe.gv;kind=cdci
+fct-01;fr_syntaxe.function;role=attr
+fct-02;fr_syntaxe.function;role=cd
+fct-03;fr_syntaxe.function;role=ci order=complément_direct,attribut_du_sujet,complément_indirect
+fct-04;fr_syntaxe.function_pick;role=attr
+fct-05;fr_syntaxe.function_pick;role=cd
+fct-06;fr_syntaxe.function_pick;role=ci
+fct-07;fr_syntaxe.replace;role=cd
+fct-08;fr_syntaxe.replace;role=ci number=p
+fct-09;fr_syntaxe.replace;role=attr
+fct-10;fr_syntaxe.function;role=attrdev order=complément_direct,attribut_du_sujet,complément_indirect
+fct-11;fr_syntaxe.function;role=cdpart
+fct-12;fr_syntaxe.replace;role=ci number=s
+fct-13;fr_syntaxe.function;role=attrnom
+fct-14;fr_syntaxe.function;role=cdpro
+fct-15;fr_syntaxe.function;role=cipro
+fct-16;fr_syntaxe.function;role=ci order=attribut_du_sujet,complément_direct,complément_indirect

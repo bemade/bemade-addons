@@ -137,3 +137,6 @@ body[data-handedness="left"] .hp-stage { direction: rtl; } body[data-handedness=
 .hp-sit-paid { color: var(--good); font-weight: 800; font-size: 22px; }
 .hp-sit-later { color: var(--muted); font-size: 20px; }
 .hp-long-note { color: var(--muted); font-size: 16px; margin: -4px 0 8px; }
+/* « Bizarre ? » (task 135): small, after answering only */
+.hp-odd { margin-left: 14px; padding: 6px 12px; border: 0; border-radius: 16px; background: transparent; color: var(--muted); font-size: 18px; text-decoration: underline; }
+.hp-odd.is-sent { text-decoration: none; color: var(--accent); }

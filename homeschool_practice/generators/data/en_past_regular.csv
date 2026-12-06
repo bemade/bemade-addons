@@ -1,0 +1,69 @@
+verb;rule;frames
+jump;add;{S} ___ into the pool.|The frog ___ into the pond.|{S} ___ over the puddle.
+walk;add;{S} ___ to school.|{S} ___ the dog after supper.
+help;add;{S} ___ Grandma in the garden.|{S} ___ the teacher after class.
+kick;add;{S} ___ the ball into the net.|{S} ___ the ball very far.
+paint;add;{S} ___ a picture of a dragon.|{S} ___ the fence blue.
+clean;add;{S} ___ the kitchen.|{S} ___ the whole house.
+look;add;{S} ___ at the stars.|{S} ___ under the bed.
+wash;add;{S} ___ the dishes.|{S} ___ the car.
+cook;add;{S} ___ pancakes for breakfast.|{S} ___ soup for supper.
+climb;add;{S} ___ the big tree.|{S} ___ the hill.
+laugh;add;{S} ___ at the funny movie.|{S} ___ at the joke.
+listen;add;{S} ___ to the story.|{S} ___ to music.
+finish;add;{S} ___ the puzzle.|{S} ___ the book.
+ask;add;{S} ___ a question.|{S} ___ for more milk.
+pull;add;{S} ___ the sled up the hill.|{S} ___ the rope.
+wait;add;{S} ___ for the bus.|{S} ___ in line.
+watch;add;{S} ___ a movie.|{S} ___ the hockey game.
+like;e;{S} ___ the movie a lot.|{S} ___ the new game.
+smile;e;{S} ___ at the camera.|{S} ___ at the baby.
+dance;e;Everybody ___ at the wedding.|{S} ___ in the kitchen.
+bake;e;{S} ___ a cake for Mom.|{S} ___ cookies.
+close;e;{S} ___ the door.|{S} ___ the window.
+move;e;{S} ___ to a new house.|{S} ___ the chair.
+love;e;{S} ___ the show.|{S} ___ the trip to the zoo.
+skate;e;{S} ___ on the frozen lake.|{S} ___ at the rink.
+share;e;{S} ___ the cookies with everyone.|{S} ___ the toys.
+wave;e;{S} ___ to the bus driver.|{S} ___ goodbye.
+hike;e;{S} ___ up the mountain.|{S} ___ in the woods.
+save;e;{S} ___ money for a new bike.|{S} ___ the cat from the tree.
+taste;e;{S} ___ the soup.|{S} ___ the new jam.
+use;e;{S} ___ a red pencil.|{S} ___ the big scissors.
+chase;e;The dog ___ the cat.|{S} ___ the ball down the hill.
+stop;double;The dragon ___ near the castle.|{S} ___ at the red light.
+hug;double;{S} ___ the little puppy.|{S} ___ Grandpa.
+drop;double;The cat ___ the glass off the table.|{S} ___ the ball.
+clap;double;The people ___ at the end of the show.|{S} ___ for the singers.
+hop;double;The bunny ___ across the yard.|{S} ___ on one foot.
+skip;double;{S} ___ down the street.|{S} ___ rope in the yard.
+plan;double;{S} ___ a party for Dad.|{S} ___ our trip.
+grab;double;{S} ___ a towel.|{S} ___ the last cookie.
+shop;double;{S} ___ for new shoes.|{S} ___ at the market.
+nod;double;{S} ___ yes.|The teacher ___ and smiled.
+rub;double;{S} ___ the stain off the table.|{S} ___ the dog's belly.
+step;double;{S} ___ in a puddle.|{S} ___ on a toy.
+jog;double;{S} ___ around the park.|{S} ___ to the corner.
+chop;double;{S} ___ the carrots.|Dad ___ the wood.
+wag;double;The dog ___ its tail.|The puppy ___ its tail.
+nap;double;The baby ___ after lunch.|{S} ___ on the couch.
+cry;ied;The baby ___ all night.|{S} ___ at the sad movie.
+carry;ied;{S} ___ the heavy box.|{S} ___ the bags inside.
+try;ied;{S} ___ to open the door.|{S} ___ a new food.
+study;ied;{S} ___ for the test.|{S} ___ the map.
+hurry;ied;{S} ___ to catch the bus.|{S} ___ home.
+worry;ied;{S} ___ about the test.|{S} ___ about the lost cat.
+copy;ied;{S} ___ the words from the board.|{S} ___ the drawing.
+dry;ied;{S} ___ the dishes.|{S} ___ the wet towels.
+fry;ied;{S} ___ the eggs.|{S} ___ some potatoes.
+empty;ied;{S} ___ the garbage.|{S} ___ the box.
+tidy;ied;{S} ___ the playroom.|{S} ___ the toys.
+reply;ied;{S} ___ to the letter.|{S} ___ to the question.
+play;vy;{S} ___ a game.|{S} ___ hockey with friends.
+stay;vy;{S} ___ home because it was raining.|{S} ___ at Grandma's house.
+enjoy;vy;{S} ___ the party.|{S} ___ the trip.
+obey;vy;The dog ___ right away.|{S} ___ the rules.
+spray;vy;{S} ___ the flowers with water.|{S} ___ the car with the hose.
+destroy;vy;The storm ___ the old barn.|The dragon ___ the bridge.
+annoy;vy;The fly ___ the cat.|The loud music ___ the neighbours.
+delay;vy;The snow ___ the bus.|The rain ___ the game.

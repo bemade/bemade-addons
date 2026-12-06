@@ -1,0 +1,135 @@
+key;generator;params
+inf-01;fr_conjugaison.inf_or_conj;ask=inf
+inf-02;fr_conjugaison.inf_or_conj;ask=conj
+inf-03;fr_conjugaison.inf_of;grp=ir
+inf-04;fr_conjugaison.inf_of;grp=irr
+inf-05;fr_conjugaison.inf_of;grp=irr
+inf-06;fr_conjugaison.inf_of;grp=irr
+inf-07;fr_conjugaison.inf_find;ask=inf
+inf-08;fr_conjugaison.inf_find;ask=inf
+inf-09;fr_conjugaison.inf_find;ask=inf
+inf-10;fr_conjugaison.inf_find;ask=conj
+inf-11;fr_conjugaison.inf_find;ask=conj
+inf-12;fr_conjugaison.inf_which;
+inf-13;fr_conjugaison.inf_fill;
+inf-14;fr_conjugaison.inf_fill;
+inf-15;fr_conjugaison.inf_fill;
+inf-16;fr_conjugaison.inf_fill;
+cg-01;fr_conjugaison.cg;kind=cer p=3
+cg-02;fr_conjugaison.cg;kind=ger p=3
+cg-03;fr_conjugaison.cg;kind=ger p=3
+cg-04;fr_conjugaison.cg;kind=cer p=3
+cg-05;fr_conjugaison.cg;kind=ger p=3
+cg-06;fr_conjugaison.cg;kind=cer p=2 tense=imparfait
+cg-07;fr_conjugaison.cg;kind=ger p=1 tense=imparfait
+cg-08;fr_conjugaison.cg;kind=ger p=5 tense=imparfait
+cg-09;fr_conjugaison.cg;kind=cer p=2 tense=imparfait
+cg-10;fr_conjugaison.cg;kind=cer p=5 tense=imparfait
+cg-11;fr_conjugaison.cg;kind=ger p=2 tense=imparfait
+cg-12;fr_conjugaison.cg;kind=ger tense=participe
+cg-13;fr_conjugaison.cg;kind=cer tense=participe
+cg-14;fr_conjugaison.cg;kind=cer p=5 trap=e
+cg-15;fr_conjugaison.cg;kind=cer p=4 trap=e
+rad-01;fr_conjugaison.rad;cls=grave p=0
+rad-02;fr_conjugaison.rad;cls=grave p=3
+rad-03;fr_conjugaison.rad;cls=grave p=2
+rad-04;fr_conjugaison.rad;cls=grave p=2
+rad-05;fr_conjugaison.rad;cls=double p=0 pron=1
+rad-06;fr_conjugaison.rad;cls=double p=3 pron=1
+rad-07;fr_conjugaison.rad;cls=double p=1
+rad-08;fr_conjugaison.rad;cls=double p=4
+rad-09;fr_conjugaison.rad;cls=y p=2
+rad-10;fr_conjugaison.rad;cls=y p=3
+rad-11;fr_conjugaison.rad;cls=y p=5
+rad-12;fr_conjugaison.rad;cls=aigu p=0
+rad-13;fr_conjugaison.rad;cls=aigu p=2
+rad-14;fr_conjugaison.rad;cls=aigu p=3
+pmt-01;fr_conjugaison.pmt;v=prendre p=0
+pmt-02;fr_conjugaison.pmt;v=prendre p=2
+pmt-03;fr_conjugaison.pmt;v=prendre p=3
+pmt-04;fr_conjugaison.pmt;v=prendre p=5
+pmt-05;fr_conjugaison.pmt;v=mettre p=1
+pmt-06;fr_conjugaison.pmt;v=mettre p=2
+pmt-07;fr_conjugaison.pmt;v=mettre p=3
+pmt-08;fr_conjugaison.pmt;v=tenir p=0
+pmt-09;fr_conjugaison.pmt;v=tenir p=5
+pmt-10;fr_conjugaison.pmt;v=venir p=2
+pmt-11;fr_conjugaison.pmt;v=venir p=3
+pmt-12;fr_conjugaison.pmt;v=venir p=5
+pmt-13;fr_conjugaison.pmt;v=rendre p=0
+pmt-14;fr_conjugaison.pmt;v=rendre p=2
+pmt-15;fr_conjugaison.pmt;v=prendre p=2
+imp-01;fr_conjugaison.imp_fill;p=1 grp=er
+imp-02;fr_conjugaison.imp_fill;p=1 grp=er
+imp-03;fr_conjugaison.imp_fill;p=1 grp=er
+imp-04;fr_conjugaison.imp_fill;p=4 grp=er
+imp-05;fr_conjugaison.imp_fill;p=3 grp=er
+imp-06;fr_conjugaison.imp_fill;p=1 grp=ir
+imp-07;fr_conjugaison.imp_fill;p=1 grp=irr
+imp-08;fr_conjugaison.imp_fill;p=1 grp=irr
+imp-09;fr_conjugaison.imp_fill;p=1 v=être
+imp-10;fr_conjugaison.imp_fill;p=4 v=être
+imp-11;fr_conjugaison.imp_fill;p=1 v=avoir
+imp-12;fr_conjugaison.imp_fill;p=1 v=aller
+imp-13;fr_conjugaison.imp_fill;p=4 grp=irr
+imp-14;fr_conjugaison.imp_pick;
+sub-01;fr_conjugaison.sub_fill;p=0 grp=ir
+sub-02;fr_conjugaison.sub_fill;p=1 grp=er
+sub-03;fr_conjugaison.sub_fill;p=3 grp=er
+sub-04;fr_conjugaison.sub_fill;p=1 v=partir
+sub-05;fr_conjugaison.sub_fill;p=2 v=être
+sub-06;fr_conjugaison.sub_fill;p=1 v=être
+sub-07;fr_conjugaison.sub_fill;p=5 v=avoir
+sub-08;fr_conjugaison.sub_fill;p=0 v=avoir
+sub-09;fr_conjugaison.sub_fill;p=1 v=aller
+sub-10;fr_conjugaison.sub_fill;p=4 v=faire
+sub-11;fr_conjugaison.sub_fill;p=2 v=prendre
+sub-12;fr_conjugaison.sub_fill;p=2 v=venir
+sub-13;fr_conjugaison.sub_fill;p=3 v=partir
+sub-14;fr_conjugaison.sub_fill;p=1 v=pouvoir
+sub-15;fr_conjugaison.sub_mode;
+pc-01;fr_conjugaison.pc_part;ask=aux aux=avoir
+pc-02;fr_conjugaison.pc_part;ask=pp aux=avoir
+pc-03;fr_conjugaison.pc_part;ask=aux aux=être
+pc-04;fr_conjugaison.pc_inf;grp=er
+pc-05;fr_conjugaison.pc_inf;grp=ir
+pc-06;fr_conjugaison.pc_inf;grp=être
+pc-07;fr_conjugaison.pc_pp;grp=ir p=0
+pc-08;fr_conjugaison.pc_pp;grp=er p=1
+pc-09;fr_conjugaison.pc_pp;grp=irr p=2
+pc-10;fr_conjugaison.pc_pp;grp=irr p=3
+pc-11;fr_conjugaison.pc_pp;grp=irr p=2
+pc-12;fr_conjugaison.pc_pp;grp=irr p=5
+pc-13;fr_conjugaison.pc_pp;grp=irr p=0
+pc-14;fr_conjugaison.pc_pp;grp=irr p=1
+pc-15;fr_conjugaison.pc_pp;grp=irr p=2
+pc-16;fr_conjugaison.pc_transform;
+aux-01;fr_conjugaison.aux_fill;aux=être p=2 g=f
+aux-02;fr_conjugaison.aux_fill;aux=avoir p=3
+aux-03;fr_conjugaison.aux_fill;aux=être p=5 g=m
+aux-04;fr_conjugaison.aux_fill;aux=être p=2 g=f
+aux-05;fr_conjugaison.aux_fill;aux=être p=0 g=m
+aux-06;fr_conjugaison.aux_fill;aux=être p=1 g=m
+aux-07;fr_conjugaison.aux_fill;aux=avoir p=2
+aux-08;fr_conjugaison.aux_fill;aux=être p=5 g=m
+aux-09;fr_conjugaison.aux_fill;aux=être p=4 g=m
+aux-10;fr_conjugaison.aux_fill;aux=être p=2 g=f
+aux-11;fr_conjugaison.aux_fill;aux=être p=2 died=1
+aux-12;fr_conjugaison.aux_fill;aux=être p=5 g=m
+aux-13;fr_conjugaison.aux_or_verb;
+aux-14;fr_conjugaison.aux_or_verb;verb=avoir
+aux-15;fr_conjugaison.aux_or_verb;verb=être
+tc-01;fr_conjugaison.tc_name;tense=passe_compose
+tc-02;fr_conjugaison.tc_name;tense=plus_que_parfait
+tc-03;fr_conjugaison.tc_name;tense=futur_anterieur
+tc-04;fr_conjugaison.tc_name;tense=conditionnel_passe
+tc-05;fr_conjugaison.tc_name;tense=plus_que_parfait
+tc-06;fr_conjugaison.tc_name;tense=futur_anterieur
+tc-07;fr_conjugaison.tc_name;tense=conditionnel_passe
+tc-08;fr_conjugaison.tc_aux;tense=plus_que_parfait
+tc-09;fr_conjugaison.tc_aux;tense=futur_anterieur
+tc-10;fr_conjugaison.tc_aux;tense=conditionnel_passe
+tc-11;fr_conjugaison.tc_pick;tense=plus_que_parfait
+tc-12;fr_conjugaison.tc_pick;tense=futur_anterieur
+tc-13;fr_conjugaison.tc_pick;tense=conditionnel_passe
+tc-14;fr_conjugaison.tc_name;tense=conditionnel_passe

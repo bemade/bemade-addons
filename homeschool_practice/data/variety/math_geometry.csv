@@ -1,0 +1,74 @@
+key;generator;params
+fp-01;math_geometry.open_line;
+fp-03;math_geometry.is_polygon;case=polygon
+fp-05;math_geometry.is_polygon;case=semidisk
+fp-06;math_geometry.is_polygon;case=open
+fp-07;math_geometry.count_sides;what=côtés
+fp-08;math_geometry.count_sides;what=sommets
+fp-09;math_geometry.count_sides;what=côtés lo=5 hi=8
+fp-10;math_geometry.convex;convex=0
+fp-11;math_geometry.convex;convex=1
+fp-12;math_geometry.convex;convex=0
+fp-13;math_geometry.polygon_name;
+fp-14;math_geometry.polygon_name;
+fp-15;math_geometry.polygon_name;
+fp-16;math_geometry.name_from_sides;
+tr-01;math_geometry.triangle;name=équilatéral
+tr-02;math_geometry.triangle;name=isocèle
+tr-03;math_geometry.triangle;name=scalène
+tr-04;math_geometry.triangle;name=rectangle
+tr-05;math_geometry.triangle;name=équilatéral
+tr-06;math_geometry.triangle;name=isocèle
+tr-07;math_geometry.triangle;name=scalène
+tr-08;math_geometry.triangle;name=rectangle_et_isocèle
+tr-09;math_geometry.triangle;name=rectangle
+q-01;math_geometry.quad;name=carré wrongs=rectangle,losange
+q-02;math_geometry.quad;name=rectangle wrongs=carré,parallélogramme
+q-03;math_geometry.quad;name=carré wrongs=losange,rectangle
+q-04;math_geometry.quad;name=losange wrongs=carré,rectangle
+q-05;math_geometry.quad;name=parallélogramme wrongs=rectangle,losange
+q-06;math_geometry.quad;name=trapèze wrongs=parallélogramme,rectangle
+q-07;math_geometry.quad;name=trapèze wrongs=rectangle,carré
+q-08;math_geometry.quad;name=losange wrongs=parallélogramme,carré
+q-09;math_geometry.quad;name=quadrilatère_(aucun_autre_nom) wrongs=trapèze,parallélogramme
+q-10;math_geometry.quad;name=rectangle wrongs=carré,losange
+c-01;math_geometry.circle_part;mark=center
+c-02;math_geometry.circle_part;mark=radius
+c-03;math_geometry.circle_part;mark=diameter
+c-04;math_geometry.circle_part;mark=circumference
+c-05;math_geometry.circle_part;mark=disk
+c-06;math_geometry.circle_part;mark=radius
+c-07;math_geometry.circle_part;mark=diameter
+c-08;math_geometry.circle_part;mark=angle
+c-09;math_geometry.radius;ask=diameter figure=1
+c-10;math_geometry.radius;ask=diameter
+c-11;math_geometry.radius;ask=radius figure=1
+c-12;math_geometry.radius;ask=radius
+c-13;math_geometry.radius;ask=diameter
+a-01;math_geometry.angle;kind=droit
+a-02;math_geometry.angle;kind=aigu
+a-03;math_geometry.angle;kind=obtus
+a-04;math_geometry.angle;kind=droit
+a-05;math_geometry.angle;kind=aigu
+a-06;math_geometry.angle;kind=obtus
+a-07;math_geometry.angle;kind=obtus
+a-08;math_geometry.angle;kind=aigu
+a-09;math_geometry.lines;kind=parallel
+a-10;math_geometry.lines;kind=perpendicular
+a-11;math_geometry.lines;kind=parallel
+a-12;math_geometry.lines;kind=perpendicular
+a-13;math_geometry.lines;kind=secant
+s-01;math_geometry.solid_name;family=flat
+s-02;math_geometry.solid_name;family=round
+s-03;math_geometry.solid_name;family=round
+s-04;math_geometry.solid_name;family=round
+s-05;math_geometry.solid_name;family=flat
+s-06;math_geometry.solid_name;family=flat
+s-07;math_geometry.solid_name;family=flat
+s-08;math_geometry.solid_count;what=any named=1
+s-09;math_geometry.solid_count;what=faces
+s-10;math_geometry.solid_count;what=vertices
+s-11;math_geometry.solid_count;what=edges
+s-12;math_geometry.solid_count;what=any named=1 figure=0
+s-13;math_geometry.solid_count;what=vertices
+s-14;math_geometry.curved;

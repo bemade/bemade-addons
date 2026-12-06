@@ -1,0 +1,90 @@
+key;generator;params
+mcm-01;math_conversions.down;big=m small=cm lo=1 hi=35
+mcm-02;math_conversions.down;big=m small=cm lo=2 hi=40
+mcm-03;math_conversions.down;big=cm small=mm lo=2 hi=40
+mcm-04;math_conversions.down;big=cm small=mm lo=11 hi=60
+mcm-05;math_conversions.down;big=m small=mm lo=1 hi=35
+mcm-06;math_conversions.up;big=m small=cm lo=2 hi=40
+mcm-07;math_conversions.up;big=cm small=mm lo=2 hi=40
+mcm-08;math_conversions.mixed;big=m small=cm slo=10 shi=99
+mcm-09;math_conversions.mixed;big=m small=cm slo=1 shi=9
+mcm-10;math_conversions.mixed;big=cm small=mm lo=1 hi=20 slo=1 shi=9
+mcm-11;math_conversions.down;big=m small=mm lo=2 hi=40
+mcm-12;math_conversions.up;big=m small=cm lo=2 hi=40
+mcm-13;math_conversions.up;big=m small=mm lo=2 hi=40
+mcm-14;math_conversions.mixed;big=m small=cm slo=10 shi=99
+mcm-15;math_conversions.up;big=cm small=mm lo=11 hi=90
+mcm-16;math_conversions.down;big=m small=cm lo=11 hi=60
+km-01;math_conversions.down;big=km small=m lo=1 hi=35
+km-02;math_conversions.down;big=km small=m lo=2 hi=40
+km-03;math_conversions.down;big=km small=m lo=2 hi=40
+km-04;math_conversions.up;big=km small=m lo=2 hi=40
+km-05;math_conversions.up;big=km small=m lo=2 hi=40
+km-06;math_conversions.down;big=km small=m lo=10 hi=60
+km-07;math_conversions.mixed;big=km small=m slo=100 shi=900 step=100
+km-08;math_conversions.mixed;big=km small=m slo=100 shi=950 step=50
+km-09;math_conversions.mixed;big=km small=m slo=10 shi=99
+km-10;math_conversions.down;big=km small=m lo=11 hi=60
+km-11;math_conversions.up;big=km small=m lo=2 hi=40
+km-12;math_conversions.mixed;big=km small=m slo=110 shi=990 step=10
+km-13;math_conversions.down;big=km small=m lo=11 hi=99
+km-14;math_conversions.fraction;big=km small=m
+km-15;math_conversions.mixed;big=km small=m slo=1 shi=9
+dm-01;math_conversions.down;big=m small=dm lo=1 hi=35
+dm-02;math_conversions.down;big=dm small=cm lo=1 hi=35
+dm-03;math_conversions.down;big=m small=dm lo=2 hi=40
+dm-04;math_conversions.down;big=dm small=cm lo=2 hi=40
+dm-05;math_conversions.up;big=m small=dm lo=2 hi=40
+dm-06;math_conversions.up;big=dm small=cm lo=2 hi=40
+dm-07;math_conversions.down;big=dm small=mm lo=1 hi=35
+dm-08;math_conversions.mixed;big=m small=dm slo=1 shi=9
+dm-09;math_conversions.mixed;big=dm small=cm slo=1 shi=9
+dm-10;math_conversions.down;big=m small=dm lo=11 hi=60
+dm-11;math_conversions.up;big=dm small=cm lo=11 hi=60
+dm-12;math_conversions.up;big=m small=dm lo=2 hi=40
+dm-13;math_conversions.down;big=dm small=mm lo=2 hi=40
+dm-14;math_conversions.mixed;big=m small=dm lo=1 hi=20 slo=1 shi=9
+kg-01;math_conversions.down;big=kg small=g lo=1 hi=35
+kg-02;math_conversions.down;big=kg small=g lo=2 hi=40
+kg-03;math_conversions.down;big=kg small=g lo=2 hi=40
+kg-04;math_conversions.up;big=kg small=g lo=2 hi=40
+kg-05;math_conversions.fraction;big=kg small=g
+kg-06;math_conversions.fraction;big=kg small=g
+kg-07;math_conversions.mixed;big=kg small=g slo=100 shi=900 step=100
+kg-08;math_conversions.mixed;big=kg small=g slo=100 shi=950 step=50
+kg-09;math_conversions.fraction;big=kg small=g
+kg-10;math_conversions.up;big=kg small=g lo=2 hi=40
+kg-11;math_conversions.mixed;big=kg small=g slo=10 shi=99
+kg-12;math_conversions.down;big=kg small=g lo=10 hi=60
+kg-13;math_conversions.mixed;big=kg small=g slo=110 shi=990 step=10
+kg-14;math_conversions.down;big=kg small=g lo=2 hi=40
+l-01;math_conversions.down;big=L small=mL lo=1 hi=35
+l-02;math_conversions.down;big=L small=mL lo=2 hi=40
+l-03;math_conversions.up;big=L small=mL lo=2 hi=40
+l-04;math_conversions.fraction;big=L small=mL
+l-05;math_conversions.fraction;big=L small=mL
+l-06;math_conversions.mixed;big=L small=mL slo=100 shi=900 step=100
+l-07;math_conversions.down;big=L small=mL lo=2 hi=40
+l-08;math_conversions.fraction;big=L small=mL
+l-09;math_conversions.mixed;big=L small=mL slo=110 shi=990 step=10
+l-10;math_conversions.up;big=L small=mL lo=2 hi=40
+l-11;math_conversions.fraction;big=L small=mL
+l-12;math_conversions.mixed;big=L small=mL slo=10 shi=99
+l-13;math_conversions.down;big=L small=mL lo=10 hi=60
+l-14;math_conversions.up;big=L small=mL lo=2 hi=40
+t-01;math_conversions.down;big=h small=min lo=1 hi=35
+t-02;math_conversions.down;big=min small=s lo=1 hi=35
+t-03;math_conversions.down;big=jour small=h lo=1 hi=35
+t-04;math_conversions.down;big=h small=min lo=2 hi=36
+t-05;math_conversions.down;big=min small=s lo=2 hi=36
+t-06;math_conversions.down;big=jour small=h lo=2 hi=36
+t-07;math_conversions.mixed;big=h small=min slo=5 shi=55 step=5
+t-08;math_conversions.fraction;big=h small=min
+t-09;math_conversions.fraction;big=h small=min
+t-10;math_conversions.mixed;big=h small=min slo=1 shi=59
+t-11;math_conversions.fraction;big=h small=min
+t-12;math_conversions.up;big=h small=min lo=2 hi=36
+t-13;math_conversions.up;big=min small=s lo=2 hi=36
+t-14;math_conversions.up;big=jour small=h lo=2 hi=36
+t-15;math_conversions.mixed;big=min small=s slo=1 shi=59
+t-16;math_conversions.down;big=semaine small=jour lo=1 hi=35

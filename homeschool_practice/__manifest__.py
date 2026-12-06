@@ -4,7 +4,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     "name": "Homeschool Practice",
-    "version": "19.0.2.0.0",
+    "version": "19.0.3.0.0",
     "category": "Education",
     "summary": "Short, frequent retrieval practice with game mechanics and family-defined rewards, "
     "touch-first (iPad).",
@@ -54,6 +54,20 @@ image, with the usual marks computed from the drawn geometry (tick marks on equa
 sides, right-angle squares, parallel arrows, dashed hidden edges). The lesson
 screen shows it as an image, never as markup, and shrinks it with the text so a
 card never scrolls.
+
+A card is a pattern with fresh versions: each showing draws a version the learner has
+not seen recently, so he practises the rule, not memorized sentences. A card's versions
+are its authored variants (its own content is version #1) and, when it names a generator,
+any number of generated ones (French sentences built from word lists with their real
+agreement and conjugation tables, numbers for math, English word lists); the answer is
+judged against the version shown, and mastery stays per card. Times tables never vary:
+repetition is their point. In decks whose cards vary, a card answered right in the last
+two days waits (unless it is due), a unit round tops up from the deck's other unlocked
+units before it brings one back, and a round repeats a card only when there are not
+enough (with another version). After answering, a small « Bizarre ? » link lets the
+learner flag a card that reads wrong; parents read the reports (Practice › Reports). No
+effect on scoring. ``tools/variant_sample.py`` prints sample versions of every card for
+proofreading; ``tools/variety_check.py`` checks them.
 
 Each item has an answer mode: a **keypad** (the learner produces the answer —
 e.g. multiplication facts) or **choices** (the learner picks — e.g. infinitive
