@@ -3,12 +3,15 @@
 duration. Every front end goes through ``_start`` / ``_serve`` / ``_answer`` / ``_finish`` (or
 ``_quit`` when the learner leaves before the end)."""
 import json
+import random
+from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 MAX_RETRIES = 2
 SECURE_BOX = 3
+COOLDOWN_DAYS = 2  # an item answered right this recently waits, unless due (task 135)  [C]
 
 
 class PracticeSession(models.Model):
@@ -34,6 +37,7 @@ class PracticeSession(models.Model):
     queue = fields.Text(default="[]", help="Planned item ids (engine state).")
     position = fields.Integer(help="Index of the item being served.")
     retries = fields.Text(default="{}")
+    shown = fields.Text(default="{}", help="The version drawn for each position of the queue (engine state).")
     item_count = fields.Integer(compute="_compute_counts", store=True)
     correct_count = fields.Integer(compute="_compute_counts", store=True)
     miss_count = fields.Integer(compute="_compute_counts", store=True)
@@ -76,6 +80,15 @@ class PracticeSession(models.Model):
             [("student_id", "=", self.student_id.id), ("unit_id", "in", units.ids)])
 
     def _plan(self):
+        """The round's queue of items. Decks whose cards vary (task 135) use the varied
+        planner; the others (the times tables, any deck of one-version cards) keep the
+        classic one unchanged."""
+        self.ensure_one()
+        if self.deck_id._varied():
+            return self._plan_varied()
+        return self._plan_classic()
+
+    def _plan_classic(self):
         """Due items first (most overdue), then newly introduced (at most ``max_new``), then
         about 1 in 5 review items from the deck's other unlocked units. Locked units never.
         Free practice draws from the chosen units only, with no review from the others."""
@@ -123,6 +136,72 @@ class PracticeSession(models.Model):
             items.insert(min(4 + k * 5, len(items)), r)
         return items
 
+    def _split(self, rows, today, max_new):
+        """Mastery rows → ``(due, new, fresh, cooled)``: due (most overdue first), newly
+        introduced (step order, at most ``max_new``), seen and not due (least recently seen
+        first), and *cooled*: answered right at their last showing less than
+        ``COOLDOWN_DAYS`` ago and not due — they wait unless nothing else is left."""
+        cutoff = fields.Datetime.now() - timedelta(days=COOLDOWN_DAYS)
+        seen = rows.filtered("last_seen")
+        due = seen.filtered(lambda r: not r.due_on or r.due_on <= today).sorted(
+            lambda r: (r.due_on or today, r.last_seen, r.id))
+        new = (rows - seen).sorted(lambda r: (r.item_id.step, r.id))[:max(max_new, 0)]
+        rest = seen - due
+        cooled = rest.filtered(lambda r: r.last_correct and r.last_seen >= cutoff)
+        fresh = (rest - cooled).sorted(lambda r: (r.last_seen, r.id))
+        return due, new, fresh, cooled.sorted(lambda r: (r.last_seen, r.id))
+
+    def _plan_varied(self):
+        """The planner of decks whose cards vary (task 135). Due items first, then new ones
+        (at most ``max_new``), then the seen ones not answered right in the last
+        ``COOLDOWN_DAYS`` days, least recently seen first; a unit round tops up from the
+        deck's other unlocked units before it ever brings back a cooled item, and repeats an
+        item inside the round only when the unlocked pool is smaller than the round (a
+        repeat draws another version). The order is shuffled; a unit round keeps about 1 in
+        5 review items from the other units, interleaved. Free practice stays inside the
+        chosen units."""
+        self.ensure_one()
+        deck, size = self.deck_id, self.deck_id.session_size
+        today = self.student_id._practice_today()
+        unlocked = deck.unit_ids._unlocked_for(self.student_id)
+        rng = random.Random("homeschool_practice/plan/%s" % self.id)
+        max_new = deck.max_new_per_session
+
+        def shuffled(rows):
+            items = list(rows.item_id)
+            rng.shuffle(items)
+            return items
+
+        if self.kind in ("review", "free"):
+            units = unlocked if self.kind == "review" else self.unit_ids & unlocked
+            due, new, fresh, cooled = self._split(self._rows(units), today, max_new)
+            if self.kind == "review":
+                new = new.browse()
+            picked = (due + new + fresh)[:size]
+            picked += cooled[:size - len(picked)]
+            return self._cycle(shuffled(picked), size)
+
+        if self.unit_id not in unlocked:
+            return []
+        due, new, fresh, cooled = self._split(self._rows(self.unit_id), today, max_new)
+        o_due, o_new, o_fresh, o_cooled = self._split(self._rows(unlocked - self.unit_id), today, max_new)
+        reviewable = o_due + o_fresh
+        n_review = size // 5 if reviewable else 0
+        core = (due + new + fresh)[:size - n_review]
+        review = reviewable[:n_review]
+        missing = size - len(core) - len(review)
+        if missing > 0:  # top up from the other units before any cooled item
+            budget = max(max_new - len(new), 0)
+            extra = (reviewable - review) + o_new[:budget]
+            core += extra[:missing]
+            missing = size - len(core) - len(review)
+        if missing > 0:
+            core += (cooled + o_cooled)[:missing]
+        items = shuffled(core)
+        for k, item in enumerate(shuffled(review)):
+            items.insert(min(4 + k * 5, len(items)), item)
+        return self._cycle(items, size)
+
     @staticmethod
     def _cycle(items, size):
         """Fewer eligible items than the session size: they come back again in the session
@@ -150,6 +229,41 @@ class PracticeSession(models.Model):
             return self.env["homeschool.practice.item"]
         return self.env["homeschool.practice.item"].browse(q[self.position])
 
+    def _shown_version(self):
+        """The version of the current item shown to the learner (drawn once per position,
+        kept in ``shown``): the payload and the answer check use the same one."""
+        self.ensure_one()
+        item = self._current_item()
+        if not item:
+            return None
+        shown = json.loads(self.shown or "{}")
+        pos = str(self.position)
+        version = shown.get(pos)
+        if not version or version.get("item_id") != item.id:
+            rng = random.Random("homeschool_practice/version/%s/%s/%s" % (self.id, self.position, item.id))
+            version = dict(item._draw_version(self.student_id, rng), item_id=item.id)
+            version["options"] = [list(o) for o in version["options"]]
+            shown[pos] = version
+            self.sudo().shown = json.dumps(shown)
+        return version
+
+    def _shown_hint(self, attempt):
+        """The hint of the version this attempt answered (kept in ``shown``)."""
+        self.ensure_one()
+        for version in json.loads(self.shown or "{}").values():
+            if version.get("item_id") == attempt.item_id.id and version.get("key") == attempt.version_key:
+                return version.get("hint") or ""
+        return ""
+
+    def _display_choices(self, version, rng=None):
+        """The labels of a shown version in screen order (UC-24): shuffled, unless every card
+        of the unit offers the same options (then the written order)."""
+        item = self.env["homeschool.practice.item"].browse(version["item_id"])
+        labels = [o[0] for o in version["options"]]
+        if labels and not item._fixed_choice_order():
+            (rng or random).shuffle(labels)
+        return labels
+
     def _secure_filler(self, exclude):
         rows = self._rows(self.deck_id.unit_ids._unlocked_for(self.student_id)).filtered(
             lambda r: r.correct_count and r.item_id.id not in exclude)
@@ -168,8 +282,12 @@ class PracticeSession(models.Model):
             raise UserError(self.env._("This session is over."))
         if item != self._current_item():
             raise UserError(self.env._("This is not the item being served."))
+        version = self._shown_version()
         attempt = Attempt.create({
             "session_id": self.id, "item_id": item.id, "given": given, "hint_used": bool(hint_used),
+            "variant_id": version.get("variant_id") or False, "version_key": version.get("key") or False,
+            "shown_prompt": version.get("prompt"), "shown_answer": version.get("answer"),
+            "shown_options": "|".join(("*" if ok else "") + lb for lb, ok in version.get("options") or []) or False,
             "first_touch_ms": max(int(first_touch_ms or 0), 0), "submit_ms": max(int(submit_ms or 0), 0),
             "client_ts": client_ts or fields.Datetime.now(), "client_uuid": client_uuid,
         })
@@ -246,6 +364,11 @@ class PracticeAttempt(models.Model):
     deck_id = fields.Many2one(related="session_id.deck_id", store=True, index=True)
     input_type = fields.Selection(related="session_id.input_type", store=True)
     item_id = fields.Many2one("homeschool.practice.item", required=True, ondelete="cascade", index=True)
+    variant_id = fields.Many2one("homeschool.practice.item.variant", ondelete="set null", string="Version")
+    version_key = fields.Char(index=True, help="Which version was shown (avoided for a while next time).")
+    shown_prompt = fields.Char("Shown card")
+    shown_answer = fields.Char("Shown answer", help="The right answer of the version shown: the answer is judged against it.")
+    shown_options = fields.Char("Shown choices")
     given = fields.Char()
     correct = fields.Boolean(compute="_compute_correct", store=True)
     hint_used = fields.Boolean()
@@ -260,10 +383,17 @@ class PracticeAttempt(models.Model):
     _timings_positive = models.Constraint(
         "check(first_touch_ms >= 0 and submit_ms >= 0)", "Timings are positive.")
 
-    @api.depends("item_id", "given")
+    @api.depends("item_id", "given", "shown_answer")
     def _compute_correct(self):
+        """Against the version shown (task 135); attempts from before versions existed have
+        no shown answer and keep the item's."""
         for a in self:
-            a.correct = bool(a.item_id) and a.item_id._is_correct(a.given)
+            if not a.item_id:
+                a.correct = False
+            elif a.shown_answer:
+                a.correct = a.item_id._check_shown(a.shown_answer, a.given)
+            else:
+                a.correct = a.item_id._is_correct(a.given)
 
     @api.depends("first_touch_ms", "submit_ms", "session_id.company_id.practice_outlier_ms")
     def _compute_outlier(self):

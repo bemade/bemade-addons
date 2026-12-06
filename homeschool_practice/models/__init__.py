@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from . import res_company
 from . import deck
+from . import variant
 from . import progress
 from . import session
 from . import xp

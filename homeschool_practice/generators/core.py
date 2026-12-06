@@ -1,0 +1,152 @@
+# -*- coding: utf-8 -*-
+# Copyright 2026 Bemade Inc. (<https://www.bemade.org>)
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
+"""The generator registry: a practice item may name a generator (``item.generator``) and
+its settings (``item.generator_params``); each showing then draws a fresh *version* of the
+item (task 135).
+
+A generator is a plain function ``fn(rng, params) -> dict`` registered under a key::
+
+    @register("conv.length")
+    def length(rng, p):
+        ...
+        return {"prompt": "3 m = ___ cm", "answer": "300", "hint": "1 m = 100 cm : 3 × 100."}
+
+The returned dict holds ``prompt``, and either ``answer`` (digits: a keypad card) or
+``options`` (a list of ``(label, correct)``: a choices card, exactly one correct), plus
+optional ``hint`` (else the item's) and ``figure`` (a figure spec, ``figures.render``).
+``params`` is the item's settings parsed by ``parse_params`` (``key=value`` words). Plain
+Python, no Odoo import: the sample sheet (``tools/variant_sample.py``) runs without a
+server.
+"""
+import hashlib
+import random
+import re
+
+REGISTRY = {}
+
+
+class GeneratorError(ValueError):
+    """A generator returned something a card can't show."""
+
+
+def register(key):
+    def wrap(fn):
+        if key in REGISTRY:
+            raise GeneratorError("generator %s registered twice" % key)
+        REGISTRY[key] = fn
+        return fn
+    return wrap
+
+
+def parse_params(text):
+    """``"from=m to=cm big=1"`` → ``{"from": "m", "to": "cm", "big": "1"}``; ``_`` in a value
+    stands for a space. A word without ``=`` is a flag (value ``"1"``)."""
+    out = {}
+    for word in (text or "").split():
+        k, _sep, v = word.partition("=")
+        out[k] = v.replace("_", " ") if _sep else "1"
+    return out
+
+
+def nbsp(text):
+    """French typography: no line break inside « » nor before ? ! : % (a lone « at the end of a
+    line on the iPad), nor inside a number (« 3 000 »)."""
+    text = re.sub(r"(?<=\d) (?=\d{3}(?!\d))", " ", text)
+    return re.sub(r"« ", "« ", re.sub(r" ([»?!:%;])", " \\1", text))
+
+
+def group(n):
+    """3000 → « 3 000 » (French digit grouping; non-breaking after ``nbsp``)."""
+    s = str(n)
+    if len(s) <= 4:
+        return s
+    out = []
+    while s:
+        out.insert(0, s[-3:])
+        s = s[:-3]
+    return " ".join(out)
+
+
+def options(rng, right, wrongs, k=None, order=None):
+    """A choices list: ``right`` plus distinct ``wrongs`` (never equal to the right one,
+    never empty), at most ``k`` options in all. ``order``: a fixed list giving the display
+    order (« a » before « à »); else the right one lands at a random place."""
+    seen = {right}
+    picked = []
+    for w in wrongs:
+        if w and w not in seen:
+            seen.add(w)
+            picked.append(w)
+    if k:
+        picked = picked[:k - 1]
+    labels = [right] + picked
+    if order:
+        labels = sorted(labels, key=lambda lb: order.index(lb) if lb in order else len(order))
+    else:
+        labels = picked[:]
+        labels.insert(rng.randrange(len(picked) + 1), right)
+    return [(lb, lb == right) for lb in labels]
+
+
+def check(version):
+    """The problems of a version (empty list: the card can be shown)."""
+    problems = []
+    prompt = version.get("prompt") or ""
+    if not prompt.strip():
+        problems.append("empty prompt")
+    if re.search(r"\{\w*\}|None|  ", prompt):
+        problems.append("unfilled slot in prompt: %r" % prompt)
+    opts = version.get("options")
+    if opts:
+        labels = [lb for lb, _ok in opts]
+        if len(labels) < 2:
+            problems.append("fewer than two choices")
+        if len(set(labels)) != len(labels):
+            problems.append("duplicate choice: %r" % labels)
+        if any(not (lb or "").strip() or re.search(r"\{\w*\}|None", lb) for lb in labels):
+            problems.append("empty choice: %r" % labels)
+        if sum(1 for _lb, ok in opts if ok) != 1:
+            problems.append("not exactly one right choice: %r" % opts)
+    else:
+        if not re.fullmatch(r"\d+", str(version.get("answer") or "")):
+            problems.append("keypad answer is not digits: %r" % version.get("answer"))
+    return problems
+
+
+def realize(key, params, rng):
+    """Draw one version of generator ``key`` with ``params`` (a string or a dict). Returns a
+    normalized dict: ``prompt``, ``answer``, ``options`` (``[]`` for keypad), ``hint``,
+    ``figure``. Raises ``GeneratorError`` when the key is unknown or the version is broken."""
+    fn = REGISTRY.get(key)
+    if not fn:
+        raise GeneratorError("unknown generator %s" % key)
+    p = parse_params(params) if isinstance(params, str) or params is None else dict(params)
+    v = dict(fn(rng, p))
+    problems = check(v)
+    if problems:
+        raise GeneratorError("%s %s: %s" % (key, params, "; ".join(problems)))
+    opts = [(nbsp(lb), ok) for lb, ok in v.get("options") or []]
+    answer = next(lb for lb, ok in opts if ok) if opts else str(v["answer"])
+    return {
+        "prompt": nbsp(v["prompt"]), "answer": answer, "options": opts,
+        "hint": nbsp(v["hint"]) if v.get("hint") else "", "figure": v.get("figure") or "",
+    }
+
+
+def version_key(version):
+    """A short stable id of what was shown (two identical cards share it, whatever the order
+    of their choices)."""
+    labels = sorted(lb for lb, _ok in version.get("options") or [])  # the order shown doesn't matter
+    raw = "%s|%s|%s|%s" % (version["prompt"], version["answer"], "|".join(labels), version.get("figure") or "")
+    return "g:" + hashlib.sha1(raw.encode()).hexdigest()[:12]
+
+
+def variety(key, params, draws=400, seed=0):
+    """How many distinct versions ``draws`` draws give (the variety report)."""
+    rng = random.Random("variety/%s/%s/%s" % (key, params, seed))
+    return len({version_key(realize(key, params, rng)) for _i in range(draws)})
+
+
+def pick(rng, seq):
+    return seq[rng.randrange(len(seq))]

@@ -137,6 +137,7 @@ class PracticeMastery(models.Model):
     box = fields.Integer(default=1)
     due_on = fields.Date(default=fields.Date.context_today, index=True)
     last_seen = fields.Datetime()
+    last_correct = fields.Boolean(help="Answered right at its last showing (the cooldown of varied decks).")
     correct_count = fields.Integer()
     miss_count = fields.Integer()
     automatic_since = fields.Date()
@@ -165,7 +166,7 @@ class PracticeMastery(models.Model):
         self.ensure_one()
         today = self.student_id._practice_today()
         intervals = self.item_id.deck_id._intervals()
-        vals = {"last_seen": fields.Datetime.now()}
+        vals = {"last_seen": fields.Datetime.now(), "last_correct": attempt.correct}
         good = attempt.correct and not attempt.hint_used
         if good:
             vals["correct_count"] = self.correct_count + 1

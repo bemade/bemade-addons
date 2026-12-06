@@ -24,6 +24,18 @@
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         <field name="groups" eval="[Command.link(ref('homeschool.group_homeschool_manager'))]"/>
     </record>
+    <record id="rule_item_variant_company" model="ir.rule">
+        <field name="name">Practice item version: manager sees his companies</field>
+        <field name="model_id" ref="model_homeschool_practice_item_variant"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[Command.link(ref('homeschool.group_homeschool_manager'))]"/>
+    </record>
+    <record id="rule_report_company" model="ir.rule">
+        <field name="name">Practice report: manager sees his companies</field>
+        <field name="model_id" ref="model_homeschool_practice_report"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[Command.link(ref('homeschool.group_homeschool_manager'))]"/>
+    </record>
     <record id="rule_unit_access_company" model="ir.rule">
         <field name="name">Practice unit_access: manager sees his companies</field>
         <field name="model_id" ref="model_homeschool_practice_unit_access"/>
@@ -123,6 +135,12 @@
     <record id="rule_item_portal" model="ir.rule">
         <field name="name">Practice item: portal sees his family's</field>
         <field name="model_id" ref="model_homeschool_practice_item"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[Command.link(ref('base.group_portal'))]"/>
+    </record>
+    <record id="rule_item_variant_portal" model="ir.rule">
+        <field name="name">Practice item version: portal sees his family's</field>
+        <field name="model_id" ref="model_homeschool_practice_item_variant"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         <field name="groups" eval="[Command.link(ref('base.group_portal'))]"/>
     </record>
