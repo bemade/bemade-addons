@@ -28,11 +28,13 @@
                 t-att-data-hs-quest="quest['id']">
                 <span class="o_hs_dash_line_text">
                     <span class="o_pk_row_title" t-out="quest['label']"/>
+                    <span t-if="quest.get('sitting')" class="o_pk_row_subtitle o_hs_dash_sitting">Session <t t-out="quest['sitting']"/></span>
                     <span t-if="quest['target'] &gt; 1" class="o_pk_row_subtitle">
                         <t t-out="quest['progress']"/> / <t t-out="quest['target']"/><t t-if="quest.get('minutes')"> <span>min</span></t>
                     </span>
                 </span>
                 <span t-if="quest['done']" class="o_pk_chip o_pk_chip_green">Done!</span>
+                <span t-elif="quest.get('later')" class="o_pk_chip">Later</span>
                 <a t-elif="quest['start_url']" t-att-href="quest['start_url']" class="o_pk_btn o_pk_btn_primary"
                    data-hs-quest-start="1">Start</a>
             </li>
@@ -63,7 +65,7 @@
                                 <tr>
                                     <th>Unit</th>
                                     <th class="text-end">Proficiency</th>
-                                    <th class="text-end">Sessions</th>
+                                    <th class="text-end">Rounds</th>
                                     <th class="text-end d-none d-md-table-cell">Answers</th>
                                     <th class="d-none d-md-table-cell">Unlocked on</th>
                                     <th>Last practised</th>

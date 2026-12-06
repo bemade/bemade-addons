@@ -169,7 +169,7 @@ class TestQuestRotation(PracticeCase):
         for unit in self.t3 | self.t7:
             self.run_session(unit=unit)
         self.assertTrue(q.done)
-        self.assertEqual(q.label, "2 sessions: Times tables")
+        self.assertEqual(q.label, "2 rounds: Times tables")  # 19.0.2.0.0: « ronde » (task 134)
 
     def test_challenge_quests_sometimes(self):
         kinds = Counter()

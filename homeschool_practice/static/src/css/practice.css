@@ -127,3 +127,13 @@ body[data-handedness="left"] .hp-stage { direction: rtl; } body[data-handedness=
 @keyframes fall { to { transform: translateY(110vh) rotate(calc(var(--r) + 540deg)); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { transform: translateY(12px); opacity: 0; } }
+
+/* ---------- sitting mode (« Séance n »): done / open / locked; a locked card says « Plus tard », never when ---------- */
+.hp-sitting { background: var(--panel); border-radius: var(--r); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.hp-sitting h3 { margin: 0; color: var(--ink); font-size: 22px; }
+.hp-sitting.is-open { border: 2px solid var(--accent); }
+.hp-sitting.is-done { flex-direction: row; align-items: center; justify-content: space-between; opacity: .75; }
+.hp-sitting.is-locked { flex-direction: row; align-items: center; justify-content: space-between; opacity: .55; }
+.hp-sit-paid { color: var(--good); font-weight: 800; font-size: 22px; }
+.hp-sit-later { color: var(--muted); font-size: 20px; }
+.hp-long-note { color: var(--muted); font-size: 16px; margin: -4px 0 8px; }

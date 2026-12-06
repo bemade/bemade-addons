@@ -148,7 +148,7 @@
     <record id="view_reward_type_list" model="ir.ui.view">
         <field name="name">homeschool.reward.type.list</field>
         <field name="model">homeschool.reward.type</field>
-        <field name="arch" type="xml"><list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="unit"/><field name="company_id" groups="base.group_multi_company"/></list></field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="unit"/><field name="weekend_bank"/><field name="company_id" groups="base.group_multi_company"/></list></field>
     </record>
     <record id="action_reward_type" model="ir.actions.act_window">
         <field name="name">Reward types</field>
@@ -163,6 +163,39 @@
     <record id="action_reward_ledger" model="ir.actions.act_window">
         <field name="name">Rewards ledger</field>
         <field name="res_model">homeschool.reward.ledger</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Sittings (sitting mode): read-only, for the educators and for debugging -->
+    <record id="view_sitting_list" model="ir.ui.view">
+        <field name="name">homeschool.practice.sitting.list</field>
+        <field name="model">homeschool.practice.sitting</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-success="state == 'done'" decoration-muted="state == 'locked'"><field name="day"/><field name="student_id"/><field name="sequence"/><field name="state"/><field name="runs"/><field name="available_from"/><field name="done_at"/><field name="quest_ids" widget="many2many_tags" optional="hide"/><field name="company_id" groups="base.group_multi_company"/></list>
+        </field>
+    </record>
+    <record id="view_sitting_search" model="ir.ui.view">
+        <field name="name">homeschool.practice.sitting.search</field>
+        <field name="model">homeschool.practice.sitting</field>
+        <field name="arch" type="xml">
+            <search><field name="student_id"/><field name="day"/><filter name="done" string="Done" domain="[('done_at', '!=', False)]"/><group><filter name="by_day" string="Day" context="{'group_by': 'day'}"/><filter name="by_student" string="Learner" context="{'group_by': 'student_id'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_sitting" model="ir.actions.act_window">
+        <field name="name">Practice sittings</field>
+        <field name="res_model">homeschool.practice.sitting</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_long_goal_achievement_list" model="ir.ui.view">
+        <field name="name">homeschool.practice.long.goal.achievement.list</field>
+        <field name="model">homeschool.practice.long.goal.achievement</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0"><field name="achieved_at"/><field name="student_id"/><field name="kind"/><field name="period_start"/><field name="unit_id"/></list>
+        </field>
+    </record>
+    <record id="action_long_goal_achievement" model="ir.actions.act_window">
+        <field name="name">Long-term goals reached</field>
+        <field name="res_model">homeschool.practice.long.goal.achievement</field>
         <field name="view_mode">list</field>
     </record>
 
@@ -247,6 +280,12 @@
                             <field name="practice_ramp_start" invisible="not practice_ramp_weeks" required="practice_ramp_weeks"/>
                             <field name="practice_threshold_override_ms"/>
                         </group>
+                        <group string="Short sessions (sittings)">
+                            <field name="practice_sittings_per_day"/>
+                            <field name="practice_quests_per_sitting" invisible="practice_sittings_per_day &lt;= 1"/>
+                            <field name="practice_sitting_minutes" invisible="practice_sittings_per_day &lt;= 1"/>
+                            <field name="practice_sitting_gap_minutes" invisible="practice_sittings_per_day &lt;= 1"/>
+                        </group>
                         <group string="Progress">
                             <field name="practice_level"/>
                             <field name="practice_xp"/>
@@ -267,6 +306,9 @@
                     <group string="Goals">
                         <field name="practice_goal_ids" nolabel="1" colspan="2" context="{'default_student_id': id}"><list editable="bottom"><field name="period"/><field name="target"/><field name="target_all_quests" invisible="period != 'day'"/><field name="date_from"/></list></field>
                     </group>
+                    <group string="Long-term goals (weekend bank)">
+                        <field name="practice_long_goal_ids" nolabel="1" colspan="2" context="{'default_student_id': id}"><list editable="bottom"><field name="kind"/><field name="threshold" invisible="kind in ('perfect_week', 'mastery')"/><field name="amount"/><field name="reward_type_id" placeholder="Weekend bank"/><field name="date_from"/><field name="active" widget="boolean_toggle"/></list></field>
+                    </group>
                     <group string="What goals pay">
                         <field name="reward_rule_ids" nolabel="1" colspan="2" context="{'default_student_id': id}"><list editable="bottom"><field name="goal_period"/><field name="reward_type_id"/><field name="amount"/><field name="date_from"/></list></field>
                     </group>
@@ -277,6 +319,8 @@
 
     <menuitem id="menu_practice" name="Practice" parent="homeschool.menu_root" sequence="25"/>
     <menuitem id="menu_practice_sessions" name="Sessions" parent="menu_practice" action="action_session" sequence="10"/>
+    <menuitem id="menu_practice_sittings" name="Sittings" parent="menu_practice" action="action_sitting" sequence="15"/>
+    <menuitem id="menu_practice_long_goals" name="Long-term goals reached" parent="menu_practice" action="action_long_goal_achievement" sequence="45"/>
     <menuitem id="menu_practice_attempts" name="Attempts" parent="menu_practice" action="action_attempt" sequence="20"/>
     <menuitem id="menu_practice_mastery" name="Mastery" parent="menu_practice" action="action_mastery" sequence="30"/>
     <menuitem id="menu_practice_ledger" name="Rewards ledger" parent="menu_practice" action="action_reward_ledger" sequence="40"/>

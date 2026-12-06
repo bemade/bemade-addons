@@ -126,22 +126,63 @@
                 var wanted = startQuest;
                 startQuest = 0;
                 if (window.history && history.replaceState) { history.replaceState(null, "", window.location.pathname); }
-                var quest = data.quests.filter(function (q) { return q.id === wanted && !q.done; })[0];
+                var quest = data.quests.filter(function (q) { return q.id === wanted && !q.done && questOpen(q); })[0];
                 if (quest) { start({ quest_id: quest.id }); }
             }
         }, function () { h('<div class="hp-loading">' + esc(L.offline || "…") + "</div>"); setTimeout(loadHome, 4000); });
     }
+    /** Sitting mode: a quest can be started only while its sitting is the open one. */
+    function questOpen(q) {
+        if (!q.sitting || !state.home || !state.home.sittings) { return true; }
+        return state.home.sittings.some(function (s) { return s.number === q.sitting && s.status === "open"; });
+    }
+    function questButton(q) {
+        // the practice-time quest: the day's whole minutes, here only (never inside a round)
+        var prog = q.kind === "minutes" ? '<span class="hp-q-prog">' + Math.min(q.progress, q.target) + " / " + q.target + " " + esc(L.min || "min") + "</span>" :
+            (q.target > 1 ? '<span class="hp-q-prog">' + q.progress + " / " + q.target + "</span>" : "");
+        return '<button class="hp-quest' + (q.done ? " is-done" : "") + '" data-quest="' + q.id + '"' + (q.done ? " disabled" : "") + ">" +
+            '<span class="hp-q-icon">' + (q.done ? "✅" : (q.kind === "surprise" ? "🎁" : "🎯")) + "</span>" +
+            '<span class="hp-q-label">' + esc(q.label) + "</span>" + prog + bar(q.progress, q.target) + "</button>";
+    }
+    /** Sitting mode: « Séance n » cards. Done: ✓ and what it paid; open: its quests; locked:
+     *  « Plus tard » only (never a clock, a countdown or when it opens). */
+    function sittingCards(d) {
+        var byId = {};
+        d.quests.forEach(function (q) { byId[q.id] = q; });
+        var open = d.sittings.some(function (s) { return s.status === "open"; });
+        var waiting = d.sittings.some(function (s) { return s.status === "locked"; });
+        var cards = d.sittings.map(function (s) {
+            var title = esc(L.sitting) + " " + s.number;
+            if (s.status === "done") {
+                var paid = (s.rewards || []).map(function (r) { return "+" + fmt(r.amount) + " " + esc(r.unit); }).join(" · ");
+                return '<div class="hp-sitting is-done" data-sitting="' + s.number + '"><h3>✅ ' + title + "</h3>" +
+                    (paid ? '<span class="hp-sit-paid">' + paid + "</span>" : "") + "</div>";
+            }
+            if (s.status === "locked") {
+                return '<div class="hp-sitting is-locked" data-sitting="' + s.number + '"><h3>' + title + "</h3>" +
+                    '<span class="hp-sit-later">' + esc(L.later) + "</span></div>";
+            }
+            return '<div class="hp-sitting is-open" data-sitting="' + s.number + '"><h3>' + title + "</h3>" +
+                '<div class="hp-quests">' + s.quests.map(function (id) { return byId[id] ? questButton(byId[id]) : ""; }).join("") + "</div></div>";
+        }).join("");
+        if (!open && waiting) { cards += '<p class="hp-rest">' + esc(L.next_later) + "</p>"; }
+        return cards;
+    }
+    /** Sitting mode: the week and the month, as counts (never a streak, never « missed »). */
+    function longGoals(d) {
+        var g = d.long_goals;
+        if (!g) { return ""; }
+        var fill = function (text, n, total) { return String(text || "").replace("{n}", n).replace("{total}", total); };
+        return '<div class="hp-card hp-long"><h3>🗓️ ' + esc(L.long_goals) + "</h3>" +
+            '<div class="hp-goal"><span>' + esc(fill(L.week_sittings, g.week, g.week_total)) + "</span><b></b>" + bar(g.week, g.week_total) + "</div>" +
+            (g.week_goal ? '<div class="hp-long-note">' + esc(fill(L.week_goal, g.week, g.week_goal)) + "</div>" : "") +
+            '<div class="hp-goal"><span>' + esc(g.month_goal ? fill(L.month_sittings, g.month, g.month_goal) : fill(L.month_count, g.month, 0)) + "</span><b></b>" +
+            (g.month_goal ? bar(g.month, g.month_goal) : "") + "</div></div>";
+    }
     function renderHome() {
         var d = state.home;
         var into = d.xp - d.xp_level_start, span = d.xp_next_level - d.xp_level_start;
-        var quests = d.quests.map(function (q) {
-            // the practice-time quest: the day's whole minutes, here only (never inside a session)
-            var prog = q.kind === "minutes" ? '<span class="hp-q-prog">' + Math.min(q.progress, q.target) + " / " + q.target + " " + esc(L.min || "min") + "</span>" :
-                (q.target > 1 ? '<span class="hp-q-prog">' + q.progress + " / " + q.target + "</span>" : "");
-            return '<button class="hp-quest' + (q.done ? " is-done" : "") + '" data-quest="' + q.id + '"' + (q.done ? " disabled" : "") + ">" +
-                '<span class="hp-q-icon">' + (q.done ? "✅" : (q.kind === "surprise" ? "🎁" : "🎯")) + "</span>" +
-                '<span class="hp-q-label">' + esc(q.label) + "</span>" + prog + bar(q.progress, q.target) + "</button>";
-        }).join("");
+        var quests = d.sittings && d.sittings.length ? sittingCards(d) : d.quests.map(questButton).join("");
         if (d.rest_day) { quests = '<p class="hp-rest">🌤️ ' + esc(L.rest_day) + "</p>"; }
         else if (!d.quests.length) { quests = '<p class="hp-rest">' + esc(L.nothing) + "</p>"; }
         var decks = d.decks.map(function (k) {
@@ -170,6 +211,7 @@
             "</section>" +
             '<aside class="hp-side">' +
                 '<div class="hp-card hp-bank"><h3>💰 ' + esc(L.bank) + "</h3>" + bank + "</div>" +
+                longGoals(d) +
                 '<div class="hp-card"><h3>🏁 ' + esc(L.goals) + "</h3>" + goals + "</div>" +
                 '<div class="hp-card"><h3>🏅 ' + esc(L.badges) + " (" + d.badge_count + ')</h3><div class="hp-badges">' + (badges || "—") + "</div></div>" +
             "</aside></div>");
@@ -359,6 +401,8 @@
     function eventsToCelebrations(res) {
         var out = [];
         (res.quests_done || []).forEach(function (q) { out.push({ icon: "🎯", title: L.quest_done, text: q }); });
+        (res.sittings_done || []).forEach(function (n) { out.push({ icon: "✅", title: L.sitting_done, text: L.sitting + " " + n }); });
+        (res.long_goals || []).forEach(function (k) { out.push({ icon: "🏆", title: L["long_" + k] || "", text: "" }); });
         (res.goals_reached || []).forEach(function (p) { out.push({ icon: "🏁", title: L["goal_" + p], text: "" }); });
         (res.rewards || []).forEach(function (r) { out.push({ icon: "💰", title: L.reward, text: "+" + fmt(r.amount) + " " + r.unit + " · " + r.name }); });
         if (res.level_up) { out.push({ icon: "⬆️", title: L.level_up, text: L.level + " " + res.level_up.to }); }

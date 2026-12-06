@@ -40,13 +40,13 @@ msgstr "1 000 XP"
 
 #. module: homeschool_practice
 #: model:homeschool.practice.badge.template,name:homeschool_practice.badge_perfect_10
-msgid "10 perfect sessions"
-msgstr "10 séances parfaites"
+msgid "10 perfect rounds"
+msgstr "10 rondes parfaites"
 
 #. module: homeschool_practice
 #: model:homeschool.practice.badge.template,name:homeschool_practice.badge_sessions_10
-msgid "10 sessions"
-msgstr "10 séances"
+msgid "10 rounds"
+msgstr "10 rondes"
 
 #. module: homeschool_practice
 #: model:homeschool.practice.badge.template,name:homeschool_practice.badge_xp_100
@@ -55,8 +55,8 @@ msgstr "100 XP"
 
 #. module: homeschool_practice
 #: model:homeschool.practice.badge.template,name:homeschool_practice.badge_sessions_100
-msgid "100 sessions"
-msgstr "100 séances"
+msgid "100 rounds"
+msgstr "100 rondes"
 
 #. module: homeschool_practice
 #: model:homeschool.practice.badge.template,name:homeschool_practice.badge_goals_20
@@ -80,8 +80,8 @@ msgstr "50 objectifs du jour"
 
 #. module: homeschool_practice
 #: model:homeschool.practice.badge.template,name:homeschool_practice.badge_sessions_50
-msgid "50 sessions"
-msgstr "50 séances"
+msgid "50 rounds"
+msgstr "50 rondes"
 
 #. module: homeschool_practice
 #: model:homeschool.practice.badge.template,name:homeschool_practice.badge_xp_500
@@ -139,8 +139,8 @@ msgstr ""
 
 #. module: homeschool_practice
 #: model:homeschool.practice.quest.template,name:homeschool_practice.quest_review_session
-msgid "A review session"
-msgstr "Une séance de révision"
+msgid "A review round"
+msgstr "Une ronde de révision"
 
 #. module: homeschool_practice
 #: model:ir.model.constraint,message:homeschool_practice.constraint_homeschool_reward_rule_amount_positive
@@ -154,8 +154,8 @@ msgstr "Une séance compte au moins une question."
 
 #. module: homeschool_practice
 #: model:homeschool.practice.quest.template,name:homeschool_practice.quest_unit_session
-msgid "A session on {unit}"
-msgstr "Une séance : {unit}"
+msgid "A round on {unit}"
+msgstr "Une ronde : {unit}"
 
 #. module: homeschool_practice
 #: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_quest_template__kind__perfect
@@ -180,6 +180,7 @@ msgstr "Abandonnée"
 
 #. module: homeschool_practice
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_goal_achievement__achieved_at
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal_achievement__achieved_at
 msgid "Achieved At"
 msgstr "Atteint le"
 
@@ -192,6 +193,7 @@ msgstr "Atteint le"
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_unit__active
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_rule__active
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_type__active
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal__active
 msgid "Active"
 msgstr "Actif"
 
@@ -224,6 +226,7 @@ msgstr "Presque !"
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_ledger__amount
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_redeem_wizard__amount
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_rule__amount
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal__amount
 msgid "Amount"
 msgstr "Montant"
 
@@ -450,6 +453,9 @@ msgstr "Sociétés"
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_ledger__company_id
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_rule__company_id
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_type__company_id
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal__company_id
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal_achievement__company_id
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_sitting__company_id
 msgid "Company"
 msgstr "Société"
 
@@ -509,6 +515,9 @@ msgstr "Bonnes réponses sans indice"
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_redeem_wizard__create_uid
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_rule__create_uid
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_type__create_uid
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal__create_uid
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal_achievement__create_uid
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_sitting__create_uid
 msgid "Created by"
 msgstr "Créé par"
 
@@ -534,6 +543,9 @@ msgstr "Créé par"
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_redeem_wizard__create_date
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_rule__create_date
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_type__create_date
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal__create_date
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal_achievement__create_date
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_sitting__create_date
 msgid "Created on"
 msgstr "Créé le"
 
@@ -569,6 +581,7 @@ msgstr "Date"
 #. module: homeschool_practice
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_goal__date_from
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_rule__date_from
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal__date_from
 msgid "Date From"
 msgstr "À partir du"
 
@@ -578,6 +591,8 @@ msgstr "À partir du"
 #: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_goal__period__day
 #: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_goal_achievement__period__day
 #: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_reward_rule__goal_period__day
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_sitting__day
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_sitting_search
 msgid "Day"
 msgstr "Jour"
 
@@ -650,17 +665,23 @@ msgstr "Appareil"
 #: model:ir.model.fields,field_description:homeschool_practice.field_portal_kit__display_name
 #: model:ir.model.fields,field_description:homeschool_practice.field_portal_kit_dashboard__display_name
 #: model:ir.model.fields,field_description:homeschool_practice.field_res_company__display_name
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal__display_name
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal_achievement__display_name
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_sitting__display_name
 msgid "Display Name"
 msgstr "Nom affiché"
 
 #. module: homeschool_practice
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_quest__done
 #: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_session__state__done
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_sitting__state__done
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_sitting_search
 msgid "Done"
 msgstr "Terminée"
 
 #. module: homeschool_practice
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_quest__done_at
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_sitting__done_at
 msgid "Done At"
 msgstr "Terminée le"
 
@@ -762,8 +783,8 @@ msgstr "Déjà présentée"
 
 #. module: homeschool_practice
 #: model:homeschool.practice.badge.template,name:homeschool_practice.badge_perfect_1
-msgid "First perfect session"
-msgstr "Première séance parfaite"
+msgid "First perfect round"
+msgstr "Première ronde parfaite"
 
 #. module: homeschool_practice
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_attempt__first_touch_ms
@@ -812,6 +833,7 @@ msgstr "Donnée"
 
 #. module: homeschool_practice
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_goal_achievement__goal_id
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal_achievement__goal_id
 msgid "Goal"
 msgstr "Objectif"
 
@@ -829,6 +851,8 @@ msgstr "Objectif atteint"
 #. module: homeschool_practice
 #. odoo-python
 #: code:addons/homeschool_practice/controllers/api.py:0
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_student__practice_goal_ids
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_student_form_practice
 msgid "Goals"
 msgstr "Objectifs"
 
@@ -887,13 +911,13 @@ msgstr ""
 msgid ""
 "How many sessions of its own the quest asks for: the deck, subject and "
 "surprise quests share the learner's day range (a subject quest: beyond its "
-"subject's deck quests); a challenge: its own size, done in those sessions; 0 "
-"for the practice-time quest."
+"subject's deck quests); a challenge: its own size, done in those sessions; 0"
+" for the practice-time quest."
 msgstr ""
 "Combien de séances bien à elle la quête demande : les quêtes de paquet, de "
 "matière et de leçons surprises se partagent l’intervalle de la journée de "
-"l’élève (une quête de matière : en plus des quêtes de paquet de sa matière) ; "
-"un défi : sa propre taille, réussie dans ces séances ; 0 pour la quête de "
+"l’élève (une quête de matière : en plus des quêtes de paquet de sa matière) "
+"; un défi : sa propre taille, réussie dans ces séances ; 0 pour la quête de "
 "temps de pratique."
 
 #. module: homeschool_practice
@@ -929,6 +953,9 @@ msgstr "Énorme journée : 100 XP"
 #: model:ir.model.fields,field_description:homeschool_practice.field_portal_kit__id
 #: model:ir.model.fields,field_description:homeschool_practice.field_portal_kit_dashboard__id
 #: model:ir.model.fields,field_description:homeschool_practice.field_res_company__id
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal__id
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal_achievement__id
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_sitting__id
 msgid "ID"
 msgstr "ID"
 
@@ -1020,6 +1047,8 @@ msgstr "Pavé numérique"
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_quest_template__kind
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_session__kind
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_ledger__kind
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal__kind
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal_achievement__kind
 msgid "Kind"
 msgstr "Type"
 
@@ -1056,6 +1085,9 @@ msgstr "Vue la dernière fois"
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_redeem_wizard__write_uid
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_rule__write_uid
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_type__write_uid
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal__write_uid
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal_achievement__write_uid
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_sitting__write_uid
 msgid "Last Updated by"
 msgstr "Dernière mise à jour par"
 
@@ -1081,6 +1113,9 @@ msgstr "Dernière mise à jour par"
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_redeem_wizard__write_date
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_rule__write_date
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_type__write_date
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal__write_date
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal_achievement__write_date
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_sitting__write_date
 msgid "Last Updated on"
 msgstr "Dernière mise à jour le"
 
@@ -1175,6 +1210,7 @@ msgstr "Verrouiller"
 
 #. module: homeschool_practice
 #: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_unit_access__state__locked
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_sitting__state__locked
 msgid "Locked"
 msgstr "Verrouillée"
 
@@ -1342,6 +1378,7 @@ msgstr "Seul un parent enregistre une récompense utilisée."
 
 #. module: homeschool_practice
 #: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_session__state__open
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_sitting__state__open
 msgid "Open"
 msgstr "En cours"
 
@@ -1368,6 +1405,7 @@ msgstr "Période"
 
 #. module: homeschool_practice
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_goal_achievement__period_start
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal_achievement__period_start
 msgid "Period Start"
 msgstr "Début de la période"
 
@@ -1533,6 +1571,7 @@ msgstr "Modèle de quête"
 #. module: homeschool_practice
 #: model:ir.actions.act_window,name:homeschool_practice.action_quest_template
 #: model:ir.ui.menu,name:homeschool_practice.menu_practice_quests
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_sitting__quest_ids
 msgid "Quests"
 msgstr "Quêtes"
 
@@ -1618,6 +1657,7 @@ msgstr "Récompense"
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_ledger__reward_type_id
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_redeem_wizard__reward_type_id
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_rule__reward_type_id
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal__reward_type_id
 msgid "Reward Type"
 msgstr "Type de récompense"
 
@@ -1681,13 +1721,17 @@ msgstr "Vu"
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_quest_template__sequence
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_unit__sequence
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_type__sequence
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_sitting__sequence
 msgid "Sequence"
 msgstr "Séquence"
 
 #. module: homeschool_practice
+#. odoo-python
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_attempt__session_id
 #: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_xp__source__homeschool_practice_session
 #: model_terms:ir.ui.view,arch_db:homeschool_practice.view_session_form
+#: code:addons/homeschool_practice/controllers/api.py:0
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.hs_dash_quests
 msgid "Session"
 msgstr "Séance"
 
@@ -1704,12 +1748,12 @@ msgstr "Séance terminée"
 #. module: homeschool_practice
 #. odoo-python
 #: code:addons/homeschool_practice/controllers/api.py:0
-msgid "Session finished!"
-msgstr "Séance terminée !"
+msgid "Round finished!"
+msgstr "Ronde terminée !"
 
 #. module: homeschool_practice
 #: model:ir.ui.menu,name:homeschool_practice.menu_practice_sessions
-#: model_terms:ir.ui.view,arch_db:homeschool_practice.portal_practice_progress
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_quest__sessions
 msgid "Sessions"
 msgstr "Séances"
 
@@ -1772,6 +1816,7 @@ msgstr "Commencée à"
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_session__state
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_unit_access__state
 #: model_terms:ir.ui.view,arch_db:homeschool_practice.view_mastery_search
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_sitting__state
 msgid "State"
 msgstr "État"
 
@@ -1796,11 +1841,15 @@ msgstr "Étape"
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_ledger__student_id
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_redeem_wizard__student_id
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_rule__student_id
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal__student_id
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal_achievement__student_id
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_sitting__student_id
 msgid "Student"
 msgstr "Élève"
 
 #. module: homeschool_practice
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_deck__subject_id
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_quest__subject_id
 msgid "Subject"
 msgstr "Matière"
 
@@ -1867,6 +1916,9 @@ msgstr "Les compétences que ce paquet fait pratiquer."
 #: model:ir.model.fields,help:homeschool_practice.field_homeschool_reward_ledger__company_id
 #: model:ir.model.fields,help:homeschool_practice.field_homeschool_reward_rule__company_id
 #: model:ir.model.fields,help:homeschool_practice.field_homeschool_reward_type__company_id
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_long_goal__company_id
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_long_goal_achievement__company_id
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_sitting__company_id
 msgid "The family this record belongs to."
 msgstr "La famille à qui appartient cet enregistrement."
 
@@ -1935,6 +1987,7 @@ msgstr "Cette semaine"
 
 #. module: homeschool_practice
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_badge_template__threshold
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal__threshold
 msgid "Threshold"
 msgstr "Seuil"
 
@@ -1983,6 +2036,7 @@ msgstr "Tactile"
 #: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_session__kind__unit
 #: model_terms:ir.ui.view,arch_db:homeschool_practice.portal_practice_progress
 #: model_terms:ir.ui.view,arch_db:homeschool_practice.view_mastery_search
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_long_goal_achievement__unit_id
 msgid "Unit"
 msgstr "Unité"
 
@@ -2186,13 +2240,13 @@ msgstr "{target} bonnes réponses sans indice"
 
 #. module: homeschool_practice
 #: model:homeschool.practice.quest.template,name:homeschool_practice.quest_perfect
-msgid "{target} perfect session{s}"
-msgstr "{target} séance{s} parfaite{s}"
+msgid "{target} perfect round{s}"
+msgstr "{target} ronde{s} parfaite{s}"
 
 #. module: homeschool_practice
 #: model:homeschool.practice.quest.template,name:homeschool_practice.quest_deck_session
-msgid "{target} session{s}: {deck}"
-msgstr "{target} séance{s} : {deck}"
+msgid "{target} round{s}: {deck}"
+msgstr "{target} ronde{s} : {deck}"
 
 #. module: homeschool_practice
 #: model:homeschool.practice.quest.template,name:homeschool_practice.quest_surprise
@@ -2543,10 +2597,11 @@ msgstr "<span>à</span>"
 #. module: homeschool_practice
 #: model:ir.model.constraint,message:homeschool_practice.constraint_homeschool_practice_quest_one_per_template_day
 msgid ""
-"A quest template is drawn at most once a day per deck, unit and subject."
+"A quest template is drawn at most once a day (once a sitting in sitting "
+"mode) per deck, unit and subject."
 msgstr ""
-"Un modèle de quête est tiré au plus une fois par jour par paquet et par "
-"unité."
+"Un modèle de quête est tiré au plus une fois par jour (une fois par séance "
+"en mode séances) par paquet, unité et matière."
 
 #. module: homeschool_practice
 #: model:ir.model.fields,help:homeschool_practice.field_homeschool_student__practice_subject_quests
@@ -2666,8 +2721,8 @@ msgstr "min"
 
 #. module: homeschool_practice
 #: model:homeschool.practice.quest.template,name:homeschool_practice.quest_subject_sessions
-msgid "{target} session{s} of {subject}"
-msgstr "{target} séance{s} de {subject}"
+msgid "{target} round{s} of {subject}"
+msgstr "{target} ronde{s} de {subject}"
 
 #. module: homeschool_practice
 #: model:ir.model.fields,help:homeschool_practice.field_homeschool_student__practice_sessions_max
@@ -2684,8 +2739,8 @@ msgid ""
 msgstr ""
 "0 : les réglages s’appliquent tout de suite. Sinon les séances et le temps "
 "de pratique de la journée grandissent semaine après semaine, linéairement, "
-"des valeurs par défaut en semaine 1 (3 à 5 séances, pas de quête de temps de "
-"pratique) jusqu’aux réglages, atteints la dernière semaine. Le nombre de "
+"des valeurs par défaut en semaine 1 (3 à 5 séances, pas de quête de temps de"
+" pratique) jusqu’aux réglages, atteints la dernière semaine. Le nombre de "
 "quêtes ne change pas : les quêtes grossissent."
 
 #. module: homeschool_practice
@@ -2702,5 +2757,342 @@ msgstr "Début de la montée progressive"
 #: model:ir.model.fields,help:homeschool_practice.field_homeschool_student__practice_ramp_start
 msgid "With a ramp: the day the learner's bigger day starts growing (week 1)."
 msgstr ""
-"Avec une montée progressive : le jour où la journée de l’élève commence à grandir "
-"(semaine 1)."
+"Avec une montée progressive : le jour où la journée de l’élève commence à "
+"grandir (semaine 1)."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_sitting__sequence
+msgid "1 to the learner's sittings per day."
+msgstr "De 1 au nombre de séances par jour de l’élève."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_student__practice_sittings_per_day
+msgid ""
+"1: the day's quests as one list (the settings above). More: the day is split"
+" into this many short sessions (« Séance 1, 2, 3 »), each with its own "
+"quests; the next one opens a while after the previous one is done (never "
+"with a clock or a countdown)."
+msgstr ""
+"1 : les quêtes du jour en une seule liste (les réglages ci-dessus). Plus : "
+"la journée est divisée en autant de courtes séances (« Séance 1, 2, 3 »), "
+"chacune avec ses quêtes ; la suivante s’ouvre un peu après la fin de la "
+"précédente (jamais avec une horloge ni un compte à rebours)."
+
+#. module: homeschool_practice
+#: model:ir.model.constraint,message:homeschool_practice.constraint_homeschool_practice_sitting_one_per_sequence
+msgid "A learner has one sitting of each number a day."
+msgstr "Un élève a une seule séance de chaque numéro par jour."
+
+#. module: homeschool_practice
+#: model:ir.model.constraint,message:homeschool_practice.constraint_homeschool_practice_long_goal_achievement_once
+msgid ""
+"A long-term goal is reached once per period (once per unit for the mastery "
+"bonus)."
+msgstr ""
+"Un défi à long terme est atteint une fois par période (une fois par unité "
+"pour le bonus de maîtrise)."
+
+#. module: homeschool_practice
+#: model:ir.model.constraint,message:homeschool_practice.constraint_homeschool_practice_long_goal_amount_positive
+msgid "A long-term goal pays a positive amount."
+msgstr "Un défi à long terme rapporte un montant positif."
+
+#. module: homeschool_practice
+#: model:ir.model.constraint,message:homeschool_practice.constraint_homeschool_practice_long_goal_threshold_positive
+msgid "A threshold is not negative."
+msgstr "Un seuil n’est pas négatif."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_sitting__available_from
+msgid "Available From"
+msgstr "Disponible à partir de"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Bonus!"
+msgstr "Bonus !"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_sitting__state
+msgid ""
+"Computed on read: a sitting opens once the previous one is done and its gap "
+"has passed, on its own day."
+msgstr ""
+"Calculé à la lecture : une séance s’ouvre quand la précédente est terminée "
+"et que son délai est passé, le jour même."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_long_goal__reward_type_id
+msgid "Empty: the family's weekend bank (« Temps de jeu — fin de semaine »)."
+msgstr ""
+"Vide : la banque de fin de semaine de la famille (« Temps de jeu — fin de "
+"semaine »)."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_student__practice_sitting_gap_minutes
+msgid "Gap between sessions (min)"
+msgstr "Délai entre les séances (min)"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_sitting__runs
+msgid "How many rounds (finished runs) the sitting's quests ask for."
+msgstr ""
+"Le nombre de rondes (terminées) que demandent les quêtes de la séance."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.hs_dash_quests
+msgid "Later"
+msgstr "Plus tard"
+
+#. module: homeschool_practice
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_sitting_search
+msgid "Learner"
+msgstr "Élève"
+
+#. module: homeschool_practice
+#: model:ir.model,name:homeschool_practice.model_homeschool_practice_long_goal_achievement
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_reward_ledger__source__homeschool_practice_long_goal_achievement
+msgid "Long-term goal reached"
+msgstr "Défi à long terme atteint"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_student__practice_long_goal_ids
+msgid "Long-term goals"
+msgstr "Défis à long terme"
+
+#. module: homeschool_practice
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_student_form_practice
+msgid "Long-term goals (weekend bank)"
+msgstr "Défis à long terme (banque de fin de semaine)"
+
+#. module: homeschool_practice
+#: model:ir.actions.act_window,name:homeschool_practice.action_long_goal_achievement
+#: model:ir.ui.menu,name:homeschool_practice.menu_practice_long_goals
+msgid "Long-term goals reached"
+msgstr "Défis à long terme atteints"
+
+#. module: homeschool_practice
+#: model:ir.model,name:homeschool_practice.model_homeschool_practice_long_goal
+msgid "Long-term practice goal"
+msgstr "Défi de pratique à long terme"
+
+#. module: homeschool_practice
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_long_goal__kind__mastery
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_long_goal_achievement__kind__mastery
+msgid "Mastery bonus (a unit newly mastered)"
+msgstr "Bonus de maîtrise (une unité nouvellement maîtrisée)"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_long_goal_achievement__unit_id
+msgid "Mastery bonus: the unit."
+msgstr "Bonus de maîtrise : l’unité."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_student__practice_sitting_minutes
+msgid "Minutes per session (sitting)"
+msgstr "Minutes par séance"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Month challenge done!"
+msgstr "Défi du mois réussi !"
+
+#. module: homeschool_practice
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_long_goal__kind__month_sittings
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_long_goal_achievement__kind__month_sittings
+msgid "Month milestone (sessions in the month)"
+msgstr "Défi du mois (séances dans le mois)"
+
+#. module: homeschool_practice
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_long_goal__kind__perfect_week
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_long_goal_achievement__kind__perfect_week
+msgid "Perfect week (every session of every practice day)"
+msgstr "Semaine parfaite (toutes les séances de tous les jours de pratique)"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Perfect week!"
+msgstr "Semaine parfaite !"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/student.py:0
+msgid ""
+"Practice sessions: at least one session a day and one quest per session, and"
+" no negative minutes or gap."
+msgstr ""
+"Séances de pratique : au moins une séance par jour et une quête par séance, "
+"sans minutes ni délai négatifs."
+
+#. module: homeschool_practice
+#: model:ir.model,name:homeschool_practice.model_homeschool_practice_sitting
+msgid "Practice sitting (a short session of a few quests)"
+msgstr "Séance de pratique (une courte séance de quelques quêtes)"
+
+#. module: homeschool_practice
+#: model:ir.actions.act_window,name:homeschool_practice.action_sitting
+msgid "Practice sittings"
+msgstr "Séances du jour"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_student__practice_quests_per_sitting
+msgid "Quests per session (sitting)"
+msgstr "Quêtes par séance"
+
+#. module: homeschool_practice
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.portal_practice_progress
+msgid "Rounds"
+msgstr "Rondes"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_sitting__runs
+msgid "Rounds asked"
+msgstr "Rondes demandées"
+
+#. module: homeschool_practice
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_reward_ledger__source__homeschool_practice_sitting
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_reward_rule__goal_period__sitting
+msgid "Session (sitting) done"
+msgstr "Séance terminée"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Session complete!"
+msgstr "Séance terminée !"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_student__practice_sittings_per_day
+msgid "Sessions a day (sittings)"
+msgstr "Séances par jour (courtes séances)"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_sitting__available_from
+msgid "Set when the previous sitting is done: its end + the learner's gap."
+msgstr ""
+"Fixé quand la séance précédente est terminée : sa fin + le délai de l’élève."
+
+#. module: homeschool_practice
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_student_form_practice
+msgid "Short sessions (sittings)"
+msgstr "Courtes séances"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_quest__sitting_id
+msgid "Sitting"
+msgstr "Séance du jour"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_student__practice_sitting_minutes
+msgid ""
+"Sitting mode: about how long a session should take. Its rounds are sized "
+"from the learner's median round time (last 21 days). 0: sized from the "
+"sessions-a-day range instead."
+msgstr ""
+"Mode séances : à peu près combien de temps une séance devrait durer. Ses "
+"rondes sont calculées à partir du temps médian d’une ronde de l’élève (21 "
+"derniers jours). 0 : calculé à partir de l’intervalle de séances par jour."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_student__practice_sitting_gap_minutes
+msgid ""
+"Sitting mode: the next session opens this many minutes after the previous "
+"one is done. The learner only reads « Plus tard »."
+msgstr ""
+"Mode séances : la séance suivante s’ouvre ce nombre de minutes après la fin "
+"de la précédente. L’élève lit seulement « Plus tard »."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_quest__sitting_id
+msgid "Sitting mode: the sitting the quest belongs to (empty otherwise)."
+msgstr "Mode séances : la séance de la quête (vide sinon)."
+
+#. module: homeschool_practice
+#: model:ir.ui.menu,name:homeschool_practice.menu_practice_sittings
+msgid "Sittings"
+msgstr "Séances du jour"
+
+#. module: homeschool_practice
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_long_goal__kind__strong_week
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_long_goal_achievement__kind__strong_week
+msgid "Strong week (sessions in the week)"
+msgstr "Belle semaine (séances dans la semaine)"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_long_goal__threshold
+msgid ""
+"Strong week and month milestone: how many sessions (sittings). Ignored by "
+"the perfect week and the mastery bonus."
+msgstr ""
+"Belle semaine et défi du mois : combien de séances. Ignoré par la semaine "
+"parfaite et le bonus de maîtrise."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Strong week!"
+msgstr "Belle semaine !"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Strong week: {total} sessions"
+msgstr "Belle semaine : {total} séances"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_reward_type__weekend_bank
+msgid ""
+"The long-term goals (perfect week, strong week, month, mastery bonus) pay "
+"into this type by default."
+msgstr ""
+"Les défis à long terme (semaine parfaite, belle semaine, mois, bonus de "
+"maîtrise) sont versés dans ce type par défaut."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "The next session comes a little later."
+msgstr "Prochaine séance un peu plus tard."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "This week and this month"
+msgstr "Cette semaine et ce mois-ci"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_long_goal_achievement__period_start
+msgid ""
+"Week / month goals: the period's first day. Empty for the mastery bonus."
+msgstr ""
+"Défis de semaine / de mois : le premier jour de la période. Vide pour le "
+"bonus de maîtrise."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_type__weekend_bank
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_student_form_practice
+msgid "Weekend bank"
+msgstr "Banque de fin de semaine"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "{n} sessions out of {total} this week"
+msgstr "{n} séances sur {total} cette semaine"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "{n} sessions this month"
+msgstr "{n} séances ce mois-ci"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "{n} sessions this month (goal: {total})"
+msgstr "{n} séances ce mois-ci (objectif : {total})"
