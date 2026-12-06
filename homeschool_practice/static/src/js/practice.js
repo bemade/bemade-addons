@@ -441,17 +441,29 @@
                 } else if (res.done) { summary(res.summary); } else { showItem(res.next); }
             }, function () { /* the card is shown again */ });
         };
+        // « Bizarre ? » (task 135): only here, once the answer is given — never a way to skip a card
+        var odd = '<button class="hp-odd" id="hp-odd" type="button">' + esc(L.odd || "?") + "</button>";
+        var timer = null;
         if (correct) {
             fb.className = "hp-feedback is-good";
-            fb.innerHTML = "<b>" + esc(L.great) + "</b>";
-            setTimeout(next, 650);
+            fb.innerHTML = "<b>" + esc(L.great) + "</b>" + odd;
+            timer = setTimeout(next, 650);
         } else {
             fb.className = "hp-feedback is-miss";
             fb.innerHTML = "<div><b>" + esc(L.almost) + "</b> " + esc(L.answer_is) + " <strong>" + esc(item.answer) + "</strong>" +
-                (item.hint ? '<div class="hp-fb-hint">💡 ' + esc(item.hint) + "</div>" : "") + "</div>" +
+                (item.hint ? '<div class="hp-fb-hint">💡 ' + esc(item.hint) + "</div>" : "") + odd + "</div>" +
                 '<button class="hp-big" id="hp-next">' + esc(L.continue) + "</button>";
             document.getElementById("hp-next").addEventListener("click", next);
         }
+        var oddBtn = document.getElementById("hp-odd"), sessionId = state.session;
+        oddBtn.addEventListener("pointerdown", function (e) {
+            e.preventDefault();
+            if (timer) { clearTimeout(timer); timer = setTimeout(next, 900); }
+            oddBtn.outerHTML = '<span class="hp-odd is-sent">' + esc(L.thanks || "") + "</span>";
+            ready.then(function (res) {
+                if (res.error !== "stale") { rpc("/session/report", { session_id: sessionId, item_id: item.item_id }).then(null, function () {}); }
+            }, function () {});
+        });
     }
     function hold(list) {
         state.held = state.held || [];

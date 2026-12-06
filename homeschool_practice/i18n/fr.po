@@ -575,6 +575,8 @@ msgstr "Quête du jour"
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_mastery_history__date
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_xp__date
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_ledger__date
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_report_form
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_report_list
 msgid "Date"
 msgstr "Date"
 
@@ -1328,6 +1330,7 @@ msgstr "Pas encore"
 #. module: homeschool_practice
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_ledger__note
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_redeem_wizard__note
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_report__note
 msgid "Note"
 msgstr "Note"
 
@@ -1791,6 +1794,7 @@ msgstr "Du nouveau !"
 #. module: homeschool_practice
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_xp__source
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_reward_ledger__source
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_item_variant__source
 msgid "Source"
 msgstr "Source"
 
@@ -3096,3 +3100,259 @@ msgstr "{n} séances ce mois-ci"
 #: code:addons/homeschool_practice/controllers/api.py:0
 msgid "{n} sessions this month (goal: {total})"
 msgstr "{n} séances ce mois-ci (objectif : {total})"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_item__generator
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_report__generator
+msgid ""
+"A registered card generator (e.g. « math_conversions.convert »): every "
+"showing may draw a fresh version of this card."
+msgstr "Un générateur de cartes enregistré (p. ex. « math_conversions.convert ») : chaque fois que la carte est montrée, une nouvelle version peut être tirée."
+
+#. module: homeschool_practice
+#: model:ir.model.constraint,message:homeschool_practice.constraint_homeschool_practice_report_attempt_unique
+msgid "A shown card is reported once."
+msgstr "Une carte montrée est signalée une seule fois."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/variant.py:0
+msgid ""
+"A version of a choices item has two options or more, exactly one starred "
+"(%(key)s)."
+msgstr "Une version d'une carte à choix a au moins deux options, dont une seule étoilée (%(key)s)."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/variant.py:0
+msgid ""
+"A version of a keypad item has a digits-only answer and no options "
+"(%(key)s)."
+msgstr "Une version d'une carte à clavier a une réponse en chiffres seulement, sans options (%(key)s)."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_report__given
+msgid "Answer given"
+msgstr "Réponse donnée"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_mastery__last_correct
+msgid "Answered right at its last showing (the cooldown of varied decks)."
+msgstr "Bien répondue la dernière fois qu'elle a été montrée (le délai de repos des paquets variés)."
+
+#. module: homeschool_practice
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_item_variant__source__authored
+msgid "Authored"
+msgstr "Rédigée"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_item__variant_count
+msgid "Authored versions"
+msgstr "Versions rédigées"
+
+#. module: homeschool_practice
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_report_form
+msgid "Card report"
+msgstr "Signalement de carte"
+
+#. module: homeschool_practice
+#: model:ir.actions.act_window,name:homeschool_practice.action_report
+msgid "Card reports"
+msgstr "Cartes signalées"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_item_variant__options
+msgid ""
+"Choices cards: the options separated by « | », the right one starred (« a|*à"
+" »). Empty for a keypad card."
+msgstr "Cartes à choix : les options séparées par « | », la bonne étoilée (« a|*à »). Vide pour une carte à clavier."
+
+#. module: homeschool_practice
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_report_form
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_report_list
+msgid "Dismiss"
+msgstr "Écarter"
+
+#. module: homeschool_practice
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_report__state__dismissed
+msgid "Dismissed"
+msgstr "Écarté"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_item_variant__figure_spec
+msgid "Empty: the item's figure."
+msgstr "Vide : la figure de la carte."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_item_variant__hint
+msgid "Empty: the item's hint."
+msgstr "Vide : l'indice de la carte."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_report__answer
+msgid "Expected answer"
+msgstr "Réponse attendue"
+
+#. module: homeschool_practice
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_report__state__fixed
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_report_form
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_report_list
+msgid "Fixed"
+msgstr "Corrigé"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_item__generator
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_report__generator
+msgid "Generator"
+msgstr "Générateur"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_item__generator_params
+msgid "Generator settings"
+msgstr "Réglages du générateur"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_mastery__last_correct
+msgid "Last Correct"
+msgstr "Bien répondue la dernière fois"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Odd?"
+msgstr "Bizarre ?"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_item_variant__options
+msgid "Options"
+msgstr "Options"
+
+#. module: homeschool_practice
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_item_variant__source__original
+msgid "Original card"
+msgstr "Carte d'origine"
+
+#. module: homeschool_practice
+#: model:ir.model,name:homeschool_practice.model_homeschool_practice_report
+msgid "Practice card report"
+msgstr "Signalement d'une carte de pratique"
+
+#. module: homeschool_practice
+#: model:ir.model,name:homeschool_practice.model_homeschool_practice_item_variant
+msgid "Practice item version"
+msgstr "Version d'une carte de pratique"
+
+#. module: homeschool_practice
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_report_form
+msgid "Reopen"
+msgstr "Rouvrir"
+
+#. module: homeschool_practice
+#: model:ir.ui.menu,name:homeschool_practice.menu_practice_reports
+msgid "Reports"
+msgstr "Signalements"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_session__shown
+msgid "Shown"
+msgstr "Montrées"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_attempt__shown_answer
+msgid "Shown answer"
+msgstr "Réponse de la version montrée"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_attempt__shown_prompt
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_report__prompt
+msgid "Shown card"
+msgstr "Carte montrée"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_attempt__shown_options
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_report__options
+msgid "Shown choices"
+msgstr "Choix montrés"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Thanks!"
+msgstr "Merci !"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/variant.py:0
+msgid "The generator draws cards of another answer mode (%(key)s)."
+msgstr "Le générateur tire des cartes d'un autre mode de réponse (%(key)s)."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_item__generator_params
+msgid "The generator's settings, « key=value » words."
+msgstr "Les réglages du générateur, des mots « clé=valeur »."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_attempt__shown_answer
+msgid ""
+"The right answer of the version shown: the answer is judged against it."
+msgstr "La bonne réponse de la version montrée : la réponse est jugée sur elle."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/variant.py:0
+msgid "The starred option is the version's answer (%(key)s)."
+msgstr "L'option étoilée est la réponse de la version (%(key)s)."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_session__shown
+msgid "The version drawn for each position of the queue (engine state)."
+msgstr "La version tirée pour chaque position de la file (état du moteur)."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/variant.py:0
+msgid "This generator can't draw a card (%(key)s): %(err)s"
+msgstr "Ce générateur ne peut pas tirer de carte (%(key)s) : %(err)s"
+
+#. module: homeschool_practice
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_report_search
+msgid "To read"
+msgstr "À lire"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_report__variant_id
+msgid "Variant"
+msgstr "Version"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_attempt__variant_id
+msgid "Version"
+msgstr "Version"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_attempt__version_key
+msgid "Version Key"
+msgstr "Clé de version"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_item__variant_ids
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_item_form
+msgid "Versions"
+msgstr "Versions"
+
+#. module: homeschool_practice
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_report_form
+msgid "What was wrong, what was changed…"
+msgstr "Ce qui clochait, ce qui a été changé…"
+
+#. module: homeschool_practice
+#: model_terms:ir.actions.act_window,help:homeschool_practice.action_report
+msgid ""
+"When a card reads strangely, the learner taps « Bizarre ? » after answering "
+"it. The card shown lands here."
+msgstr "Quand une carte se lit bizarrement, l'élève touche « Bizarre ? » après y avoir répondu. La carte montrée arrive ici."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_attempt__version_key
+msgid "Which version was shown (avoided for a while next time)."
+msgstr "La version montrée (évitée pendant un moment ensuite)."
