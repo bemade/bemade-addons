@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: To-dos',
-    'version': '19.0.1.5.0',
+    'version': '19.0.1.6.0',
     'category': 'Website/Portal',
     'summary': "The user's to-dos (mail.activity) in the portal app: a list with tabs, "
                'cards to edit, finish or delete them, a create form, an e-mail and a phone notification '
@@ -30,6 +30,18 @@ consumer's policy (hooks); the defaults keep each user to their own.
 Dates (the list, the card's due date and « Created on », the e-mail and the
 phone notification) are in the user's language, « 4 déc. 2026 » (kit 1.25,
 ``pk_format_date``).
+
+Files (kit 1.26, task 5691): the card page lists the to-do's files (its
+own and its ``attachment_ids``) with the kit's ``pk_attachments``:
+whoever may open the card downloads them, whoever may act on it
+(``_pk_activity_can_act``) adds and deletes them (with « Undo »). The addon
+registers ``mail.activity`` in ``_pk_attachment_specs`` (the kit's routes
+``/my/app/attachment/mail.activity/<id>/...``, 404 while the to-dos are
+off). A list row shows a paperclip chip with the number of files
+(``data-pk-activity-files``), counted once for the whole list. The list's
+quick edit (a row's pencil) has the same files block for an actor; its
+forms come back to the list with ``pk_activity_open=<id>``, that row's
+quick edit open again and its chip up to date.
 
 Hooks (``portal.kit``, extend with ``super()``)
 -----------------------------------------------
@@ -87,7 +99,9 @@ Routes (``auth='user'``; 404 while the to-dos are off for the viewer's app)
 * ``POST /my/app/activities/<id>/delete``: deleted, with « Undo »
   (``_pk_offer_undo``);
 * ``POST /my/app/activities/restore/<token>``: the undo. After a delete,
-  the to-do again with the same fields, quietly (no e-mail); after a done,
+  the to-do again with the same fields and its files (detached by the
+  delete, purged by the kit's cron if not undone), quietly (no e-mail);
+  after a done,
   the same to-do open again with its attachments, and the done message
   (and any to-do it chained) removed; only for someone who may act on it.
   A token is the user's session's, single-use, for 15 minutes;
@@ -111,7 +125,7 @@ state chip, the trash while editing, the pencil) is a read fragment
 the past), the note and, when allowed, the assignee; « Done » opens the
 done sheet (an optional comment). The card page adds the note, the linked
 records, who created it (« Created automatically » for the system's) and
-the creation date. A non-actor sees a read-only card. The pages are
+the creation date, then its files. A non-actor sees a read-only card. The pages are
 ``pk_activity_page_list``, ``pk_activity_page_card`` and
 ``pk_activity_page_new`` (a consumer re-declares them to move them).
 

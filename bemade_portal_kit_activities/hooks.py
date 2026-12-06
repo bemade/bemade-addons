@@ -4,7 +4,8 @@
 """Install hook: the kit's version is checked first (``require_kit``): the
 to-dos need the kit's notification preferences and the save spec of
 ``mail.activity`` (kit 1.18), its slim shell (1.21), ``_pk_app_live``
-(1.24, task 5694) and ``pk_format_date`` (1.25, task 5696), so an install
+(1.24, task 5694), ``pk_format_date`` (1.25, task 5696) and the
+attachments (1.26, task 5691), so an install
 over an older kit stops before
 anything is written.
 
@@ -15,8 +16,9 @@ from odoo.addons.bemade_portal_kit.tools.version_guard import require_kit
 ACTIVITIES = 'bemade_portal_kit_activities'
 # Task 5585: the slim shell's bundles (kit 1.21). Task 5694: the gate reads
 # ``portal.kit._pk_app_live`` (kit 1.24). Task 5696: the dates use
-# ``tools.pk_format_date`` (kit 1.25). Upgrades check it too.
-ACTIVITIES_MIN_KIT = '19.0.1.25.0'
+# ``tools.pk_format_date`` (kit 1.25). Task 5691: the card's files use
+# ``pk_attachments`` / ``_pk_attachment_specs`` (kit 1.26). Upgrades check it too.
+ACTIVITIES_MIN_KIT = '19.0.1.26.0'
 
 
 def pre_init_hook(env):

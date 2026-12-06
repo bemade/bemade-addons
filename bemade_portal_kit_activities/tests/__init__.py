@@ -16,3 +16,4 @@ from . import test_pk_activity_tours
 from . import test_pk_activity_push
 from . import test_pk_activity_standalone
 from . import test_pk_activity_locale_dates
+from . import test_pk_activity_attachments

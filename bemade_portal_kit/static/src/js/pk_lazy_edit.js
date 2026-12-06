@@ -9,7 +9,8 @@
  * shell root) moves the template's content into the host and starts the
  * public interactions on it — the core PublicComponentInteraction mounts
  * the islands exactly as for a server-rendered card. The host is then
- * marked data-pk-lazy-mounted. Once mounted, the fields stay.
+ * marked data-pk-lazy-mounted. Once mounted, the fields stay. A card
+ * already open when the interaction starts (opened on load) mounts then.
  *
  * Task 5654: the same interaction lends the public interactions service to
  * the lazy BODIES (pk_sheets.js): fillLazyBody(target, html) stops the
@@ -86,6 +87,12 @@ export class PkLazyEdit extends Interaction {
 
     start() {
         this.addListener(this.el, "pk:edit-view-open", (ev) => this.mountLazy(ev.target));
+        // A card opened before this interaction started (on load,
+        // data-pk-edit-open-on-load) mounts its fields now: its
+        // « pk:edit-view-open » went by unheard.
+        for (const host of this.el.querySelectorAll("[data-pk-edit-open] [data-pk-lazy-edit-host]:not([hidden])")) {
+            this.mountLazy(host);
+        }
     }
 
     mountLazy(target) {

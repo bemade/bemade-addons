@@ -294,3 +294,8 @@ msgstr ""
 #: code:addons/bemade_portal_kit_activities/models/portal_kit.py:0
 msgid "each"
 msgstr "chaque"
+
+#. module: bemade_portal_kit_activities
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_card
+msgid "Files"
+msgstr "Fichiers"

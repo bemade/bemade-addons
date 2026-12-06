@@ -119,3 +119,115 @@ tours.add("pk_activity_locale_dates", {
         { content: "The head echoes the new date", trigger: ".o_pk_activity_head [data-pk-activity-deadline]:contains(5 déc. 2031)" },
     ],
 });
+
+// Task 5691: an actor's files on the card page, at a phone width (390 px,
+// French): a picked file posts at once, is listed with its size, downloads,
+// is deleted and « Annuler » brings it back.
+tours.add("pk_activity_attachments_actor", {
+    steps: () => [
+        { content: "No file yet", trigger: ".o_pk_activity .o_pk_attachments_empty:contains(Aucun fichier.)" },
+        { content: "« Ajouter un fichier » shows", trigger: ".o_pk_attachments_add:contains(Ajouter un fichier):visible" },
+        {
+            // The input covers the button, transparent (the native picker).
+            content: "Pick a file in « Ajouter un fichier »",
+            trigger: ".o_pk_attachments_add input[data-pk-attach-input]:not(:visible)",
+            run() {
+                const transfer = new DataTransfer();
+                transfer.items.add(new File(["synthetic tour bytes"], "synthetic-tour.txt", { type: "text/plain" }));
+                this.anchor.files = transfer.files;
+                this.anchor.dispatchEvent(new Event("change", { bubbles: true }));
+            },
+            expectUnloadPage: true,
+        },
+        { content: "« Fichier joint. »", trigger: ".o_pk_toast:contains(Fichier joint.)" },
+        {
+            content: "Listed with its size",
+            trigger: ".o_pk_attachment_row:contains(synthetic-tour.txt) [data-pk-attachment-size]:contains(20 o)",
+        },
+        {
+            content: "The row downloads the file",
+            trigger: ".o_pk_attachment_row:contains(synthetic-tour.txt) a[data-pk-attachment-download][download]",
+            async run() {
+                const response = await fetch(this.anchor.getAttribute("href"));
+                const text = await response.text();
+                if (!response.ok || text !== "synthetic tour bytes") {
+                    throw new Error(`download failed: ${response.status} ${text}`);
+                }
+                document.body.setAttribute("data-pk-tour-downloaded", "1");
+            },
+        },
+        { content: "Downloaded", trigger: "body[data-pk-tour-downloaded]" },
+        {
+            content: "Delete it",
+            trigger: ".o_pk_attachment_row:contains(synthetic-tour.txt) [data-pk-attachment-delete]",
+            run: "click",
+            expectUnloadPage: true,
+        },
+        { content: "Gone from the list", trigger: ".o_pk_attachments_empty:contains(Aucun fichier.)" },
+        {
+            content: "« Fichier supprimé. » · Annuler",
+            trigger: ".o_pk_toast:contains(Fichier supprimé.) [data-pk-toast-action]:contains(Annuler)",
+            run: "click",
+            expectUnloadPage: true,
+        },
+        { content: "Back in the list", trigger: ".o_pk_attachment_row:contains(synthetic-tour.txt)" },
+        { content: "« Fichier rétabli. »", trigger: ".o_pk_toast:contains(Fichier rétabli.)" },
+    ],
+});
+
+// Task 5691: a viewer (may open the card, not act) downloads only.
+tours.add("pk_activity_attachments_viewer", {
+    steps: () => [
+        { content: "The file is listed", trigger: ".o_pk_attachment_row:contains(synthetic-viewer.txt) a[data-pk-attachment-download]" },
+        { content: "No upload", trigger: ".o_pk_attachments:not(:has([data-pk-attachment-upload]))" },
+        { content: "No trash", trigger: ".o_pk_attachments:not(:has([data-pk-attachment-delete]))" },
+    ],
+});
+
+// Task 5691, review round 1: the files in the list's quick edit, at a phone
+// width (360 px, French): the row's pencil, a picked file posts and the list
+// comes back with that row's quick edit open, the file listed and « 📎 1 »;
+// the trash removes it (the chip goes), « Annuler » brings it back.
+const QUICK = ".o_pk_activity_list .o_pk_activity";
+const OPEN_EDIT = `${QUICK}[data-pk-edit-open] .o_pk_activity_edit:not([hidden])`;
+tours.add("pk_activity_attachments_quick_edit", {
+    steps: () => [
+        { content: "No chip yet", trigger: `${QUICK}:not(:has(.o_pk_chip_files))` },
+        { content: "The row's pencil", trigger: `${QUICK} .o_pk_card_edit`, run: "click" },
+        { content: "The quick edit: no file yet", trigger: `${OPEN_EDIT} .o_pk_attachments_empty:contains(Aucun fichier.)` },
+        { content: "« Ajouter un fichier » shows", trigger: `${OPEN_EDIT} .o_pk_attachments_add:contains(Ajouter un fichier):visible` },
+        {
+            content: "Pick a file in the quick edit's « Ajouter un fichier »",
+            trigger: `${OPEN_EDIT} .o_pk_attachments_add input[data-pk-attach-input]:not(:visible)`,
+            run() {
+                const transfer = new DataTransfer();
+                transfer.items.add(new File(["synthetic quick bytes"], "synthetic-quick-tour.txt", { type: "text/plain" }));
+                this.anchor.files = transfer.files;
+                this.anchor.dispatchEvent(new Event("change", { bubbles: true }));
+            },
+            expectUnloadPage: true,
+        },
+        { content: "« Fichier joint. »", trigger: ".o_pk_toast:contains(Fichier joint.)" },
+        { content: "Still on the list", trigger: ".o_pk_activity_list" },
+        { content: "The row's chip says 1", trigger: `${QUICK} .o_pk_chip_files[data-pk-activity-files="1"]` },
+        { content: "Its quick edit is open again, the file listed", trigger: `${OPEN_EDIT} .o_pk_attachment_row:contains(synthetic-quick-tour.txt)` },
+        { content: "Its fields are mounted", trigger: `${OPEN_EDIT} .o_pk_fields_lazy input[type=date]` },
+        {
+            content: "Delete the file",
+            trigger: `${OPEN_EDIT} .o_pk_attachment_row:contains(synthetic-quick-tour.txt) [data-pk-attachment-delete]`,
+            run: "click",
+            expectUnloadPage: true,
+        },
+        { content: "Gone from the quick edit", trigger: `${OPEN_EDIT} .o_pk_attachments_empty:contains(Aucun fichier.)` },
+        { content: "The chip is gone", trigger: `${QUICK}:not(:has(.o_pk_chip_files))` },
+        {
+            content: "« Fichier supprimé. » · Annuler",
+            trigger: ".o_pk_toast:contains(Fichier supprimé.) [data-pk-toast-action]:contains(Annuler)",
+            run: "click",
+            expectUnloadPage: true,
+        },
+        { content: "« Fichier rétabli. »", trigger: ".o_pk_toast:contains(Fichier rétabli.)" },
+        { content: "Back in the quick edit", trigger: `${OPEN_EDIT} .o_pk_attachment_row:contains(synthetic-quick-tour.txt)` },
+        { content: "The chip says 1 again", trigger: `${QUICK} .o_pk_chip_files[data-pk-activity-files="1"]` },
+    ],
+});

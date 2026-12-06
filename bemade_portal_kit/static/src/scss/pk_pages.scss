@@ -1666,3 +1666,101 @@
         }
     }
 }
+
+// Task 5691 (kit 1.26): a record's files (bemade_portal_kit.pk_attachments).
+.o_pk_app {
+    .o_pk_attachments {
+        display: flex;
+        flex-direction: column;
+        gap: var(--pk-space-2);
+        margin-top: var(--pk-space-3);
+    }
+
+    .o_pk_attachments_title {
+        display: flex;
+        align-items: center;
+        gap: var(--pk-space-2);
+        margin: 0;
+        font-size: var(--pk-text-sm);
+        font-weight: 600;
+        color: var(--pk-fg-2);
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+    }
+
+    .o_pk_attachments_count {
+        color: var(--pk-fg-2);
+        font-weight: 400;
+    }
+
+    .o_pk_attachment_row {
+        align-items: center;
+
+        .o_pk_attachment_link {
+            min-width: 0;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .o_pk_row_title {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    .o_pk_attachments_empty {
+        margin: 0;
+    }
+
+    .o_pk_attachments_upload {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--pk-space-2);
+
+        [hidden] {
+            display: none !important;
+        }
+    }
+
+    .o_pk_attachments_add {
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+
+        &:has(input:focus-visible) {
+            outline: 2px solid var(--pk-focus);
+            outline-offset: 2px;
+        }
+    }
+
+    .o_pk_attachments_input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .o_pk_attachments_hint {
+        font-size: var(--pk-text-sm);
+        color: var(--pk-fg-2);
+    }
+
+    // The list row's « 📎 N » chip (the to-dos).
+    .o_pk_chip_files {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+
+        svg {
+            width: 12px;
+            height: 12px;
+        }
+    }
+}

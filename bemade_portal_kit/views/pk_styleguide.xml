@@ -327,6 +327,15 @@
                             </t>
                         </section>
 
+                        <!-- Task 5691 (kit 1.26): a record's files (synthetic
+                             rows; the links go nowhere). -->
+                        <section class="o_pk_section" id="pk_sg_attachments">
+                            <h2 class="o_pk_section_header"><span>Files</span></h2>
+                            <div class="o_pk_card">
+                                <t t-call="bemade_portal_kit.pk_attachments"><t t-set="att" t-value="pk_sg_attachments"/></t>
+                            </div>
+                        </section>
+
                         <section class="o_pk_section">
                             <h2 class="o_pk_section_header"><span>Locked switch and flash banner</span></h2>
                             <div class="o_pk_card">

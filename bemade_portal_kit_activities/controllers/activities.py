@@ -22,7 +22,7 @@ guard, fetch mode); a refused form comes back with an error toast.
 """
 import time
 import uuid
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 import werkzeug.exceptions
 
@@ -39,6 +39,8 @@ from odoo.addons.bemade_portal_kit.tools import pk_format_date, pk_parse_date
 from ..models.portal_kit import TABS
 
 LIST_URL = '/my/app/activities'
+# Review round 1 of task 5691: the list row whose quick edit opens on load.
+OPEN_PARAM = 'pk_activity_open'
 UNDO_KEY = 'pk_activity_undo'
 UNDO_MAX = 10
 # An undo token lives in the user's session, once, for this many seconds.
@@ -79,7 +81,41 @@ class PortalKitActivities(PortalKitShell):
     def _pk_activity_return(self, value, fallback=LIST_URL):
         return self._pk_safe_url(value, fallback)
 
-    def _pk_activity_card_values(self, activity, today):
+    @staticmethod
+    def _pk_activity_file_count(activity, cache):
+        """Task 5691: the number of files of ``activity`` (the list row's
+        chip). Counted once for the whole list: the first row asks for every
+        to-do fetched with it (its prefetch set), in one query per source."""
+        if activity.id not in cache:
+            batch = activity.browse(activity._prefetch_ids) | activity
+            cache.update(request.env['portal.kit'].pk_attachment_counts(batch))
+        return cache.get(activity.id, 0)
+
+    @staticmethod
+    def _pk_activity_files(activity, cache):
+        """Review round 1 of task 5691: the files of ``activity`` for the
+        list's quick edit, fetched once for the whole list (its prefetch
+        set, as the chip's counts)."""
+        if activity.id not in cache:
+            batch = activity.browse(activity._prefetch_ids) | activity
+            cache.update(request.env['portal.kit'].pk_attachments_by_record(batch))
+        return cache.get(activity.id, request.env['ir.attachment'].sudo())
+
+    @staticmethod
+    def _pk_activity_files_back(activity, current_url):
+        """Where the list's quick-edit files forms come back to: the page
+        (``current_url``) with ``pk_activity_open=<id>``, so that row's quick
+        edit opens again with its files (and its 📎 chip) up to date. ''
+        without a page URL (the kit's referrer fallback)."""
+        if not current_url:
+            return ''
+        parts = urlsplit(current_url)
+        query = [(key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True)
+                 if key != OPEN_PARAM]
+        query.append((OPEN_PARAM, str(activity.id)))
+        return '%s?%s' % (parts.path, urlencode(query))
+
+    def _pk_activity_card_values(self, activity, today, file_counts=None):
         """What a card renders (the list's and the page's)."""
         kit = request.env['portal.kit']
         can_act = kit._pk_activity_can_act(activity.with_env(request.env))
@@ -101,15 +137,25 @@ class PortalKitActivities(PortalKitShell):
             # kit 1.25), the same string a deadline save echoes.
             'deadline': pk_format_date(request.env, activity.date_deadline),
             'created_on': pk_format_date(request.env, activity.create_date),
+            # Task 5691: the list row's « 📎 N » chip.
+            'file_count': self._pk_activity_file_count(
+                activity, file_counts if file_counts is not None else {}),
+            # Review round 1 of task 5691: a list row's quick edit opens on
+            # load after its files forms (``_pk_activity_files_back``).
+            'open': can_act and request.httprequest.args.get(OPEN_PARAM) == str(activity.id),
         }
 
     def _pk_activity_common(self, values):
         today = request.env['portal.kit'].pk_activity_today(request.env.user)
+        file_counts = {}
+        files = {}
         values.update({
             'pk_activity_today': today,
             'pk_activity_today_str': fields.Date.to_string(today),
-            'pk_activity_card': lambda activity: self._pk_activity_card_values(activity, today),
+            'pk_activity_card': lambda activity: self._pk_activity_card_values(activity, today, file_counts),
             'pk_activity_note_text': lambda activity: html2plaintext(activity.note or '').strip(),
+            'pk_activity_files': lambda activity: self._pk_activity_files(activity, files),
+            'pk_activity_files_back': self._pk_activity_files_back,
         })
         return values
 
@@ -295,8 +341,12 @@ class PortalKitActivities(PortalKitShell):
                 value = str(value) if value else False
             vals[name] = value
         vals['create_uid'] = activity.create_uid.id
+        # Task 5691: its files are detached (purged once the undo has
+        # expired), the undo puts them back on the re-created to-do.
+        kit = request.env['portal.kit']
+        files = kit.pk_attachment_detach(activity, kit.pk_attachments_of(activity))
         activity.unlink()
-        token = self._pk_activity_store_undo({'kind': 'delete', 'vals': vals})
+        token = self._pk_activity_store_undo({'kind': 'delete', 'vals': vals, 'files': files})
         self._pk_offer_undo(request.env._("To-do deleted."), '/my/app/activities/restore/%s' % token)
         return request.redirect(self._pk_activity_return(return_url), code=303)
 
@@ -327,8 +377,8 @@ class PortalKitActivities(PortalKitShell):
         return payload
 
     def _pk_activity_undo_delete(self, payload):
-        """The same to-do again (its fields and creator), quietly: no e-mail,
-        no message."""
+        """The same to-do again (its fields and creator, task 5691 its
+        files), quietly: no e-mail, no message."""
         vals = dict(payload.get('vals') or {})
         if not vals:
             return None
@@ -336,7 +386,10 @@ class PortalKitActivities(PortalKitShell):
         creator = env['res.users'].sudo().browse(vals.pop('create_uid', None) or env.uid).exists()
         Activity = env['mail.activity'].with_user(creator or env.user).sudo().with_context(
             mail_activity_quick_update=True, pk_activity_quiet=True)
-        return Activity.create(vals)
+        activity = Activity.create(vals)
+        # Task 5691: its files back on it.
+        env['portal.kit'].pk_attachment_reattach(payload.get('files'), activity)
+        return activity
 
     def _pk_activity_undo_done(self, payload):
         """Task 5698: the done to-do open again, as it was: the same record

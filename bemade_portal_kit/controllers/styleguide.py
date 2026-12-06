@@ -29,6 +29,7 @@ from odoo import _, http
 from odoo.exceptions import MissingError
 from odoo.http import request
 
+from ..tools import PK_ATTACHMENT_MAX, pk_file_size, pk_format_date, pk_size_mb
 from .pk_app import PortalKitApp, pk_render_helpers
 
 THEMES = ('light', 'dark')
@@ -79,6 +80,26 @@ class PkStyleguide(http.Controller):
         return {
             'pk_sg_calendar': dict(initial, props=json.dumps(props)),
             'pk_sg_calendar_empty': kit._pk_calendar_initial([]),
+        }
+
+    @staticmethod
+    def _pk_sg_attachments():
+        """The « Files » section (task 5691): two synthetic files, editable."""
+        env = request.env
+        today = date.today()
+        return {
+            'key': 'styleguide:0',
+            'items': [{
+                'id': index, 'name': name, 'size': pk_file_size(env, size), 'date': pk_format_date(env, today),
+                'url': '#', 'delete_url': '#',
+            } for index, (name, size) in enumerate((('sample-schedule.pdf', 182_000), ('sample-photo.jpg', 2_400_000)), 1)],
+            'can_edit': True,
+            'upload_url': '#',
+            'max_bytes': PK_ATTACHMENT_MAX,
+            'max_label': pk_size_mb(PK_ATTACHMENT_MAX),
+            'return_url': '/pk/styleguide',
+            'too_large': env._("The file is too large (%(max)s MB maximum).", max=pk_size_mb(PK_ATTACHMENT_MAX)),
+            'hint': env._("%(max)s MB maximum per file.", max=pk_size_mb(PK_ATTACHMENT_MAX)),
         }
 
     @http.route(SG_FEED, type='http', auth='user', sitemap=False, readonly=True)
@@ -137,6 +158,7 @@ class PkStyleguide(http.Controller):
             'pk_sg_flash': {'success': _('A flash banner after a save.'),
                             'error': _('A refusal banner after a post.')},
             **self._pk_sg_calendar(),
+            'pk_sg_attachments': self._pk_sg_attachments(),
         })
 
     @http.route('/pk/styleguide/sheet/body', type='http', auth='user', website=True, sitemap=False)

@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit',
-    'version': '19.0.1.25.0',
+    'version': '19.0.1.26.0',
     'category': 'Website/Portal',
     'summary': 'Reusable portal app shell toolkit: roles, navigation, visibility and page registries.',
     'description': """
@@ -33,7 +33,8 @@ on the slim shell (below), without the website / portal frontend;
 version 1.22 makes lazy sheet bodies behave like inline ones (below,
 « Lazy sheet bodies »); version 1.24 lets an app be served without the
 switch (``'standalone'``, below, « Apps »); version 1.25 shows dates in the
-reader's language (below, « Dates »).
+reader's language (below, « Dates »); version 1.26 puts files on a record
+(below, « Files »).
 
 Registries
 ----------
@@ -566,6 +567,54 @@ or a ``t-field`` on a date. Date inputs stay native ``<input type=date>``
 (ISO values). ``pk_locale(lang)``: the babel locale of an Odoo language
 code (``en_US`` when unknown), shared with the calendar.
 
+Files
+-----
+Version 1.26 (task 5691). A record's files in the app: listed, added,
+downloaded and deleted with « Undo ». A consumer registers each model in
+the hook ``portal.kit._pk_attachment_specs()`` (extend with ``super()``)::
+
+    {'my.model': {
+        'can_view': callable(record, user) -> bool,  # list + download
+        'can_edit': callable(record, user) -> bool,  # add + delete
+        'max_bytes': 10 * 1024 * 1024,              # optional: one file
+        'fields': ('attachment_ids',),              # optional: many2many
+    }}
+
+``record`` comes in sudo; ``can_edit`` is asked only when ``can_view`` said
+yes. A record's files (``pk_attachments_of(record)``) are the attachments
+whose ``res_model`` / ``res_id`` are the record plus those of the spec's
+many2many ``fields``. Routes (``controllers/pk_attachments.py``; an
+unregistered model, a refused viewer, a file not of the record: 404):
+
+* ``POST /my/app/attachment/<model>/<id>/upload`` (``attachment``: one or
+  more files, ``return_url``): a file over ``max_bytes`` refuses them all
+  (« The file is too large (10 MB maximum). »);
+* ``GET /my/app/attachment/<model>/<id>/<att_id>``: the download;
+* ``POST /my/app/attachment/<model>/<id>/<att_id>/delete``: the file is
+  DETACHED (``pk_attachment_detach``: parked under ``res_model``
+  ``portal.kit.detached``, unreadable but by the superuser, and taken off
+  the many2many fields) and the toast offers « Undo »
+  (``/my/app/attachment/restore/<token>``, a single-use token of the
+  user's session, 15 minutes), which re-attaches it exactly
+  (``pk_attachment_reattach(payload, record)``, also for a re-created
+  record). The daily cron « Portal kit: purge deleted attachments »
+  (``_pk_attachment_purge``) deletes the files detached over an hour ago.
+
+Template ``bemade_portal_kit.pk_attachments`` (variable ``att``: the render
+helper ``pk_attachments(record, return_url=None, can_edit=None,
+attachments=None)``, i.e. ``portal.kit.pk_attachment_view``): « Files », one row per file (name,
+size, date; a download link; a trash with ``can_edit``), « No files. »,
+and « Add a file » (``pk_attachments.js``: a pick posts at once, a file
+over the cap is refused before it is sent, « Uploading… » meanwhile).
+Markers ``data-pk-attachments="model:id"``, ``data-pk-attachment``,
+``-download``, ``-delete``, ``-upload``, ``-size``. Helpers:
+``tools.pk_file_size(env, size)`` (« 2.1 KB », « 2,1 Ko »),
+``pk_attachment_counts(records)`` (``{id: count}`` in one query per
+source: a list's chip), ``pk_attachments_by_record(records)`` (``{id:
+files}`` in one query per source, passed as ``attachments``: a list whose
+rows each draw the block). Icon ``paperclip``. A lazy edit view
+(``pk_lazy_edit.js``) whose card opens on load mounts its fields too.
+
 Lazy sheet bodies
 -----------------
 Version 1.22 (task 5654). A body fetched on open (``data-pk-lazy-url`` on a
@@ -967,6 +1016,8 @@ of this week (``/pk/styleguide/calendar-feed``) and an empty week.
         'views/pk_app_account.xml',
         'views/pk_calendar.xml',
         'views/pk_backend_views.xml',
+        # Task 5691: the purge of the deleted (detached) files.
+        'data/pk_attachment_cron.xml',
     ],
     'assets': {
         # Task 5585 (slim shell): the kit's pages load THESE bundles only
@@ -1102,6 +1153,8 @@ of this week (``/pk/styleguide/calendar-feed``) and an empty week.
             'bemade_portal_kit/static/src/js/pk_calendar.js',
             'bemade_portal_kit/static/src/js/pk_calendar.xml',
             'bemade_portal_kit/static/src/js/pk_account.js',
+            # Task 5691: « Add a file » of the attachments.
+            'bemade_portal_kit/static/src/js/pk_attachments.js',
         ],
         # Task 5585: the website's pages keep ONE kit script, the guide video
         # player: the public Knowledge guides (website layout) play the

@@ -46,7 +46,8 @@
         <t t-set="act_state" t-value="card['state']"/>
         <article t-attf-class="o_pk_card o_pk_activity #{'o_pk_edit_card' if card['can_act'] else ''}"
                  t-att-data-pk-activity="activity.id" t-att-data-pk-activity-state="act_state"
-                 t-att-data-pk-edit-card="('activity-%s' % activity.id) if card['can_act'] else None">
+                 t-att-data-pk-edit-card="('activity-%s' % activity.id) if card['can_act'] else None"
+                 t-att-data-pk-edit-open-on-load="'1' if card.get('open') and not full else None">
             <div class="o_pk_activity_head" t-att-data-pk-fragment="pk_fragment_key(activity, 'head')">
                 <t t-call="bemade_portal_kit.pk_link_row">
                     <t t-set="href" t-value="'/my/app/activities/%s' % activity.id"/>
@@ -62,6 +63,14 @@
                         <t t-set="ci_trash" t-value="card['can_act'] and {'sheet': 'pk_activity_delete_sheet', 'key': 'activity.delete', 'attrs': {'data-pk-activity-delete': activity.id}}"/>
                         <t t-set="ci_editable" t-value="card['can_act']"/>
                         <t t-set="ci_edit_key" t-value="'activity.edit'"/>
+                        <t t-if="not full and card.get('file_count')">
+                            <t t-set="pk_act_files_label">Files</t>
+                            <span class="o_pk_chip o_pk_chip_ghost o_pk_chip_files" t-att-data-pk-activity-files="card['file_count']"
+                                  t-att-title="pk_act_files_label">
+                                <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'paperclip'"/></t>
+                                <span t-out="card['file_count']"/>
+                            </span>
+                        </t>
                         <span t-if="act_state == 'overdue'" class="o_pk_chip o_pk_chip_red">Overdue</span>
                         <span t-elif="act_state == 'today'" class="o_pk_chip o_pk_chip_yellow">Today</span>
                         <span t-else="" class="o_pk_chip o_pk_chip_ghost">Upcoming</span>
@@ -89,6 +98,13 @@
                     <dd data-pk-activity-created-on="1" t-out="card['created_on']"/>
                 </dl>
             </div>
+            <!-- Task 5691: the card page's files (kit 1.26): download for
+                 whoever opens it, add / delete (with « Undo ») for an actor. -->
+            <div t-if="full and pk_attachments" class="o_pk_activity_files" data-pk-activity-files-section="1">
+                <t t-call="bemade_portal_kit.pk_attachments">
+                    <t t-set="att" t-value="pk_attachments(activity, return_url='/my/app/activities/%s' % activity.id, can_edit=card['can_act'])"/>
+                </t>
+            </div>
             <div t-if="card['can_act']" class="o_pk_fields o_pk_activity_edit" data-pk-edit-view="edit"
                  data-pk-lazy-edit-host="1" hidden="hidden">
                 <template data-pk-lazy-edit="1">
@@ -105,6 +121,16 @@
                         <t t-call="bemade_portal_kit.pk_field_autosave"><t t-set="props" t-value="pk_field_props(activity, 'note', lbl, 'textarea', clearable=True)"/></t>
                     </div>
                 </template>
+                <!-- Review round 1 of task 5691: a list row's quick edit has
+                     the card page's files block (outside the lazy fields:
+                     plain forms); its forms come back to the list, this row
+                     open again. -->
+                <div t-if="not full and pk_attachments and pk_activity_files" class="o_pk_activity_files"
+                     data-pk-activity-files-section="1">
+                    <t t-call="bemade_portal_kit.pk_attachments">
+                        <t t-set="att" t-value="pk_attachments(activity, return_url=pk_activity_files_back(activity, pk_current_url), can_edit=True, attachments=pk_activity_files(activity))"/>
+                    </t>
+                </div>
                 <t t-call="bemade_portal_kit.pk_edit_card_done"/>
             </div>
             <div t-if="card['can_act']" class="o_pk_card_actions o_pk_activity_actions">
