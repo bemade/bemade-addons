@@ -677,6 +677,11 @@ msgstr "Date"
 
 #. module: bemade_portal_kit
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide
+msgid "Date and time"
+msgstr "Date et heure"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide
 msgid "Day"
 msgstr "Jour"
 

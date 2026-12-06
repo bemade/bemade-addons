@@ -16,14 +16,23 @@ with babel's ``medium`` style instead: « 4 déc. 2026 » in French,
   ``en_US``); a datetime is the date in ``tz`` (default the context's, then
   the user's, then UTC). Empty: ''.
 
-QWeb: the shell's render helpers bind it to the request as
-``pk_date(value, fmt='medium')`` (``controllers/pk_app.pk_render_helpers``).
+* ``pk_format_datetime(env, value, lang=None, tz=None)`` (task 5703, kit
+  1.27): a date with its time, babel's ``medium`` date and ``short`` time
+  joined by « · », no seconds: « 4 déc. 2026 · 10 h 32 » in fr_CA,
+  « 4 déc. 2026 · 10:32 » in fr_FR, « Dec 4, 2026 · 10:32 a.m. » in en_CA.
+  Same values and time zone as ``pk_format_date``; a plain date is its date
+  alone. Empty or unreadable: ''.
+
+QWeb: the shell's render helpers bind them to the request as
+``pk_date(value, fmt='medium')`` and ``pk_datetime(value)``
+(``controllers/pk_app.pk_render_helpers``).
 """
 from datetime import date, datetime
 
 import babel
 import pytz
 from babel.dates import format_date as babel_format_date
+from babel.dates import format_time as babel_format_time
 
 from odoo import fields
 
@@ -47,7 +56,9 @@ def _zone(env, tz):
         return pytz.UTC
 
 
-def _as_date(env, value, tz):
+def _parse(value):
+    """A date / naive-UTC datetime from ``value`` (or its ISO string); None
+    when empty or unreadable."""
     if isinstance(value, str):
         value = value.strip()
         if not value:
@@ -56,13 +67,20 @@ def _as_date(env, value, tz):
             value = fields.Datetime.to_datetime(value) if len(value) > 10 else fields.Date.to_date(value)
         except ValueError:
             return None
+    return value if isinstance(value, date) else None
+
+
+def _localize(env, value, tz):
+    if value.tzinfo is None:
+        value = pytz.UTC.localize(value)
+    return value.astimezone(_zone(env, tz))
+
+
+def _as_date(env, value, tz):
+    value = _parse(value)
     if isinstance(value, datetime):
-        if value.tzinfo is None:
-            value = pytz.UTC.localize(value)
-        return value.astimezone(_zone(env, tz)).date()
-    if isinstance(value, date):
-        return value
-    return None
+        return _localize(env, value, tz).date()
+    return value
 
 
 def pk_format_date(env, value, lang=None, fmt='medium', tz=None):
@@ -73,3 +91,21 @@ def pk_format_date(env, value, lang=None, fmt='medium', tz=None):
     if day is None:
         return ''
     return babel_format_date(day, fmt, locale=pk_locale(lang or env.lang))
+
+
+def pk_format_datetime(env, value, lang=None, tz=None):
+    """``value`` with its time as a reader sees it in ``lang`` and ``tz``:
+    « 4 déc. 2026 · 10 h 32 » ('' when empty)."""
+    if not value:
+        return ''
+    value = _parse(value)
+    if value is None:
+        return ''
+    locale = pk_locale(lang or env.lang)
+    if not isinstance(value, datetime):
+        return babel_format_date(value, 'medium', locale=locale)
+    local = _localize(env, value, tz)
+    return '%s · %s' % (
+        babel_format_date(local.date(), 'medium', locale=locale),
+        babel_format_time(local.time(), 'short', locale=locale),
+    )
