@@ -316,6 +316,13 @@
                                     <t t-set="value" t-value="pk_date(datetime.date(2026, 1, 1))"/>
                                     <t t-set="overdue" t-value="True"/>
                                 </t>
+                                <t t-call="bemade_portal_kit.pk_field_static">
+                                    <t t-set="label">Date and time</t>
+                                    <!-- Task 5703: a shown date with its time goes through
+                                         pk_datetime (« 1 janv. 2026 · 09 h 30 »), never
+                                         Odoo's format_datetime or a t-field. -->
+                                    <t t-set="value" t-value="pk_datetime(datetime.datetime(2026, 1, 1, 14, 30))"/>
+                                </t>
                             </div>
                         </section>
 

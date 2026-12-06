@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit',
-    'version': '19.0.1.26.0',
+    'version': '19.0.1.27.0',
     'category': 'Website/Portal',
     'summary': 'Reusable portal app shell toolkit: roles, navigation, visibility and page registries.',
     'description': """
@@ -34,7 +34,8 @@ version 1.22 makes lazy sheet bodies behave like inline ones (below,
 « Lazy sheet bodies »); version 1.24 lets an app be served without the
 switch (``'standalone'``, below, « Apps »); version 1.25 shows dates in the
 reader's language (below, « Dates »); version 1.26 puts files on a record
-(below, « Files »).
+(below, « Files »); version 1.27 shows a date with its time the same way
+(below, « Dates »).
 
 Registries
 ----------
@@ -566,6 +567,16 @@ template that shows a date uses ``pk_date``, never Odoo's ``date`` widget
 or a ``t-field`` on a date. Date inputs stay native ``<input type=date>``
 (ISO values). ``pk_locale(lang)``: the babel locale of an Odoo language
 code (``en_US`` when unknown), shared with the calendar.
+
+A date with its time (version 1.27, task 5703):
+``tools/dates.pk_format_datetime(env, value, lang=None, tz=None)``, babel's
+``medium`` date and ``short`` time joined by « · », no seconds:
+« 4 déc. 2026 · 10 h 32 » in fr_CA, « 4 déc. 2026 · 10:32 » in fr_FR,
+« Dec 4, 2026 · 10:32 a.m. » in en_CA, in the same time zone as
+``pk_format_date``. Templates call ``pk_datetime(value)`` (render helper);
+``pk_display`` echoes a Datetime field with it. Styleguide rule: a template
+that shows a date with its time uses ``pk_datetime``, never Odoo's
+``format_datetime``, ``datetime`` widget or a ``t-field``.
 
 Files
 -----

@@ -40,3 +40,4 @@ from . import test_pk_calendar_initial
 from . import test_pk_app_live
 from . import test_pk_dates
 from . import test_pk_attachments
+from . import test_pk_datetime

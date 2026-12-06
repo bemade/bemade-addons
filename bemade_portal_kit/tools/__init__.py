@@ -42,7 +42,7 @@ from .match import pk_fold, pk_name_matches, pk_words
 # Task 5585: the slim shell's guard against app files left in web.assets_frontend.
 from .shell_assets import pk_frontend_only_leaks, pk_kit_dependents
 # Task 5696: a date in the reader's language.
-from .dates import pk_format_date, pk_locale
+from .dates import pk_format_date, pk_format_datetime, pk_locale
 # Task 5655: the calendar's first view.
 from .calendar import pk_calendar_initial, pk_calendar_week
 # Task 5691: the attachments' size helper and constants.

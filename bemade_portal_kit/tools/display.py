@@ -9,7 +9,9 @@ page values) under these names; the kit's templates
 
 * ``pk_display(record, field)``: the value as a reader sees it (a name for
   a many2one, a label for a selection, a date in the reader's language (task 5696:
-  ``tools/dates.pk_format_date``, « 4 déc. 2026 »); '' when empty). The
+  ``tools/dates.pk_format_date``, « 4 déc. 2026 »), a date with its time
+  too (task 5703: ``pk_format_datetime``, « 4 déc. 2026 · 10 h 32 »); ''
+  when empty). The
   save route answers the same string (``PortalKitApp._pk_save_display``),
   so a read view updated in place after a save matches a reload. A model's
   save spec may shape it (``display``);
@@ -22,9 +24,7 @@ page values) under these names; the kit's templates
 """
 import re
 
-from odoo.tools import format_datetime
-
-from .dates import pk_format_date
+from .dates import pk_format_date, pk_format_datetime
 
 from .registry import pk_freeze
 
@@ -51,7 +51,7 @@ def pk_display(record, field):
     if definition.type == 'date':
         return pk_format_date(record.env, value)
     if definition.type == 'datetime':
-        return format_datetime(record.env, value)
+        return pk_format_datetime(record.env, value)
     return str(value)
 
 
