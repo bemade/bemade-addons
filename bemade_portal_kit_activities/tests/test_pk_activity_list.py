@@ -17,6 +17,12 @@ Acceptance criteria:
 * UC-L5 Another user's to-do is not listed and its card answers 404.
 * UC-L6 With the to-dos off for the app: no nav entry, and every page and
   route answers 404.
+* UC-L7 (task 5692) A consumer's ``_pk_activity_view_domain`` (the to-dos
+  one may OPEN) wider than its ``_pk_activity_domain`` (the list): a to-do
+  outside the list but inside the view domain opens on its card and takes
+  « Done » and « Delete » (still subject to ``_pk_activity_can_act``: a
+  non-actor gets 403, not 404), yet stays out of the list, the tabs, the
+  count and the badge. Without the hook the card follows the list domain.
 Synthetic users only.
 """
 from datetime import timedelta
@@ -121,6 +127,49 @@ class TestPkActivityList(HttpCase):
             with self.subTest(url=url):
                 self.assertEqual(post(self, url, 'pka_avery', summary='X').status_code, 404)
         self.assertTrue(self.today.exists())
+
+    # UC-L7
+    def test_view_domain_wider_than_list(self):
+        team = (self.avery | self.blake).ids
+        enter(self, pk_activity_shell(self.env, view_domain=lambda kit, user: [('user_id', 'in', team)]))
+        kit = self.env['portal.kit'].with_user(self.avery)
+        self.assertEqual(kit.pk_activity_get(self.blakes.id, self.avery), self.blakes)
+        self.assertEqual(kit.pk_activity_get(self.today.id, self.avery), self.today)
+        self.assertNotIn(self.blakes, kit.pk_activity_search(self.avery))
+        self.assertEqual(self._get('/my/app/activities/%s' % self.blakes.id).status_code, 200)
+        listing = self._get('/my/app/activities').text
+        self.assertNotIn('Blake private task', listing)
+        self.assertIn('data-pk-activity-tab-count="all">3<', listing)
+        self.assertIn('data-pk-activity-tab-count="today">1<', listing)
+        self.assertEqual(self._get('/my/app/activities/count').json()['count'], 2)
+        self.assertEqual(kit.pk_activity_count(self.avery), 2)
+        # Not an actor (neither assignee nor creator): seen, but refused.
+        self.assertEqual(post(self, '/my/app/activities/%s/done' % self.blakes.id, 'pka_avery').status_code, 403)
+        self.assertEqual(post(self, '/my/app/activities/%s/delete' % self.blakes.id, 'pka_avery').status_code,
+                         403)
+        self.assertTrue(self.blakes.exists())
+
+    def test_view_domain_actor_done_and_delete(self):
+        team = (self.avery | self.blake).ids
+        enter(self, pk_activity_shell(self.env, view_domain=lambda kit, user: [('user_id', 'in', team)],
+                                      can_act=lambda kit, act: True))
+        res = post(self, '/my/app/activities/%s/done' % self.blakes.id, 'pka_avery')
+        self.assertEqual(res.status_code, 303, res.text)
+        self.assertFalse(self.blakes.exists() and self.blakes.sudo().active)
+        other = make_todo(self.env, self.blake, 2, 'Blake second task')
+        res = post(self, '/my/app/activities/%s/delete' % other.id, 'pka_avery')
+        self.assertEqual(res.status_code, 303, res.text)
+        self.assertFalse(other.exists())
+
+    def test_view_domain_defaults_to_list_domain(self):
+        team = (self.avery | self.blake).ids
+        kit = self.env['portal.kit'].with_user(self.avery)
+        with pk_activity_shell(self.env, domain=lambda kit, user: [('user_id', 'in', team)]):
+            self.assertEqual(kit._pk_activity_view_domain(self.avery), [('user_id', 'in', team)])
+            self.assertEqual(kit.pk_activity_get(self.blakes.id, self.avery), self.blakes)
+        with pk_activity_shell(self.env):
+            self.assertEqual(kit._pk_activity_view_domain(self.avery), [('user_id', '=', self.avery.id)])
+            self.assertFalse(kit.pk_activity_get(self.blakes.id, self.avery))
 
     def test_upcoming_split_boundary(self):
         """A to-do due tomorrow is upcoming, yesterday overdue (no off-by-one)."""
