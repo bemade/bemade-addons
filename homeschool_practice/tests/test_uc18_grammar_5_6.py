@@ -32,7 +32,7 @@ UNITS = {
         "Prendre, mettre, tenir, venir, rendre", "L'impératif présent", "Le subjonctif présent",
         "Le passé composé", "« avoir » ou « être » ?", "Les autres temps composés"],
     "Syntaxe et ponctuation": [
-        "Sujet, prédicat, complément de phrase", "Le complément de phrase", "Les types de phrases",
+        "Sujet, groupe verbe, complément de phrase", "Le complément de phrase", "Les types de phrases",
         "La phrase interrogative", "La phrase négative", "La virgule", "Deux-points et guillemets",
         "Le groupe du nom et ses expansions", "Le groupe du verbe", "Attribut, complément direct ou indirect"],
 }

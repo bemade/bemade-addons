@@ -322,21 +322,21 @@ Les autres temps composés;tc-11;Le verbe au plus-que-parfait :;*Il avait mangé
 Les autres temps composés;tc-12;Le verbe au futur antérieur :;Ils avaient joué.|*Ils auront joué.|Ils auraient joué.;
 Les autres temps composés;tc-13;Le verbe au conditionnel passé :;Nous aurons lu.|Nous avions lu.|*Nous aurions lu.;
 Les autres temps composés;tc-14;« Ils seraient restés. » est au…;*conditionnel passé|plus-que-parfait|futur antérieur;
-Sujet, prédicat, complément de phrase;spc-01;Le prédicat : « Mon frère joue au hockey. »;Mon frère|*joue au hockey|au hockey;
-Sujet, prédicat, complément de phrase;spc-02;Le sujet : « Le chat de Léa dort sur le sofa. »;Le chat|*Le chat de Léa|dort sur le sofa;Encadre : C'est… qui dort sur le sofa ?
-Sujet, prédicat, complément de phrase;spc-03;Le complément de phrase : « Ce matin, Zoé a mangé des crêpes. »;*Ce matin|Zoé|a mangé des crêpes;
-Sujet, prédicat, complément de phrase;spc-04;Dans « Les oiseaux chantent. », « chantent » est…;sujet|*prédicat|complément de phrase;
-Sujet, prédicat, complément de phrase;spc-05;Dans « Noah lit un roman le soir. », « le soir » est…;sujet|prédicat|*complément de phrase;
-Sujet, prédicat, complément de phrase;spc-06;Le sujet : « Olivier range sa chambre. »;range|*Olivier|sa chambre;
-Sujet, prédicat, complément de phrase;spc-07;Quel pronom remplace le sujet ? « Mes sœurs patinent. »;ils|elle|*elles;
-Sujet, prédicat, complément de phrase;spc-08;Quel pronom remplace le sujet ? « Samuel et moi skions. »;*nous|vous|ils;
-Sujet, prédicat, complément de phrase;spc-09;Quel groupe peut-on effacer ? « Le soir, Léa fait ses devoirs. »;Léa|fait ses devoirs|*Le soir;
-Sujet, prédicat, complément de phrase;spc-10;Quel groupe peut-on déplacer ? « Nous mangeons de la tire en mars. »;Nous|*en mars|de la tire;
-Sujet, prédicat, complément de phrase;spc-11;Le sujet : « Cela me fait plaisir. »;*Cela|me|fait plaisir;
-Sujet, prédicat, complément de phrase;spc-12;Le sujet : « La voisine de mon oncle vend des tuques. »;La voisine|mon oncle|*La voisine de mon oncle|vend des tuques;
-Sujet, prédicat, complément de phrase;spc-13;Le prédicat : « Hier, mon père a réparé le vélo. »;Hier|mon père|*a réparé le vélo;
-Sujet, prédicat, complément de phrase;spc-14;Le sujet : « Pendant la tempête, les élèves restent en classe. »;Pendant la tempête|*les élèves|restent en classe;
-Sujet, prédicat, complément de phrase;spc-15;Dans une phrase, le groupe du verbe joue le rôle de…;sujet|*prédicat|complément de phrase;
+Sujet, groupe verbe, complément de phrase;spc-01;Le groupe verbe : « Mon frère joue au hockey. »;Mon frère|*joue au hockey|au hockey;
+Sujet, groupe verbe, complément de phrase;spc-02;Le sujet : « Le chat de Léa dort sur le sofa. »;Le chat|*Le chat de Léa|dort sur le sofa;Encadre : C'est… qui dort sur le sofa ?
+Sujet, groupe verbe, complément de phrase;spc-03;Le complément de phrase : « Ce matin, Zoé a mangé des crêpes. »;*Ce matin|Zoé|a mangé des crêpes;
+Sujet, groupe verbe, complément de phrase;spc-04;Dans « Les oiseaux chantent. », « chantent » est…;sujet|*groupe verbe|complément de phrase;
+Sujet, groupe verbe, complément de phrase;spc-05;Dans « Noah lit un roman le soir. », « le soir » est…;sujet|groupe verbe|*complément de phrase;
+Sujet, groupe verbe, complément de phrase;spc-06;Le sujet : « Olivier range sa chambre. »;range|*Olivier|sa chambre;
+Sujet, groupe verbe, complément de phrase;spc-07;Quel pronom remplace le sujet ? « Mes sœurs patinent. »;ils|elle|*elles;
+Sujet, groupe verbe, complément de phrase;spc-08;Quel pronom remplace le sujet ? « Samuel et moi skions. »;*nous|vous|ils;
+Sujet, groupe verbe, complément de phrase;spc-09;Quel groupe peut-on effacer ? « Le soir, Léa fait ses devoirs. »;Léa|fait ses devoirs|*Le soir;
+Sujet, groupe verbe, complément de phrase;spc-10;Quel groupe peut-on déplacer ? « Nous mangeons de la tire en mars. »;Nous|*en mars|de la tire;
+Sujet, groupe verbe, complément de phrase;spc-11;Le sujet : « Cela me fait plaisir. »;*Cela|me|fait plaisir;
+Sujet, groupe verbe, complément de phrase;spc-12;Le sujet : « La voisine de mon oncle vend des tuques. »;La voisine|mon oncle|*La voisine de mon oncle|vend des tuques;
+Sujet, groupe verbe, complément de phrase;spc-13;Le groupe verbe : « Hier, mon père a réparé le vélo. »;Hier|mon père|*a réparé le vélo;
+Sujet, groupe verbe, complément de phrase;spc-14;Le sujet : « Pendant la tempête, les élèves restent en classe. »;Pendant la tempête|*les élèves|restent en classe;
+Sujet, groupe verbe, complément de phrase;spc-15;Dans une phrase, ce qu'on dit du sujet, c'est…;sujet|*groupe verbe|complément de phrase;
 Le complément de phrase;cp-01;Le complément de phrase : « Demain, nous irons au chalet. »;*Demain|nous|irons au chalet;
 Le complément de phrase;cp-02;Le complément de phrase : « Léa lit une BD dans son lit. »;Léa|une BD|*dans son lit;
 Le complément de phrase;cp-03;Quel groupe peut-on effacer ? « Mon chien dort près du foyer. »;Mon chien|dort|*près du foyer;
@@ -367,7 +367,7 @@ Les types de phrases;typ-11;Le sujet caché de « Allons au cinéma. » est…;t
 Les types de phrases;typ-12;Une phrase déclarative finit le plus souvent par…;le point d'interrogation|*le point|le point d'exclamation;
 Les types de phrases;typ-13;Quelle phrase impérative est bien ponctuée ?;Viens-tu ici !|*Viens ici !|Viens ici ?;
 Les types de phrases;typ-14;Dans « Joues-tu au soccer ? », le sujet est…;Joues|au soccer|*tu;
-Les types de phrases;typ-15;Le prédicat : « Après le souper, range tes jouets. »;Après le souper|*range tes jouets|tes jouets;
+Les types de phrases;typ-15;Le groupe verbe : « Après le souper, range tes jouets. »;Après le souper|*range tes jouets|tes jouets;
 Les types de phrases;typ-16;Le type : « Tu n'aimes pas le chocolat ! »;*déclaratif|impératif|interrogatif;Il y a un sujet (tu) et ce n'est pas une question : c'est une phrase déclarative, même avec un !
 La phrase interrogative;int-01;___ tu aimes le sirop d'érable ?;Est-ce|*Est-ce que|Qu'est-ce que;
 La phrase interrogative;int-02;___ il pleut ce matin ?;Est-ce que|*Est-ce qu'|Qu'est-ce qu';
