@@ -19,12 +19,17 @@ REWRITES = [
     (r"\bun prédicat\b", "un groupe verbe"),
     (r"Prédicat", "Groupe verbe"),
     (r"prédicat", "groupe verbe"),
+    # « groupe du verbe » → « groupe verbe » too (owner, 2026-12-06: one term throughout)
+    (r"Groupes du verbe", "Groupes verbes"),
+    (r"groupes du verbe", "groupes verbes"),
+    (r"Groupe du verbe", "Groupe verbe"),
+    (r"groupe du verbe", "groupe verbe"),
 ]
 
 
 # texts to rewrite: « prédicat », and the one card whose answer was « prédicat »
-MARKERS = ("rédicat", "joue le rôle de…")
-SQL_LIKE = ("%rédicat%", "%joue le rôle de…%")
+MARKERS = ("rédicat", "joue le rôle de…", "roupe du verbe", "roupes du verbe")
+SQL_LIKE = ["%rédicat%", "%joue le rôle de…%", "%roupe du verbe%", "%roupes du verbe%"]
 
 
 def rename_predicate(text):

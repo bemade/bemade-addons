@@ -337,6 +337,8 @@ class TestMigrationHelpers(PracticeCase):
             "Sujet, prédicat, complément de phrase": "Sujet, groupe verbe, complément de phrase",
             "Le prédicat : « Mon frère joue. »": "Le groupe verbe : « Mon frère joue. »",
             "prédicat": "groupe verbe",
+            "Le groupe du verbe : « mange une pomme »": "Le groupe verbe : « mange une pomme »",
+            "Quel groupe du verbe a seulement un verbe ?": "Quel groupe verbe a seulement un verbe ?",
             "Sujet : C'est… qui. Prédicat : le groupe du verbe. Complément": "Sujet : C'est… qui. Groupe verbe : ce qu'on en dit. Complément",
             "Le groupe du verbe joue le rôle de prédicat.": "Le groupe verbe, c'est ce qu'on dit du sujet.",
             "Dans une phrase, le groupe du verbe joue le rôle de…": "Dans une phrase, ce qu'on dit du sujet, c'est…",

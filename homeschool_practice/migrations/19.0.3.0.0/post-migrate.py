@@ -29,23 +29,23 @@ RENAME = {
     "homeschool_practice_unit": (["name", "intro"], []),
     "homeschool_practice_item": (["prompt", "hint"], ["answer"]),
     "homeschool_practice_choice": (["label"], []),
+    "homeschool_practice_item_variant": (["prompt", "hint"], ["answer"]),
 }
 
 
 def rename(cr):
-    """Rewrite « prédicat » in place (jsonb translations: every language). Returns the count."""
+    """Rewrite « prédicat » and « groupe du verbe » in place (jsonb translations: every language). Returns the count."""
     count = 0
     for table, (translated, plain) in RENAME.items():
         for col in translated:
-            cr.execute("SELECT id, %s FROM %s WHERE %s::text LIKE %%s OR %s::text LIKE %%s" % (col, table, col, col),
-                       SQL_LIKE)
+            cr.execute("SELECT id, %s FROM %s WHERE %s::text LIKE ANY(%%s)" % (col, table, col), (SQL_LIKE,))
             for rid, value in cr.fetchall():
                 new = {lang: rename_predicate(text) for lang, text in value.items()}
                 if new != value:
                     cr.execute("UPDATE %s SET %s = %%s::jsonb WHERE id = %%s" % (table, col), (json.dumps(new), rid))
                     count += 1
         for col in plain:
-            cr.execute("SELECT id, %s FROM %s WHERE %s LIKE %%s OR %s LIKE %%s" % (col, table, col, col), SQL_LIKE)
+            cr.execute("SELECT id, %s FROM %s WHERE %s LIKE ANY(%%s)" % (col, table, col), (SQL_LIKE,))
             for rid, value in cr.fetchall():
                 if rename_predicate(value) == value:
                     continue

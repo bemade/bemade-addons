@@ -1604,7 +1604,7 @@ def gn_subject(rng, p):
             "options": opts(s.text, [head, c["verb"]], [head, s.text, c["verb"]])}
 
 
-# ----------------------------------------------------------------------------- unit 9: le groupe du verbe
+# ----------------------------------------------------------------------------- unit 9: le groupe verbe
 CI_PEOPLE = [("son ami", "s"), ("sa tante", "s"), ("son coach", "s"), ("sa grand-mère", "s"), ("son voisin", "s"),
              ("ses amis", "p"), ("ses cousins", "p"), ("ses parents", "p"), ("sa sœur", "s"), ("son frère", "s"),
              ("ses voisines", "p"), ("Léa", "s"), ("Noah", "s"), ("sa cousine", "s"), ("ses grands-parents", "p")]
@@ -1630,15 +1630,15 @@ def ci_sentence(rng, plural=None, s=None):
 
 @register("fr_syntaxe.gv")
 def gv_card(rng, p):
-    """Le groupe du verbe (``kind``): noyau, alone, cd, pc, ci, attr, pron, adv (``order``
+    """Le groupe verbe (``kind``): noyau, alone, cd, pc, ci, attr, pron, adv (``order``
     a|b), attrgn, cdci."""
     kind = p.get("kind", "cd")
-    prompt_gv = "Le groupe du verbe : « %s »"
+    prompt_gv = "Le groupe verbe : « %s »"
     if kind == "noyau":
         c = clause(rng, s=subject(rng, ("gn", "kin")), transitive=True)
         text = sentence(c)
         obj_noun = c["obj"].split(" ")[-1].split("'")[-1]
-        return {"prompt": "Le noyau du groupe du verbe : « %s »" % text,
+        return {"prompt": "Le noyau du groupe verbe : « %s »" % text,
                 "options": in_order(text, c["verb"], [c["s"].head, obj_noun])}
     if kind == "alone":
         s = subject(rng, ("gn",), number="p" if rng.random() < 0.6 else "s")
@@ -1741,7 +1741,7 @@ def attributive(rng, verbs=("être", "sembler", "devenir", "rester"), number=Non
 
 @register("fr_syntaxe.gv_which")
 def gv_which(rng, p):
-    """« Quel groupe du verbe a seulement un verbe ? / a un verbe attributif ? » (``ask``)."""
+    """« Quel groupe verbe a seulement un verbe ? / a un verbe attributif ? » (``ask``)."""
     s = Subj("x", 2, "m", {"person", "kid", "animate"})
     intr = [v for v in verbs_for(s.cats, False) if v.inf in ADVERBS]
     v1, v2 = rng.sample(intr, 2)
@@ -1750,17 +1750,17 @@ def gv_which(rng, p):
         w1 = "%s %s" % (right, pick(rng, ADVERBS[v1.inf]))
         tv = pick(rng, verbs_for(s.cats, True))
         w2 = "%s %s" % (fr.conjugate(tv, "present", 2), obj_gn(rng, tv, s, dets=("indef", "def"))[0].text)
-        return {"prompt": "Quel groupe du verbe a seulement un verbe ?", "options": opts(right, [w1, w2], [w1, right, w2])}
+        return {"prompt": "Quel groupe verbe a seulement un verbe ?", "options": opts(right, [w1, w2], [w1, right, w2])}
     w1 = "%s %s" % (fr.conjugate(v1, "present", 2), pick(rng, ADVERBS[v1.inf]))
     w2 = "%s %s" % (fr.conjugate(v2, "present", 2), pick(rng, ADVERBS[v2.inf]))
     av = fr.verb(pick(rng, ["sembler", "devenir", "rester", "être"]))
     right = "%s %s" % (fr.conjugate(av, "present", 2), pick(rng, fr.adjectives_in("feeling", "trait")).ms)
-    return {"prompt": "Quel groupe du verbe a un verbe attributif ?", "options": opts(right, [w1, w2], [w1, w2, right])}
+    return {"prompt": "Quel groupe verbe a un verbe attributif ?", "options": opts(right, [w1, w2], [w1, w2, right])}
 
 
 @register("fr_syntaxe.gv_mandatory")
 def gv_mandatory(rng, p):
-    """« Dans le groupe du verbe « achète du pain », le mot obligatoire : » — the verb."""
+    """« Dans le groupe verbe « achète du pain », le mot obligatoire : » — the verb."""
     s = Subj("x", 2, "m", {"person", "kid", "adult", "animate"})
     gn = v = None
     for _i in range(40):
@@ -1769,7 +1769,7 @@ def gv_mandatory(rng, p):
         if not gn.det.endswith("'"):
             break
     form = fr.conjugate(v, "present", 2)
-    return {"prompt": "Dans le groupe du verbe « %s %s », le mot obligatoire :" % (form, gn.text),
+    return {"prompt": "Dans le groupe verbe « %s %s », le mot obligatoire :" % (form, gn.text),
             "options": opts(form, [gn.det, gn.noun_form], [form, gn.det, gn.noun_form])}
 
 
@@ -1915,10 +1915,10 @@ def typ_end(rng, p):
 
 @register("fr_syntaxe.gv_core")
 def gv_core(rng, p):
-    """« Dans le groupe du verbe « … », le noyau est… » un verbe conjugué."""
+    """« Dans le groupe verbe « … », le noyau est… » un verbe conjugué."""
     c = clause(rng, transitive=rng.random() < 0.7)
     order = ["un nom", "un verbe conjugué", "un adjectif"]
-    return {"prompt": "Dans « %s », le noyau du groupe du verbe est…" % sentence(c),
+    return {"prompt": "Dans « %s », le noyau du groupe verbe est…" % sentence(c),
             "options": opts("un verbe conjugué", order, order)}
 
 
