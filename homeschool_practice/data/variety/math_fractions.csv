@@ -1,0 +1,109 @@
+key;generator;params
+lf-01;math_fractions.parts;
+lf-02;math_fractions.story;ask=eaten
+lf-03;math_fractions.read;small
+lf-04;math_fractions.read;small
+lf-05;math_fractions.read;small
+lf-06;math_fractions.term;which=den
+lf-07;math_fractions.term;which=num
+lf-08;math_fractions.written;
+lf-09;math_fractions.written;
+lf-10;math_fractions.denominator_says;
+lf-11;math_fractions.story;ask=eaten
+lf-12;math_fractions.story;ask=left
+lf-13;math_fractions.written;
+lf-14;math_fractions.read;
+lf-15;math_fractions.story;ask=all
+lf-16;math_fractions.equal_parts;
+c12-01;math_fractions.half;rel=lt
+c12-02;math_fractions.half;rel=eq
+c12-03;math_fractions.half;rel=gt
+c12-04;math_fractions.half;rel=lt
+c12-05;math_fractions.half;rel=eq
+c12-06;math_fractions.half;rel=gt
+c12-07;math_fractions.half;rel=lt
+c12-08;math_fractions.half;rel=gt
+c12-09;math_fractions.half;rel=gt
+c12-10;math_fractions.half;rel=lt
+c12-11;math_fractions.half;rel=gt
+c12-12;math_fractions.one;rel=eq
+c12-13;math_fractions.one;rel=gt
+c12-14;math_fractions.one;rel=lt
+c12-15;math_fractions.value;kind=zero
+c12-16;math_fractions.value;kind=whole
+fe-01;math_fractions.of;unit=1 dmax=5
+fe-02;math_fractions.of;unit=1 dmax=6
+fe-03;math_fractions.of;unit=1 dmax=8
+fe-04;math_fractions.of;unit=1 dmax=10
+fe-05;math_fractions.of;dmax=5
+fe-06;math_fractions.of;dmax=6
+fe-07;math_fractions.of;dmax=6
+fe-08;math_fractions.of;dmax=8
+fe-09;math_fractions.of;dmax=8
+fe-10;math_fractions.of;dmax=10
+fe-11;math_fractions.of;dmax=10
+fe-12;math_fractions.of;dmax=10
+fe-13;math_fractions.of;story=billes dmax=6
+fe-14;math_fractions.of;story=bonbons dmax=8
+fe-15;math_fractions.of;story=pages dmax=8
+fe-16;math_fractions.of;story=any dmax=10
+eq-01;math_fractions.equivalent;missing=num kmax=4
+eq-02;math_fractions.equivalent;missing=num
+eq-03;math_fractions.equivalent;missing=num kmax=4
+eq-04;math_fractions.equivalent;missing=num kmax=4
+eq-05;math_fractions.equivalent;missing=num
+eq-06;math_fractions.equivalent;missing=num
+eq-07;math_fractions.equivalent;missing=num
+eq-08;math_fractions.equivalent;missing=num
+eq-09;math_fractions.equivalent;missing=num
+eq-10;math_fractions.equivalent;missing=num
+eq-11;math_fractions.equivalent;missing=den
+eq-12;math_fractions.equivalent;missing=den
+eq-13;math_fractions.equivalent;missing=den
+eq-14;math_fractions.equivalent;missing=num to=100
+eq-15;math_fractions.equivalent;missing=num to=100
+eq-16;math_fractions.equivalent;missing=num
+rd-01;math_fractions.reduce;missing=den
+rd-02;math_fractions.reduce;missing=den
+rd-03;math_fractions.reduce;missing=den
+rd-04;math_fractions.reduce;missing=den
+rd-05;math_fractions.reduce;missing=den
+rd-06;math_fractions.reduce;missing=den
+rd-07;math_fractions.reduce;missing=num
+rd-08;math_fractions.reduce;missing=num
+rd-09;math_fractions.reduce;missing=num
+rd-10;math_fractions.reduce;from=100
+rd-11;math_fractions.simplest;
+rd-12;math_fractions.simplest;
+rd-13;math_fractions.simplest;
+rd-14;math_fractions.simplest;
+rd-15;math_fractions.irreducible;
+or-01;math_fractions.pick;same=den n=2 which=max
+or-02;math_fractions.pick;same=den n=3 which=max
+or-03;math_fractions.pick;same=den n=3 which=min
+or-04;math_fractions.pick;same=num n=3 which=max
+or-05;math_fractions.pick;same=num n=3 which=max
+or-06;math_fractions.pick;same=num n=3 which=min
+or-07;math_fractions.pick;same=related n=2 which=max
+or-08;math_fractions.pick;same=related n=2 which=max
+or-09;math_fractions.pick;same=related n=2 which=min
+or-10;math_fractions.pick;same=related n=3 which=max
+or-11;math_fractions.order;same=den
+or-12;math_fractions.order;same=unit
+or-13;math_fractions.order;same=related
+or-14;math_fractions.order;same=related
+fd-01;math_fractions.to_decimal;kind=simple
+fd-02;math_fractions.to_decimal;kind=simple
+fd-03;math_fractions.to_decimal;kind=tenth
+fd-04;math_fractions.to_decimal;kind=tenth
+fd-05;math_fractions.to_decimal;kind=simple
+fd-06;math_fractions.to_decimal;kind=simple
+fd-07;math_fractions.to_decimal;kind=hundredth
+fd-08;math_fractions.to_percent;dens=2,4,5,10,20,25
+fd-09;math_fractions.to_percent;dens=4,5,20,25
+fd-10;math_fractions.to_percent;dens=10,20,50
+fd-11;math_fractions.to_percent;dens=4,5,20,25
+fd-12;math_fractions.to_percent;dens=5,10,20,25
+fd-13;math_fractions.decimal_to_percent;
+fd-14;math_fractions.decimal_to_fraction;
+fd-15;math_fractions.percent_to_fraction;
