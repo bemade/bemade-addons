@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit',
-    'version': '19.0.1.23.1',
+    'version': '19.0.1.24.0',
     'category': 'Website/Portal',
     'summary': 'Reusable portal app shell toolkit: roles, navigation, visibility and page registries.',
     'description': """
@@ -31,7 +31,8 @@ gives each app its help home and lets one app share another's installed
 app (below, « Several apps on one site »); version 1.21 draws the app pages
 on the slim shell (below), without the website / portal frontend;
 version 1.22 makes lazy sheet bodies behave like inline ones (below,
-« Lazy sheet bodies »).
+« Lazy sheet bodies »); version 1.24 lets an app be served without the
+switch (``'standalone'``, below, « Apps »).
 
 Registries
 ----------
@@ -99,7 +100,17 @@ How to declare an app:
                    callable(kit) or callable(kit, user)), 'offline_style'
                    (a dict or callable(kit, pwa)),
                    'share': 'otherapp'},            # version 1.20
+           'standalone': True,              # version 1.24, below
        }}
+
+   ``'standalone': True`` (version 1.24): the app is served whether or not
+   the kit's switch (``bemade_portal_kit.enabled``) is on, e.g. a consumer
+   whose portal IS the app. ``portal.kit._pk_app_live(user)`` is the user's
+   app when the switch is on or that app is standalone, else False; the kit
+   add-ons' per-user gates read it (the to-dos'
+   ``_pk_activities_on_for``), so the consumer does not override them to
+   bypass the switch. The kit's own pages (« More », « Settings », search,
+   home: ``_pk_shell_active``) still follow the switch.
 
    These replace overriding ``_pk_layout``, ``_pk_pref_fields``,
    ``_pk_search_placeholder``, ``_pk_help_keys`` / ``_pk_help_tabbed``,

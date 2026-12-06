@@ -25,7 +25,9 @@ Hooks (extend them with ``super()`` in an ``_inherit = 'portal.kit'``)
   ``_pk_help_keys()`` / ``_pk_help_tabbed()`` / ``_pk_help_url(url)`` (the
   in-app help), ``_pk_search_providers()`` / ``_pk_search_placeholder()``
   (the app bar's search). The switch: ``_pk_shell_enabled()`` /
-  ``_pk_shell_active(user)``.
+  ``_pk_shell_active(user)``; task 5694 (kit 1.24): ``_pk_app_live(user)``,
+  the user's app while it is served (the switch on, or the app
+  ``standalone``).
 * ``_pk_notification_kinds()`` ``[{key, label, modes, default,
   default_internal, app?, sequence?, enabled?, push?}]`` (task 5516, kit
   1.17: the kinds of notification each user chooses a mode for, read
@@ -83,7 +85,16 @@ model / key, checked against the roles).
         'pwa': {'start_url', 'manifest_id', 'shortcuts' (list, or
                 callable(kit) / callable(kit, user)), 'offline_style' (dict
                 or callable(kit, pwa)), 'share': app key},  # task 5586
+        'standalone': True,      # task 5694, below
     }}
+
+Task 5694 (kit 1.24): ``standalone``: the app is served whether or not the
+kit's switch (``bemade_portal_kit.enabled``) is on (a consumer whose portal
+IS the app). ``_pk_app_live(user)`` is the user's app when the switch is on
+or that app is standalone, else False: the kit add-ons' per-user gates read
+it (the to-dos: ``_pk_activities_on_for``) instead of the switch, so such
+a consumer no longer overrides them. The kit's own pages (« More »,
+« Settings », search, home: ``_pk_shell_active``) still follow the switch.
 
 Task 5586 (kit 1.20), several apps on one site:
 
@@ -347,6 +358,20 @@ class PortalKit(models.AbstractModel):
                 memo = request._pk_app_memo = {}
             memo[user.id] = app
         return app
+
+    @api.model
+    def _pk_app_live(self, user=None):
+        """Task 5694 (kit 1.24): the app of ``user`` (default: the current
+        user) while it is served: ``_pk_app(user)`` when the kit's switch is
+        on or the app's registration says ``'standalone': True``; else (and
+        for a user without an app role, the public user) False. Not cached
+        (per user)."""
+        app = self._pk_app(user)
+        if not app:
+            return False
+        if self._pk_shell_enabled() or self._pk_get_apps().get(app, {}).get('standalone'):
+            return app
+        return False
 
     @api.model
     def _pk_default_app(self):

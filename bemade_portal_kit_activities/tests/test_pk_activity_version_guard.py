@@ -13,6 +13,8 @@ Acceptance criteria:
   19.0.1.21.0 (``PK_SHELL_MIN_VERSION``): kit 19.0.1.20.0 stops it.
 * UC-G5 (task 5585) The upgrade to this version checks the same minimum
   first (``migrations/19.0.1.1.0/pre-migrate.py``).
+* UC-G6 (task 5694) The install hook and the upgrade to 19.0.1.4.0 need
+  kit 19.0.1.24.0 (``_pk_app_live``): kit 19.0.1.23.1 stops both.
 """
 import ast
 import inspect
@@ -46,16 +48,16 @@ class TestPkActivityVersionGuard(TransactionCase):
         self._set_kit('19.0.1.17.0')
         with self.assertRaises(PkKitVersionError) as ctx:
             hooks.pre_init_hook(self.env)
-        self.assertIn('bemade_portal_kit_activities needs bemade_portal_kit >= 19.0.1.21.0', str(ctx.exception))
+        self.assertIn('bemade_portal_kit_activities needs bemade_portal_kit >= 19.0.1.24.0', str(ctx.exception))
 
     # UC-G2
     def test_guard_is_the_first_statement(self):
         self.assertEqual(first_call_name(hooks.pre_init_hook), 'require_kit')
-        self.assertEqual(hooks.ACTIVITIES_MIN_KIT, '19.0.1.21.0')  # task 5585: the slim shell
+        self.assertEqual(hooks.ACTIVITIES_MIN_KIT, '19.0.1.24.0')  # task 5694: _pk_app_live
 
     # UC-G3
     def test_new_enough_kit_runs(self):
-        self._set_kit('19.0.1.21.0')
+        self._set_kit('19.0.1.24.0')
         self.assertIsNone(hooks.pre_init_hook(self.env))
 
     # UC-G4 (task 5585)
@@ -64,8 +66,8 @@ class TestPkActivityVersionGuard(TransactionCase):
         self._set_kit('19.0.1.20.0')
         with self.assertRaises(PkKitVersionError) as ctx:
             hooks.pre_init_hook(self.env)
-        self.assertIn('bemade_portal_kit_activities needs bemade_portal_kit >= 19.0.1.21.0', str(ctx.exception))
-        self._set_kit('19.0.1.21.0')
+        self.assertIn('bemade_portal_kit_activities needs bemade_portal_kit >= 19.0.1.24.0', str(ctx.exception))
+        self._set_kit('19.0.1.24.0')
         self.assertIsNone(hooks.pre_init_hook(self.env))
 
     # UC-G5 (task 5585)
@@ -85,3 +87,23 @@ class TestPkActivityVersionGuard(TransactionCase):
         self.assertIn('bemade_portal_kit_activities needs bemade_portal_kit >= 19.0.1.21.0', str(ctx.exception))
         self._set_kit('19.0.1.21.0')
         self.assertIsNone(migration.migrate(self.env.cr, '19.0.1.0.0'))
+
+    # UC-G6 (task 5694)
+    @mute_logger('odoo.addons.bemade_portal_kit.tools.version_guard')
+    def test_needs_app_live(self):
+        import importlib.util
+        import os
+        from odoo.modules.module import get_module_path
+        path = os.path.join(get_module_path('bemade_portal_kit_activities'), 'migrations', '19.0.1.4.0', 'pre-migrate.py')
+        spec = importlib.util.spec_from_file_location('pk_activities_pre_migrate_5694', path)
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        self.assertEqual(first_call_name(migration.migrate), 'require_kit')
+        self._set_kit('19.0.1.23.1')
+        for run in (lambda: hooks.pre_init_hook(self.env), lambda: migration.migrate(self.env.cr, '19.0.1.3.0')):
+            with self.assertRaises(PkKitVersionError) as ctx:
+                run()
+            self.assertIn('bemade_portal_kit_activities needs bemade_portal_kit >= 19.0.1.24.0', str(ctx.exception))
+        self._set_kit('19.0.1.24.0')
+        self.assertIsNone(hooks.pre_init_hook(self.env))
+        self.assertIsNone(migration.migrate(self.env.cr, '19.0.1.3.0'))
