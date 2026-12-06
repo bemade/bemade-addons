@@ -84,13 +84,17 @@ class PortalKitActivities(PortalKitShell):
         kit = request.env['portal.kit']
         can_act = kit._pk_activity_can_act(activity.with_env(request.env))
         assignable = kit.pk_activity_assignable(activity.with_env(request.env)) if can_act else None
+        links = [link for link in kit._pk_activity_record_links(activity.with_env(request.env)) or [] if link]
         return {
             'activity': activity,
             'state': kit.pk_activity_state(activity, today),
             'can_act': can_act,
             # Reassign only when there is someone else to pick.
             'assignees': assignable if assignable and (assignable - request.env.user) else None,
-            'link': kit._pk_activity_record_link(activity.with_env(request.env)),
+            # Task 5693: every linked record (the card page); ``link`` is
+            # the first (a list row), kept for templates that read it.
+            'links': links,
+            'link': links[0] if links else None,
             'created_by': kit.pk_activity_created_by(activity),
             'mine': activity.user_id == request.env.user,
         }
