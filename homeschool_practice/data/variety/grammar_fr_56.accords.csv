@@ -1,0 +1,94 @@
+key;generator;params
+vsp-01;fr_accords.vsp_screen;p=3 obj=les kind=cod
+vsp-02;fr_accords.vsp_screen;p=1 obj=nous kind=coi
+vsp-03;fr_accords.vsp_screen;p=0 obj=leur kind=coi
+vsp-04;fr_accords.vsp_screen;p=4 obj=les kind=cod tense=futur
+vsp-05;fr_accords.vsp_screen;p=5 obj=te kind=cod
+vsp-06;fr_accords.vsp_screen;p=2 obj=nous kind=cod
+vsp-07;fr_accords.vsp_inversion;p=4
+vsp-08;fr_accords.vsp_inversion;p=1
+vsp-09;fr_accords.vsp_inversion;p=5
+vsp-10;fr_accords.vsp_inversion;p=3
+vsp-11;fr_accords.vsp_indef;subj=cela
+vsp-12;fr_accords.vsp_indef;subj=chacun
+vsp-13;fr_accords.vsp_indef;subj=personne
+vsp-14;fr_accords.vsp_cest;p=0
+vsp-15;fr_accords.vsp_cest;p=1
+vsp-16;fr_accords.vsp_cest;p=3 aux=1
+vsg-01;fr_accords.vsg_verb;n=s
+vsg-02;fr_accords.vsg_verb;n=p
+vsg-03;fr_accords.vsg_noyau;n=s third=adj
+vsg-04;fr_accords.vsg_noyau;n=p
+vsg-05;fr_accords.vsg_verb;n=s
+vsg-06;fr_accords.vsg_verb;n=p
+vsg-07;fr_accords.vsg_verb;n=s
+vsg-08;fr_accords.vsg_noyau;n=s third=adj
+vsg-09;fr_accords.vsg_verb;n=p
+vsg-10;fr_accords.vsg_verb;n=p
+vsg-11;fr_accords.vsg_verb;n=p
+vsg-12;fr_accords.vsg_verb;n=s
+vsg-13;fr_accords.vsg_verb;n=s
+vsg-14;fr_accords.vsg_verb;n=s
+vsg-15;fr_accords.vsg_verb;n=p rel=1
+vsg-16;fr_accords.vsg_verb;n=p tense=pc
+vsc-01;fr_accords.vsc;kind=gn
+vsc-02;fr_accords.vsc;kind=gn
+vsc-03;fr_accords.vsc;kind=gn
+vsc-04;fr_accords.vsc;kind=gn
+vsc-05;fr_accords.vsc;kind=gn
+vsc-06;fr_accords.vsc;kind=gn
+vsc-07;fr_accords.vsc;kind=gn
+vsc-08;fr_accords.vsc;kind=gn
+vsc-09;fr_accords.vsc;kind=gn
+vsc-10;fr_accords.vsc;kind=gn tense=pc
+vsc-11;fr_accords.vsc;kind=moi
+vsc-12;fr_accords.vsc;kind=moi
+vsc-13;fr_accords.vsc;kind=toi
+vsc-14;fr_accords.vsc;kind=toi
+vsc-15;fr_accords.vsc;kind=lui
+ppe-01;fr_accords.ppe_fill;g=f n=s
+ppe-02;fr_accords.ppe_who;
+ppe-03;fr_accords.ppe_fill;g=m n=p
+ppe-04;fr_accords.ppe_fill;g=f n=p
+ppe-05;fr_accords.ppe_fill;g=m n=s
+ppe-06;fr_accords.ppe_fill;g=f n=p
+ppe-07;fr_accords.ppe_fill;g=m n=p
+ppe-08;fr_accords.ppe_fill;kind=passive g=f n=s
+ppe-09;fr_accords.ppe_fill;kind=passive g=f n=p
+ppe-10;fr_accords.ppe_fill;kind=passive g=m n=s
+ppe-11;fr_accords.ppe_fill;kind=passive g=f n=s
+ppe-12;fr_accords.ppe_fill;kind=passive g=f n=p
+ppe-13;fr_accords.ppe_fill;g=m n=p
+ppe-14;fr_accords.ppe_fill;g=f n=p
+ppe-15;fr_accords.ppe_fill;kind=speaker g=f
+ppe-16;fr_accords.ppe_fill;kind=mixed
+ats-01;fr_accords.ats_fill;g=f n=s
+ats-02;fr_accords.ats_fill;g=f n=p
+ats-03;fr_accords.ats_pick;ask=attr
+ats-04;fr_accords.ats_fill;kind=pron g=f n=s
+ats-05;fr_accords.ats_fill;g=m n=p
+ats-06;fr_accords.ats_pick;ask=verb
+ats-07;fr_accords.ats_fill;g=f n=p
+ats-08;fr_accords.ats_fill;g=m n=p
+ats-09;fr_accords.ats_pick;ask=attr
+ats-10;fr_accords.ats_fill;kind=core g=f n=p
+ats-11;fr_accords.ats_fill;kind=speaker g=f
+ats-12;fr_accords.ats_fill;g=m n=p
+ats-13;fr_accords.ats_fill;g=f n=s
+ats-14;fr_accords.ats_fill;g=f n=p
+ats-15;fr_accords.ats_fill;g=f n=p
+ats-16;fr_accords.ats_fill;kind=mixed
+apa-01;fr_accords.apa_two;g=m n=s
+apa-02;fr_accords.apa_two;g=m n=s
+apa-03;fr_accords.apa_two;g=f n=p
+apa-04;fr_accords.apa_two;g=f n=s
+apa-05;fr_accords.apa_two;g=m n=p
+apa-06;fr_accords.apa_two;g=f n=s
+apa-07;fr_accords.apa_two;g=mix n=s
+apa-08;fr_accords.apa_two;g=f n=p
+apa-09;fr_accords.apa_people;g=m
+apa-10;fr_accords.apa_people;g=m
+apa-11;fr_accords.apa_people;g=m
+apa-12;fr_accords.apa_people;g=m
+apa-13;fr_accords.apa_people;g=m
+apa-14;fr_accords.apa_people;g=f
