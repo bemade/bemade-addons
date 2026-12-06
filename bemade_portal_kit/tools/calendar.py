@@ -26,7 +26,7 @@ from datetime import date, datetime, time, timedelta
 import pytz
 from babel.dates import format_date, format_interval, format_time
 
-from odoo.tools.misc import babel_locale_parse
+from .dates import pk_locale
 
 _COLOR_RE = re.compile(r'^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20})$')
 _URL_RE = re.compile(r'^(/(?!/)|https?://)', re.IGNORECASE)
@@ -147,7 +147,7 @@ def pk_calendar_initial(events, tz=None, today=None, lang=None, all_day_label='A
     is the next Monday, exclusive, as FullCalendar counts it)."""
     zone = _tz(tz)
     week = pk_calendar_week(tz, today)
-    locale = babel_locale_parse(lang or 'en_US')
+    locale = pk_locale(lang)
     rows = []
     for event in events or []:
         rows.extend(_rows(event, zone, week, locale, all_day_label))

@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: To-dos',
-    'version': '19.0.1.4.0',
+    'version': '19.0.1.5.0',
     'category': 'Website/Portal',
     'summary': "The user's to-dos (mail.activity) in the portal app: a list with tabs, "
                'cards to edit, finish or delete them, a create form, an e-mail and a phone notification '
@@ -26,6 +26,10 @@ while the kit's switch is on, unless the app is registered
 ``'standalone': True``: kit 1.24, ``portal.kit._pk_app_live``). Who sees
 which to-dos, who may act and to whom one may be assigned are the
 consumer's policy (hooks); the defaults keep each user to their own.
+
+Dates (the list, the card's due date and « Created on », the e-mail and the
+phone notification) are in the user's language, « 4 déc. 2026 » (kit 1.25,
+``pk_format_date``).
 
 Hooks (``portal.kit``, extend with ``super()``)
 -----------------------------------------------

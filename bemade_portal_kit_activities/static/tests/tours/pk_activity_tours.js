@@ -86,3 +86,36 @@ tours.add("pk_activity_done_undo", {
         { content: "It is back", trigger: "[data-pk-activity-tab-count=all]:contains(3)" },
     ],
 });
+
+// Task 5696: the dates in the user's language (run in fr_CA at 390 px):
+// the list row, the card's « Créée le », a due date edited in place.
+tours.add("pk_activity_locale_dates", {
+    steps: () => [
+        { content: "The list row's due date", trigger: ".o_pk_activity_list [data-pk-activity-deadline]:contains(4 déc. 2031)" },
+        {
+            content: "Open the card",
+            trigger: ".o_pk_activity:has([data-pk-activity-deadline]:contains(4 déc. 2031)) .o_pk_link_row_main",
+            run: "click",
+            expectUnloadPage: true,
+        },
+        { content: "The head's due date", trigger: ".o_pk_activity_head [data-pk-activity-deadline]:contains(4 déc. 2031)" },
+        { content: "« Créée le »", trigger: ".o_pk_activity_details [data-pk-activity-created-on]:contains(4 déc. 2026)" },
+        { content: "The pencil", trigger: ".o_pk_activity .o_pk_card_edit", run: "click" },
+        {
+            content: "The due date is a native date input",
+            trigger: ".o_pk_activity_edit:not([hidden]) .o_pk_fields_lazy input[type=date]",
+            run() {
+                // A date picked in the phone's picker: one change event.
+                this.anchor.value = "2031-12-05";
+                this.anchor.dispatchEvent(new Event("input", { bubbles: true }));
+                this.anchor.dispatchEvent(new Event("change", { bubbles: true }));
+            },
+        },
+        {
+            content: "Saved",
+            trigger: ".o_pk_activity_edit [data-pk-autosave-state=saved]:has(input[type=date])",
+        },
+        { content: "The pencil's ✓ closes the card", trigger: ".o_pk_activity[data-pk-edit-open] .o_pk_card_edit", run: "click" },
+        { content: "The head echoes the new date", trigger: ".o_pk_activity_head [data-pk-activity-deadline]:contains(5 déc. 2031)" },
+    ],
+});

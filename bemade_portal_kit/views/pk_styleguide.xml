@@ -312,7 +312,8 @@
                                 </div>
                                 <t t-call="bemade_portal_kit.pk_field_static">
                                     <t t-set="label">Due date</t>
-                                    <t t-set="value">1 Jan 2026</t>
+                                    <!-- Task 5696: a shown date goes through pk_date (« 1 janv. 2026 »). -->
+                                    <t t-set="value" t-value="pk_date(datetime.date(2026, 1, 1))"/>
                                     <t t-set="overdue" t-value="True"/>
                                 </t>
                             </div>
