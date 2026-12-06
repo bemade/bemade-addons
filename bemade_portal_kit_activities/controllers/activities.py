@@ -22,7 +22,7 @@ guard, fetch mode); a refused form comes back with an error toast.
 """
 import time
 import uuid
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 import werkzeug.exceptions
 
@@ -39,6 +39,8 @@ from odoo.addons.bemade_portal_kit.tools import pk_format_date, pk_parse_date
 from ..models.portal_kit import TABS
 
 LIST_URL = '/my/app/activities'
+# Review round 1 of task 5691: the list row whose quick edit opens on load.
+OPEN_PARAM = 'pk_activity_open'
 UNDO_KEY = 'pk_activity_undo'
 UNDO_MAX = 10
 # An undo token lives in the user's session, once, for this many seconds.
@@ -89,6 +91,30 @@ class PortalKitActivities(PortalKitShell):
             cache.update(request.env['portal.kit'].pk_attachment_counts(batch))
         return cache.get(activity.id, 0)
 
+    @staticmethod
+    def _pk_activity_files(activity, cache):
+        """Review round 1 of task 5691: the files of ``activity`` for the
+        list's quick edit, fetched once for the whole list (its prefetch
+        set, as the chip's counts)."""
+        if activity.id not in cache:
+            batch = activity.browse(activity._prefetch_ids) | activity
+            cache.update(request.env['portal.kit'].pk_attachments_by_record(batch))
+        return cache.get(activity.id, request.env['ir.attachment'].sudo())
+
+    @staticmethod
+    def _pk_activity_files_back(activity, current_url):
+        """Where the list's quick-edit files forms come back to: the page
+        (``current_url``) with ``pk_activity_open=<id>``, so that row's quick
+        edit opens again with its files (and its 📎 chip) up to date. ''
+        without a page URL (the kit's referrer fallback)."""
+        if not current_url:
+            return ''
+        parts = urlsplit(current_url)
+        query = [(key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True)
+                 if key != OPEN_PARAM]
+        query.append((OPEN_PARAM, str(activity.id)))
+        return '%s?%s' % (parts.path, urlencode(query))
+
     def _pk_activity_card_values(self, activity, today, file_counts=None):
         """What a card renders (the list's and the page's)."""
         kit = request.env['portal.kit']
@@ -114,16 +140,22 @@ class PortalKitActivities(PortalKitShell):
             # Task 5691: the list row's « 📎 N » chip.
             'file_count': self._pk_activity_file_count(
                 activity, file_counts if file_counts is not None else {}),
+            # Review round 1 of task 5691: a list row's quick edit opens on
+            # load after its files forms (``_pk_activity_files_back``).
+            'open': can_act and request.httprequest.args.get(OPEN_PARAM) == str(activity.id),
         }
 
     def _pk_activity_common(self, values):
         today = request.env['portal.kit'].pk_activity_today(request.env.user)
         file_counts = {}
+        files = {}
         values.update({
             'pk_activity_today': today,
             'pk_activity_today_str': fields.Date.to_string(today),
             'pk_activity_card': lambda activity: self._pk_activity_card_values(activity, today, file_counts),
             'pk_activity_note_text': lambda activity: html2plaintext(activity.note or '').strip(),
+            'pk_activity_files': lambda activity: self._pk_activity_files(activity, files),
+            'pk_activity_files_back': self._pk_activity_files_back,
         })
         return values
 

@@ -96,15 +96,31 @@ class PortalKit(models.AbstractModel):
     @api.model
     def pk_attachments_of(self, record):
         """``record``'s files (sudo), the newest first."""
-        spec = self.pk_attachment_spec(record._name)
+        return self.pk_attachments_by_record(record).get(record.id) or self.env['ir.attachment'].sudo()
+
+    @api.model
+    def pk_attachments_by_record(self, records):
+        """``{id: files (sudo), the newest first}`` of ``records`` (one query
+        per source, whatever their number: a list whose rows each draw
+        ``pk_attachments``, e.g. the to-dos' quick edit). An unregistered
+        model gives ``{}``."""
+        spec = records and self.pk_attachment_spec(records._name)
         if not spec:
-            return self.env['ir.attachment'].sudo()
-        record = record.sudo()
-        own = self.env['ir.attachment'].sudo().search(
-            [('res_model', '=', record._name), ('res_id', '=', record.id)])
+            return {}
+        records = records.sudo()
+        empty = self.env['ir.attachment'].sudo()
+        found = dict.fromkeys(records.ids, empty)
+        rows = empty.search([('res_model', '=', records._name), ('res_id', 'in', records.ids)])
+        for att in rows:
+            found[att.res_id] |= att
         for name in spec['fields']:
-            own |= record[name]
-        return own.sorted(lambda att: (att.create_date or fields.Datetime.now(), att.id), reverse=True)
+            records.fetch([name])
+            for record in records:
+                found[record.id] |= record[name]
+        now = fields.Datetime.now()
+        return {
+            record_id: atts.sorted(lambda att: (att.create_date or now, att.id), reverse=True)
+            for record_id, atts in found.items()}
 
     @api.model
     def pk_attachment_counts(self, records):
@@ -128,11 +144,12 @@ class PortalKit(models.AbstractModel):
         return {record_id: len(ids) for record_id, ids in found.items()}
 
     @api.model
-    def pk_attachment_view(self, record, return_url=None, can_edit=None):
+    def pk_attachment_view(self, record, return_url=None, can_edit=None, attachments=None):
         """What ``bemade_portal_kit.pk_attachments`` draws for ``record``
         and the current user: ``{items: [{id, name, size, date, url,
         delete_url}], can_edit, upload_url, max_bytes, max_label,
-        return_url, key, too_large, hint}``. ``can_edit`` may be passed (already known)."""
+        return_url, key, too_large, hint}``. ``can_edit`` may be passed (already known),
+        and ``attachments`` too (``pk_attachments_by_record`` for a whole list)."""
         model, res_id = record._name, record.id
         if can_edit is None:
             can_edit = self.pk_attachment_can(record, 'edit')
@@ -148,7 +165,7 @@ class PortalKit(models.AbstractModel):
                 'date': pk_format_date(env, att.create_date),
                 'url': '%s/%s' % (base, att.id),
                 'delete_url': '%s/%s/delete' % (base, att.id),
-            } for att in self.pk_attachments_of(record)],
+            } for att in (self.pk_attachments_of(record) if attachments is None else attachments)],
             'can_edit': bool(can_edit),
             'upload_url': '%s/upload' % base,
             'max_bytes': spec['max_bytes'],

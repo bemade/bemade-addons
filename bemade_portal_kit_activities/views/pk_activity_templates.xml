@@ -46,7 +46,8 @@
         <t t-set="act_state" t-value="card['state']"/>
         <article t-attf-class="o_pk_card o_pk_activity #{'o_pk_edit_card' if card['can_act'] else ''}"
                  t-att-data-pk-activity="activity.id" t-att-data-pk-activity-state="act_state"
-                 t-att-data-pk-edit-card="('activity-%s' % activity.id) if card['can_act'] else None">
+                 t-att-data-pk-edit-card="('activity-%s' % activity.id) if card['can_act'] else None"
+                 t-att-data-pk-edit-open-on-load="'1' if card.get('open') and not full else None">
             <div class="o_pk_activity_head" t-att-data-pk-fragment="pk_fragment_key(activity, 'head')">
                 <t t-call="bemade_portal_kit.pk_link_row">
                     <t t-set="href" t-value="'/my/app/activities/%s' % activity.id"/>
@@ -120,6 +121,16 @@
                         <t t-call="bemade_portal_kit.pk_field_autosave"><t t-set="props" t-value="pk_field_props(activity, 'note', lbl, 'textarea', clearable=True)"/></t>
                     </div>
                 </template>
+                <!-- Review round 1 of task 5691: a list row's quick edit has
+                     the card page's files block (outside the lazy fields:
+                     plain forms); its forms come back to the list, this row
+                     open again. -->
+                <div t-if="not full and pk_attachments and pk_activity_files" class="o_pk_activity_files"
+                     data-pk-activity-files-section="1">
+                    <t t-call="bemade_portal_kit.pk_attachments">
+                        <t t-set="att" t-value="pk_attachments(activity, return_url=pk_activity_files_back(activity, pk_current_url), can_edit=True, attachments=pk_activity_files(activity))"/>
+                    </t>
+                </div>
                 <t t-call="bemade_portal_kit.pk_edit_card_done"/>
             </div>
             <div t-if="card['can_act']" class="o_pk_card_actions o_pk_activity_actions">

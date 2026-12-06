@@ -27,6 +27,14 @@ Acceptance criteria:
   → « Fichier joint. », listed with « 20 o », its link downloads it, the
   trash removes it, « Annuler » restores it; as a viewer: no upload, no
   trash (tours).
+* UC-F7 (review round 1) The list's quick edit (the pencil on a row) shows
+  the same files block to an actor (« Add a file », a trash per file), its
+  files fetched once for the whole list (one ``pk_attachments_by_record``
+  call); a viewer (no act) has no quick edit, so no files block. Its forms
+  come back to the list with ``pk_activity_open=<id>``: that row's quick
+  edit opens on load (``data-pk-edit-open-on-load``) and its 📎 chip shows
+  the new count. At a phone width (360 px), in French: pencil → add a file
+  → listed, 📎 1, the quick edit open → trash → « Annuler » → back (tour).
 Synthetic users and files only.
 """
 import re
@@ -177,7 +185,7 @@ class TestPkActivityAttachments(HttpCase):
         self.assertRegex(listing, r'data-pk-activity="%s"[\s\S]*?data-pk-activity-files="2"' % self.todo.id)
         self.assertRegex(listing, r'data-pk-activity="%s"[\s\S]*?data-pk-activity-files="1"' % other.id)
         row = re.search(r'data-pk-activity="%s"[\s\S]*?</article>' % bare.id, listing).group(0)
-        self.assertNotIn('data-pk-activity-files', row)
+        self.assertNotIn('data-pk-activity-files=', row)
         # The card page itself shows the section, not the chip.
         card = self._page('/my/app/activities/%s' % self.todo.id, 'pka_avery')
         self.assertNotIn('data-pk-activity-files=', card)
@@ -220,3 +228,58 @@ class TestPkActivityAttachments(HttpCase):
         self.browser_size = '390x844'
         self.touch_enabled = True
         self.start_tour('/my/app/activities/%s' % self.todo.id, 'pk_activity_attachments_viewer', login='pka_blake')
+
+    # UC-F7
+    def test_list_quick_edit_files(self):
+        self._shell()
+        other = make_todo(self.env, self.avery, 3, 'Synthetic second to-do', record=self.household)
+        seen = make_todo(self.env, self.blake, 4, 'Synthetic viewer to-do', record=self.household)
+        att = self._att('synthetic-quick.txt', b'quick', self.todo)
+        kit_cls = type(self.env['portal.kit'])
+        calls = []
+        original = kit_cls.pk_attachments_by_record
+
+        def counting(kit, records):
+            calls.append(len(records))
+            return original(kit, records)
+        with patch.object(kit_cls, 'pk_attachments_by_record', counting):
+            listing = self._page('/my/app/activities?tab=all', 'pka_avery')
+        self.assertEqual(len(calls), 1, calls)
+        row = re.search(r'data-pk-activity="%s"[\s\S]*?</article>' % self.todo.id, listing).group(0)
+        edit = row[row.index('data-pk-edit-view="edit"'):]
+        self.assertIn('data-pk-attachments="mail.activity:%s"' % self.todo.id, edit)
+        self.assertIn('data-pk-attachment-upload="1"', edit)
+        self.assertIn('data-pk-attachment-delete="%s"' % att.id, edit)
+        back = '/my/app/activities?tab=all&amp;pk_activity_open=%s' % self.todo.id
+        self.assertIn('name="return_url" value="%s"' % back, edit)
+        self.assertNotIn('data-pk-edit-open-on-load', row)
+        row = re.search(r'data-pk-activity="%s"[\s\S]*?</article>' % other.id, listing).group(0)
+        self.assertIn('No files.', row)
+        # Blake's list: his own to-do's quick edit has the block too.
+        listing = self._page('/my/app/activities', 'pka_blake')
+        self.assertIn('data-pk-attachments="mail.activity:%s"' % seen.id,
+                      re.search(r'data-pk-activity="%s"[\s\S]*?</article>' % seen.id, listing).group(0))
+        # An upload from the quick edit comes back to the list, that row open.
+        self.authenticate('pka_avery', 'pka_avery')
+        res = self.url_open(URL % self.todo.id + '/upload', data={
+            'csrf_token': pk_csrf(self, '/my/app/more'),
+            'return_url': '/my/app/activities?tab=all&pk_activity_open=%s' % self.todo.id,
+        }, files={'attachment': ('synthetic-quick-2.txt', b'two', 'text/plain')}, allow_redirects=False)
+        self.assertEqual(res.status_code, 303, res.text)
+        self.assertEqual(urlsplit(res.headers['Location']).path, '/my/app/activities')
+        listing = self.url_open(res.headers['Location']).text
+        row = re.search(r'data-pk-activity="%s"[\s\S]*?</article>' % self.todo.id, listing).group(0)
+        self.assertIn('data-pk-edit-open-on-load="1"', row)
+        self.assertIn('data-pk-activity-files="2"', row)
+        self.assertIn('synthetic-quick-2.txt', row)
+        row = re.search(r'data-pk-activity="%s"[\s\S]*?</article>' % other.id, listing).group(0)
+        self.assertNotIn('data-pk-edit-open-on-load', row)
+
+    def test_phone_tour_list_quick_edit(self):
+        self._shell()
+        self.avery.lang = 'fr_CA'
+        self.browser_size = '360x780'
+        self.touch_enabled = True
+        self.start_tour('/my/app/activities', 'pk_activity_attachments_quick_edit', login='pka_avery',
+                        cookies={'frontend_lang': 'fr_CA'})
+        self.assertEqual(self._files().mapped('name'), ['synthetic-quick-tour.txt'])

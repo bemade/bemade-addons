@@ -38,7 +38,10 @@ whoever may open the card downloads them, whoever may act on it
 registers ``mail.activity`` in ``_pk_attachment_specs`` (the kit's routes
 ``/my/app/attachment/mail.activity/<id>/...``, 404 while the to-dos are
 off). A list row shows a paperclip chip with the number of files
-(``data-pk-activity-files``), counted once for the whole list.
+(``data-pk-activity-files``), counted once for the whole list. The list's
+quick edit (a row's pencil) has the same files block for an actor; its
+forms come back to the list with ``pk_activity_open=<id>``, that row's
+quick edit open again and its chip up to date.
 
 Hooks (``portal.kit``, extend with ``super()``)
 -----------------------------------------------

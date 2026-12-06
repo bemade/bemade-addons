@@ -44,10 +44,11 @@ def pk_date(value, fmt='medium'):
     return pk_format_date(request.env, value, fmt=fmt)
 
 
-def pk_attachments(record, return_url=None, can_edit=None):
+def pk_attachments(record, return_url=None, can_edit=None, attachments=None):
     """Task 5691: what ``bemade_portal_kit.pk_attachments`` draws for
     ``record`` and the viewer (``portal.kit.pk_attachment_view``)."""
-    return request.env['portal.kit'].pk_attachment_view(record, return_url=return_url, can_edit=can_edit)
+    return request.env['portal.kit'].pk_attachment_view(
+        record, return_url=return_url, can_edit=can_edit, attachments=attachments)
 
 
 def pk_render_helpers():

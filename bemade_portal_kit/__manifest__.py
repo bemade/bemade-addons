@@ -601,8 +601,8 @@ unregistered model, a refused viewer, a file not of the record: 404):
   (``_pk_attachment_purge``) deletes the files detached over an hour ago.
 
 Template ``bemade_portal_kit.pk_attachments`` (variable ``att``: the render
-helper ``pk_attachments(record, return_url=None, can_edit=None)``, i.e.
-``portal.kit.pk_attachment_view``): « Files », one row per file (name,
+helper ``pk_attachments(record, return_url=None, can_edit=None,
+attachments=None)``, i.e. ``portal.kit.pk_attachment_view``): « Files », one row per file (name,
 size, date; a download link; a trash with ``can_edit``), « No files. »,
 and « Add a file » (``pk_attachments.js``: a pick posts at once, a file
 over the cap is refused before it is sent, « Uploading… » meanwhile).
@@ -610,7 +610,10 @@ Markers ``data-pk-attachments="model:id"``, ``data-pk-attachment``,
 ``-download``, ``-delete``, ``-upload``, ``-size``. Helpers:
 ``tools.pk_file_size(env, size)`` (« 2.1 KB », « 2,1 Ko »),
 ``pk_attachment_counts(records)`` (``{id: count}`` in one query per
-source: a list's chip). Icon ``paperclip``.
+source: a list's chip), ``pk_attachments_by_record(records)`` (``{id:
+files}`` in one query per source, passed as ``attachments``: a list whose
+rows each draw the block). Icon ``paperclip``. A lazy edit view
+(``pk_lazy_edit.js``) whose card opens on load mounts its fields too.
 
 Lazy sheet bodies
 -----------------
