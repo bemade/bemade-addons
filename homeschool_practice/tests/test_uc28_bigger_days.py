@@ -225,11 +225,11 @@ class TestSubjectSessionQuests(BiggerDayCase):
         quests = self.Quest._draw(self.student, rng=NoExtra(1))
         french = quests.filtered(lambda q: q.kind == "subject_sessions" and q.subject_id == self.fle)
         french.target = 2
-        self.assertEqual(french.label, "2 sessions of French")
+        self.assertEqual(french.label, "2 rounds of French")  # 19.0.2.0.0: a run is a « ronde » (task 134)
         if not self.env["res.lang"]._lang_get("fr_CA"):
             self.env["res.lang"]._activate_lang("fr_CA")
         self.env["ir.module.module"]._load_module_terms(["homeschool_practice", "homeschool"], ["fr_CA"], overwrite=True)
-        self.assertEqual(french.with_context(lang="fr_CA").label, "2 séances de français")
+        self.assertEqual(french.with_context(lang="fr_CA").label, "2 rondes de français")
 
     def test_start_opens_a_deck_of_the_subject(self):
         quests = self.Quest._draw(self.student, rng=NoExtra(1))

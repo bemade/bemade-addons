@@ -4,7 +4,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     "name": "Homeschool Practice",
-    "version": "19.0.1.10.2",
+    "version": "19.0.2.0.0",
     "category": "Education",
     "summary": "Short, frequent retrieval practice with game mechanics and family-defined rewards, "
     "touch-first (iPad).",
@@ -88,6 +88,23 @@ Game mechanics
   inside a session. A bigger day makes the quests bigger, not more numerous,
   and it can arrive gradually: a ramp grows the sessions and the practice
   time week by week from the defaults to the learner's settings.
+* Short sessions (sitting mode, per learner): the day can be split into a few
+  short sessions (« Séance 1, 2, 3 »), each with its own few quests, the next one
+  opening a while after the previous one is done (a minimum gap per learner). The
+  learner never sees when: a later session says « Plus tard » only (no clock, no
+  countdown). Each session asks for a number of rounds sized from the learner's
+  median round time (a round = one run of a deck's cards, « ronde » in the learner's
+  French); the times tables come back in every session, the other decks rotate and
+  never twice a day while there are enough of them. A finished round only counts for
+  the open session's quests; quitting a round never moves a session. A reward rule
+  may pay per session done (once per session). With one session a day (the default)
+  the day is the one list of quests described above, unchanged.
+* Long-term goals (per learner, thresholds and amounts set by the family): a perfect
+  week (every session of every practice day), a strong week (N sessions), a month
+  milestone (N sessions) and a bonus when a unit becomes mastered (once per unit;
+  the learner is only told « Bonus! »). They pay into their own reward type, the
+  weekend bank « Temps de jeu — fin de semaine », created on demand. Counted, never
+  streak-styled; nothing is ever said about a week that did not make it.
 * Badges for accomplishments (XP reached, XP in a day, perfect sessions, unit
   proficiency levels…), never for speed or time of day.
 * Daily, weekly and monthly goals built from completed quests (the day goal

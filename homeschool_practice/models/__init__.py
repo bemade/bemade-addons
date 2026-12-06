@@ -7,6 +7,8 @@ from . import xp
 from . import quest
 from . import goal
 from . import reward
+from . import sitting
+from . import long_goal
 from . import badge
 from . import student
 from . import wizards

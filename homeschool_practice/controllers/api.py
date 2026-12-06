@@ -27,7 +27,7 @@ def learner_labels(env):
         "bank": _("In the bank"), "badges": _("Badges"), "start": _("Start"), "done": _("Done!"),
         "free": _("Free practice"), "check": _("Check"), "erase": _("Erase"), "hint": _("A hint"),
         "continue": _("Continue"), "great": _("Great!"), "almost": _("Almost!"), "answer_is": _("The answer is"),
-        "session_done": _("Session finished!"), "answers": _("answers"), "correct": _("correct"),
+        "session_done": _("Round finished!"), "answers": _("answers"), "correct": _("correct"),
         "quest_done": _("Quest complete!"), "goal_day": _("Daily goal reached!"),
         "goal_week": _("Weekly goal reached!"), "goal_month": _("Monthly goal reached!"),
         "level_up": _("New level!"), "new_badge": _("New badge!"), "unit_unlocked": _("New unit!"), "reward": _("Reward"),
@@ -35,6 +35,16 @@ def learner_labels(env):
         "nothing": _("Nothing to practice here yet."), "new_unit": _("Something new!"), "got_it": _("Got it!"),
         "well_done": _("Well done for practicing!"), "pick": _("Choose what to practice"), "all": _("All"),
         "figure": _("The figure"), "min": _("min"),
+        # sitting mode (task 134): « Séance n » cards; a locked one says « Plus tard », never when
+        "sitting": _("Session"), "later": _("Later"), "sitting_done": _("Session complete!"),
+        "next_later": _("The next session comes a little later."),
+        "long_goals": _("This week and this month"),
+        "week_sittings": _("{n} sessions out of {total} this week"),
+        "week_goal": _("Strong week: {total} sessions"),
+        "month_sittings": _("{n} sessions this month (goal: {total})"),
+        "month_count": _("{n} sessions this month"),
+        "long_perfect_week": _("Perfect week!"), "long_strong_week": _("Strong week!"),
+        "long_month_sittings": _("Month challenge done!"), "long_mastery": _("Bonus!"),
     }
 
 
@@ -73,7 +83,21 @@ class PracticeApi(http.Controller):
 
     def _quest_payload(self, q):
         return {"id": q.id, "label": q.label, "kind": q.kind, "progress": q.progress, "target": q.target,
-                "done": q.done, "unit": q.unit_id.name or ""}
+                "done": q.done, "unit": q.unit_id.name or "", "sitting": q.sitting_id.sequence or 0}
+
+    def _sittings_payload(self, quests):
+        """Sitting mode: the day's sittings, in order. ``status`` is done / open / locked;
+        never when a locked one opens (no clock, no countdown: owner rule)."""
+        Ledger = request.env["homeschool.reward.ledger"].sudo()
+        out = []
+        for sitting in quests.sitting_id.sorted("sequence"):
+            earned = Ledger.search([("source", "=", "%s,%s" % (sitting._name, sitting.id))])
+            out.append({
+                "number": sitting.sequence, "status": sitting.state,
+                "quests": sitting.quest_ids.sorted(lambda q: (q.sequence, q.id)).ids,
+                "rewards": [{"amount": line.amount, "unit": line.reward_type_id.unit} for line in earned],
+            })
+        return out
 
     def _events_payload(self, events, student):
         Quest = request.env["homeschool.practice.quest"].sudo()
@@ -89,6 +113,8 @@ class PracticeApi(http.Controller):
         out["rewards"] = [dict(r) for r in events.get("rewards", [])]
         out["units_unlocked"] = request.env["homeschool.practice.unit"].sudo().browse(
             events.get("units_unlocked", [])).mapped("name")
+        out["sittings_done"] = [int(n) for n in events.get("sittings_done", [])]
+        out["long_goals"] = [str(k) for k in events.get("long_goals", [])]
         return out
 
     # ------------------------------------------------------------------
@@ -111,6 +137,8 @@ class PracticeApi(http.Controller):
             "xp_level_start": student._practice_level_req(level),
             "xp_next_level": student._practice_level_req(level + 1),
             "quests": [self._quest_payload(q) for q in quests],
+            "sittings": self._sittings_payload(quests),
+            "long_goals": student._practice_long_goal_progress(today) if quests.sitting_id else False,
             "goals": student._practice_goal_progress(today),
             "balances": student._practice_balances(),
             "badges": [{"name": b.template_id.name, "icon": b.template_id.icon, "unit": b.unit_id.name or "",
@@ -137,6 +165,8 @@ class PracticeApi(http.Controller):
         quest = request.env["homeschool.practice.quest"].sudo().browse(int(quest_id)) if quest_id else None
         if quest and (not quest.exists() or quest.student_id != student):
             raise NotFound()
+        if quest and quest.sitting_id and quest.sitting_id.state == "locked":
+            raise NotFound()  # sitting mode: a later sitting's quest waits (« Plus tard »)
         decks = self._decks(student)
         if input_type not in ("touch", "mouse", "keyboard"):
             input_type = "touch"

@@ -11,6 +11,8 @@ DEFAULT_VOLUME = {"quests": 3, "sessions_min": 3, "sessions_max": 5, "minutes": 
 MIN_MINUTES_QUEST = 5  # during a ramp, the practice-time quest appears from this many minutes
 GAP_CAP_SECONDS = 60  # practice time: a longer gap since the previous answer is a break
 BREAK_FALLBACK_SECONDS = 10  # a break counts this long when the session has no typical gap
+RUN_MEDIAN_DAYS = 21  # sitting sizing: the learner's median round time over this many days …
+RUN_FALLBACK_SECONDS = 50  # … or this, without any finished round
 
 
 class Student(models.Model):
@@ -43,6 +45,37 @@ class Student(models.Model):
         help="0: the settings apply at once. Else the day's sessions and practice time grow week by week, "
              "linearly, from the defaults in week 1 (3 to 5 sessions, no practice-time quest) to the settings, "
              "reached in the last week. The number of quests does not change: the quests get bigger.")
+
+    # sitting mode (task 134): the day split into short sittings of a few quests, spaced by a gap
+    practice_sittings_per_day = fields.Integer(
+        "Sessions a day (sittings)", default=1,
+        help="1: the day's quests as one list (the settings above). More: the day is split into this many short "
+             "sessions (« Séance 1, 2, 3 »), each with its own quests; the next one opens a while after the "
+             "previous one is done (never with a clock or a countdown).")
+    practice_sitting_minutes = fields.Integer(
+        "Minutes per session (sitting)", default=0,
+        help="Sitting mode: about how long a session should take. Its rounds are sized from the learner's "
+             "median round time (last 21 days). 0: sized from the sessions-a-day range instead.")
+    practice_quests_per_sitting = fields.Integer("Quests per session (sitting)", default=3)
+    practice_sitting_gap_minutes = fields.Integer(
+        "Gap between sessions (min)", default=60,
+        help="Sitting mode: the next session opens this many minutes after the previous one is done. The learner "
+             "only reads « Plus tard ».")
+
+    @api.constrains("practice_sittings_per_day", "practice_sitting_minutes", "practice_quests_per_sitting",
+                    "practice_sitting_gap_minutes")
+    def _check_practice_sittings(self):
+        for s in self:
+            if s.practice_sittings_per_day < 1 or s.practice_quests_per_sitting < 1 \
+                    or s.practice_sitting_minutes < 0 or s.practice_sitting_gap_minutes < 0:
+                raise ValidationError(self.env._(
+                    "Practice sessions: at least one session a day and one quest per session, and no negative "
+                    "minutes or gap."))
+
+    def _practice_sitting_mode(self):
+        """True when the learner's day is split into sittings (more than one a day)."""
+        self.ensure_one()
+        return self.sudo().practice_sittings_per_day > 1
 
     @api.constrains("practice_quests_per_day", "practice_sessions_min", "practice_sessions_max", "practice_minutes_goal", "practice_ramp_weeks")
     def _check_practice_day(self):
@@ -147,17 +180,36 @@ class Student(models.Model):
             ("started_at", ">=", fields.Datetime.to_datetime(day) - timedelta(days=1)),
             ("started_at", "<", fields.Datetime.to_datetime(day) + timedelta(days=2)),
         ]).filtered(lambda s: self._practice_local_date(s.started_at) == day)
-        total = 0.0
-        for session in sessions:
-            prev = session.started_at
-            gaps = []
-            for attempt in session.attempt_ids.sorted(lambda a: (a.received_at, a.id)):
-                gaps.append(max((attempt.received_at - prev).total_seconds(), 0.0))
-                prev = attempt.received_at
-            active = [g for g in gaps if g <= GAP_CAP_SECONDS]
-            typical = min(median(active), GAP_CAP_SECONDS) if active else BREAK_FALLBACK_SECONDS
-            total += sum(active) + typical * (len(gaps) - len(active))
-        return int(total)
+        return int(sum(self._practice_session_seconds(session) for session in sessions))
+
+    @api.model
+    def _practice_session_seconds(self, session):
+        """Active seconds of one session (``_practice_seconds``' rule): each answer counts the
+        gap since the previous one (the first: since the session started), a break beyond
+        ``GAP_CAP_SECONDS`` counts the session's typical gap; nothing after the last answer."""
+        prev = session.started_at
+        gaps = []
+        for attempt in session.attempt_ids.sorted(lambda a: (a.received_at, a.id)):
+            gaps.append(max((attempt.received_at - prev).total_seconds(), 0.0))
+            prev = attempt.received_at
+        active = [g for g in gaps if g <= GAP_CAP_SECONDS]
+        typical = min(median(active), GAP_CAP_SECONDS) if active else BREAK_FALLBACK_SECONDS
+        return sum(active) + typical * (len(gaps) - len(active))
+
+    def _practice_median_run_seconds(self, day=None):
+        """The learner's median finished-round duration (active seconds, idle breaks handled
+        like ``_practice_seconds``) over the last ``RUN_MEDIAN_DAYS`` days before and on
+        ``day``; ``RUN_FALLBACK_SECONDS`` without any. Backend only: never shown."""
+        self.ensure_one()
+        day = day or self._practice_today()
+        since = fields.Datetime.to_datetime(day) - timedelta(days=RUN_MEDIAN_DAYS)
+        sessions = self.env["homeschool.practice.session"].sudo().search([
+            ("student_id", "=", self.id), ("state", "=", "done"), ("item_count", ">", 0),
+            ("started_at", ">=", since), ("started_at", "<", fields.Datetime.to_datetime(day) + timedelta(days=2)),
+        ])
+        durations = [self._practice_session_seconds(s) for s in sessions]
+        durations = [d for d in durations if d > 0]
+        return median(durations) if durations else RUN_FALLBACK_SECONDS
 
     def _practice_minutes(self, day):
         """Whole minutes of practice on ``day`` (floor)."""

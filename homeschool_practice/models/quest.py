@@ -43,6 +43,8 @@ MINUTES_MAX_IN_A_ROW = 2             # never 3 days in a row
 # the longest unseen and the least practised
 MINUTES_FACTS_SHARE = 1 / 3
 MINUTES_STALE_CAP = 30               # days since last practised count up to this (never practised = this)
+# sitting mode (task 134): the rounds one sitting asks for, sized from the learner's round time
+SITTING_RUNS = (2, 8)
 
 
 class PracticeQuestTemplate(models.Model):
@@ -86,8 +88,8 @@ class PracticeQuest(models.Model):
     label = fields.Char(compute="_compute_label")
 
     _one_per_template_day = models.Constraint(
-        "unique NULLS NOT DISTINCT (student_id, template_id, day, deck_id, unit_id, subject_id)",
-        "A quest template is drawn at most once a day per deck, unit and subject.")
+        "unique NULLS NOT DISTINCT (student_id, template_id, day, deck_id, unit_id, subject_id, sitting_id)",
+        "A quest template is drawn at most once a day (once a sitting in sitting mode) per deck, unit and subject.")
 
     @api.depends("template_id.name", "unit_id.name", "deck_id.name", "subject_id.name", "target")
     @api.depends_context("lang")
@@ -147,6 +149,8 @@ class PracticeQuest(models.Model):
         if not need:
             return existing
         rng = rng or random.Random("%s-%s" % (student.id, day))
+        if student._practice_sitting_mode():
+            return self._draw_sittings(student, day, need, rng)
         me = student.sudo()
         volume = student._practice_volume(day)  # the learner's settings, along his ramp
         count = volume["quests"]
@@ -201,23 +205,14 @@ class PracticeQuest(models.Model):
             extra = extra if extra == surprise_t else None
 
         # 3. the rotation: least recently quested first, ties to the most due
-        last = {}
-        if deck_t:
-            for q in Quest.search([("student_id", "=", student.id), ("day", "<", day), ("deck_id", "!=", False),
-                                   ("kind", "=", "deck_session")], order="day asc"):
-                last[q.deck_id.id] = q.day
         rotation_decks = [d for d in decks if d not in mandatory]
         by_subject = defaultdict(int)
         if subject_t:
             for d in rotation_decks:
                 if d.subject_id:
                     by_subject[d.subject_id] += 1
-            for q in Quest.search([("student_id", "=", student.id), ("day", "<", day), ("subject_id", "!=", False),
-                                   ("kind", "=", "subject_sessions")], order="day asc"):
-                for d in rotation_decks:
-                    if d.subject_id == q.subject_id:
-                        last[d.id] = max(last.get(d.id, date.min), q.day)
-        rotation = sorted(rotation_decks, key=lambda d: (last.get(d.id, date.min), -due[d], d.sequence, d.id))
+        rotation = self._rotation_order(student, day, rotation_decks, due, with_decks=bool(deck_t),
+                                        with_subjects=bool(subject_t))
         if deck_t:
             subjects = set()
             for deck in rotation:
@@ -311,6 +306,158 @@ class PracticeQuest(models.Model):
                              target=goal, progress=done_min, done=done_min >= goal,
                              done_at=fields.Datetime.now() if done_min >= goal else False, deck_id=start_deck.id))
         return Quest.create(vals)
+
+    @api.model
+    def _rotation_order(self, student, day, decks, due, with_decks=True, with_subjects=False):
+        """The rotation decks, least recently quested first (before ``day``: the deck's own
+        deck quests and, ``with_subjects``, its subject's quests), ties to the most due or
+        new cards (``due``: ``{deck: count}``), then the deck order."""
+        Quest = self.sudo()
+        last = {}
+        if with_decks:
+            for q in Quest.search([("student_id", "=", student.id), ("day", "<", day), ("deck_id", "!=", False),
+                                   ("kind", "=", "deck_session")], order="day asc"):
+                last[q.deck_id.id] = q.day
+        if with_subjects:
+            for q in Quest.search([("student_id", "=", student.id), ("day", "<", day), ("subject_id", "!=", False),
+                                   ("kind", "=", "subject_sessions")], order="day asc"):
+                for d in decks:
+                    if d.subject_id == q.subject_id:
+                        last[d.id] = max(last.get(d.id, date.min), q.day)
+        return sorted(decks, key=lambda d: (last.get(d.id, date.min), -due[d], d.sequence, d.id))
+
+    @api.model
+    def _sitting_runs(self, student, day, rng):
+        """How many rounds (finished runs) one sitting asks for. With a target time
+        (``practice_sitting_minutes``): that time over the learner's median round time
+        (``_practice_median_run_seconds``), rounded, within ``SITTING_RUNS``. Without one:
+        the learner's sessions-a-day range (drawn), shared among his sittings."""
+        me = student.sudo()
+        if me.practice_sitting_minutes > 0:
+            seconds = max(student._practice_median_run_seconds(day), 1)
+            runs = int(me.practice_sitting_minutes * 60 / seconds + 0.5)
+            return max(SITTING_RUNS[0], min(SITTING_RUNS[1], runs))
+        volume = student._practice_volume(day)
+        total = rng.randint(volume["sessions_min"], volume["sessions_max"])
+        return max(1, int(total / max(me.practice_sittings_per_day, 1) + 0.5))
+
+    @api.model
+    def _draw_sittings(self, student, day, need, rng):
+        """Sitting mode (``practice_sittings_per_day`` > 1): the day as ``n`` sittings of
+        ``practice_quests_per_sitting`` quests, each sitting asking for ``_sitting_runs``
+        rounds. A separate path from the one-list draw, with the same building blocks:
+
+        1. every unmastered daily deck (tables) gets a small quest (1 round) in **every**
+           sitting (spaced retrieval), at most all but one slot of a sitting;
+        2. the other slots take rotation decks (``_rotation_order``: least recently quested
+           first), never the same deck twice in the day while there are enough decks (then
+           they come round again, never twice in one sitting);
+        3. on some days (the one-list odds) a surprise or a challenge takes one slot of one
+           sitting; with too few decks, the slots left take a surprise (a stale unit) or a
+           challenge;
+        4. the sitting's rounds are spread over its round-carrying quests (each at least
+           one; the daily decks' quests stay at one; a challenge is done in those rounds);
+        5. no practice-time quest in sitting mode."""
+        Quest = self.sudo()
+        me = student.sudo()
+        n = max(me.practice_sittings_per_day, 1)
+        k = max(me.practice_quests_per_sitting, 1)
+        Template = self.env["homeschool.practice.quest.template"].sudo()
+        pool = Template.search(["|", ("company_id", "=", False), ("company_id", "=", student.company_id.id)])
+        deck_t = pool.filtered(lambda t: t.kind == "deck_session")[:1]
+        surprise_t = pool.filtered(lambda t: t.kind == "surprise")[:1]
+        challenges = pool.filtered(lambda t: t.kind in CHALLENGE_KINDS)
+        due = defaultdict(int)
+        decks = []
+        for unit, count, _seen in need:
+            due[unit.deck_id] += count
+            if unit.deck_id not in decks:
+                decks.append(unit.deck_id)
+
+        # 1. the daily decks (tables), in every sitting
+        daily = []
+        if deck_t:
+            daily = [d for d in sorted(decks, key=lambda d: -due[d])
+                     if d.quest_daily and not d._mastered_by(student)][:max(k - 1, 1)]
+        # 2. the rotation
+        rotation = self._rotation_order(student, day, [d for d in decks if d not in daily], due) if deck_t else []
+        stale = student._practice_stale_units(day)
+
+        def challenge(used):
+            rest = challenges.filtered(lambda t: t.id not in used)
+            if not rest:
+                return None
+            return rng.choices(list(rest), weights=[max(t.weight, 1) for t in rest])[0]
+
+        # 3. a surprise or a challenge on some days, in one sitting
+        extra = None
+        roll = rng.random()
+        if roll < SURPRISE_ODDS:
+            extra = surprise_t if stale else None
+        elif roll < SURPRISE_ODDS + CHALLENGE_ODDS:
+            extra = challenge(set())
+        room = k - len(daily)
+        extra_at = rng.randrange(n) if extra and room > 0 else None
+
+        plan = []
+        pointer = 0
+        for i in range(n):
+            picks = [(deck_t, d) for d in daily]
+            for _slot in range(room - (1 if extra_at == i else 0)):
+                taken = [d for _t, d in picks]
+                for step in range(len(rotation)):
+                    deck = rotation[(pointer + step) % len(rotation)]
+                    if deck not in taken:
+                        picks.append((deck_t, deck))
+                        pointer = (pointer + step + 1) % len(rotation)
+                        break
+                else:
+                    break
+            if extra_at == i:
+                picks.append((extra, None))
+            while len(picks) < k:  # too few decks
+                used = {t.id for t, _d in picks}
+                if surprise_t and stale and surprise_t.id not in used:
+                    picks.append((surprise_t, None))
+                    continue
+                t = challenge(used)
+                if not t:
+                    break
+                picks.append((t, None))
+            plan.append(picks)
+
+        # 4. the rounds of each sitting, over its quests
+        start_deck = need[0][0].deck_id
+        Sitting = self.env["homeschool.practice.sitting"].sudo()
+        out = Quest
+        seq = 0
+        for i, picks in enumerate(plan):
+            if not picks:
+                continue
+            runs = self._sitting_runs(student, day, rng)
+            sessions = [0 if t.kind in CHALLENGE_KINDS else 1 for t, _d in picks]
+            growable = [j for j, (t, d) in enumerate(picks) if sessions[j] and d not in daily]
+            for j in range(max(runs - sum(sessions), 0)):
+                if not growable:
+                    break
+                sessions[growable[j % len(growable)]] += 1
+            sitting = Sitting.create({"student_id": student.id, "day": day, "sequence": i + 1,
+                                      "runs": sum(sessions)})
+            vals = []
+            for (t, deck), size in zip(picks, sessions):
+                if t.kind in ("no_hint", "answers"):
+                    target, size = max(t.target, 1), 1
+                elif t.kind in CHALLENGE_KINDS:
+                    target, size = 1, 1
+                else:
+                    target = size
+                if not deck and t.kind in CHALLENGE_KINDS:
+                    deck = start_deck  # where « Start » opens a round
+                vals.append(dict(student_id=student.id, template_id=t.id, day=day, sequence=seq, sessions=size,
+                                 target=target, deck_id=deck.id if deck else False, sitting_id=sitting.id))
+                seq += 1
+            out |= Quest.create(vals)
+        return out
 
     @api.model
     def _minutes_quest_today(self, student, day, goal, rng):

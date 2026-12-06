@@ -174,7 +174,7 @@ class TestDistinctSessions(DistinctCase):
         tables = quests.filtered(lambda q: q.kind == "deck_session" and q.deck_id == self.deck)
         self.assertTrue(maths and tables, quests.mapped("label"))
         self.assertEqual(maths.target, maths.sessions + tables.target)
-        self.assertTrue(maths.label.startswith("%d session" % maths.target), maths.label)
+        self.assertTrue(maths.label.startswith("%d round" % maths.target), maths.label)
         for _i in range(tables.target):
             self.finish_session(self.deck)
         self.assertTrue(tables.done)

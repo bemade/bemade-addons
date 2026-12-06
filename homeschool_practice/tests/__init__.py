@@ -31,3 +31,6 @@ from . import test_uc29_distinct_sessions
 from . import test_uc30_minutes_pick
 from . import test_uc31_ce_se_hint
 from . import test_uc32_quit_not_finished
+from . import test_uc33_sittings
+from . import test_uc34_long_goals
+from . import test_uc35_sitting_portal

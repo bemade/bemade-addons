@@ -7,6 +7,9 @@ from odoo.exceptions import AccessError, UserError
 
 from .goal import PERIODS
 
+# what a reward rule pays for: a goal period, or (sitting mode) every sitting done
+RULE_PERIODS = PERIODS + [("sitting", "Session (sitting) done")]
+
 
 class RewardType(models.Model):
     _name = "homeschool.reward.type"
@@ -27,7 +30,7 @@ class RewardRule(models.Model):
     _order = "student_id, goal_period, reward_type_id, date_from desc"
 
     student_id = fields.Many2one("homeschool.student", required=True, ondelete="cascade", index=True, check_company=True)
-    goal_period = fields.Selection(PERIODS, required=True)
+    goal_period = fields.Selection(RULE_PERIODS, required=True)
     reward_type_id = fields.Many2one("homeschool.reward.type", required=True, ondelete="restrict", check_company=True)
     amount = fields.Float(required=True)
     date_from = fields.Date(required=True, default=fields.Date.context_today)
@@ -67,7 +70,9 @@ class RewardLedger(models.Model):
     kind = fields.Selection([("earned", "Earned"), ("redeemed", "Used"), ("adjustment", "Adjustment")], required=True)
     amount = fields.Float(required=True, help="Signed: positive when earned, negative when used.")
     date = fields.Datetime(default=fields.Datetime.now, required=True)
-    source = fields.Reference([("homeschool.practice.goal.achievement", "Goal reached")])
+    source = fields.Reference([("homeschool.practice.goal.achievement", "Goal reached"),
+                               ("homeschool.practice.sitting", "Session (sitting) done"),
+                               ("homeschool.practice.long.goal.achievement", "Long-term goal reached")])
     note = fields.Char()
     recorded_by = fields.Many2one("res.users", default=lambda self: self.env.user)
 
@@ -126,6 +131,18 @@ class Student(models.Model):
         if Ledger.search_count([("source", "=", ref)]):
             return Ledger
         rules = self.env["homeschool.reward.rule"]._in_force(self, achievement.period, achievement.period_start)
+        return Ledger.create([{
+            "student_id": self.id, "reward_type_id": r.reward_type_id.id, "kind": "earned",
+            "amount": r.amount, "source": ref, "recorded_by": self.env.ref("base.user_root").id,
+        } for r in rules])
+
+    def _practice_earn_sitting(self, sitting):
+        """Sitting mode: one ``earned`` line per « sitting » rule in force, once per sitting."""
+        Ledger = self.env["homeschool.reward.ledger"].sudo()
+        ref = "%s,%s" % (sitting._name, sitting.id)
+        if Ledger.search_count([("source", "=", ref)]):
+            return Ledger
+        rules = self.env["homeschool.reward.rule"]._in_force(self, "sitting", sitting.day)
         return Ledger.create([{
             "student_id": self.id, "reward_type_id": r.reward_type_id.id, "kind": "earned",
             "amount": r.amount, "source": ref, "recorded_by": self.env.ref("base.user_root").id,
