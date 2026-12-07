@@ -1,0 +1,549 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_credit_hold
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07 17:30+0000\n"
+"PO-Revision-Date: 2026-12-07 17:30+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: account_credit_hold
+#. odoo-python
+#: code:addons/account_credit_hold/models/sale_order.py:0
+msgid ""
+"%(customers)s is on credit hold. The order is confirmed, but its deliveries "
+"cannot be validated until the hold is lifted."
+msgstr ""
+
+#. module: account_credit_hold
+#: model:mail.template,body_html:account_credit_hold.mail_template_credit_hold_order_confirmed
+msgid ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Hello,\n"
+"        <br/><br/>\n"
+"        Your order <strong t-out=\"object.name or ''\">S00042</strong> has been confirmed.\n"
+"        <br/><br/>\n"
+"        Your account is currently on credit hold because of overdue invoices, so this order will not be delivered until the overdue balance is paid or an arrangement is made with our accounting team.\n"
+"        <br/><br/>\n"
+"        Once your account is settled, your order will ship without any further action on your part.\n"
+"        <br/><br/>\n"
+"        Thank you,\n"
+"        <t t-if=\"not is_html_empty(object.user_id.signature)\" data-o-mail-quote-container=\"1\">\n"
+"            <br/><br/>\n"
+"            <t t-out=\"object.user_id.signature or ''\" data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/>Mitchell Admin</t>\n"
+"        </t>\n"
+"    </p>\n"
+"</div>\n"
+"            "
+msgstr ""
+
+#. module: account_credit_hold
+#. odoo-python
+#: code:addons/account_credit_hold/models/account_followup_report.py:0
+msgid ""
+"<div style='background-color: #fff3cd; border: 1px solid #ffeaa7; padding: "
+"10px; margin: 10px 0; border-radius: 4px;'><strong style='color: "
+"#856404;'>⚠️ Credit Hold Notice:</strong> Your account is currently on "
+"credit hold due to overdue invoices. Please settle the outstanding amounts "
+"to avoid service interruptions. Total amount due: <strong>%s</strong></div>"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_partner_view_kanban_credit_hold
+msgid "<i class=\"fa fa-clock-o\"/> Postponed"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_partner_view_kanban_credit_hold
+msgid "<i class=\"fa fa-lock\"/> On Hold"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_partner_view_kanban_credit_hold
+msgid "<i class=\"fa fa-lock\"/> Place on Hold"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_partner_view_kanban_credit_hold
+msgid "<i class=\"fa fa-unlock\"/> Lift Hold"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.manual_reminder_view_form_inherit
+msgid ""
+"<strong>Credit Hold:</strong>\n"
+"                    This customer is currently on credit hold."
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.stock_picking_form_inherit
+msgid ""
+"<strong>Credit Hold</strong>: the customer's account is on hold.\n"
+"                        This delivery cannot be validated until the overdue invoices are\n"
+"                        paid or the accounting team postpones the hold."
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.credit_hold_report
+msgid "<strong>Customer:</strong>"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.credit_hold_report
+msgid "<strong>Email:</strong>"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.credit_hold_report
+msgid "<strong>Followup Status:</strong>"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.credit_hold_report
+msgid "<strong>On Hold:</strong>"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.credit_hold_report
+msgid "<strong>Postpone Until:</strong>"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.credit_hold_report
+msgid "<strong>Total Due:</strong>"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,field_description:account_credit_hold.field_res_partner__on_hold
+#: model:ir.model.fields,field_description:account_credit_hold.field_res_users__on_hold
+msgid "Account on Hold"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.credit_hold_report
+msgid "Amount"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,field_description:account_credit_hold.field_account_followup_followup_line__attach_credit_hold_report
+msgid "Attach Credit Hold Report"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,help:account_credit_hold.field_res_partner__on_hold
+#: model:ir.model.fields,help:account_credit_hold.field_res_users__on_hold
+msgid "Client account is on hold for unpaid overdue invoices."
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,field_description:account_credit_hold.field_sale_order__client_on_hold
+#: model:ir.model.fields,field_description:account_credit_hold.field_stock_picking__client_on_hold
+msgid "Client on Hold"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model,name:account_credit_hold.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_config_settings_view_form
+msgid ""
+"Confirm orders of customers on credit hold with a warning, and hold their "
+"deliveries until the hold is lifted or postponed"
+msgstr ""
+
+#. module: account_credit_hold
+#. odoo-python
+#: code:addons/account_credit_hold/models/sale_order.py:0
+msgid ""
+"Confirmed while %(customer)s is on credit hold: its deliveries cannot be "
+"validated until the hold is lifted or postponed."
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model,name:account_credit_hold.model_res_partner
+msgid "Contact"
+msgstr ""
+
+#. module: account_credit_hold
+#. odoo-python
+#: code:addons/account_credit_hold/models/sale_order.py:0
+#: model:ir.model.fields,field_description:account_credit_hold.field_stock_picking__credit_hold_blocked
+#: model:ir.ui.menu,name:account_credit_hold.menu_credit_hold_management
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_partner_form_inherit
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.sale_order_form_inherit
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.stock_picking_form_inherit
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.stock_picking_search_inherit
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.view_partner_property_form_inherit
+msgid "Credit Hold"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_partner_view_kanban_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_partner_view_search_credit_hold
+msgid "Credit Hold Customers"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.actions.act_window,name:account_credit_hold.action_res_partner_credit_hold
+msgid "Credit Hold Management"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,field_description:account_credit_hold.field_sale_order__credit_hold_notice_sent
+msgid "Credit Hold Notice Sent"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.actions.report,name:account_credit_hold.account_credit_hold_report_action
+msgid "Credit Hold Report"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.credit_hold_report
+msgid "Credit Hold Report -"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,field_description:account_credit_hold.field_res_config_settings__credit_hold_warn_only
+msgid "Credit Hold: Warn Instead of Blocking"
+msgstr ""
+
+#. module: account_credit_hold
+#. odoo-python
+#: code:addons/account_credit_hold/models/res_partner.py:0
+msgid "Credit hold lifted."
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_partner_view_tree_credit_hold
+msgid "Customers on Credit Hold"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.actions.act_window,help:account_credit_hold.action_res_partner_credit_hold
+msgid ""
+"Customers will appear here when they have overdue invoices and have been placed on credit hold.\n"
+"                    You can manually place customers on hold or configure automatic followup levels."
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,help:account_credit_hold.field_account_followup_followup_line__attach_credit_hold_report
+msgid ""
+"DEPRECATED: PDF is now automatically sent with ALL followup emails for "
+"customers on credit hold."
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.credit_hold_report
+msgid "Date"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.stock_picking_search_inherit
+msgid "Deliveries held because the customer is on credit hold"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.credit_hold_report
+msgid "Due"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.credit_hold_report
+msgid "Due Date"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_config_settings_view_form
+msgid "Edit the email"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,field_description:account_credit_hold.field_res_config_settings__credit_hold_notify_customer
+msgid "Email the Customer"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_config_settings_view_form
+msgid ""
+"Email the order's contact that the order is confirmed and its delivery is on"
+" hold"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model,name:account_credit_hold.model_account_followup_followup_line
+msgid "Follow-up Criteria"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model,name:account_credit_hold.model_account_followup_report
+msgid "Follow-up Report"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_partner_view_search_credit_hold
+msgid "Followup Level"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_partner_view_search_credit_hold
+msgid "Followup Status"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,help:account_credit_hold.field_res_partner__postpone_hold_until
+#: model:ir.model.fields,help:account_credit_hold.field_res_users__postpone_hold_until
+msgid "Grace period specific to this partner despite unpaid invoices."
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_partner_view_search_credit_hold
+msgid "Group By"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,field_description:account_credit_hold.field_res_partner__hold_bg
+#: model:ir.model.fields,field_description:account_credit_hold.field_res_users__hold_bg
+msgid "Hold (technical)"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_partner_view_search_credit_hold
+msgid "Hold Postponed"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,field_description:account_credit_hold.field_res_partner__hold_postponed_until
+#: model:ir.model.fields,field_description:account_credit_hold.field_res_users__hold_postponed_until
+msgid "Hold Postponed Until"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_partner_view_search_credit_hold
+msgid "In Need of Action"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.credit_hold_report
+msgid "Invoice Number"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model,name:account_credit_hold.model_account_move
+msgid "Journal Entry"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model,name:account_credit_hold.model_account_move_line
+msgid "Journal Item"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_partner_view_tree_credit_hold
+msgid "Lift Hold"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_partner_view_kanban_credit_hold
+msgid "Manage buttons"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.credit_hold_report
+msgid "NO"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.actions.act_window,help:account_credit_hold.action_res_partner_credit_hold
+msgid "No customers on credit hold found"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_partner_view_search_credit_hold
+msgid "On Credit Hold"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,help:account_credit_hold.field_res_config_settings__credit_hold_warn_only
+msgid ""
+"Orders of a customer on credit hold can be confirmed, with a warning. Their "
+"deliveries cannot be validated until the hold is lifted or postponed."
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.credit_hold_report
+msgid "Outstanding Invoices"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_partner_view_search_credit_hold
+msgid "Overdue Invoices"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model,name:account_credit_hold.model_account_partial_reconcile
+msgid "Partial Reconcile"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,help:account_credit_hold.field_account_followup_followup_line__account_hold
+msgid "Place clients on account hold, restricting confirmation of new orders."
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,field_description:account_credit_hold.field_account_followup_followup_line__account_hold
+msgid "Place on Credit Hold"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.res_partner_view_tree_credit_hold
+msgid "Place on Hold"
+msgstr ""
+
+#. module: account_credit_hold
+#. odoo-python
+#: code:addons/account_credit_hold/models/res_partner.py:0
+msgid "Placed on credit hold."
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,field_description:account_credit_hold.field_res_partner__postpone_hold_until
+#: model:ir.model.fields,field_description:account_credit_hold.field_res_users__postpone_hold_until
+msgid "Postpone Hold"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.credit_hold_report
+msgid "Report generated on"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model,name:account_credit_hold.model_sale_order
+msgid "Sales Order"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:mail.template,name:account_credit_hold.mail_template_credit_hold_order_confirmed
+msgid "Sales: Order Confirmed, Delivery on Credit Hold"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:mail.template,description:account_credit_hold.mail_template_credit_hold_order_confirmed
+msgid ""
+"Sent to the customer when an order is confirmed while their account is on "
+"credit hold"
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.credit_hold_report
+msgid "Status"
+msgstr ""
+
+#. module: account_credit_hold
+#. odoo-python
+#: code:addons/account_credit_hold/models/stock_picking.py:0
+msgid ""
+"The customer is on credit hold, so these deliveries cannot be validated: "
+"%(pickings)s. They will be released automatically once the overdue invoices "
+"are paid or the accounting team postpones the hold."
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,help:account_credit_hold.field_stock_picking__credit_hold_blocked
+msgid ""
+"The customer is on credit hold: this delivery cannot be validated until the "
+"hold is lifted or postponed by the accounting team."
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,help:account_credit_hold.field_sale_order__credit_hold_notice_sent
+msgid ""
+"The customer was emailed that this order is confirmed but its delivery is on"
+" credit hold."
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,help:account_credit_hold.field_res_partner__hold_postponed_until
+#: model:ir.model.fields,help:account_credit_hold.field_res_users__hold_postponed_until
+msgid ""
+"The partner should be on credit hold, but the hold is postponed until this "
+"date (its own postponement or its company's)."
+msgstr ""
+
+#. module: account_credit_hold
+#. odoo-python
+#: code:addons/account_credit_hold/models/sale_order.py:0
+msgid ""
+"This client is on credit hold. No new orders can be confirmed until past-due"
+" invoices are paid or the accounting team postpones the hold."
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,field_description:account_credit_hold.field_res_partner__total_due
+#: model:ir.model.fields,field_description:account_credit_hold.field_res_users__total_due
+msgid "Total Due"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model,name:account_credit_hold.model_stock_picking
+msgid "Transfer"
+msgstr ""
+
+#. module: account_credit_hold
+#. odoo-python
+#: code:addons/account_credit_hold/models/stock_picking.py:0
+msgid "Unsupported operator %r for credit hold search."
+msgstr ""
+
+#. module: account_credit_hold
+#. odoo-python
+#: code:addons/account_credit_hold/models/res_partner.py:0
+msgid "Unsupported operator %r for on_hold search."
+msgstr ""
+
+#. module: account_credit_hold
+#. odoo-python
+#: code:addons/account_credit_hold/models/res_partner.py:0
+msgid "Unsupported operator %r for total_due search."
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,help:account_credit_hold.field_res_config_settings__credit_hold_notify_customer
+msgid ""
+"When an order is confirmed for a customer on credit hold, email the order's "
+"contact that the order is confirmed and its delivery held."
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.model.fields,help:account_credit_hold.field_sale_order__client_on_hold
+#: model:ir.model.fields,help:account_credit_hold.field_stock_picking__client_on_hold
+msgid "Whether or not a client has been put on hold due to unpaid invoices."
+msgstr ""
+
+#. module: account_credit_hold
+#: model_terms:ir.ui.view,arch_db:account_credit_hold.credit_hold_report
+msgid "YES"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:ir.actions.server,name:account_credit_hold.action_credit_hold
+msgid "action_credit_hold"
+msgstr ""
+
+#. module: account_credit_hold
+#: model:mail.template,subject:account_credit_hold.mail_template_credit_hold_order_confirmed
+msgid ""
+"{{ object.company_id.name }} - Order {{ object.name }} confirmed, delivery "
+"on hold"
+msgstr ""

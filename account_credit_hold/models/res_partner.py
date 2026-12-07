@@ -2,6 +2,7 @@ import operator as _op
 from collections import defaultdict
 
 from odoo import fields, models, api, _
+from odoo.tools import str2bool
 
 
 class Partner(models.Model):
@@ -35,7 +36,6 @@ class Partner(models.Model):
         search="_search_on_hold",
     )
     hold_postponed_until = fields.Date(
-        string="Hold Postponed Until",
         help="The partner should be on credit hold, but the hold is postponed "
         "until this date (its own postponement or its company's).",
         compute="_compute_on_hold",
@@ -118,6 +118,41 @@ class Partner(models.Model):
         if op_func(0.0, value):
             return [("id", "not in", list(explicit_partners - explicit_match))]
         return [("id", "in", list(explicit_match))]
+
+    @api.model
+    def _credit_hold_warn_only(self):
+        """Whether orders of a customer on hold confirm with a warning.
+
+        Off by default: confirmation is then blocked, as it always was. On,
+        the customer's deliveries are held instead (see stock.picking).
+        """
+        return str2bool(
+            self.env["ir.config_parameter"]
+            .sudo()
+            .get_param("account_credit_hold.confirm_warn_only", "False")
+        )
+
+    @api.model
+    def _credit_hold_notify_customer(self):
+        """Whether to email the customer when an order is confirmed on hold.
+
+        Only meaningful in warn mode: otherwise such an order never confirms.
+        """
+        return str2bool(
+            self.env["ir.config_parameter"]
+            .sudo()
+            .get_param("account_credit_hold.notify_customer_on_confirm", "False")
+        )
+
+    def write(self, vals):
+        res = super().write(vals)
+        if {"hold_bg", "postpone_hold_until"} & vals.keys() and (
+            self._credit_hold_warn_only()
+        ):
+            # A hold placed, lifted or postponed changes whether the
+            # customer's open deliveries are held.
+            self.env["stock.picking"]._credit_hold_refresh_state(self)
+        return res
 
     def _credit_hold_today(self):
         """Today's date in the user's timezone, not the server's (UTC).

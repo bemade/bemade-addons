@@ -14,6 +14,35 @@
           name="web_ribbon"
           title="Credit Hold"
         />
-                </xpath></field>
+                </xpath>
+                <xpath expr="//sheet" position="before">
+                    <field invisible="True" name="credit_hold_blocked" />
+                    <div
+          class="alert alert-danger mb-0"
+          role="alert"
+          invisible="not credit_hold_blocked"
+        >
+                        <strong>Credit Hold</strong>: the customer's account is on hold.
+                        This delivery cannot be validated until the overdue invoices are
+                        paid or the accounting team postpones the hold.
+                    </div>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="stock_picking_search_inherit" model="ir.ui.view">
+            <field name="name">account_credit_hold.stock_picking.search</field>
+            <field name="model">stock.picking</field>
+            <field name="inherit_id" ref="stock.view_picking_internal_search" />
+            <field name="arch" type="xml">
+                <filter name="available" position="after">
+                    <filter
+          name="credit_hold_blocked"
+          string="Credit Hold"
+          domain="[('credit_hold_blocked', '=', True)]"
+          help="Deliveries held because the customer is on credit hold"
+        />
+                </filter>
+            </field>
         </record>
 </odoo>

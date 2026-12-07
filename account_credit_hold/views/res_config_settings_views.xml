@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field
+      name="name"
+    >res.config.settings.view.form.inherit.account_credit_hold</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <block name="quotation_order_setting_container" position="inside">
+                <setting
+          id="credit_hold_warn_only"
+          help="Confirm orders of customers on credit hold with a warning, and hold their deliveries until the hold is lifted or postponed"
+        >
+                    <field name="credit_hold_warn_only" />
+                    <div class="mt8" invisible="not credit_hold_warn_only">
+                        <field name="credit_hold_notify_customer" class="oe_inline" />
+                        <label
+              for="credit_hold_notify_customer"
+              class="o_light_label"
+            />
+                        <div class="text-muted">
+                            Email the order's contact that the order is confirmed and its delivery is on hold
+                        </div>
+                        <button
+              name="action_credit_hold_edit_template"
+              type="object"
+              string="Edit the email"
+              icon="oi-arrow-right"
+              class="btn-link"
+              invisible="not credit_hold_notify_customer"
+            />
+                    </div>
+                </setting>
+            </block>
+        </field>
+    </record>
+</odoo>
