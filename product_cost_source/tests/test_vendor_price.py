@@ -12,6 +12,8 @@ ACCEPTANCE CRITERIA
    reach is not used; one whose min_qty it does reach is.
 5. A product with no supplier price at all resolves to no vendor source
    rather than to a cost of zero. Zero is a price; "unknown" is not.
+6. A supplier price that carries a vendor discount costs its price after
+   discount, the amount a purchase order pays, not its price before discount.
 """
 from odoo.tests import tagged
 
@@ -55,6 +57,11 @@ class TestVendorPrice(ProductCostSourceCommon):
         self.assertAlmostEqual(self._resolve(qty=10).unit_cost, 80.0)
         # Demand of 100 reaches it.
         self.assertAlmostEqual(self._resolve(qty=100).unit_cost, 50.0)
+
+    def test_vendor_discount_is_applied(self):
+        self._supplier_price(200.0, discount=47.0)
+        # 200 x (1 - 0.47) == 106, what a purchase order would pay.
+        self.assertAlmostEqual(self._resolve().unit_cost, 106.0)
 
     def test_no_supplier_price_is_unknown_not_zero(self):
         resolution = self._resolve()
