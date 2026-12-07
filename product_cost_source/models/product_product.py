@@ -130,8 +130,11 @@ class ProductProduct(models.Model):
         return CostSource(
             key="vendor",
             qty=qty,
+            # The price after the vendor's discount is what a purchase order
+            # pays (purchase reads price_discounted too); the price before
+            # discount is a list price, not a cost.
             unit_price=self._cost_source_convert(
-                seller.price, seller.currency_id, currency, company, date
+                seller.price_discounted, seller.currency_id, currency, company, date
             ),
             # date_start is when this price was agreed. write_date is when the
             # row was last touched, which on an imported catalogue is the date
