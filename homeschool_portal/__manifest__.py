@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Homeschool Portal",
-    "version": "19.0.3.0.1",
+    "version": "19.0.3.0.2",
     "category": "Education",
     "summary": "Portal pages for the home-schooled student and the outside teacher: "
     "the day and the week, the day's list to tick, traces to read or hand in, the reading log.",
@@ -77,8 +77,9 @@ own login (role ``learner``) or attached to a student as a resource user (role
   instance — else ``/my/app/homeschool.webmanifest``).
 * It is the kit app ``homeschool`` (kit 19.0.1.15.0 or later): its roles, menu, pages,
   widgets, layout, home and installable app are registered for that app only, so
-  another kit app installed in the same database never mixes with it. An upgrade over
-  an older kit stops before anything is written: upgrade the kit in the same run
+  another kit app installed in the same database never mixes with it. The pages need
+  kit 19.0.1.27.0 or later (dates, below). An upgrade over an older kit stops before
+  anything is written: upgrade the kit in the same run
   (``-u bemade_portal_kit,bemade_portal_kit_pwa,bemade_portal_kit_dashboard,homeschool_portal``).
 
 Switch off (or a user without a homeschool role): every route answers the same pages
@@ -89,6 +90,11 @@ Language
 
 Source strings are English; ``i18n/fr.po`` carries the French (it serves every French
 locale, ``fr_CA`` included). The user's own language drives the rendering.
+
+Dates are shown in the reader's language with the kit's ``pk_date`` (babel's medium
+style: « 4 déc. 2026 », « Dec 4, 2026 »), on the kit's shell and on the stock layout
+alike, never in the ISO form Odoo's ``fr_CA`` date format gives. The written-out
+headings (« lundi 2 mars ») keep their own format; URLs and date inputs stay ISO.
     """,
     "author": "Bemade Inc.",
     "website": "https://www.bemade.org",

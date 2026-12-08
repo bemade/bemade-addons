@@ -18,7 +18,8 @@ Acceptance criteria
 3. A user of the other app never sees the homeschool app: no homeschool nav entry,
    widget or page on its ``/my/home`` or « More ».
 4. Version guard: an upgrade of ``homeschool_portal`` / ``homeschool_practice`` over a
-   kit older than ``PK_MIN_VERSION`` stops before anything is written.
+   kit older than ``PK_MIN_VERSION`` stops before anything is written. Task 139: both
+   need kit 19.0.1.27.0 (``pk_date`` / ``pk_format_date``): 19.0.1.26.0 stops.
 Synthetic users and app only.
 """
 import importlib.util
@@ -88,17 +89,18 @@ def assert_kit_guard(case, module):
     return script
 
 
-def assert_kit_shell_guard(case, module):
-    """Kit task 5585: ``module`` lists files in the slim shell's bundles, so its
-    guard needs kit 19.0.1.21.0: 19.0.1.20.0 stops, 19.0.1.21.0 passes."""
+def assert_kit_dates_guard(case, module):
+    """Task 139: ``module`` shows its dates with the kit's ``pk_date`` /
+    ``pk_format_date``, so its guard needs kit 19.0.1.27.0: an older kit (the slim
+    shell's 19.0.1.21.0, the files' 19.0.1.26.0) stops, 19.0.1.27.0 passes."""
     script = assert_kit_guard(case, module)
-    for version, stops in (("19.0.1.20.0", True), ("19.0.1.21.0", False)):
+    for version, stops in (("19.0.1.21.0", True), ("19.0.1.26.0", True), ("19.0.1.27.0", False)):
         case.env.cr.execute(
             "UPDATE ir_module_module SET latest_version = %s WHERE name = 'bemade_portal_kit'", (version,))
         if stops:
             with case.assertRaises(PkKitVersionError) as ctx:
                 script.migrate(case.env.cr, "19.0.0.0.0")
-            case.assertIn("needs bemade_portal_kit >= 19.0.1.21.0", str(ctx.exception))
+            case.assertIn("%s needs bemade_portal_kit >= 19.0.1.27.0" % module, str(ctx.exception))
         else:
             case.assertIsNone(script.migrate(case.env.cr, "19.0.0.0.0"))
 
@@ -147,7 +149,7 @@ class TestPortalAppRegistry(TransactionCase):
     # 4 -------------------------------------------------------------------
     @mute_logger("odoo.addons.bemade_portal_kit.tools.version_guard")
     def test_version_guard(self):
-        assert_kit_shell_guard(self, "homeschool_portal")
+        assert_kit_dates_guard(self, "homeschool_portal")
 
 
 @tagged("post_install", "-at_install")

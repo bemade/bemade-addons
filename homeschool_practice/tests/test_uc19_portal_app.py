@@ -21,7 +21,8 @@ Acceptance criteria
 6. A login that is both a learner and a tutor gets both « Practice » entries: the game
    for himself, the progress page for the learner he follows.
 7. Practice's entries (nav, page, widget, shortcut) are the homeschool app's
-   (``homeschool``, kit 19.0.1.15.0); an upgrade over an older kit stops first.
+   (``homeschool``, kit 19.0.1.15.0); an upgrade over an older kit stops first (task
+   139: a kit older than 19.0.1.27.0, whose ``pk_format_date`` the progress page uses).
 """
 import json
 
@@ -29,7 +30,7 @@ from odoo import Command
 from odoo.tests import tagged
 from odoo.tools.misc import mute_logger
 
-from odoo.addons.homeschool_portal.tests.test_portal_app_apps import assert_kit_guard
+from odoo.addons.homeschool_portal.tests.test_portal_app_apps import assert_kit_dates_guard
 from odoo.addons.homeschool_practice.controllers.api import FORBIDDEN_KEYS
 
 from .common import PracticeHttpCase
@@ -189,4 +190,4 @@ class TestPracticePortalApp(PracticeHttpCase):
 
     @mute_logger("odoo.addons.bemade_portal_kit.tools.version_guard")
     def test_kit_version_guard(self):
-        assert_kit_guard(self, "homeschool_practice")
+        assert_kit_dates_guard(self, "homeschool_practice")
