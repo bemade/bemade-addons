@@ -15,17 +15,20 @@
                         <field name="partner_id" />
                         <field name="service_id" />
                         <field name="pickup_mode" />
-                        <field name="pickup_date" invisible="pickup_mode != 'requested'" />
                         <field
-                            name="pickup_from"
-                            widget="float_time"
-                            invisible="pickup_mode != 'requested'"
-                        />
+              name="pickup_date"
+              invisible="pickup_mode != 'requested'"
+            />
                         <field
-                            name="pickup_until"
-                            widget="float_time"
-                            invisible="pickup_mode != 'requested'"
-                        />
+              name="pickup_from"
+              widget="float_time"
+              invisible="pickup_mode != 'requested'"
+            />
+                        <field
+              name="pickup_until"
+              widget="float_time"
+              invisible="pickup_mode != 'requested'"
+            />
                     </list>
                 </field>
                 <separator string="Already booked today through Freightcom" />
@@ -41,12 +44,12 @@
                 </field>
                 <footer>
                     <button
-                        name="action_confirm"
-                        type="object"
-                        string="Book and validate"
-                        class="btn-primary"
-                        data-hotkey="q"
-                    />
+            name="action_confirm"
+            type="object"
+            string="Book and validate"
+            class="btn-primary"
+            data-hotkey="q"
+          />
                     <button string="Cancel" special="cancel" data-hotkey="x" />
                 </footer>
             </form>

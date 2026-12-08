@@ -195,7 +195,7 @@ class FreightcomOrderCommon(FreightcomCommon):
 
     def open_wizard(self):
         action = self.order.action_open_delivery_wizard()
-        return self.env["choose.delivery.carrier"].with_context(action["context"]).create(
+        return self.env["choose.delivery.carrier"].with_context(**action["context"]).create(
             {"order_id": self.order.id, "carrier_id": self.carrier.id}
         )
 

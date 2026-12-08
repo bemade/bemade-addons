@@ -29,7 +29,7 @@ class TestPickup(FreightcomPickingCommon):
         self.assertFalse(fake.calls, "nothing is booked before the dialog is confirmed")
         self.assertEqual(action["res_model"], "freightcom.pickup.wizard")
         self.assertNotEqual(picking.state, "done")
-        return Form(self.env["freightcom.pickup.wizard"].with_context(action["context"]))
+        return Form(self.env["freightcom.pickup.wizard"].with_context(**action["context"]))
 
     def test_dialog_then_book(self):
         form = self.open_dialog()

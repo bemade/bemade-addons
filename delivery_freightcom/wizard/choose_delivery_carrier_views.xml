@@ -8,11 +8,11 @@
             <xpath expr="//form/group" position="after">
                 <field name="freightcom_service_id" invisible="1" />
                 <field
-                    name="freightcom_rate_line_ids"
-                    nolabel="1"
-                    readonly="1"
-                    invisible="delivery_type != 'freightcom' or not freightcom_rate_line_ids"
-                >
+          name="freightcom_rate_line_ids"
+          nolabel="1"
+          readonly="1"
+          invisible="delivery_type != 'freightcom' or not freightcom_rate_line_ids"
+        >
                     <list create="0" delete="0" decoration-bf="selected" no_open="1">
                         <field name="selected" column_invisible="1" />
                         <field name="currency_id" column_invisible="1" />
@@ -21,20 +21,20 @@
                         <field name="transit_days" />
                         <field name="price" widget="monetary" />
                         <button
-                            name="action_select"
-                            type="object"
-                            string="Choose"
-                            class="btn-link"
-                            invisible="selected"
-                        />
+              name="action_select"
+              type="object"
+              string="Choose"
+              class="btn-link"
+              invisible="selected"
+            />
                         <button
-                            name="action_select"
-                            type="object"
-                            icon="fa-check"
-                            title="Selected"
-                            class="text-success"
-                            invisible="not selected"
-                        />
+              name="action_select"
+              type="object"
+              icon="fa-check"
+              title="Selected"
+              class="text-success"
+              invisible="not selected"
+            />
                     </list>
                 </field>
             </xpath>

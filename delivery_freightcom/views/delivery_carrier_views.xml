@@ -7,51 +7,69 @@
         <field name="arch" type="xml">
             <xpath expr="//page[@name='destination']" position="before">
                 <page
-                    string="Freightcom"
-                    name="freightcom_configuration"
-                    invisible="delivery_type != 'freightcom'"
-                >
+          string="Freightcom"
+          name="freightcom_configuration"
+          invisible="delivery_type != 'freightcom'"
+        >
                     <group>
                         <group string="Account" groups="stock.group_stock_manager">
                             <field
-                                name="freightcom_api_key"
-                                password="True"
-                                required="delivery_type == 'freightcom'"
-                            />
+                name="freightcom_api_key"
+                password="True"
+                required="delivery_type == 'freightcom'"
+              />
                             <field name="freightcom_payment_method_id" />
                             <div colspan="2">
                                 <button
-                                    name="action_freightcom_test_connection"
-                                    type="object"
-                                    string="Test connection"
-                                    class="btn-secondary me-2"
-                                />
+                  name="action_freightcom_test_connection"
+                  type="object"
+                  string="Test connection"
+                  class="btn-secondary me-2"
+                />
                                 <button
-                                    name="action_freightcom_sync_services"
-                                    type="object"
-                                    string="Synchronise services"
-                                    class="btn-secondary"
-                                />
+                  name="action_freightcom_sync_services"
+                  type="object"
+                  string="Synchronise services"
+                  class="btn-secondary"
+                />
                             </div>
                         </group>
                         <group string="Shipments">
                             <field
-                                name="freightcom_package_type_id"
-                                required="delivery_type == 'freightcom'"
-                            />
+                name="freightcom_package_type_id"
+                required="delivery_type == 'freightcom'"
+              />
                             <field name="freightcom_label_size" />
                             <field name="freightcom_signature" />
-                            <label for="freightcom_receiving_from" string="Recipient receives" />
+                            <label
+                for="freightcom_receiving_from"
+                string="Recipient receives"
+              />
                             <div class="o_row">
-                                <field name="freightcom_receiving_from" widget="float_time" />
+                                <field
+                  name="freightcom_receiving_from"
+                  widget="float_time"
+                />
                                 <span>to</span>
-                                <field name="freightcom_receiving_until" widget="float_time" />
+                                <field
+                  name="freightcom_receiving_until"
+                  widget="float_time"
+                />
                             </div>
-                            <label for="freightcom_pickup_from" string="Default pickup window" />
+                            <label
+                for="freightcom_pickup_from"
+                string="Default pickup window"
+              />
                             <div class="o_row">
-                                <field name="freightcom_pickup_from" widget="float_time" />
+                                <field
+                  name="freightcom_pickup_from"
+                  widget="float_time"
+                />
                                 <span>to</span>
-                                <field name="freightcom_pickup_until" widget="float_time" />
+                                <field
+                  name="freightcom_pickup_until"
+                  widget="float_time"
+                />
                             </div>
                         </group>
                     </group>

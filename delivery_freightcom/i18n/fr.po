@@ -1,0 +1,767 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * delivery_freightcom
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 14:01+0000\n"
+"PO-Revision-Date: 2026-12-08 14:00+0000\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"Generated-By: Babel 2.10.3\n"
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+msgid "%s has no Freightcom shipment to track."
+msgstr "%s n'a pas d'envoi Freightcom à suivre."
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/stock_picking.py:0
+msgid "%s is not shipped with Freightcom."
+msgstr "%s n'est pas expédié avec Freightcom."
+
+#. module: delivery_freightcom
+#: model:ir.model.fields.selection,name:delivery_freightcom.selection__delivery_carrier__freightcom_label_size__a6
+msgid "4 x 6 in (A6)"
+msgstr "4 x 6 po (A6)"
+
+#. module: delivery_freightcom
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.view_delivery_carrier_form_freightcom
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.view_picking_form_freightcom
+msgid "<span>to</span>"
+msgstr "<span>à</span>"
+
+#. module: delivery_freightcom
+#: model:ir.model.constraint,message:delivery_freightcom.constraint_delivery_freightcom_service_service_code_uniq
+msgid "A Freightcom service is listed once per carrier."
+msgstr "Un service Freightcom ne figure qu’une fois par mode d’expédition."
+
+#. module: delivery_freightcom
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.view_delivery_carrier_form_freightcom
+msgid "Account"
+msgstr "Compte"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_freightcom_service__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/wizard/choose_delivery_carrier.py:0
+msgid "Add a shipping method"
+msgstr "Ajoutez un mode d'expédition"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields.selection,name:delivery_freightcom.selection__delivery_carrier__freightcom_signature__adult-required
+msgid "Adult signature"
+msgstr "Signature d'un adulte"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_freightcom_service__allowed
+msgid "Allowed"
+msgstr "Autorisé"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard__today_picking_ids
+msgid "Already booked today"
+msgstr "Déjà réservés aujourd'hui"
+
+#. module: delivery_freightcom
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.freightcom_pickup_wizard_form
+msgid "Already booked today through Freightcom"
+msgstr "Déjà réservés aujourd'hui par Freightcom"
+
+#. module: delivery_freightcom
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.freightcom_pickup_wizard_form
+msgid "Book and validate"
+msgstr "Réserver et valider"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_stock_picking__freightcom_booked_date
+msgid "Booked On"
+msgstr "Réservé le"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields.selection,name:delivery_freightcom.selection__stock_picking__freightcom_state__draft
+msgid "Booking"
+msgstr "Réservation en cours"
+
+#. module: delivery_freightcom
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.freightcom_pickup_wizard_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields.selection,name:delivery_freightcom.selection__stock_picking__freightcom_state__cancelled
+msgid "Cancelled"
+msgstr "Annulé"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_choose_delivery_carrier_freightcom_rate__carrier_name
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_freightcom_service__carrier_name
+msgid "Carrier"
+msgstr "Transporteur"
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+msgid "Carrier %(carrier)s belongs to %(company)s and cannot ship %(record)s."
+msgstr ""
+"Le mode d'expédition %(carrier)s appartient à %(company)s et ne peut pas "
+"expédier %(record)s."
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_choose_delivery_carrier_freightcom_rate__carrier_price
+msgid "Carrier Price"
+msgstr "Prix du transporteur"
+
+#. module: delivery_freightcom
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.choose_delivery_carrier_view_form_freightcom
+msgid "Choose"
+msgstr "Choisir"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_freightcom_service__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+msgid "Connected to Freightcom: %s services available."
+msgstr "Connecté à Freightcom : %s services disponibles."
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard_line__partner_id
+msgid "Contact"
+msgstr ""
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/freightcom_request.py:0
+msgid "Could not download the Freightcom document (HTTP %s)."
+msgstr "Impossible de télécharger le document Freightcom (HTTP %s)."
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/freightcom_request.py:0
+msgid "Could not download the Freightcom document: %s"
+msgstr "Impossible de télécharger le document Freightcom : %s"
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/freightcom_request.py:0
+msgid "Could not reach Freightcom (%(path)s): %(error)s"
+msgstr "Impossible de joindre Freightcom (%(path)s) : %(error)s"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_choose_delivery_carrier_freightcom_rate__create_uid
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_freightcom_service__create_uid
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard__create_uid
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard_line__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_choose_delivery_carrier_freightcom_rate__create_date
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_freightcom_service__create_date
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard__create_date
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard_line__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_choose_delivery_carrier_freightcom_rate__currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,help:delivery_freightcom.field_delivery_carrier__freightcom_pickup_until
+msgid "Default end of the pickup window."
+msgstr "Fin par défaut de la plage de ramassage."
+
+#. module: delivery_freightcom
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.view_delivery_carrier_form_freightcom
+msgid "Default pickup window"
+msgstr "Plage de ramassage par défaut"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,help:delivery_freightcom.field_delivery_carrier__freightcom_pickup_from
+msgid "Default start of the pickup window."
+msgstr "Début par défaut de la plage de ramassage."
+
+#. module: delivery_freightcom
+#: model:ir.model.fields.selection,name:delivery_freightcom.selection__stock_picking__freightcom_state__delivered
+msgid "Delivered"
+msgstr "Livré"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard__line_ids
+msgid "Deliveries"
+msgstr "Livraisons"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard_line__picking_id
+msgid "Delivery"
+msgstr "Livraison"
+
+#. module: delivery_freightcom
+#: model:ir.model,name:delivery_freightcom.model_choose_delivery_carrier
+msgid "Delivery Carrier Selection Wizard"
+msgstr "Assistant de sélection du mode d'expédition"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,help:delivery_freightcom.field_delivery_carrier__freightcom_package_type_id
+msgid "Dimensions sent for products that are not in a package."
+msgstr "Dimensions envoyées pour les produits qui ne sont pas dans un colis."
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_choose_delivery_carrier_freightcom_rate__display_name
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_freightcom_service__display_name
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard__display_name
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard_line__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields.selection,name:delivery_freightcom.selection__stock_picking__freightcom_state__exception
+msgid "Exception"
+msgstr ""
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+#: model:ir.model.fields.selection,name:delivery_freightcom.selection__delivery_carrier__delivery_type__freightcom
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.view_delivery_carrier_form_freightcom
+msgid "Freightcom"
+msgstr ""
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_carrier__freightcom_api_key
+msgid "Freightcom API Key"
+msgstr "Clé API Freightcom"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_carrier__freightcom_package_type_id
+msgid "Freightcom Default Package"
+msgstr "Colis par défaut Freightcom"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_stock_picking__freightcom_label_done
+msgid "Freightcom Label Done"
+msgstr "Étiquette Freightcom reçue"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_carrier__freightcom_payment_method_id
+msgid "Freightcom Payment Method"
+msgstr "Mode de paiement Freightcom"
+
+#. module: delivery_freightcom
+#: model:ir.model,name:delivery_freightcom.model_freightcom_pickup_wizard
+msgid "Freightcom Pickup"
+msgstr "Ramassage Freightcom"
+
+#. module: delivery_freightcom
+#: model:ir.model,name:delivery_freightcom.model_freightcom_pickup_wizard_line
+msgid "Freightcom Pickup Line"
+msgstr "Ligne de ramassage Freightcom"
+
+#. module: delivery_freightcom
+#: model:ir.model,name:delivery_freightcom.model_choose_delivery_carrier_freightcom_rate
+#: model:ir.model.fields,field_description:delivery_freightcom.field_sale_order__freightcom_quoted_price
+msgid "Freightcom Quote"
+msgstr "Tarif Freightcom"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_choose_delivery_carrier__freightcom_rate_line_ids
+msgid "Freightcom Quotes"
+msgstr "Tarifs Freightcom"
+
+#. module: delivery_freightcom
+#: model:ir.model,name:delivery_freightcom.model_delivery_freightcom_service
+#: model:ir.model.fields,field_description:delivery_freightcom.field_choose_delivery_carrier__freightcom_service_id
+#: model:ir.model.fields,field_description:delivery_freightcom.field_choose_delivery_carrier_freightcom_rate__service_id
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard_line__service_id
+#: model:ir.model.fields,field_description:delivery_freightcom.field_sale_order__freightcom_service_id
+#: model:ir.model.fields,field_description:delivery_freightcom.field_stock_picking__freightcom_service_id
+msgid "Freightcom Service"
+msgstr "Service Freightcom"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_freightcom_service__service_code
+msgid "Freightcom Service ID"
+msgstr "ID du service Freightcom"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_carrier__freightcom_service_ids
+msgid "Freightcom Services"
+msgstr "Services Freightcom"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_stock_picking__freightcom_shipment_id
+msgid "Freightcom Shipment"
+msgstr "Envoi Freightcom"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_stock_picking__freightcom_state
+msgid "Freightcom Status"
+msgstr "Statut Freightcom"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_stock_picking__freightcom_tracking_url
+msgid "Freightcom Tracking URL"
+msgstr "URL de suivi Freightcom"
+
+#. module: delivery_freightcom
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.freightcom_pickup_wizard_form
+msgid ""
+"Freightcom books these deliveries when you confirm. Say whether the\n"
+"                    carrier already has a pickup today, or whether to request one."
+msgstr ""
+"Freightcom réserve ces livraisons lorsque vous confirmez. Indiquez si le\n"
+"                    transporteur a déjà un ramassage aujourd'hui, ou s'il faut en demander un."
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+msgid "Freightcom cannot use the units %(weight)s / %(length)s."
+msgstr "Freightcom ne peut pas utiliser les unités %(weight)s / %(length)s."
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/freightcom_request.py:0
+msgid "Freightcom did not answer within %(seconds)s seconds (%(path)s)."
+msgstr "Freightcom n'a pas répondu en %(seconds)s secondes (%(path)s)."
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/freightcom_request.py:0
+msgid "Freightcom did not finish quoting within %s seconds. Try again."
+msgstr "Freightcom n'a pas fini de coter en %s secondes. Réessayez."
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/freightcom_request.py:0
+msgid "Freightcom error %(status)s on %(path)s: %(detail)s"
+msgstr "Erreur Freightcom %(status)s sur %(path)s : %(detail)s"
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+msgid "Freightcom is still booking shipment %s."
+msgstr "Freightcom est encore en train de réserver l'envoi %s."
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+msgid ""
+"Freightcom is still booking shipment %s. Use « Update tracking » in a moment"
+" to get the tracking number and the label."
+msgstr ""
+"Freightcom est encore en train de réserver l'envoi %s. Dans un moment, "
+"utilisez « Mettre à jour le suivi » pour obtenir le numéro de suivi et "
+"l'étiquette."
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+msgid "Freightcom label for shipment %s."
+msgstr "Étiquette Freightcom de l'envoi %s."
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+msgid ""
+"Freightcom no longer offers %(old)s for this order; the cheapest service was"
+" used instead."
+msgstr ""
+"Freightcom n'offre plus %(old)s pour cette commande ; le service le moins "
+"cher a été utilisé à la place."
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,help:delivery_freightcom.field_delivery_carrier__freightcom_payment_method_id
+msgid ""
+"Freightcom payment method id used to pay for bookings. « Test connection » "
+"fills it when the account has a single one."
+msgstr ""
+"Identifiant du mode de paiement Freightcom utilisé pour payer les "
+"réservations. « Tester la connexion » le remplit lorsque le compte n'en a "
+"qu'un."
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/stock_picking.py:0
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.freightcom_pickup_wizard_form
+msgid "Freightcom pickup"
+msgstr "Ramassage Freightcom"
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+msgid "Freightcom returned no quote for the allowed services."
+msgstr "Freightcom n'a renvoyé aucun tarif pour les services autorisés."
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/freightcom_request.py:0
+msgid "Freightcom returned no rate request id."
+msgstr "Freightcom n'a renvoyé aucun identifiant de demande de tarif."
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/freightcom_request.py:0
+msgid "Freightcom returned no shipment id."
+msgstr "Freightcom n'a renvoyé aucun identifiant d'envoi."
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+msgid "Freightcom shipment %s cancelled."
+msgstr "Envoi Freightcom %s annulé."
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+msgid ""
+"Freightcom shipping is set up for Canada only: %(partner)s is in "
+"%(country)s."
+msgstr ""
+"L'expédition Freightcom est configurée pour le Canada seulement : "
+"%(partner)s est situé en %(country)s."
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,help:delivery_freightcom.field_delivery_carrier__freightcom_receiving_from
+msgid "Hour the recipient starts receiving."
+msgstr "Heure à laquelle le destinataire commence à recevoir."
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,help:delivery_freightcom.field_delivery_carrier__freightcom_receiving_until
+msgid "Hour the recipient stops receiving."
+msgstr "Heure à laquelle le destinataire cesse de recevoir."
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_choose_delivery_carrier_freightcom_rate__id
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_freightcom_service__id
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard__id
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard_line__id
+msgid "ID"
+msgstr ""
+
+#. module: delivery_freightcom
+#: model:ir.model.fields.selection,name:delivery_freightcom.selection__stock_picking__freightcom_state__in-transit
+msgid "In transit"
+msgstr "En transit"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_carrier__freightcom_label_size
+msgid "Label Size"
+msgstr "Format d'étiquette"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_stock_picking__freightcom_last_event_date
+msgid "Last Event At"
+msgstr "Dernier événement le"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_stock_picking__freightcom_last_event
+msgid "Last Tracking Event"
+msgstr "Dernier événement de suivi"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_choose_delivery_carrier_freightcom_rate__write_uid
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_freightcom_service__write_uid
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard__write_uid
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard_line__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_choose_delivery_carrier_freightcom_rate__write_date
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_freightcom_service__write_date
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard__write_date
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard_line__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields.selection,name:delivery_freightcom.selection__delivery_carrier__freightcom_label_size__letter
+msgid "Letter"
+msgstr "Lettre"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields.selection,name:delivery_freightcom.selection__stock_picking__freightcom_state__missing
+msgid "Missing"
+msgstr "Manquant"
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+msgid ""
+"No Freightcom service is allowed on carrier %s. Synchronise the services and"
+" allow at least one."
+msgstr ""
+"Aucun service Freightcom n'est autorisé sur le mode d'expédition %s. "
+"Synchronisez les services et autorisez-en au moins un."
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+msgid ""
+"No Freightcom service is chosen on %s. Choose one with « Add shipping » on "
+"the order."
+msgstr ""
+"Aucun service Freightcom n'est choisi sur %s. Choisissez-en un avec « "
+"Ajouter l'expédition » sur la commande."
+
+#. module: delivery_freightcom
+#: model:ir.model.fields.selection,name:delivery_freightcom.selection__delivery_carrier__freightcom_signature__not-required
+msgid "Not required"
+msgstr "Non requise"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,help:delivery_freightcom.field_delivery_freightcom_service__allowed
+msgid "Only allowed services are quoted and booked through Freightcom."
+msgstr "Seuls les services autorisés sont cotés et réservés par Freightcom."
+
+#. module: delivery_freightcom
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.view_delivery_carrier_form_freightcom
+msgid ""
+"Only allowed services are quoted. Synchronise to get the services\n"
+"                        of the Freightcom account."
+msgstr ""
+"Seuls les services autorisés sont cotés. Synchronisez pour obtenir les services\n"
+"                        du compte Freightcom."
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+msgid "Payment method set to %s."
+msgstr "Mode de paiement réglé sur %s."
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+msgid "Payment methods on the account: %s"
+msgstr "Modes de paiement du compte : %s"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard_line__pickup_mode
+#: model:ir.model.fields,field_description:delivery_freightcom.field_stock_picking__freightcom_pickup_mode
+msgid "Pickup"
+msgstr "Ramassage"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard_line__pickup_date
+#: model:ir.model.fields,field_description:delivery_freightcom.field_stock_picking__freightcom_pickup_date
+msgid "Pickup Date"
+msgstr "Date de ramassage"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_carrier__freightcom_pickup_from
+#: model:ir.model.fields,field_description:delivery_freightcom.field_stock_picking__freightcom_pickup_from
+msgid "Pickup Ready From"
+msgstr "Ramassage à partir de"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_carrier__freightcom_pickup_until
+#: model:ir.model.fields,field_description:delivery_freightcom.field_stock_picking__freightcom_pickup_until
+msgid "Pickup Ready Until"
+msgstr "Ramassage jusqu'à"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields.selection,name:delivery_freightcom.selection__freightcom_pickup_wizard_line__pickup_mode__pre_scheduled
+#: model:ir.model.fields.selection,name:delivery_freightcom.selection__stock_picking__freightcom_pickup_mode__pre_scheduled
+msgid "Pickup already scheduled"
+msgstr "Ramassage déjà planifié"
+
+#. module: delivery_freightcom
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.view_picking_form_freightcom
+msgid "Pickup window"
+msgstr "Plage de ramassage"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_choose_delivery_carrier_freightcom_rate__price
+msgid "Price"
+msgstr "Prix"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_carrier__delivery_type
+msgid "Provider"
+msgstr "Fournisseur"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard_line__pickup_from
+msgid "Ready From"
+msgstr "Prêt à partir de"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard_line__pickup_until
+msgid "Ready Until"
+msgstr "Prêt jusqu'à"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_carrier__freightcom_receiving_from
+msgid "Receiving From"
+msgstr "Réception à partir de"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_carrier__freightcom_receiving_until
+msgid "Receiving Until"
+msgstr "Réception jusqu'à"
+
+#. module: delivery_freightcom
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.view_delivery_carrier_form_freightcom
+msgid "Recipient receives"
+msgstr "Le destinataire reçoit"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields.selection,name:delivery_freightcom.selection__freightcom_pickup_wizard_line__pickup_mode__requested
+#: model:ir.model.fields.selection,name:delivery_freightcom.selection__stock_picking__freightcom_pickup_mode__requested
+msgid "Request a pickup"
+msgstr "Demander un ramassage"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields.selection,name:delivery_freightcom.selection__delivery_carrier__freightcom_signature__required
+msgid "Required"
+msgstr "Requise"
+
+#. module: delivery_freightcom
+#: model:ir.model,name:delivery_freightcom.model_sale_order
+msgid "Sales Order"
+msgstr "Commande client"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_choose_delivery_carrier_freightcom_rate__selected
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.choose_delivery_carrier_view_form_freightcom
+msgid "Selected"
+msgstr "Choisi"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_choose_delivery_carrier_freightcom_rate__service_name
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_freightcom_service__service_name
+msgid "Service"
+msgstr ""
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,help:delivery_freightcom.field_freightcom_pickup_wizard_line__service_id
+#: model:ir.model.fields,help:delivery_freightcom.field_sale_order__freightcom_service_id
+#: model:ir.model.fields,help:delivery_freightcom.field_stock_picking__freightcom_service_id
+msgid ""
+"Service chosen in the shipping method dialog; the delivery books this "
+"service."
+msgstr ""
+"Service choisi dans la fenêtre du mode d'expédition ; la livraison réserve "
+"ce service."
+
+#. module: delivery_freightcom
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.view_delivery_carrier_form_freightcom
+msgid "Services"
+msgstr ""
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+msgid "Set a Freightcom default package on carrier %s."
+msgstr ""
+"Définissez un colis par défaut Freightcom sur le mode d'expédition %s."
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+msgid ""
+"Set the Freightcom payment method on carrier %s (« Test connection » can "
+"fill it)."
+msgstr ""
+"Définissez le mode de paiement Freightcom sur le mode d'expédition %s (« "
+"Tester la connexion » peut le remplir)."
+
+#. module: delivery_freightcom
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.view_delivery_carrier_form_freightcom
+msgid "Shipments"
+msgstr "Envois"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_freightcom_service__carrier_id
+msgid "Shipping Method"
+msgstr "Mode d'expédition"
+
+#. module: delivery_freightcom
+#: model:ir.model,name:delivery_freightcom.model_delivery_carrier
+msgid "Shipping Methods"
+msgstr "Modes d'expédition"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_delivery_carrier__freightcom_signature
+msgid "Signature"
+msgstr ""
+
+#. module: delivery_freightcom
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.view_delivery_carrier_form_freightcom
+msgid "Synchronise services"
+msgstr "Synchroniser les services"
+
+#. module: delivery_freightcom
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.view_delivery_carrier_form_freightcom
+msgid "Test connection"
+msgstr "Tester la connexion"
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/freightcom_request.py:0
+msgid "The Freightcom API key is not set on carrier %s."
+msgstr "La clé API Freightcom n'est pas définie sur le mode d'expédition %s."
+
+#. module: delivery_freightcom
+#: model:ir.model,name:delivery_freightcom.model_stock_picking
+msgid "Transfer"
+msgstr "Transfert"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_choose_delivery_carrier_freightcom_rate__transit_days
+#: model:ir.model.fields,field_description:delivery_freightcom.field_sale_order__freightcom_transit_days
+msgid "Transit Days"
+msgstr "Jours de transit"
+
+#. module: delivery_freightcom
+#: model_terms:ir.ui.view,arch_db:delivery_freightcom.view_picking_form_freightcom
+msgid "Update tracking"
+msgstr "Mettre à jour le suivi"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields.selection,name:delivery_freightcom.selection__stock_picking__freightcom_state__waiting-for-transit
+msgid "Waiting for pickup"
+msgstr "En attente de ramassage"
+
+#. module: delivery_freightcom
+#: model:ir.model.fields,field_description:delivery_freightcom.field_choose_delivery_carrier_freightcom_rate__wizard_id
+#: model:ir.model.fields,field_description:delivery_freightcom.field_freightcom_pickup_wizard_line__wizard_id
+msgid "Wizard"
+msgstr "Assistant"
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/delivery_carrier.py:0
+msgid "an unknown country"
+msgstr "un pays inconnu"
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/freightcom_request.py:0
+msgid "no details"
+msgstr "aucun détail"
+
+#. module: delivery_freightcom
+#. odoo-python
+#: code:addons/delivery_freightcom/models/freightcom_request.py:0
+msgid "the API key is missing or invalid"
+msgstr "la clé API est manquante ou invalide"

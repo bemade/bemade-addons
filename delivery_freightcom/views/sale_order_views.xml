@@ -6,9 +6,18 @@
         <field name="inherit_id" ref="sale.view_order_form" />
         <field name="arch" type="xml">
             <xpath expr="//group[@name='order_details']" position="inside">
-                <field name="freightcom_service_id" invisible="not freightcom_service_id" />
-                <field name="freightcom_quoted_price" invisible="not freightcom_service_id" />
-                <field name="freightcom_transit_days" invisible="not freightcom_service_id" />
+                <field
+          name="freightcom_service_id"
+          invisible="not freightcom_service_id"
+        />
+                <field
+          name="freightcom_quoted_price"
+          invisible="not freightcom_service_id"
+        />
+                <field
+          name="freightcom_transit_days"
+          invisible="not freightcom_service_id"
+        />
             </xpath>
         </field>
     </record>
