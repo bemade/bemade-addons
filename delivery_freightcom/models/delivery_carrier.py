@@ -1,11 +1,17 @@
 # Copyright 2026 Bemade Inc.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl.html).
+import logging
 import re
+
+from markupsafe import Markup
 
 from odoo import _, fields, models
 from odoo.exceptions import UserError
 
+from . import freightcom_request
 from .freightcom_request import FreightcomRequest
+
+_logger = logging.getLogger(__name__)
 
 CREDENTIALS_GROUP = "stock.group_stock_manager"
 
@@ -41,6 +47,18 @@ class DeliveryCarrier(models.Model):
     )
     freightcom_receiving_until = fields.Float(
         "Receiving Until", default=17.0, help="Hour the recipient stops receiving."
+    )
+    freightcom_label_size = fields.Selection(
+        [("letter", "Letter"), ("a6", "4 x 6 in (A6)")],
+        string="Label Size",
+        default="letter",
+        required=True,
+    )
+    freightcom_pickup_from = fields.Float(
+        "Pickup Ready From", default=9.0, help="Default start of the pickup window."
+    )
+    freightcom_pickup_until = fields.Float(
+        "Pickup Ready Until", default=16.0, help="Default end of the pickup window."
     )
     freightcom_signature = fields.Selection(
         [
@@ -338,3 +356,186 @@ class DeliveryCarrier(models.Model):
                     order, quote["price"]
                 )
         return res
+
+    # ------------------------------------------------------------------
+    # Booking
+    # ------------------------------------------------------------------
+
+    def _freightcom_unique_id(self, picking):
+        """Fixed per delivery: a retry (e.g. after a rollback) gets the same shipment back."""
+        uuid = self.env["ir.config_parameter"].sudo().get_param("database.uuid")
+        return f"odoo-{uuid}-picking-{picking.id}"
+
+    def _freightcom_check_company(self, records):
+        for record in records:
+            if self.company_id and record.company_id != self.company_id:
+                raise UserError(
+                    _(
+                        "Carrier %(carrier)s belongs to %(company)s and cannot ship %(record)s.",
+                        carrier=self.name,
+                        company=self.company_id.name,
+                        record=record.display_name,
+                    )
+                )
+
+    def _freightcom_pickup_defaults(self, picking):
+        """Pickup already scheduled when a shipment with the same underlying carrier
+        was booked today through Freightcom; otherwise request one."""
+        today = fields.Date.context_today(self)
+        values = {
+            "freightcom_pickup_date": today,
+            "freightcom_pickup_from": self.freightcom_pickup_from,
+            "freightcom_pickup_until": self.freightcom_pickup_until,
+        }
+        same_carrier = self.env["stock.picking"].search_count(
+            picking._freightcom_today_domain()
+            + [("freightcom_service_id.carrier_name", "=", picking.freightcom_service_id.carrier_name)],
+            limit=1,
+        )
+        values["freightcom_pickup_mode"] = "pre_scheduled" if same_carrier else "requested"
+        return values
+
+    def _freightcom_pickup_payload(self, picking):
+        if picking.freightcom_pickup_mode == "pre_scheduled":
+            return {"pre_scheduled_pickup": True}
+        origin = self._freightcom_origin_partner(picking.picking_type_id.warehouse_id, picking.company_id)
+        values = {
+            "pre_scheduled_pickup": False,
+            "date": self._freightcom_date(picking.freightcom_pickup_date or fields.Date.context_today(self)),
+            "ready_at": self._freightcom_time(picking.freightcom_pickup_from),
+            "ready_until": self._freightcom_time(picking.freightcom_pickup_until),
+            "contact_name": origin.name or picking.company_id.name,
+        }
+        phone = origin.phone or picking.company_id.phone
+        if phone:
+            values["contact_phone_number"] = {"number": phone}
+        return values
+
+    def _freightcom_shipment_payload(self, picking):
+        origin = self._freightcom_origin_partner(picking.picking_type_id.warehouse_id, picking.company_id)
+        destination = picking.partner_id
+        self._freightcom_check_domestic(origin, destination)
+        if not self.freightcom_package_type_id:
+            raise UserError(_("Set a Freightcom default package on carrier %s.", self.name))
+        payment_method = self.sudo().freightcom_payment_method_id
+        if not payment_method:
+            raise UserError(
+                _("Set the Freightcom payment method on carrier %s (« Test connection » can fill it).", self.name)
+            )
+        packages = self._get_packages_from_picking(picking, self.freightcom_package_type_id)
+        ship_date = max(fields.Date.context_today(self), picking.freightcom_pickup_date or fields.Date.context_today(self))
+        return {
+            "unique_id": self._freightcom_unique_id(picking),
+            "payment_method_id": payment_method,
+            "service_id": picking.freightcom_service_id.service_code,
+            "details": {
+                "origin": self._freightcom_establishment(origin),
+                "destination": self._freightcom_destination(destination),
+                "expected_ship_date": self._freightcom_date(ship_date),
+                "packaging_type": "package",
+                "packaging_properties": {
+                    "packages": self._freightcom_packages(packages, picking.name),
+                },
+                "reference_codes": [picking.name] + ([picking.sale_id.name] if picking.sale_id else []),
+            },
+            "pickup_details": self._freightcom_pickup_payload(picking),
+        }
+
+    def _freightcom_booked_cost(self, picking, shipment):
+        """Cost of the booked rate (base + surcharges) in the company currency."""
+        booked = (shipment or {}).get("rate") or {}
+        base = booked.get("base") or booked.get("total")
+        if not base:
+            return picking.sale_id.freightcom_quoted_price
+        cents = self._freightcom_cents(base) + sum(
+            self._freightcom_cents(s.get("amount")) for s in booked.get("surcharges") or []
+        )
+        currency = self.env["res.currency"].with_context(active_test=False).search(
+            [("name", "=", base.get("currency"))], limit=1
+        ) or picking.company_id.currency_id
+        return currency._convert(
+            cents / 100.0, picking.company_id.currency_id, picking.company_id, fields.Date.context_today(self)
+        )
+
+    def _freightcom_attach_label(self, picking, shipment, client):
+        labels = [label for label in shipment.get("labels") or [] if label.get("format") == "pdf" and label.get("url")]
+        if not labels:
+            return self.env["ir.attachment"]
+        label = next((lab for lab in labels if lab.get("size") == self.freightcom_label_size), labels[0])
+        content = client.download(label["url"])
+        reference = shipment.get("primary_tracking_number") or shipment.get("id")
+        return self.env["ir.attachment"].create(
+            {
+                "name": f"{self._get_delivery_label_prefix()}-{reference}.pdf",
+                "raw": content,
+                "res_model": "stock.picking",
+                "res_id": picking.id,
+                "mimetype": "application/pdf",
+            }
+        )
+
+    def _freightcom_apply_shipment(self, picking, shipment, client, set_reference=False):
+        """Store what a booked shipment returns; return its tracking number."""
+        tracking = shipment.get("primary_tracking_number") or ",".join(shipment.get("tracking_numbers") or [])
+        values = {
+            "freightcom_state": shipment.get("state") or "waiting-for-transit",
+            "freightcom_tracking_url": shipment.get("tracking_url") or False,
+        }
+        if set_reference and tracking:
+            values["carrier_tracking_ref"] = tracking
+        picking.write(values)
+        label = self.env["ir.attachment"]
+        if not picking.freightcom_label_done:
+            label = self._freightcom_attach_label(picking, shipment, client)
+            picking.freightcom_label_done = bool(label)
+        if label:
+            picking.message_post(
+                body=_("Freightcom label for shipment %s.", tracking or shipment.get("id")),
+                attachment_ids=label.ids,
+            )
+        return tracking or False
+
+    def freightcom_send_shipping(self, pickings):
+        client = self._freightcom()
+        results = []
+        for picking in pickings:
+            self._freightcom_check_company(picking)
+            if not picking.freightcom_service_id:
+                raise UserError(
+                    _(
+                        "No Freightcom service is chosen on %s. Choose one with « Add shipping » on the order.",
+                        picking.sale_id.name or picking.name,
+                    )
+                )
+            if not picking.freightcom_pickup_mode:
+                picking.write(self._freightcom_pickup_defaults(picking))
+            shipment_id, previously_created = client.book(self._freightcom_shipment_payload(picking))
+            if previously_created:
+                _logger.info("Freightcom returned existing shipment %s for %s", shipment_id, picking.name)
+            picking.write(
+                {
+                    "freightcom_shipment_id": shipment_id,
+                    "freightcom_booked_date": fields.Date.context_today(self),
+                    "freightcom_state": "draft",
+                }
+            )
+            shipment = client.shipment(shipment_id, budget=freightcom_request.BOOKING_BUDGET)
+            tracking = False
+            if shipment:
+                tracking = self._freightcom_apply_shipment(picking, shipment, client)
+            else:
+                picking.message_post(
+                    body=Markup("<p>%s</p>")
+                    % _(
+                        "Freightcom is still booking shipment %s. Use « Update tracking » in a "
+                        "moment to get the tracking number and the label.",
+                        shipment_id,
+                    )
+                )
+            results.append(
+                {"exact_price": self._freightcom_booked_cost(picking, shipment), "tracking_number": tracking}
+            )
+        return results
+
+    def freightcom_get_tracking_link(self, picking):
+        return picking.freightcom_tracking_url or False

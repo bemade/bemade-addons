@@ -133,3 +133,37 @@ class FreightcomRequest:
                 self.env._("Freightcom did not finish quoting within %s seconds. Try again.", RATE_BUDGET)
             )
         return data.get("rates") or []
+
+    def book(self, payload):
+        _status, data = self.call("POST", "/shipment", payload, ok=(200, 202))
+        shipment_id = (data or {}).get("id")
+        if not shipment_id:
+            raise UserError(self.env._("Freightcom returned no shipment id."))
+        return shipment_id, bool((data or {}).get("previously_created"))
+
+    def shipment(self, shipment_id, budget=0):
+        """The shipment, or None while Freightcom is still booking it."""
+        status, data, done = self.poll(
+            f"/shipment/{shipment_id}", lambda status, data: status == 200, budget
+        )
+        return (data or {}).get("shipment") if done else None
+
+    def tracking_events(self, shipment_id):
+        return (self.call("GET", f"/shipment/{shipment_id}/tracking-events")[1] or {}).get("events") or []
+
+    def cancel(self, shipment_id):
+        self.call("DELETE", f"/shipment/{shipment_id}", ok=(200, 202, 204))
+
+    def download(self, url):
+        """Fetch a document Freightcom links to (label). No API key is sent."""
+        try:
+            response = requests.request("GET", url, timeout=TIMEOUT)
+        except requests.exceptions.RequestException as err:
+            raise UserError(
+                self.env._("Could not download the Freightcom document: %s", err.__class__.__name__)
+            ) from err
+        if response.status_code != 200:
+            raise UserError(
+                self.env._("Could not download the Freightcom document (HTTP %s).", response.status_code)
+            )
+        return response.content

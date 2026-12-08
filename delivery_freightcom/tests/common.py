@@ -197,3 +197,59 @@ class FreightcomOrderCommon(FreightcomCommon):
         return self.env["choose.delivery.carrier"].with_context(action["context"]).create(
             {"order_id": self.order.id, "carrier_id": self.carrier.id}
         )
+
+
+SHIPMENT_BOOKED = {
+    "shipment": {
+        "id": "shp-1",
+        "state": "waiting-for-transit",
+        "primary_tracking_number": "PUR123456",
+        "tracking_numbers": ["PUR123456"],
+        "tracking_url": "https://track.example.com/PUR123456",
+        "labels": [
+            {"size": "a6", "format": "zpl", "url": "https://files.example.com/label.zpl"},
+            {"size": "letter", "format": "pdf", "url": "https://files.example.com/label-letter.pdf"},
+            {"size": "a6", "format": "pdf", "url": "https://files.example.com/label-a6.pdf"},
+        ],
+        "rate": {
+            "service_id": "purolator.ground",
+            "base": {"currency": "CAD", "value": "2500"},
+            "surcharges": [{"type": "fuel", "amount": {"currency": "CAD", "value": "300"}}],
+        },
+    }
+}
+
+
+class FreightcomPickingCommon(FreightcomOrderCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.order.warehouse_id.out_type_id.print_label = True
+        cls.order.freightcom_service_id = cls.carrier.freightcom_service_ids.filtered(
+            lambda s: s.service_code == "purolator.ground"
+        )
+        cls.order.set_delivery_line(cls.carrier, 28.0)
+        cls.order.action_confirm()
+        cls.picking = cls.order.picking_ids
+        cls.picking.move_ids.write({"quantity": 1, "picked": True})
+
+    def booking_routes(self, shipment=None, pending=False, previously_created=False):
+        shipment = shipment or SHIPMENT_BOOKED
+        shipment["shipment"]["rate"]["base"]["currency"] = self.company.currency_id.name
+        shipment["shipment"]["rate"]["surcharges"][0]["amount"]["currency"] = self.company.currency_id.name
+        return {
+            ("POST", "/shipment"): FakeResponse(
+                202, {"id": "shp-1", "previously_created": previously_created}
+            ),
+            ("GET", "/shipment/shp-1"): FakeResponse(202, None)
+            if pending
+            else FakeResponse(200, shipment),
+            ("GET", "https://files.example.com/label-letter.pdf"): FakeResponse(
+                200, content=b"%PDF-1.4 letter"
+            ),
+            ("GET", "https://files.example.com/label-a6.pdf"): FakeResponse(200, content=b"%PDF-1.4 a6"),
+        }
+
+    def validate(self, picking=None):
+        picking = picking or self.picking
+        return picking.with_context(freightcom_pickup_confirmed=True).button_validate()
