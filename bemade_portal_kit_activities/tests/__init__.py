@@ -18,3 +18,4 @@ from . import test_pk_activity_standalone
 from . import test_pk_activity_locale_dates
 from . import test_pk_activity_attachments
 from . import test_pk_activity_postpone
+from . import test_pk_activity_user_hook
