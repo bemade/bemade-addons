@@ -53,7 +53,8 @@ class AppLazyBodiesPortal(AppShellPortal):
             pill = next((p for p in patient._sc_medical_pills(tp=tp) if p['key'] == family), None)
             if not pill:
                 raise MissingError(env._("Record not found."))
-            return {'patient': patient, 'pill': pill, 'scope': 'card', 'tp': tp, 'editable': tp}
+            # Not ``editable``: website's own render value overrides it.
+            return {'patient': patient, 'pill': pill, 'scope': 'card', 'tp': tp, 'sc_med_editable': tp}
         return self._pk_sheet_body_response('bemade_sports_clinic.sc_medical_sheet_lazy_body', values)
 
     @http.route('/my/injury/<int:injury_id>/card/body', type='http', auth='user',

@@ -427,21 +427,25 @@
         by the inline popups (the player page's header pills) and the lazy
         body of the cards' shared popup (/my/player/<id>/medical/<family>/body,
         sc_medical_sheet_lazy_body). Variables: patient, pill (one entry of
-        _sc_medical_pills), scope, tp, editable.
+        _sc_medical_pills), scope, tp, editable (or sc_med_editable).
     -->
     <template id="sc_medical_sheet_body" name="App shell: medical sheet body">
         <t t-set="sc_med_key" t-value="pill['key']"/>
         <t t-set="sc_med_uid" t-value="'%s_%s_%s' % (scope, sc_med_key, patient.id)"/>
         <t t-set="sc_med_is_allergy" t-value="sc_med_key == 'allergy'"/>
+        <!-- Task 1806: the lazy body route passes ``sc_med_editable`` —
+             ``editable`` is website's own render value (the website editor),
+             which overrides a route's on a website database. -->
+        <t t-set="sc_med_can_edit" t-value="sc_med_editable if sc_med_editable is not None else editable"/>
         <div class="o_sc_med_sheet" t-att-data-pk-section="'medical.%s' % sc_med_key"
              t-att-data-sc-med-family="sc_med_key" t-att-data-sc-patient="patient.id"
-             t-att-data-sc-med-editable="'1' if editable else None">
+             t-att-data-sc-med-editable="'1' if sc_med_can_edit else None">
 
             <!-- Allergies: the EpiPen card. -->
             <section t-if="sc_med_is_allergy" class="o_pk_card o_pk_edit_card o_sc_med_card o_sc_med_epipen_card"
                      data-pk-section="medical.allergy.epipen"
-                     t-att-data-pk-edit-card="('med-epipen-%s' % sc_med_uid) if editable else None"
-                     t-att-data-pk-edit-open-on-load="'1' if editable and pill['epipen_unset'] else None">
+                     t-att-data-pk-edit-card="('med-epipen-%s' % sc_med_uid) if sc_med_can_edit else None"
+                     t-att-data-pk-edit-open-on-load="'1' if sc_med_can_edit and pill['epipen_unset'] else None">
                 <div class="o_sc_med_card_row">
                     <div class="o_sc_med_card_read" data-pk-edit-view="read"
                          t-att-data-pk-fragment="pk_fragment_key(patient, 'medical-epipen')">
@@ -458,7 +462,7 @@
                         <p t-if="pill['epipen_note']" class="o_pk_meta o_pk_pre o_sc_med_epipen_note"
                            data-sc-med-epipen-note="1" t-out="pill['epipen_note']"/>
                     </div>
-                    <button t-if="editable" type="button" class="o_pk_icon_btn" data-pk-edit-toggle="1"
+                    <button t-if="sc_med_can_edit" type="button" class="o_pk_icon_btn" data-pk-edit-toggle="1"
                             data-sc-action="medical.epipen.edit" aria-expanded="false" aria-label="Edit" title="Edit">
                         <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'edit'"/></t>
                     </button>
@@ -466,7 +470,7 @@
                 <!-- Task 1717: EpiPen is answered Yes / No (empty =
                      not provided, the allergies wait for it): the
                      card asks first, open on load while unanswered. -->
-                <div t-if="editable" class="o_pk_fields o_sc_med_card_edit" data-pk-edit-view="edit" hidden="hidden">
+                <div t-if="sc_med_can_edit" class="o_pk_fields o_sc_med_card_edit" data-pk-edit-view="edit" hidden="hidden">
                     <!-- Review round 1 (owner 2026-10-27): ONE line, a
                          slider pill — the label on the left, a
                          segmented pill on the right; nothing
@@ -513,7 +517,7 @@
             <p t-if="sc_med_is_allergy and pill['epipen_unset']" class="o_pk_hint o_sc_med_epipen_first"
                data-sc-med-epipen-first="1">Answer « EpiPen? » first: then add the allergies or turn on « No known allergy ».</p>
             <!-- The list: « + Ajouter » and its add panel. -->
-            <t t-if="editable and not (sc_med_is_allergy and pill['epipen_unset'])">
+            <t t-if="sc_med_can_edit and not (sc_med_is_allergy and pill['epipen_unset'])">
                 <t t-set="sc_med_panel" t-value="'sc_med_add_%s' % sc_med_uid"/>
                 <t t-call="bemade_portal_kit.pk_list_header">
                     <t t-if="sc_med_is_allergy"><t t-set="add_label">Add an allergy</t></t>
@@ -561,10 +565,10 @@
                 t-att-data-pk-fragment="pk_fragment_key(patient, 'medical-%s-items' % sc_med_key)"
                 data-pk-fragment-mode="list" t-att-hidden="None if pill['items'] else 'hidden'">
                 <li t-foreach="pill['items']" t-as="item" t-att-data-pk-fragment-item="'item-%s' % item['id']"
-                    t-attf-class="o_pk_card o_sc_med_card o_sc_med_item #{'o_pk_edit_card' if editable else ''}"
+                    t-attf-class="o_pk_card o_sc_med_card o_sc_med_item #{'o_pk_edit_card' if sc_med_can_edit else ''}"
                     t-att-data-sc-med-item="item['id']"
                     t-att-data-sc-med-vital="'1' if item['life_threatening'] else '0'"
-                    t-att-data-pk-edit-card="('med-item-%s-%s' % (scope, item['id'])) if editable else None">
+                    t-att-data-pk-edit-card="('med-item-%s-%s' % (scope, item['id'])) if sc_med_can_edit else None">
                     <div class="o_sc_med_card_row">
                         <div class="o_sc_med_card_read" data-pk-edit-view="read"
                              t-att-data-pk-fragment="pk_fragment_key(patient, 'medical-item-%s' % item['id'])">
@@ -584,13 +588,13 @@
                              (allergies and conditions alike). Task 1736:
                              the shared top bar; the delete asks first
                              (sc_medical_lists.js). -->
-                        <t t-if="editable" t-call="bemade_portal_kit.pk_card_icons">
+                        <t t-if="sc_med_can_edit" t-call="bemade_portal_kit.pk_card_icons">
                             <t t-set="ci_trash" t-value="{'key': 'medical.item.delete', 'cls': 'o_sc_med_item_delete', 'attrs': {'data-sc-med-item-delete': item['id']}}"/>
                             <t t-set="ci_editable" t-value="True"/>
                             <t t-set="ci_edit_key" t-value="'medical.item.edit'"/>
                         </t>
                     </div>
-                    <div t-if="editable" class="o_pk_fields o_sc_med_card_edit" data-pk-edit-view="edit" hidden="hidden">
+                    <div t-if="sc_med_can_edit" class="o_pk_fields o_sc_med_card_edit" data-pk-edit-view="edit" hidden="hidden">
                         <div class="o_pk_field">
                             <label class="o_pk_field_label" t-att-for="'sc_med_item_name_%s_%s' % (scope, item['id'])">Name</label>
                             <input type="text" t-att-id="'sc_med_item_name_%s_%s' % (scope, item['id'])" class="o_pk_input"
@@ -616,7 +620,7 @@
             <!-- An empty list: « none known » (therapists tick it). -->
             <div class="o_sc_med_none_box" t-att-data-pk-fragment="pk_fragment_key(patient, 'medical-%s-none' % sc_med_key)">
                 <t t-if="not pill['items']">
-                    <t t-if="editable" t-call="bemade_portal_kit.pk_switch">
+                    <t t-if="sc_med_can_edit" t-call="bemade_portal_kit.pk_switch">
                         <t t-set="sw_checked" t-value="pill['none_confirmed']"/>
                         <t t-set="sw_disabled" t-value="sc_med_is_allergy and pill['epipen_unset']"/>
                         <t t-set="sw_reason">Answer « EpiPen? » first.</t>
