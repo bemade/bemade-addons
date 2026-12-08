@@ -44,6 +44,7 @@ customs.
     ],
     "data": [
         "security/ir.model.access.csv",
+        "wizard/freightcom_pickup_wizard_views.xml",
     ],
     "installable": True,
     "application": False,

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="freightcom_pickup_wizard_form" model="ir.ui.view">
+        <field name="name">freightcom.pickup.wizard.form</field>
+        <field name="model">freightcom.pickup.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Freightcom pickup">
+                <p>
+                    Freightcom books these deliveries when you confirm. Say whether the
+                    carrier already has a pickup today, or whether to request one.
+                </p>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="picking_id" force_save="1" />
+                        <field name="partner_id" />
+                        <field name="service_id" />
+                        <field name="pickup_mode" />
+                        <field name="pickup_date" invisible="pickup_mode != 'requested'" />
+                        <field
+                            name="pickup_from"
+                            widget="float_time"
+                            invisible="pickup_mode != 'requested'"
+                        />
+                        <field
+                            name="pickup_until"
+                            widget="float_time"
+                            invisible="pickup_mode != 'requested'"
+                        />
+                    </list>
+                </field>
+                <separator string="Already booked today through Freightcom" />
+                <field name="today_picking_ids" nolabel="1" readonly="1">
+                    <list>
+                        <field name="name" />
+                        <field name="partner_id" />
+                        <field name="freightcom_service_id" />
+                        <field name="freightcom_pickup_mode" />
+                        <field name="freightcom_state" />
+                        <field name="carrier_tracking_ref" />
+                    </list>
+                </field>
+                <footer>
+                    <button
+                        name="action_confirm"
+                        type="object"
+                        string="Book and validate"
+                        class="btn-primary"
+                        data-hotkey="q"
+                    />
+                    <button string="Cancel" special="cancel" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

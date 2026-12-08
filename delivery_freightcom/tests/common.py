@@ -2,6 +2,7 @@ import json
 from contextlib import contextmanager
 from unittest.mock import patch
 
+from odoo import fields
 from odoo.fields import Command
 from odoo.tests import TransactionCase
 
@@ -253,3 +254,31 @@ class FreightcomPickingCommon(FreightcomOrderCommon):
     def validate(self, picking=None):
         picking = picking or self.picking
         return picking.with_context(freightcom_pickup_confirmed=True).button_validate()
+
+    @classmethod
+    def make_booked_picking(cls, service_code, pickup_mode="requested", state="waiting-for-transit", company=None):
+        """Another delivery already booked through Freightcom today."""
+        company = company or cls.company
+        env = cls.env(context=dict(cls.env.context, allowed_company_ids=[company.id]))
+        order = env["sale.order"].with_company(company).create(
+            {
+                "partner_id": cls.customer.id,
+                "company_id": company.id,
+                "order_line": [Command.create({"product_id": cls.product.id, "product_uom_qty": 1})],
+            }
+        )
+        order.freightcom_service_id = cls.carrier.freightcom_service_ids.filtered(
+            lambda s: s.service_code == service_code
+        )
+        order.action_confirm()
+        picking = order.picking_ids
+        picking.write(
+            {
+                "carrier_id": cls.carrier.id,
+                "freightcom_shipment_id": f"shp-{picking.id}",
+                "freightcom_booked_date": fields.Date.context_today(picking),
+                "freightcom_state": state,
+                "freightcom_pickup_mode": pickup_mode,
+            }
+        )
+        return picking

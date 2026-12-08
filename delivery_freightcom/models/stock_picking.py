@@ -1,6 +1,6 @@
 # Copyright 2026 Bemade Inc.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl.html).
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 FREIGHTCOM_STATES = [
     ("draft", "Booking"),
@@ -39,13 +39,44 @@ class StockPicking(models.Model):
     def _compute_carrier_tracking_url(self):
         return super()._compute_carrier_tracking_url()
 
-    def _freightcom_today_domain(self):
-        """Other Freightcom shipments of the company booked today and still alive."""
-        self.ensure_one()
-        return [
-            ("id", "!=", self.id),
-            ("company_id", "=", self.company_id.id),
+    def _freightcom_today_domain(self, include_cancelled=False):
+        """Other Freightcom shipments of the same company booked today."""
+        domain = [
+            ("id", "not in", self.ids),
+            ("company_id", "in", self.company_id.ids),
             ("freightcom_booked_date", "=", fields.Date.context_today(self)),
             ("freightcom_shipment_id", "!=", False),
-            ("freightcom_state", "!=", "cancelled"),
         ]
+        if not include_cancelled:
+            domain.append(("freightcom_state", "!=", "cancelled"))
+        return domain
+
+    def _freightcom_will_book(self):
+        """Mirror of the native condition under which validation sends to the shipper
+        (stock_delivery ``_send_confirmation_email``)."""
+        self.ensure_one()
+        return (
+            self.carrier_id.delivery_type == "freightcom"
+            and self.carrier_id.integration_level == "rate_and_ship"
+            and self.picking_type_code != "incoming"
+            and self.picking_type_id.print_label
+            and not self.carrier_tracking_ref
+            and not self.freightcom_shipment_id
+        )
+
+    def _pre_action_done_hook(self):
+        res = super()._pre_action_done_hook()
+        if res is not True or self.env.context.get("freightcom_pickup_confirmed"):
+            return res
+        to_book = self.filtered(lambda p: p._freightcom_will_book())
+        if not to_book:
+            return res
+        return {
+            "name": _("Freightcom pickup"),
+            "type": "ir.actions.act_window",
+            "view_mode": "form",
+            "res_model": "freightcom.pickup.wizard",
+            "views": [(self.env.ref("delivery_freightcom.freightcom_pickup_wizard_form").id, "form")],
+            "target": "new",
+            "context": dict(self.env.context, freightcom_pickup_picking_ids=to_book.ids),
+        }
