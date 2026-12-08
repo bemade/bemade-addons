@@ -414,4 +414,66 @@
         </div>
     </template>
 
+    <!-- Task 5739 (kit 1.30): the style guide's « Fields » page
+         (/pk/styleguide/fields): a card of autosave fields (draft and form
+         modes, synthetic values), each drawn by the server first
+         (data-pk-field-fallback) then mounted; ?read=1 draws the same labels
+         and values read-only, without an island (the first-paint baseline). -->
+    <template id="pk_styleguide_fields" name="Portal kit: style guide fields">
+        <t t-call="bemade_portal_kit.pk_app_layout">
+            <t t-set="pk_title">Fields</t>
+            <t t-set="sg_name">Full name</t>
+            <t t-set="sg_email">Email</t>
+            <t t-set="sg_phone">Phone</t>
+            <t t-set="sg_date">Next visit</t>
+            <t t-set="sg_level">Level</t>
+            <t t-set="sg_level_1">Beginner</t>
+            <t t-set="sg_level_2">Intermediate</t>
+            <t t-set="sg_level_3">Advanced</t>
+            <t t-set="sg_side">Side</t>
+            <t t-set="sg_left">Left</t>
+            <t t-set="sg_right">Right</t>
+            <t t-set="sg_return">Return date</t>
+            <t t-set="sg_notes">Notes</t>
+            <t t-set="sg_notes_value">A first line of notes.
+A second line, to show the text area's height.</t>
+            <t t-set="sg_groups">Groups</t>
+            <t t-set="sg_group_a">Morning group</t>
+            <t t-set="sg_group_b">Evening group</t>
+            <t t-set="sg_group_c">Weekend group</t>
+            <t t-set="sg_hint">Saved on this device while you type.</t>
+            <t t-set="sg_levels" t-value="[('', '—'), ('1', sg_level_1), ('2', sg_level_2), ('3', sg_level_3)]"/>
+            <t t-set="sg_group_options" t-value="[('a', sg_group_a), ('b', sg_group_b), ('c', sg_group_c)]"/>
+            <t t-set="sg_props" t-value="[
+                pk_draft_props('pk_sg:fields:name', 'pk_sg_name', sg_name, value='Sample Person', clearable=True),
+                pk_draft_props('pk_sg:fields:email', 'pk_sg_email', sg_email, 'email', value='sample.person@example.com'),
+                pk_draft_props('pk_sg:fields:phone', 'pk_sg_phone', sg_phone, 'tel', value='555-0100'),
+                pk_draft_props('pk_sg:fields:date', 'pk_sg_date', sg_date, 'date', value='2026-12-24'),
+                pk_draft_props('pk_sg:fields:level', 'pk_sg_level', sg_level, 'select', value='2', options=sg_levels),
+                pk_draft_props('pk_sg:fields:side', 'pk_sg_side', sg_side, 'segmented', value='r', options=[('l', sg_left), ('r', sg_right)]),
+                pk_draft_props('pk_sg:fields:return', 'pk_sg_return', sg_return, 'date_na', value='2027-01-15', naName='pk_sg_return_na'),
+                pk_draft_props('pk_sg:fields:notes', 'pk_sg_notes', sg_notes, 'textarea', value=sg_notes_value, hint=sg_hint),
+                pk_form_props('pk_sg_groups', sg_groups, value='a,c', options=sg_group_options),
+            ]"/>
+            <section class="o_pk_section">
+                <h2 class="o_pk_section_header"><span>Fields</span></h2>
+                <div t-if="pk_sg_read" class="o_pk_card o_pk_form" data-pk-sg-fields="read">
+                    <t t-foreach="sg_props" t-as="sg_prop">
+                        <t t-set="sg_fb" t-value="pk_field_fallback(sg_prop)"/>
+                        <div class="o_pk_field">
+                            <span class="o_pk_field_label"><span t-out="sg_fb['label']"/></span>
+                            <p class="o_pk_pre" t-out="sg_fb['selected_label'] or ', '.join(sg_fb['tags']) or (sg_fb['segments'] and [seg[1] for seg in sg_fb['segments'] if seg[2]][0]) or sg_fb['value'] or '—'"/>
+                        </div>
+                    </t>
+                </div>
+                <form t-else="" class="o_pk_card o_pk_form" data-pk-sg-fields="edit" action="/pk/styleguide/fields" method="get">
+                    <input type="hidden" id="pk_sg_groups" value="a,c"/>
+                    <t t-foreach="sg_props" t-as="sg_prop">
+                        <t t-call="bemade_portal_kit.pk_field_autosave"><t t-set="props" t-value="sg_prop"/></t>
+                    </t>
+                </form>
+            </section>
+        </t>
+    </template>
+
 </odoo>

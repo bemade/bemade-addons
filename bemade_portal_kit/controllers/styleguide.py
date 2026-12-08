@@ -18,6 +18,9 @@ Task 5655 (kit 1.23): its « Calendar first view » section draws the
 calendar with this week's synthetic events (``pk_sg_calendar_events``) as
 the server's first view, then FullCalendar from the synthetic feed
 ``/pk/styleguide/calendar-feed``; and an empty week.
+Task 5739 (kit 1.30): ``/pk/styleguide/fields`` draws a card of autosave
+fields, each drawn by the server before the shell scripts mount it;
+``?read=1`` the same values read-only (the first-paint baseline).
 """
 import json
 from datetime import date, datetime, time, timedelta
@@ -159,6 +162,20 @@ class PkStyleguide(http.Controller):
                             'error': _('A refusal banner after a post.')},
             **self._pk_sg_calendar(),
             'pk_sg_attachments': self._pk_sg_attachments(),
+        })
+
+    @http.route('/pk/styleguide/fields', type='http', auth='user', website=True, sitemap=False)
+    def pk_styleguide_fields(self, read=None, **_kw):
+        """Task 5739 (kit 1.30): the « Fields » page, autosave fields drawn
+        by the server first; ``?read=1`` the same values read-only."""
+        self._pk_sg_guard()
+        nav = [{'key': 'pk_sg_components', 'url': '/pk/styleguide', 'icon': 'list', 'label': _('Components')}]
+        return PortalKitApp._pk_render('bemade_portal_kit.pk_styleguide_fields', {
+            **pk_render_helpers(),
+            'pk_sg_read': bool(read),
+            'pk_rail': nav,
+            'pk_tabs': nav,
+            'pk_active_nav': 'pk_sg_components',
         })
 
     @http.route('/pk/styleguide/sheet/body', type='http', auth='user', website=True, sitemap=False)
