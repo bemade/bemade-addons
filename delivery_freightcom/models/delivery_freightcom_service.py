@@ -10,7 +10,7 @@ class DeliveryFreightcomService(models.Model):
     _rec_names_search = ["carrier_name", "service_name", "service_code"]
 
     carrier_id = fields.Many2one(
-        "delivery.carrier", required=True, ondelete="cascade", index=True
+        "delivery.carrier", string="Shipping Method", required=True, ondelete="cascade", index=True
     )
     company_id = fields.Many2one(related="carrier_id.company_id", store=True)
     service_code = fields.Char("Freightcom Service ID", required=True, readonly=True)

@@ -116,3 +116,20 @@ class FreightcomRequest:
 
     def payment_methods(self):
         return self.call("GET", "/finance/payment-methods")[1] or []
+
+    def rate(self, payload):
+        """Submit a rate request and poll it until every carrier has answered."""
+        _status, data = self.call("POST", "/rate", payload, ok=(200, 202))
+        request_id = (data or {}).get("request_id")
+        if not request_id:
+            raise UserError(self.env._("Freightcom returned no rate request id."))
+        _status, data, done = self.poll(
+            f"/rate/{request_id}",
+            lambda status, data: status == 200 and ((data or {}).get("status") or {}).get("done"),
+            RATE_BUDGET,
+        )
+        if not done:
+            raise UserError(
+                self.env._("Freightcom did not finish quoting within %s seconds. Try again.", RATE_BUDGET)
+            )
+        return data.get("rates") or []
