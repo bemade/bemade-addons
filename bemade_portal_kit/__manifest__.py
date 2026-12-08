@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit',
-    'version': '19.0.1.28.0',
+    'version': '19.0.1.29.0',
     'category': 'Website/Portal',
     'summary': 'Reusable portal app shell toolkit: roles, navigation, visibility and page registries.',
     'description': """
@@ -37,7 +37,8 @@ switch (``'standalone'``, below, « Apps »); version 1.25 shows dates in the
 reader's language (below, « Dates »); version 1.26 puts files on a record
 (below, « Files »); version 1.27 shows a date with its time the same way
 (below, « Dates »); version 1.28 shows Canada's provinces and territories
-in French (below, « Provinces »).
+in French (below, « Provinces »); version 1.29 gives the nav's gates the
+viewing user (``ctx['pk_user']``, below, « Registries »).
 
 Registries
 ----------
@@ -57,7 +58,12 @@ consumer inherits ``portal.kit`` (``_inherit``) and extends the hook with
   sequence, placement, exclude=(), requires=None, subtitle=None, app=None)``
   entries.
   ``placement`` lists where the entry shows (e.g. ``tab``, ``rail``,
-  ``plus``); ``requires(ctx)`` is an optional feature gate.
+  ``plus``); ``requires(ctx)`` is an optional feature gate. Since version
+  1.29 (task 5731) ``ctx['pk_user']`` is the viewing user
+  (``pk_visible_nav`` sets it unless the caller passes its own; the
+  caller's ``ctx`` is never changed), so a gate may answer per user (the
+  registry stays per app): ``requires=lambda ctx: 'pk_user' not in ctx or
+  ctx['pk_user']._myapp_is_staff()``.
 * ``_pk_visibility()`` -> ``{key: {'include', 'exclude', 'system', 'model',
   'field'}}``: what a role may SEE, asked from templates by key.
 * ``_pk_pages()`` -> a list of ``Page(key, url=, label=, parent=, context=,

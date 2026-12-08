@@ -783,8 +783,12 @@ class PortalKit(models.AbstractModel):
     def pk_visible_nav(self, roles, placement, ctx=None, app=None):
         """The entries of ``app`` (default: the current app) visible to
         ``roles`` at ``placement``, by sequence. ``ctx`` feeds the entries'
-        ``requires(ctx)`` gates."""
-        ctx = ctx or {}
+        ``requires(ctx)`` gates. Task 5731 (kit 1.29): ``ctx['pk_user']`` is
+        the viewing user (``self.env.user``) unless the caller passes its
+        own, so a gate may answer per user; the caller's ``ctx`` is copied,
+        never changed."""
+        ctx = dict(ctx or {})
+        ctx.setdefault('pk_user', self.env.user)
         entries = [
             entry for entry in self.pk_nav_entries(app)
             if placement in entry['placement']

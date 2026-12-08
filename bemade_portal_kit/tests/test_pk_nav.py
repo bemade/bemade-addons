@@ -14,8 +14,12 @@ Acceptance criteria:
   an unknown key raises.
 * UC-K12 A consumer appends its own entry through ``super()``; an entry
   re-declared under an existing key replaces it in place.
+* UC-K13 (task 5731) ``pk_visible_nav`` passes the viewing user to the
+  ``requires(ctx)`` gates as ``ctx['pk_user']`` (a per-user gate); a
+  caller-supplied ``pk_user`` wins; the caller's ctx is not changed; a
+  ``requires`` that ignores it behaves as before.
 """
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import TransactionCase, new_test_user, tagged
 
 from odoo.addons.bemade_portal_kit.tools import pk_nav
 
@@ -106,3 +110,36 @@ class TestPkNav(TransactionCase):
             keys = [entry['key'] for entry in self.kit.pk_nav_entries()]
             self.assertEqual(keys.count('kit_three'), 1)
             self.assertEqual(keys.index('kit_three'), 0, 'replaced in place')
+
+    # -- UC-K13 -----------------------------------------------------------
+    def test_requires_gets_viewing_user(self):
+        seen = []
+
+        def gate(ctx):
+            seen.append(ctx.get('pk_user'))
+            return ctx.get('pk_user') and ctx['pk_user'].login == 'pk_nav_viewer'
+
+        def extend(orig):
+            return list(orig) + [pk_nav('kit_mine', 'Mine', 'more', '/kit/m', {'kit_a'}, 50, PLUS, requires=gate)]
+
+        viewer = new_test_user(self.env, login='pk_nav_viewer', groups='base.group_portal')
+        other = new_test_user(self.env, login='pk_nav_other', groups='base.group_portal')
+        with pk_hook(self.env, '_pk_nav', extend):
+            keys = [e['key'] for e in self.kit.with_user(viewer).pk_visible_nav({'kit_a'}, 'plus', {})]
+            self.assertEqual(seen[-1], viewer)
+            self.assertEqual(keys, ['kit_plus', 'kit_mine'])
+            keys = [e['key'] for e in self.kit.with_user(other).pk_visible_nav({'kit_a'}, 'plus')]
+            self.assertEqual(seen[-1], other)
+            self.assertEqual(keys, ['kit_plus'])
+            # A caller-supplied pk_user wins; the caller's ctx is untouched.
+            ctx = {'kit_flag': True}
+            keys = [e['key'] for e in self.kit.with_user(other).pk_visible_nav({'kit_a'}, 'plus', ctx)]
+            self.assertEqual(ctx, {'kit_flag': True})
+            self.assertEqual(keys, ['kit_plus'])
+            keys = [e['key'] for e in self.kit.with_user(other).pk_visible_nav(
+                {'kit_a'}, 'plus', {'pk_user': viewer})]
+            self.assertEqual(seen[-1], viewer)
+            self.assertEqual(keys, ['kit_plus', 'kit_mine'])
+            # A gate that ignores pk_user: as before.
+            self.assertEqual(self._keys({'kit_a'}, 'tab', {'kit_flag': True}),
+                             ['kit_one', 'kit_flag', 'kit_two', 'kit_three'])
