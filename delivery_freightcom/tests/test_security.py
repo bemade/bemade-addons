@@ -20,8 +20,12 @@ class TestSecurity(FreightcomPickingCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # A shipper who sees every order, as warehouse staff do: modules that
+        # notify the customer on validation read the order as this user.
         cls.stock_user = new_test_user(
-            cls.env, "fc_stock_user", groups="stock.group_stock_user,sales_team.group_sale_salesman"
+            cls.env,
+            "fc_stock_user",
+            groups="stock.group_stock_user,sales_team.group_sale_salesman_all_leads",
         )
         cls.stock_admin = new_test_user(
             cls.env, "fc_stock_admin", groups="stock.group_stock_manager,sales_team.group_sale_salesman"
