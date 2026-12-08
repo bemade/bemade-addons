@@ -12,6 +12,8 @@ from odoo.exceptions import UserError, ValidationError
 MAX_RETRIES = 2
 SECURE_BOX = 3
 COOLDOWN_DAYS = 2  # an item answered right this recently waits, unless due (task 135)  [C]
+CAP_FACTOR = 2  # x session_size: past it, no new card and a miss comes back right away (task 140)
+CEILING_FACTOR = 3  # x session_size: the session ends there (task 140)
 
 
 class PracticeSession(models.Model):
@@ -302,23 +304,54 @@ class PracticeSession(models.Model):
         self._after_answer(attempt, events)
         return attempt, events
 
+    def _cap(self):
+        """Cards answered after which no new card enters the session (task 140)."""
+        self.ensure_one()
+        return CAP_FACTOR * max(self.deck_id.session_size, 1)
+
+    def _ceiling(self):
+        """Cards answered after which the session ends, whatever is still queued (task 140)."""
+        self.ensure_one()
+        return CEILING_FACTOR * max(self.deck_id.session_size, 1)
+
+    @staticmethod
+    def _spent(retries):
+        """Items whose retry budget is used up: never brought in as a filler (task 140)."""
+        return {int(k) for k, v in retries.items() if v >= MAX_RETRIES}
+
     def _move_queue(self, item, attempt):
+        """Move to the next card. A miss comes back (at most ``MAX_RETRIES`` times per item):
+        two cards later before the cap, spaced by already-secure fillers near the end while
+        the queue is shorter than the cap; right away once the cap is reached, never with a
+        filler. Missed once more with its budget used up, the item leaves the session (its
+        later cards are dropped; it is never a filler). At the ceiling the rest of the queue
+        is dropped: the session is over and finishes through the usual path (no current
+        item, then ``_finish``)."""
         q = self._queue()
         retries = json.loads(self.retries or "{}")
         pos = self.position + 1
+        cap, ceiling = self._cap(), self._ceiling()
         if not attempt.correct:
             count = retries.get(str(item.id), 0)
             if count < MAX_RETRIES:
                 retries[str(item.id)] = count + 1
-                remaining = q[pos:]
-                if len(remaining) < 2:
-                    filler = self._secure_filler(set(remaining) | {item.id})[:2 - len(remaining)]
-                    remaining += filler.ids
-                remaining.insert(2, item.id) if len(remaining) >= 2 else remaining.append(item.id)
-                q = q[:pos] + remaining
-            elif pos >= len(q):
-                filler = self._secure_filler({item.id})[:1]
-                q += filler.ids
+                if pos >= cap:
+                    q.insert(pos, item.id)
+                else:
+                    remaining = q[pos:]
+                    if len(remaining) < 2 and len(q) < cap:
+                        exclude = set(remaining) | {item.id} | self._spent(retries)
+                        filler = self._secure_filler(exclude)[:2 - len(remaining)]
+                        remaining += filler.ids
+                    remaining.insert(2, item.id) if len(remaining) >= 2 else remaining.append(item.id)
+                    q = q[:pos] + remaining
+            else:
+                # out of budget: the item is dropped for the rest of the session
+                q = q[:pos] + [i for i in q[pos:] if i != item.id]
+                if pos >= len(q) and len(q) < cap:
+                    filler = self._secure_filler(self._spent(retries))[:1]
+                    q += filler.ids
+        del q[ceiling:]
         self.write({"queue": json.dumps(q), "position": pos, "retries": json.dumps(retries)})
 
     def _after_answer(self, attempt, events):
