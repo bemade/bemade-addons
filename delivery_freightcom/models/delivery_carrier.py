@@ -2,6 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl.html).
 import logging
 import re
+from datetime import datetime, timezone
 
 from markupsafe import Markup
 
@@ -539,3 +540,62 @@ class DeliveryCarrier(models.Model):
 
     def freightcom_get_tracking_link(self, picking):
         return picking.freightcom_tracking_url or False
+
+    # ------------------------------------------------------------------
+    # Tracking and cancel
+    # ------------------------------------------------------------------
+
+    def _freightcom_last_event(self, events):
+        dated = [e for e in events if e.get("when")]
+        if not dated:
+            return False, False
+        event = max(dated, key=lambda e: e["when"])
+        where = event.get("where") or {}
+        place = ", ".join(filter(None, [where.get("city"), where.get("region")]))
+        text = " — ".join(filter(None, [event.get("message") or event.get("type"), place]))
+        try:
+            when = datetime.fromisoformat(event["when"].replace("Z", "+00:00"))
+        except ValueError:
+            return text, False
+        if when.tzinfo:
+            when = when.astimezone(timezone.utc).replace(tzinfo=None)
+        return text, when
+
+    def _freightcom_refresh(self, picking):
+        self._freightcom_check_company(picking)
+        if not picking.freightcom_shipment_id:
+            raise UserError(_("%s has no Freightcom shipment to track.", picking.name))
+        client = self._freightcom()
+        shipment = client.shipment(picking.freightcom_shipment_id)
+        if not shipment:
+            picking.message_post(
+                body=_("Freightcom is still booking shipment %s.", picking.freightcom_shipment_id)
+            )
+            return
+        self._freightcom_apply_shipment(
+            picking, shipment, client, set_reference=not picking.carrier_tracking_ref
+        )
+        text, when = self._freightcom_last_event(client.tracking_events(picking.freightcom_shipment_id))
+        if text:
+            picking.write({"freightcom_last_event": text, "freightcom_last_event_date": when})
+
+    def freightcom_cancel_shipment(self, pickings):
+        client = self._freightcom()
+        for picking in pickings:
+            self._freightcom_check_company(picking)
+            if not picking.freightcom_shipment_id:
+                continue
+            client.cancel(picking.freightcom_shipment_id)
+            picking.message_post(
+                body=_("Freightcom shipment %s cancelled.", picking.freightcom_shipment_id)
+            )
+            picking.write(
+                {
+                    "freightcom_shipment_id": False,
+                    "freightcom_tracking_url": False,
+                    "freightcom_state": "cancelled",
+                    "freightcom_last_event": False,
+                    "freightcom_last_event_date": False,
+                    "freightcom_label_done": False,
+                }
+            )

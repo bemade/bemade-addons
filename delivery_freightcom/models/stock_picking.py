@@ -1,6 +1,7 @@
 # Copyright 2026 Bemade Inc.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl.html).
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 FREIGHTCOM_STATES = [
     ("draft", "Booking"),
@@ -38,6 +39,14 @@ class StockPicking(models.Model):
     @api.depends("freightcom_tracking_url")
     def _compute_carrier_tracking_url(self):
         return super()._compute_carrier_tracking_url()
+
+    def action_freightcom_refresh(self):
+        self.check_access("write")
+        for picking in self:
+            if picking.carrier_id.delivery_type != "freightcom":
+                raise UserError(_("%s is not shipped with Freightcom.", picking.name))
+            picking.carrier_id._freightcom_refresh(picking)
+        return True
 
     def _freightcom_today_domain(self, include_cancelled=False):
         """Other Freightcom shipments of the same company booked today."""
