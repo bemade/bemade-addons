@@ -82,6 +82,16 @@ class FreightcomCommon(TransactionCase):
                 "freightcom_payment_method_id": "pm-1",
             }
         )
+        cls.box = cls.env["stock.package.type"].create(
+            {
+                "name": "Box 20 cm",
+                "packaging_length": 200,
+                "width": 200,
+                "height": 200,
+                "package_carrier_type": "none",
+            }
+        )
+        cls.carrier.freightcom_package_type_id = cls.box
 
     @contextmanager
     def fake_freightcom(self, routes=None):
@@ -126,16 +136,6 @@ class FreightcomOrderCommon(FreightcomCommon):
         super().setUpClass()
         cls.env["ir.config_parameter"].sudo().set_param("product.weight_in_lbs", "0")
         cls.env["ir.config_parameter"].sudo().set_param("product.volume_in_cubic_feet", "0")
-        cls.box = cls.env["stock.package.type"].create(
-            {
-                "name": "Box 20 cm",
-                "packaging_length": 200,
-                "width": 200,
-                "height": 200,
-                "package_carrier_type": "none",
-            }
-        )
-        cls.carrier.freightcom_package_type_id = cls.box
         for code, carrier_name, service_name in [
             ("purolator.ground", "Purolator", "Ground"),
             ("canpar.ground", "Canpar", "Ground"),

@@ -44,6 +44,10 @@ customs.
     ],
     "data": [
         "security/ir.model.access.csv",
+        "views/delivery_carrier_views.xml",
+        "views/sale_order_views.xml",
+        "views/stock_picking_views.xml",
+        "wizard/choose_delivery_carrier_views.xml",
         "wizard/freightcom_pickup_wizard_views.xml",
     ],
     "installable": True,

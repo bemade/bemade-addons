@@ -161,3 +161,16 @@ class TestRating(FreightcomOrderCommon):
             res = self.carrier.rate_shipment(self.order)
         self.assertFalse(res["success"])
         self.assertIn("did not answer", res["error_message"])
+
+    def test_dialog_form_shows_quotes(self):
+        """View-build smoke test: the dialog form carries the quote list."""
+        from odoo.tests import Form
+
+        form = Form(self.env["choose.delivery.carrier"].with_context(default_order_id=self.order.id))
+        form.carrier_id = self.carrier
+        wizard = form.save()
+        with self.fake_freightcom(self.rate_routes()):
+            wizard.update_price()
+        form = Form(wizard)
+        self.assertEqual(len(form.freightcom_rate_line_ids), 3)
+        self.assertEqual(form.freightcom_service_id, self.service("canpar.ground"))

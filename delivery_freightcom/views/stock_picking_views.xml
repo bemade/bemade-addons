@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_picking_form_freightcom" model="ir.ui.view">
+        <field name="name">stock.picking.form.freightcom</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock_delivery.view_picking_withcarrier_out_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='carrier_data']" position="inside">
+                <field name="freightcom_service_id" invisible="delivery_type != 'freightcom'" />
+                <field
+                    name="freightcom_state"
+                    invisible="delivery_type != 'freightcom' or not freightcom_state"
+                />
+                <field
+                    name="freightcom_last_event"
+                    invisible="delivery_type != 'freightcom' or not freightcom_last_event"
+                />
+                <field
+                    name="freightcom_last_event_date"
+                    invisible="delivery_type != 'freightcom' or not freightcom_last_event"
+                />
+                <field
+                    name="freightcom_shipment_id"
+                    invisible="delivery_type != 'freightcom' or not freightcom_shipment_id"
+                />
+                <field
+                    name="freightcom_pickup_mode"
+                    readonly="freightcom_shipment_id"
+                    invisible="delivery_type != 'freightcom'"
+                />
+                <field
+                    name="freightcom_pickup_date"
+                    readonly="freightcom_shipment_id"
+                    invisible="delivery_type != 'freightcom' or freightcom_pickup_mode != 'requested'"
+                />
+                <label
+                    for="freightcom_pickup_from"
+                    string="Pickup window"
+                    invisible="delivery_type != 'freightcom' or freightcom_pickup_mode != 'requested'"
+                />
+                <div
+                    class="o_row"
+                    invisible="delivery_type != 'freightcom' or freightcom_pickup_mode != 'requested'"
+                >
+                    <field
+                        name="freightcom_pickup_from"
+                        widget="float_time"
+                        readonly="freightcom_shipment_id"
+                    />
+                    <span>to</span>
+                    <field
+                        name="freightcom_pickup_until"
+                        widget="float_time"
+                        readonly="freightcom_shipment_id"
+                    />
+                </div>
+            </xpath>
+            <xpath expr="/form/header/button[last()]" position="after">
+                <button
+                    name="action_freightcom_refresh"
+                    string="Update tracking"
+                    type="object"
+                    invisible="delivery_type != 'freightcom' or not freightcom_shipment_id"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>

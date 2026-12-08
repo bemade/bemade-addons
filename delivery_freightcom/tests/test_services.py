@@ -101,3 +101,14 @@ class TestServices(FreightcomCommon):
                 self.carrier.action_freightcom_test_connection()
         self.assertIn("401", str(err.exception))
         self.assertNotIn(API_KEY, str(err.exception))
+
+    def test_carrier_form_allows_services(self):
+        """View-build smoke test: an admin allows a synced service from the carrier form."""
+        from odoo.tests import Form
+
+        with self.fake_freightcom({("GET", "/services"): FakeResponse(200, SERVICES)}):
+            self.carrier.action_freightcom_sync_services()
+        with Form(self.carrier) as form:
+            with form.freightcom_service_ids.edit(0) as line:
+                line.allowed = True
+        self.assertEqual(len(self.carrier.freightcom_service_ids.filtered("allowed")), 1)
