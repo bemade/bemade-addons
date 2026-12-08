@@ -92,7 +92,7 @@ class TestDoneButtonsPref1676(Done1676Common):
     def test_injury_foot(self):
         self._login_tp()
         _text, tree = self._get(self._card_url())
-        card = tree.xpath('//details[@id="injury-%s"]' % self.injury.id)[0]
+        card = tree.xpath('//div[@id="injury-%s"]' % self.injury.id)[0]
         self.assertFalse(card.xpath('.//*[@data-sc-injury-done]'))
         self.assertFalse(card.xpath('.//*[@data-sc-action="injury.done"]'))
         # Task 1736 (deliberate update): no foot any more — « Delete injury »
@@ -100,7 +100,7 @@ class TestDoneButtonsPref1676(Done1676Common):
         self.assertFalse(card.xpath('.//div[contains(@class, "o_sc_injury_card_actions")]'))
         buttons = card.xpath('.//button[@data-pk-action="injury.delete"]')
         self.assertEqual(len(buttons), 1)
-        self.assertTrue(buttons[0].xpath('ancestor::summary'))
+        self.assertTrue(buttons[0].xpath('ancestor::div[contains(@class, "o_sc_injury_head")]'))
         self.assertEqual(buttons[0].get('aria-label'), 'Delete injury')
         self.assertIn('o_pk_icon_btn_danger', buttons[0].get('class'))
         self.assertEqual(buttons[0].get('data-pk-sheet-open'), 'sc_delete_injury_sheet_%s' % self.injury.id)
@@ -108,7 +108,7 @@ class TestDoneButtonsPref1676(Done1676Common):
     def test_coach_has_no_foot(self):
         self._login_coach()
         _text, tree = self._get(self._card_url())
-        card = tree.xpath('//details[@id="injury-%s"]' % self.injury.id)[0]
+        card = tree.xpath('//div[@id="injury-%s"]' % self.injury.id)[0]
         self.assertFalse(card.xpath('.//div[contains(@class, "o_sc_injury_card_actions")]'))
         # Task 1736: nor the top bar's trash.
         self.assertFalse(card.xpath('.//*[@data-pk-action="injury.delete"]'))
@@ -149,7 +149,7 @@ class TestDoneButtonsPrefI18n1676(Done1676Common):
         text, tree = self._fr(self._card_url())
         # Task 1736 (deliberate update): « Delete injury » is the top bar's
         # trash icon — its name says it.
-        trash = tree.xpath('//details[contains(@class, "o_sc_injury_item")]/summary'
+        trash = tree.xpath('//div[contains(@class, "o_sc_injury_item")]/div[contains(@class, "o_sc_injury_head")]'
                            '//button[@data-pk-action="injury.delete"]')[0]
         self.assertEqual(trash.get('aria-label'), 'Supprimer la blessure')
 

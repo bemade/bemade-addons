@@ -21,8 +21,8 @@ function assert(condition, message) {
 }
 
 const LINE = 'section[data-pk-dash-instance="todo"] details[data-sc-todo="verify"]';
-const CARD = `${LINE} details[data-pk-edit-card="injury"][data-pk-lazy-url]:has([data-sc-injury-player-link]:contains("Synth, Yellow"))`;
-const DIAGNOSIS = `${CARD}[open] [data-pk-edit-card="injury-details"][data-pk-edit-open] owl-component input[id$="_diagnosis"]`;
+const CARD = `${LINE} div[data-pk-edit-card="injury"]:has(.o_sc_injury_body[data-pk-lazy-url]):has([data-sc-injury-player-link]:contains("Synth, Yellow"))`;
+const DIAGNOSIS = `${CARD}[data-sc-open] [data-pk-edit-card="injury-details"][data-pk-edit-open] owl-component input[id$="_diagnosis"]`;
 
 tours.add("sc_1806_lazy_injury_card", {
     steps: () => [
@@ -36,10 +36,10 @@ tours.add("sc_1806_lazy_injury_card", {
         },
         {
             content: "The card comes folded, its body not rendered; tap its pencil",
-            trigger: `${CARD} > summary [data-pk-edit-toggle][data-pk-edit-for="injury-details"]`,
+            trigger: `${CARD} > .o_sc_injury_head [data-pk-edit-toggle][data-pk-edit-for="injury-details"]`,
             run() {
-                const card = this.anchor.closest("details");
-                assert(!card.open, "the card is open");
+                const card = this.anchor.closest(".o_sc_injury_item");
+                assert(!card.hasAttribute("data-sc-open"), "the card is open");
                 assert(card.querySelector(".o_pk_lazy_body .o_pk_lazy_loading"), "no lazy placeholder");
                 assert(!card.querySelector(".o_sc_injury_sections"), "the body is in the page");
                 this.anchor.click();
@@ -59,7 +59,7 @@ tours.add("sc_1806_lazy_injury_card", {
         },
         {
             content: "The card's title follows the save, no reload",
-            trigger: `${LINE} details[data-pk-edit-card="injury"] > summary .o_pk_row_title:contains("Synthetic lazy edit 1806")`,
+            trigger: `${LINE} div[data-pk-edit-card="injury"] > .o_sc_injury_head .o_pk_row_title:contains("Synthetic lazy edit 1806")`,
             run() {
                 assert(window.__sc1806NoReload === "1", "the page reloaded");
             },

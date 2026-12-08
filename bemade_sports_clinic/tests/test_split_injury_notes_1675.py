@@ -41,7 +41,7 @@ class Split1675Common(AppShellCommon):
         return '/my/player?player_id=%s&tab=injuries&injury=%s' % (self.player.id, self.injury.id)
 
     def _section(self, tree):
-        nodes = tree.xpath('//details[@id="injury-%s"]//section[@data-pk-section="injury.notes"]' % self.injury.id)
+        nodes = tree.xpath('//div[@id="injury-%s"]//section[@data-pk-section="injury.notes"]' % self.injury.id)
         self.assertEqual(len(nodes), 1)
         return nodes[0]
 

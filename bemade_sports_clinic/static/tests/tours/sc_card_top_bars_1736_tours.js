@@ -50,8 +50,8 @@ async function waitFor(check, message, timeout = 8000) {
     }
 }
 
-const CARD = "details.o_sc_injury_item";
-const HEAD = `${CARD} > summary`;
+const CARD = "div.o_sc_injury_item";
+const HEAD = `${CARD} > .o_sc_injury_head`;
 const TRASH = `${HEAD} button.o_pk_card_trash`;
 const PENCIL = `${HEAD} button[data-pk-edit-toggle]`;
 const CHEVRON = `${HEAD} button[data-sc-injury-toggle]`;
@@ -60,7 +60,7 @@ tours.add("sc_1736_injury", {
     steps: () => [
         {
             content: "A folded card: the top bar's order, the trash hidden",
-            trigger: `${CARD}:not([open]) ${"> summary"} button[data-sc-injury-toggle][aria-expanded="false"]`,
+            trigger: `${CARD}:not([data-sc-open]) > .o_sc_injury_head button[data-sc-injury-toggle][aria-expanded="false"]`,
             run() {
                 const icons = [...q(`${HEAD} [data-pk-card-icons]`).querySelectorAll("a, button")];
                 const kinds = icons.map((el) => ["o_pk_card_clock", "o_pk_card_trash", "o_pk_card_edit"]
@@ -82,7 +82,7 @@ tours.add("sc_1736_injury", {
             async run(helpers) {
                 await helpers.click();
                 await pause();
-                assert(!q(CARD).open, "the header tap unfolded the card");
+                assert(!q(CARD).hasAttribute("data-sc-open"), "the header tap unfolded the card");
             },
         },
         {
@@ -92,15 +92,15 @@ tours.add("sc_1736_injury", {
         },
         {
             content: "Open; the chevron says so",
-            trigger: `${CARD}[open] > summary button[data-sc-injury-toggle][aria-expanded="true"]`,
+            trigger: `${CARD}[data-sc-open] > .o_sc_injury_head button[data-sc-injury-toggle][aria-expanded="true"]`,
         },
         {
             content: "A tap on the header's title does not fold it",
-            trigger: `${CARD}[open] > summary .o_pk_row_title`,
+            trigger: `${CARD}[data-sc-open] > .o_sc_injury_head .o_pk_row_title`,
             async run(helpers) {
                 await helpers.click();
                 await pause();
-                assert(q(CARD).open, "the header tap folded the card");
+                assert(q(CARD).hasAttribute("data-sc-open"), "the header tap folded the card");
             },
         },
         {
@@ -141,7 +141,7 @@ tours.add("sc_1736_injury", {
         },
         {
             content: "Folded",
-            trigger: `${CARD}:not([open]) > summary button[data-sc-injury-toggle][aria-expanded="false"]`,
+            trigger: `${CARD}:not([data-sc-open]) > .o_sc_injury_head button[data-sc-injury-toggle][aria-expanded="false"]`,
         },
         {
             content: "The pencil of a folded card unfolds it in edit mode",
@@ -150,7 +150,7 @@ tours.add("sc_1736_injury", {
         },
         {
             content: "Unfolded, Details editing; the trash opens « Delete injury »",
-            trigger: `${CARD}[open] [data-pk-edit-card="injury-details"][data-pk-edit-open]`,
+            trigger: `${CARD}[data-sc-open] [data-pk-edit-card="injury-details"][data-pk-edit-open]`,
             run() {
                 q(TRASH).click();
             },

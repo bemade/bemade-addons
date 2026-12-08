@@ -34,14 +34,14 @@ function assertNoReload() {
 
 /** The injury card whose row names ``diagnosis`` (re-queried after swaps). */
 function card(diagnosis) {
-    return [...document.querySelectorAll("details.o_sc_injury_item")].find((node) =>
-        node.querySelector("summary").textContent.includes(diagnosis)
+    return [...document.querySelectorAll("div.o_sc_injury_item")].find((node) =>
+        node.querySelector(".o_sc_injury_head").textContent.includes(diagnosis)
     );
 }
 
 function quick(diagnosis) {
     const node = card(diagnosis);
-    return node ? node.querySelector("summary button[data-sc-injury-quick]") : null;
+    return node ? node.querySelector(".o_sc_injury_head button[data-sc-injury-quick]") : null;
 }
 
 const SHEET = "dialog#sc_injury_resolve_sheet";
@@ -52,7 +52,7 @@ tours.add("sc_1604_verify_row", {
     steps: () => [
         {
             content: "Tap « Verify » on the strain's collapsed row",
-            trigger: "details.o_sc_injury_item:not([open]) summary button[data-sc-injury-quick=verify]",
+            trigger: "div.o_sc_injury_item:not([data-sc-open]) .o_sc_injury_head button[data-sc-injury-quick=verify]",
             run() {
                 markNoReload();
                 const button = quick("Synthetic strain");
@@ -68,7 +68,7 @@ tours.add("sc_1604_verify_row", {
                     const button = quick("Synthetic strain");
                     return button && button.dataset.scInjuryQuick === "resolve";
                 }, "row refreshed to resolve");
-                assert(!card("Synthetic strain").open, "the row button opened the card");
+                assert(!card("Synthetic strain").hasAttribute("data-sc-open"), "the row button opened the card");
                 assertNoReload();
             },
         },
@@ -80,7 +80,7 @@ tours.add("sc_1604_resolve_row", {
     steps: () => [
         {
             content: "Tap « Resolve » on the ankle's collapsed row",
-            trigger: "details.o_sc_injury_item:not([open]) summary button[data-sc-injury-quick=resolve]",
+            trigger: "div.o_sc_injury_item:not([data-sc-open]) .o_sc_injury_head button[data-sc-injury-quick=resolve]",
             run() {
                 markNoReload();
                 quick("Synthetic ankle").click();
@@ -90,7 +90,7 @@ tours.add("sc_1604_resolve_row", {
             content: "The sheet asks for the resolution date (today by default); the card stays closed",
             trigger: `${SHEET}[open] input[name=resolution_date]`,
             run() {
-                assert(!card("Synthetic ankle").open, "the row button opened the card");
+                assert(!card("Synthetic ankle").hasAttribute("data-sc-open"), "the row button opened the card");
                 assert(this.anchor.value && this.anchor.value === this.anchor.max, `default ${this.anchor.value}`);
                 this.anchor.value = "2025-01-15";
                 this.anchor.dispatchEvent(new Event("input", { bubbles: true }));
@@ -131,7 +131,7 @@ tours.add("sc_1604_page_verify", {
     steps: () => [
         {
             content: "Tap « Verify » on the open card's row",
-            trigger: "details.o_sc_injury_item[open] summary button[data-sc-injury-quick=verify]",
+            trigger: "div.o_sc_injury_item[data-sc-open] .o_sc_injury_head button[data-sc-injury-quick=verify]",
             run(helpers) {
                 markNoReload();
                 return helpers.click();
@@ -145,7 +145,7 @@ tours.add("sc_1604_page_verify", {
                     const button = quick("Synthetic strain");
                     return button && button.dataset.scInjuryQuick === "resolve";
                 }, "row refreshed");
-                assert(card("Synthetic strain").open, "the row button closed the card");
+                assert(card("Synthetic strain").hasAttribute("data-sc-open"), "the row button closed the card");
                 assertNoReload();
             },
         },

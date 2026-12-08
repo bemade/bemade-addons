@@ -71,7 +71,7 @@ class InjuryCard1616Mixin:
 
     def _card(self, tree, injury=None, prefix='injury-'):
         injury = injury or self.injury
-        nodes = tree.xpath('//details[@id="%s%s"]' % (prefix, injury.id))
+        nodes = tree.xpath('//div[@id="%s%s"]' % (prefix, injury.id))
         self.assertEqual(len(nodes), 1, 'one card for injury %s' % injury.id)
         return nodes[0]
 
@@ -134,7 +134,7 @@ class TestInjuryCard1616(InjuryCard1616Mixin, FragmentsMixin, AppShellCommon):
         # Task 1676: no bottom « Done ». Task 1736 (deliberate update):
         # « Delete injury » is the top bar's trash, the only delete action.
         self.assertFalse(card.xpath('.//div[contains(@class, "o_sc_injury_card_actions")]'))
-        actions = card.xpath('./summary//button[contains(@class, "o_pk_card_trash")]/@data-pk-action')
+        actions = card.xpath('./div[contains(@class, "o_sc_injury_head")]//button[contains(@class, "o_pk_card_trash")]/@data-pk-action')
         self.assertEqual(actions, ['injury.delete'])
         sheet = card.xpath('.//dialog[@id="sc_delete_injury_sheet_%s"]//form' % self.injury.id)[0]
         self.assertEqual(sheet.get('action'), '/my/injury/delete')
@@ -154,7 +154,7 @@ class TestInjuryCard1616(InjuryCard1616Mixin, FragmentsMixin, AppShellCommon):
         # Task 1736 (deliberate update): the Details group's pencil is the
         # card's top-bar pencil (summary), pointing at it (data-pk-edit-for).
         self.assertEqual(len(details.xpath('.//button[@data-pk-edit-toggle]')), 0)
-        self.assertEqual(len(card.xpath('./summary//button[@data-pk-edit-toggle]'
+        self.assertEqual(len(card.xpath('./div[contains(@class, "o_sc_injury_head")]//button[@data-pk-edit-toggle]'
                                         '[@data-pk-edit-for="injury-details"]')), 1)
         # Task 1675: one pencil per note (external, internal).
         self.assertEqual(len(notes.xpath('.//button[@data-pk-edit-toggle]')), 2)
@@ -223,7 +223,7 @@ class TestInjuryCard1616(InjuryCard1616Mixin, FragmentsMixin, AppShellCommon):
         self.assertEqual(card.get('data-pk-fragment-item'), key + 'card')
         # Task 1736 (deliberate update): the summary fragment is the top bar's
         # left part (its icons stay outside: a refresh keeps the pencil's ✓).
-        summary = card.xpath('./summary/*[@data-pk-fragment]')[0]
+        summary = card.xpath('./div[contains(@class, "o_sc_injury_head")]/*[@data-pk-fragment]')[0]
         self.assertEqual(summary.get('data-pk-fragment'), key + 'summary')
         self.assertTrue(summary.xpath('.//span[contains(@class, "o_pk_row_trailing")]/button[@data-sc-injury-quick]'))
         read = card.xpath('.//section[@data-pk-edit-card="injury-details"]/dl[@data-pk-edit-view="read"]')[0]
@@ -317,7 +317,7 @@ class TestInjuryCard1616(InjuryCard1616Mixin, FragmentsMixin, AppShellCommon):
         self.assertEqual(set(docs.mapped('created_by_id')), {self.tp})
         text, tree = self._get(resp.headers['Location'].split('#')[0])
         self.assertIn('2 documents uploaded.', text)
-        self.assertEqual(self._card(tree).get('open'), 'open')
+        self.assertEqual(self._card(tree).get('data-sc-open'), '1')
 
     def test_upload_one_file_too_large_saves_none(self):
         self._login_tp()
@@ -412,7 +412,7 @@ class TestInjuryCard1616(InjuryCard1616Mixin, FragmentsMixin, AppShellCommon):
         # The landing renders the card open, with the message.
         text, tree = self._get('/my/player?player_id=%s&tab=injuries&injury=%s&success=injury_updated'
                                % (self.player.id, self.injury.id))
-        self.assertEqual(self._card(tree).get('open'), 'open')
+        self.assertEqual(self._card(tree).get('data-sc-open'), '1')
         self.assertIn('Injury updated.', text)
 
     def test_note_history_page_redirects_to_the_card(self):
@@ -483,7 +483,7 @@ class TestInjuryCardDossier1616(InjuryCard1616Mixin, ClinicDossier1590Common):
                          ([str(self.player.id)], ['dossier'], [str(self.injury.id)]))
         self.assertEqual(frag, 'clinic-injury-%s' % self.injury.id)
         _text, tree = self._get('%s?%s' % (path, urlparse(resp.headers['Location']).query))
-        self.assertEqual(self._card(tree, prefix='clinic-injury-').get('open'), 'open')
+        self.assertEqual(self._card(tree, prefix='clinic-injury-').get('data-sc-open'), '1')
         # A resolved injury is not in the dossier: the player page (clinic kept).
         self.injury.with_context(mail_notrack=True).write({'stage': 'resolved'})
         resp = self.url_open('/my/injury/edit?injury_id=%s&clinic_id=%s' % (self.injury.id, self.clinic.id),

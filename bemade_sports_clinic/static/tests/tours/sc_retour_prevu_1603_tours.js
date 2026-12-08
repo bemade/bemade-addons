@@ -42,7 +42,7 @@ function typeAndLeave(input, value) {
     input.dispatchEvent(new FocusEvent("blur")); // headless CI: blur() fires no event without window focus
 }
 
-const CARD = ".o_sc_injury_item[open]";
+const CARD = ".o_sc_injury_item[data-sc-open]";
 const SHEET = "dialog#sc_proposal_sheet";
 const HEADER_FIELD = '[data-pk-section="player.predicted_return"] .o_pk_autosave[data-pk-autosave-field="predicted_return_date"]';
 
@@ -126,7 +126,7 @@ tours.add("sc_1603_injury_to_player", {
 /** The knee card's read view (a read fragment, re-queried after swaps). */
 function kneeRead() {
     const card = [...document.querySelectorAll(".o_sc_injury_item")].find((node) =>
-        node.querySelector("summary").textContent.includes("Synthetic knee")
+        node.querySelector(".o_sc_injury_head").textContent.includes("Synthetic knee")
     );
     return card.querySelector('[data-pk-fragment$=":read"]');
 }

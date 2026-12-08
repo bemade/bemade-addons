@@ -219,7 +219,7 @@ class TestAppShellHistory1581(History1581Common):
         self.assertEqual(sheet.get('data-pk-lazy-fresh'), '1')
         # Pencil paradigm (owner review 2026-10-11): ONE « History » link in
         # the notes card's head, reachable while reading.
-        links = tree.xpath('//details[@id="injury-%s"]//section[@data-pk-section="injury.notes"]'
+        links = tree.xpath('//div[@id="injury-%s"]//section[@data-pk-section="injury.notes"]'
                            '/*[contains(@class, "o_pk_edit_card_head")]'
                            '//*[@data-pk-sheet-open="sc_note_history_sheet_%s"][contains(@class, "o_pk_link_btn")]'
                            % (self.injury.id, self.injury.id))

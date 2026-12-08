@@ -246,15 +246,15 @@ class TestInjuryQuickActions1604(QuickActionsMixin, FragmentsCommon):
         self._login_tp()
         for injury, action in ((self.unverified, 'verify'), (self.injury, 'resolve')):
             tree = self._page('/my/injury/edit?injury_id=%s' % injury.id)
-            card = tree.xpath('//details[@id="injury-%s"][@open]' % injury.id)
+            card = tree.xpath('//div[@id="injury-%s"][@data-sc-open]' % injury.id)
             self.assertEqual(len(card), 1, action)
             # Task 1736 (deliberate update): the summary fragment is the top
             # bar's left part (inside the summary).
-            summary = card[0].xpath('./summary/*[@data-pk-fragment="sports.patient.injury:%s:summary"]' % injury.id)
+            summary = card[0].xpath('./div[contains(@class, "o_sc_injury_head")]/*[@data-pk-fragment="sports.patient.injury:%s:summary"]' % injury.id)
             self.assertEqual(len(self._buttons(summary[0], action)), 1, action)
             self.assertEqual(len(tree.xpath('//dialog[@id="sc_injury_resolve_sheet"]')), 1)
         tree = self._page('/my/injury/edit?injury_id=%s' % self.resolved.id)
-        card = tree.xpath('//details[@id="injury-%s"]' % self.resolved.id)
+        card = tree.xpath('//div[@id="injury-%s"]' % self.resolved.id)
         self.assertEqual(self._buttons(card[0] if card else None), [])
 
     def test_coach_sees_no_button(self):

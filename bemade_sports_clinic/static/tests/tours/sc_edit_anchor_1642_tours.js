@@ -55,8 +55,8 @@ function pad() {
     document.body.style.paddingBottom = "3000px";
 }
 
-const NOTES = 'details.o_sc_injury_item[open] [data-pk-edit-card="injury-notes-external"]';  // task 1675
-const CARD = "details.o_sc_injury_item";
+const NOTES = 'div.o_sc_injury_item[data-sc-open] [data-pk-edit-card="injury-notes-external"]';  // task 1675
+const CARD = "div.o_sc_injury_item";
 
 tours.add("sc_1642_injury_notes_blur", {
     steps: () => [

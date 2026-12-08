@@ -3,10 +3,11 @@
  *
  * - (task 1676: the bottom « Done » is gone — each edit group closes with
  *   its pencil's ✓ or its own « Done »);
- * - task 1736 (owner 2026-11-01): the summary is the card's top bar and
+ * - task 1736 (owner 2026-11-01): the head is the card's top bar and
  *   ONLY its chevron ([data-sc-injury-toggle]) folds / unfolds the card —
  *   a tap anywhere else on the header does nothing (its buttons, links and
  *   pills keep their own action); the chevron's aria-expanded follows;
+ *   task 1798: a <div> card + a button chevron (no <details>/<summary>);
  * - form[data-sc-doc-upload] (the document picker — the injury card's
  *   « Add documents » sheet AND the player Documents tab, one template:
  *   bemade_sports_clinic.sc_document_upload_form): several files at once —
@@ -27,97 +28,151 @@
  *   (disabled, no second submit) from the submit until the page changes.
  */
 import { _t } from "@web/core/l10n/translation";
+// Task 1798: the kit's row-expand handler (the chevron) is in place first.
+import "@bemade_portal_kit/js/pk_sheets";
 
 function inShell(node) {
     return Boolean(node && node.closest && node.closest(".o_pk_app"));
 }
 
 // --------------------------------------- chevron-only fold (task 1736)
-const SC_HEAD_ACTIONS = "a, button, input, select, textarea, label, [role='button'], [role='menuitemradio'], [role='menu']";
+// Task 1798 (a11y): the card is a <div class="o_sc_injury_item">, not a
+// <details> — its head holds buttons, links and the status pill, which a
+// <summary> may not contain (axe « nested-interactive »). The chevron
+// ([data-sc-injury-toggle], a <button>) is the only disclosure control: it
+// carries the kit's data-pk-row-expand="<body id>", so the kit shows / hides
+// the body, keeps its aria-expanded and fetches a lazy body (the home's
+// « Injuries to verify », task 1806) — with its finger-down prefetch. The
+// open state is data-sc-open on the card (CSS, tours), kept here. Enter /
+// Space on the chevron toggle natively (a button); a tap elsewhere on the
+// head does nothing but its own control's action.
+const CARD = ".o_sc_injury_item";
 
-document.addEventListener("click", (ev) => {
-    const summary = ev.target.closest && ev.target.closest("details.o_sc_injury_item > summary");
-    if (!summary || !inShell(summary)) {
+function cardParts(card) {
+    const chevron = card.querySelector(":scope > .o_sc_injury_head [data-sc-injury-toggle]");
+    const body = chevron && document.getElementById(chevron.getAttribute("aria-controls"));
+    return { chevron, body };
+}
+
+export function isCardOpen(card) {
+    return card.hasAttribute("data-sc-open");
+}
+
+function syncCard(card) {
+    const { chevron, body } = cardParts(card);
+    if (!body) {
         return;
     }
-    const details = summary.parentElement;
-    const chevron = ev.target.closest("[data-sc-injury-toggle]");
-    if (chevron) {
-        ev.preventDefault();
-        details.open = !details.open;
+    card.toggleAttribute("data-sc-open", !body.hidden);
+    chevron.setAttribute("aria-expanded", body.hidden ? "false" : "true");
+}
+
+/** Unfold (or fold) ``card`` through its chevron — the one path: the kit's
+ * row-expand handler shows the body and fetches a lazy one. */
+export function setCardOpen(card, open) {
+    const { chevron, body } = cardParts(card);
+    if (!body || body.hidden === !open) {
         return;
     }
-    if (ev.target.closest(SC_HEAD_ACTIONS)) {
-        return; // its own action (a pill, the clock, the pencil…)
+    chevron.click();
+}
+
+// Capture phase: the card's marker follows the chevron before the kit's
+// (bubbling) handler flips the body — same rule: open = the body was hidden.
+document.addEventListener(
+    "click",
+    (ev) => {
+        const chevron = ev.target.closest && ev.target.closest(`${CARD} > .o_sc_injury_head [data-sc-injury-toggle]`);
+        if (!chevron || !inShell(chevron)) {
+            return;
+        }
+        const card = chevron.closest(CARD);
+        const body = document.getElementById(chevron.getAttribute("aria-controls"));
+        if (body) {
+            card.toggleAttribute("data-sc-open", body.hidden);
+        }
+    },
+    true
+);
+
+// A refreshed page part (fragments) never changes a card's fold; re-sync.
+document.addEventListener("pk:fragments", () => {
+    for (const card of document.querySelectorAll(`.o_pk_app ${CARD}`)) {
+        syncCard(card);
     }
-    // A keyboard activation of the summary itself (Enter / Space) still
-    // folds; a tap on the header does not.
-    if (ev.target === summary && ev.detail === 0) {
-        return;
-    }
-    ev.preventDefault();
 });
 
 // Task 1806: a card whose body comes on first unfold (the home's
-// « Injuries to verify », details[data-pk-lazy-url]): its top-bar pencil
+// « Injuries to verify », its body [data-pk-lazy-url]): its top-bar pencil
 // names a group of the body (data-pk-edit-for) that is not there yet — the
 // tap unfolds the card and opens that group once the body is in.
+// Any other head control of a folded card that needs the body (the pencil,
+// the trash's confirmation sheet, which lives in the body) unfolds it first.
 document.addEventListener(
     "click",
     (ev) => {
-        const pencil =
+        const control =
             ev.target.closest &&
-            ev.target.closest("details.o_sc_injury_item[data-pk-lazy-url] > summary [data-pk-edit-toggle][data-pk-edit-for]");
-        const details = pencil && pencil.closest("details.o_sc_injury_item");
-        if (!details || !inShell(details) || details.dataset.pkLoaded === "1") {
-            return; // the body is in (or coming): the kit's pencil
-        }
-        ev.preventDefault();
-        ev.stopPropagation();
-        const key = pencil.dataset.pkEditFor;
-        details.addEventListener(
-            "pk:lazy-loaded",
-            () => {
-                const card = details.querySelector(`[data-pk-edit-card="${CSS.escape(key)}"]`);
-                if (card && !card.dataset.pkEditOpen) {
-                    card.dispatchEvent(new CustomEvent("pk:edit-open", { bubbles: true }));
-                }
-            },
-            { once: true }
-        );
-        details.open = true;
-    },
-    true
-);
-
-// The trash of a folded card (its Details left in edit mode): unfold it
-// first — its confirmation sheet lives in the card's body.
-document.addEventListener(
-    "click",
-    (ev) => {
-        const opener = ev.target.closest && ev.target.closest("details.o_sc_injury_item > summary [data-pk-sheet-open]");
-        const details = opener && opener.closest("details.o_sc_injury_item");
-        if (details && !details.open && inShell(details)) {
-            details.open = true;
-        }
-    },
-    true
-);
-
-document.addEventListener(
-    "toggle",
-    (ev) => {
-        const details = ev.target;
-        if (!(details instanceof HTMLDetailsElement) || !details.classList.contains("o_sc_injury_item")) {
+            ev.target.closest(`${CARD} > .o_sc_injury_head [data-pk-edit-toggle], ${CARD} > .o_sc_injury_head [data-pk-sheet-open]`);
+        const card = control && control.closest(CARD);
+        if (!card || !inShell(card)) {
             return;
         }
-        const chevron = details.querySelector(":scope > summary [data-sc-injury-toggle]");
-        if (chevron) {
-            chevron.setAttribute("aria-expanded", details.open ? "true" : "false");
+        const { body } = cardParts(card);
+        const lazy = body && body.dataset.pkLazyUrl && body.dataset.pkLoaded !== "1";
+        if (lazy && control.matches("[data-pk-edit-toggle][data-pk-edit-for]")) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            const key = control.dataset.pkEditFor;
+            body.addEventListener(
+                "pk:lazy-loaded",
+                () => {
+                    const group = body.querySelector(`[data-pk-edit-card="${CSS.escape(key)}"]`);
+                    if (group && !group.dataset.pkEditOpen) {
+                        group.dispatchEvent(new CustomEvent("pk:edit-open", { bubbles: true }));
+                    }
+                },
+                { once: true }
+            );
+            setCardOpen(card, true);
+            return;
+        }
+        // A pencil that closes its group (✓) never needs the body unfolded.
+        if (!isCardOpen(card) && !control.matches("[data-pk-edit-toggle-done]")) {
+            setCardOpen(card, true);
         }
     },
     true
 );
+
+// A group of a folded card asked to open (a restored draft, the lazy
+// pencil above): unfold the card.
+document.addEventListener("pk:edit-open", (ev) => {
+    const card = ev.target.closest && ev.target.closest(CARD);
+    if (card && inShell(card) && !isCardOpen(card)) {
+        setCardOpen(card, true);
+    }
+});
+
+// Deep link #injury-<id> (#clinic-injury-<id>): unfold that card and bring it
+// into view, on load and when the hash changes (the kit's own hash opener
+// only knows <details>).
+function openHashedCard() {
+    const id = (window.location.hash || "").slice(1);
+    const card = id && /^[\w-]+$/.test(id) && document.getElementById(id);
+    if (!card || !card.matches(CARD) || !inShell(card)) {
+        return;
+    }
+    setCardOpen(card, true);
+    card.scrollIntoView({ block: "start" });
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", openHashedCard);
+} else {
+    openHashedCard();
+}
+window.addEventListener("hashchange", openHashedCard);
 
 // ------------------------------------- status-only fields (review 2026-10-18)
 // « Date prévue de résolution » until the injury is resolved, « Date de

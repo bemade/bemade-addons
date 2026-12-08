@@ -19,7 +19,7 @@ function assert(condition, message) {
     }
 }
 
-const NOTES = 'details.o_sc_injury_item[open] section[data-pk-section="injury.notes"]';
+const NOTES = 'div.o_sc_injury_item[data-sc-open] section[data-pk-section="injury.notes"]';
 const EXT = `${NOTES} [data-pk-edit-card="injury-notes-external"]`;
 const INT = `${NOTES} [data-pk-edit-card="injury-notes-internal"]`;
 

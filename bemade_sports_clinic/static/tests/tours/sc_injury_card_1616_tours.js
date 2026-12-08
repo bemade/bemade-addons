@@ -32,7 +32,7 @@ function typeAndLeave(input, value) {
     input.dispatchEvent(new FocusEvent("blur")); // headless CI: blur() fires no event without window focus
 }
 
-const CARD = "details.o_sc_injury_item[open]";
+const CARD = "div.o_sc_injury_item[data-sc-open]";
 const DETAILS = `${CARD} section[data-pk-edit-card="injury-details"]`;
 // Task 1675: the Notes section holds one edit card per note.
 const NOTES = `${CARD} section[data-pk-section="injury.notes"]`;
@@ -84,7 +84,7 @@ tours.add("sc_1616_card_sections", {
         },
         {
             content: "The Details pencil edits Details only",
-            trigger: `${CARD} > summary button[data-pk-edit-toggle][data-pk-edit-for="injury-details"]`, // task 1736: the top-bar pencil
+            trigger: `${CARD} > .o_sc_injury_head button[data-pk-edit-toggle][data-pk-edit-for="injury-details"]`, // task 1736: the top-bar pencil
             run: "click",
         },
         {
@@ -127,20 +127,20 @@ tours.add("sc_1616_card_sections", {
         },
         {
             // Task 1676: no bottom « Done » — each group closes with its ✓,
-            // the card with its summary.
-            content: "The ✓ of each open note closes it, the summary closes the card",
+            // the card with its chevron (task 1736 / 1798).
+            content: "The ✓ of each open note closes it, the chevron closes the card",
             trigger: `${NOTES_INT}[data-pk-edit-open] button[data-pk-edit-toggle][data-pk-edit-toggle-done]`,
             run() {
                 assert(!el(`${CARD} [data-sc-injury-done]`), "the bottom « Done » is back");
                 el(`${NOTES_INT} button[data-pk-edit-toggle]`).click();
                 el(`${NOTES_EXT} button[data-pk-edit-toggle]`).click();
                 // Task 1736 (deliberate update): only the chevron folds the card.
-                el(`${CARD} > summary button[data-sc-injury-toggle]`).click();
+                el(`${CARD} > .o_sc_injury_head button[data-sc-injury-toggle]`).click();
             },
         },
         {
             content: "Closed",
-            trigger: "details.o_sc_injury_item:not([open])",
+            trigger: "div.o_sc_injury_item:not([data-sc-open])",
             run() {
                 assert(!document.querySelector(`${CARD}`), "a card is still open");
                 assert(!document.querySelector('[data-pk-edit-card^="injury-notes-"][data-pk-edit-open]'),

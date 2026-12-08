@@ -15,7 +15,7 @@ import { registry } from "@web/core/registry";
 
 const tours = registry.category("web_tour.tours");
 
-const CARD = "details.o_sc_injury_item[open]";
+const CARD = "div.o_sc_injury_item[data-sc-open]";
 const DETAILS = `${CARD} [data-pk-edit-card="injury-details"]`;
 // Task 1675: the Notes section (one « History » in its head), one edit card per note.
 const NOTES = `${CARD} section[data-pk-section="injury.notes"]`;
@@ -64,22 +64,22 @@ tours.add("sc_1631_injury_card", {
     steps: () => [
         {
             content: "The card is open; the status pill is red (active)",
-            trigger: toggle(`${CARD} > summary`, "stage", "red"),
+            trigger: toggle(`${CARD} > .o_sc_injury_head`, "stage", "red"),
             run() {
                 window.__sc1631NoReload = true;
                 assert(!document.querySelector(`${CARD} .o_pk_autosave[data-pk-autosave-field="stage"]`), "a status selector in the body");
-                assert(document.querySelector(`${CARD} > summary button[data-sc-injury-quick="resolve"]`), "no quick Resolve");
+                assert(document.querySelector(`${CARD} > .o_sc_injury_head button[data-sc-injury-quick="resolve"]`), "no quick Resolve");
             },
         },
         // -- forward: Actif -> Résolu (the date sheet, then the popup)
         {
             content: "Open the status pill (the card must not toggle)",
-            trigger: toggle(`${CARD} > summary`, "stage", "red"),
+            trigger: toggle(`${CARD} > .o_sc_injury_head`, "stage", "red"),
             run: "click",
         },
         {
             content: "« Résolu »",
-            trigger: item(`${CARD} > summary`, "stage", "resolved"),
+            trigger: item(`${CARD} > .o_sc_injury_head`, "stage", "resolved"),
             run() {
                 assert(document.querySelector(CARD), "the pill toggled the card");
                 this.anchor.click();
@@ -96,7 +96,7 @@ tours.add("sc_1631_injury_card", {
             run: "click",
         },
         // -- backward: Résolu -> Actif (the backward popup)
-        ...pick(`${CARD} > summary`, "stage", "active", "green"),
+        ...pick(`${CARD} > .o_sc_injury_head`, "stage", "active", "green"),
         {
             content: "The backward popup proposes the predicted date back",
             trigger: `${PROPOSAL}[open][data-sc-proposal-kind="moved_back"] [data-sc-proposal-item$=":predicted_resolution_date"] input[data-sc-proposal-value]`,
@@ -116,7 +116,7 @@ tours.add("sc_1631_injury_card", {
         },
         {
             content: "Active again (red), the predicted date back in the Details — in place",
-            trigger: toggle(`${CARD} > summary`, "stage", "red"),
+            trigger: toggle(`${CARD} > .o_sc_injury_head`, "stage", "red"),
             async run() {
                 await waitFor(() => !document.querySelector(`${PROPOSAL}[open]`), "popup closed");
                 await waitFor(() => {

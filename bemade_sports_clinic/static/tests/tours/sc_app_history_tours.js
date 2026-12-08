@@ -24,7 +24,7 @@ function entries(sheet) {
 // notes-history sheet is « sc_note_history_sheet_<injury id> ».
 // Task 1675: the Notes section (its head holds the one « History »), one
 // edit card per note.
-const NOTES_CARD = 'details.o_sc_injury_item[open] section[data-pk-section="injury.notes"]';
+const NOTES_CARD = 'div.o_sc_injury_item[data-sc-open] section[data-pk-section="injury.notes"]';
 const NOTES_SHEET = 'dialog[id^="sc_note_history_sheet_"]:not([id$="_external"]):not([id$="_internal"])';
 
 function sheetSel(sheet) {
@@ -134,19 +134,19 @@ tours.add("sc_1581_notes_fresh", {
         },
         {
             content: "Type an external note",
-            trigger: '.o_sc_injury_item[open] .o_pk_autosave[data-pk-autosave-field="external_notes"] textarea',
+            trigger: '.o_sc_injury_item[data-sc-open] .o_pk_autosave[data-pk-autosave-field="external_notes"] textarea',
             run: `edit ${NOTE}`,
         },
         {
             content: "Leave the field so it saves",
-            trigger: '.o_sc_injury_item[open] .o_pk_autosave[data-pk-autosave-field="external_notes"] textarea',
+            trigger: '.o_sc_injury_item[data-sc-open] .o_pk_autosave[data-pk-autosave-field="external_notes"] textarea',
             run() {
                 this.anchor.blur(); this.anchor.dispatchEvent(new FocusEvent("blur")); // headless CI: blur() fires no event without window focus
             },
         },
         {
             content: "Saved",
-            trigger: '.o_sc_injury_item[open] .o_pk_autosave[data-pk-autosave-field="external_notes"][data-pk-autosave-state="saved"]',
+            trigger: '.o_sc_injury_item[data-sc-open] .o_pk_autosave[data-pk-autosave-field="external_notes"][data-pk-autosave-state="saved"]',
         },
         {
             content: "Open the history again",

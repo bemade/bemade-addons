@@ -1121,10 +1121,17 @@
     <template id="sc_injury_card" name="App shell: inline injury card">
         <t t-set="injury" t-value="row['injury']"/>
         <t t-set="sc_card_lazy" t-value="row.get('lazy_url') and not row['open']"/>
-        <details t-att-id="'%s%s' % (card_id_prefix or 'injury-', row['id'])" class="o_pk_expand o_pk_edit_card o_sc_injury_item"
+        <!-- Task 1798 (a11y, axe « nested-interactive »): the card is a
+             <div>, not a <details> — its head holds buttons, links and the
+             status pill, which a <summary> (itself a control) may not
+             contain. The chevron is the one disclosure control (a real
+             button, aria-expanded / aria-controls = the body); the open
+             state is data-sc-open on the card, the body is hidden when
+             folded (sc_injury_card.js; the kit's [data-pk-row-expand]
+             toggles the body and fetches a lazy one). -->
+        <div t-att-id="'%s%s' % (card_id_prefix or 'injury-', row['id'])" class="o_pk_expand o_pk_edit_card o_sc_injury_item"
                  data-pk-edit-card="injury" t-att-data-pk-fragment-item="pk_fragment_key(injury, 'card')"
-                 t-att-data-pk-lazy-url="row['lazy_url'] if sc_card_lazy else None"
-                 t-att-data-sc-injury-id="row['id']" t-att-open="'open' if row['open'] else None"
+                 t-att-data-sc-injury-id="row['id']" t-att-data-sc-open="'1' if row['open'] else None"
                  t-att-data-sc-created-injury="row['id'] if row['created'] else None">
             <!-- Task 1616 (owner decision 2026-10-17): the open card IS the
                  injury's page — three sections, Details (left on a laptop,
@@ -1138,21 +1145,21 @@
             <t t-set="sc_card_doc_delete" t-value="sc_is_tp_view and sc_can('documents.delete')"/>
             <t t-set="sc_card_delete" t-value="sc_is_tp_view and sc_can('injury.delete')"/>
             <t t-set="sc_card_body_id" t-value="'%s%s-body' % (card_id_prefix or 'injury-', row['id'])"/>
-            <!-- Task 1736 (owner 2026-11-01): the summary is the card's top
+            <!-- Task 1736 (owner 2026-11-01): the head is the card's top
                  bar and ONLY the chevron folds / unfolds the card (a tap on
-                 the header does nothing; sc_injury_card.js) — the status
+                 the header does nothing) — the status
                  pill, the activities clock + count, the red trash (« Delete
                  injury », while the Details are edited), the pencil (the
                  Details group's), then the chevron. The quick « Verify » /
                  « Resolve » stay as they were. The left part is the summary
                  read fragment; the icons sit outside it (a refresh never
                  resets the pencil's ✓). -->
-            <summary t-attf-class="o_pk_entity_row o_sc_injury_head #{'o_sc_injury_head_with_player' if row.get('player_head') else ''}" tabindex="-1">
+            <div t-attf-class="o_pk_entity_row o_sc_injury_head #{'o_sc_injury_head_with_player' if row.get('player_head') else ''}">
                 <!-- Task 1748: a card shown away from its player's page (the
                      dashboard's « Injuries to verify ») names the player — a
                      link to the player page's Injuries tab, this injury
                      unfolded — and their teams. A link: it never folds the
-                     card (sc_injury_card.js lets head actions through). -->
+                     card. -->
                 <span t-if="row.get('player_head')" class="o_sc_injury_player_head" data-sc-injury-player="1">
                     <a t-att-href="row['player_head']['url']" class="o_sc_injury_player_link"
                        t-att-data-sc-injury-player-link="row['player_head']['id']"
@@ -1202,23 +1209,29 @@
                     </t>
                     <t t-set="sc_injury_fold_label">Show or hide the injury</t>
                     <button type="button" class="o_pk_icon_btn o_sc_injury_toggle" data-sc-injury-toggle="1"
+                            t-att-data-pk-row-expand="sc_card_body_id"
                             t-att-aria-expanded="'true' if row['open'] else 'false'" t-att-aria-controls="sc_card_body_id"
                             t-att-aria-label="sc_injury_fold_label" t-att-title="sc_injury_fold_label">
                         <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'down'"/></t>
                     </button>
                 </span>
-            </summary>
+            </div>
             <!-- Task 1806: a card listed away from its player's page (the
                  home's « Injuries to verify », row['lazy_url']) gets its body
-                 on first unfold (the kit's <details data-pk-lazy-url>: the
-                 islands mount, a save refreshes the body's fragments from that
-                 URL); a card rendered open, and the player page / clinic
+                 on first unfold (task 1798: the kit's lazy row region — the
+                 body carries data-pk-lazy-url, its .o_pk_lazy_body is filled:
+                 the islands mount, a save refreshes the body's fragments from
+                 that URL); a card rendered open, and the player page / clinic
                  dossier, render it inline as before. -->
-            <div t-attf-class="o_pk_expand_body o_sc_injury_body #{'o_pk_lazy_body' if sc_card_lazy else ''}" t-att-id="sc_card_body_id">
-                <p t-if="sc_card_lazy" class="o_pk_empty o_pk_lazy_loading">Loading…</p>
+            <div class="o_pk_expand_body o_sc_injury_body" t-att-id="sc_card_body_id"
+                 t-att-hidden="None if row['open'] else 'hidden'"
+                 t-att-data-pk-lazy-url="row['lazy_url'] if sc_card_lazy else None">
+                <div t-if="sc_card_lazy" class="o_pk_lazy_body">
+                    <p class="o_pk_empty o_pk_lazy_loading">Loading…</p>
+                </div>
                 <t t-else="" t-call="bemade_sports_clinic.sc_injury_card_body"/>
             </div>
-        </details>
+        </div>
     </template>
 
     <!--

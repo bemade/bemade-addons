@@ -107,7 +107,7 @@ class TestClinicDossierInline1590(ClinicDossier1590Common):
         self.assertEqual(hidden['clinic_id'], str(self.clinic.id))
         self.assertEqual(hidden['sc_origin'], 'clinic')
         self.assertTrue(form.xpath('.//input[@name="coach_visibility"][@required]'))
-        cards = section.xpath('.//details[@data-pk-edit-card="injury"]')
+        cards = section.xpath('.//div[@data-pk-edit-card="injury"]')
         self.assertEqual([c.get('id') for c in cards], ['clinic-injury-%s' % self.injury.id])
         card = cards[0]
         # Task 1611: no reload on « Done » — the card is a read-fragment
@@ -120,7 +120,7 @@ class TestClinicDossierInline1590(ClinicDossier1590Common):
             self.assertIs(props[fname].get('replace'), True)
         # Task 1631: the status is the header's pill dropdown.
         self.assertNotIn('stage', props)
-        self.assertTrue(card.xpath('./summary//*[@data-pk-pill-select][@data-pk-field="stage"]'))
+        self.assertTrue(card.xpath('./div[contains(@class, "o_sc_injury_head")]//*[@data-pk-pill-select][@data-pk-field="stage"]'))
         self.injury.invalidate_recordset()
         self.assertEqual(props['external_notes'].get('hint'), self.injury.last_external_note_info)
         self.assertTrue(props['external_notes'].get('hint'))
@@ -153,8 +153,8 @@ class TestClinicDossierInline1590(ClinicDossier1590Common):
         _text, tree = self._follow(location)
         dossier = tree.xpath('//section[@data-pk-tab-panel="dossier"]')[0]
         self.assertIsNone(dossier.get('hidden'))
-        card = tree.xpath('//details[@id="clinic-injury-%s"]' % injury.id)[0]
-        self.assertIsNotNone(card.get('open'))
+        card = tree.xpath('//div[@id="clinic-injury-%s"]' % injury.id)[0]
+        self.assertIsNotNone(card.get('data-sc-open'))
         self.assertEqual(card.get('data-sc-created-injury'), str(injury.id))
         self.assertIsNone(card.xpath('.//*[@data-pk-edit-view="edit"]')[0].get('hidden'))
         undo = card.xpath('.//form[@data-pk-undo-offer="injury"]')[0]
@@ -163,8 +163,8 @@ class TestClinicDossierInline1590(ClinicDossier1590Common):
         self.assertEqual(undo.xpath('.//input[@name="clinic_id"]/@value'), [str(self.clinic.id)])
         # ?injury= (what the page turns ?created= into) opens it read-only.
         _text, tree = self._get(self._dossier_url(injury=injury.id))
-        card = tree.xpath('//details[@id="clinic-injury-%s"]' % injury.id)[0]
-        self.assertIsNotNone(card.get('open'))
+        card = tree.xpath('//div[@id="clinic-injury-%s"]' % injury.id)[0]
+        self.assertIsNotNone(card.get('data-sc-open'))
         self.assertIsNone(card.get('data-sc-created-injury'))
         self.assertFalse(card.xpath('.//form[@data-pk-undo-offer="injury"]'))
 
@@ -244,12 +244,12 @@ class TestClinicDossierInline1590(ClinicDossier1590Common):
         # Task 1721: the resolved one is no longer absent — it is folded
         # under « Show resolved injuries (N) », out of the active list.
         ids = tree.xpath('//*[@data-pk-section="clinic.dossier.injury_list"]'
-                         '//details[@data-pk-edit-card="injury"]/@data-sc-injury-id')
+                         '//div[@data-pk-edit-card="injury"]/@data-sc-injury-id')
         self.assertIn(str(unverified.id), ids)
         self.assertIn(str(self.injury.id), ids)
         self.assertNotIn(str(resolved.id), ids)
         folded = tree.xpath('//details[@data-sc-resolved-injuries]'
-                            '//details[@data-pk-edit-card="injury"]/@data-sc-injury-id')
+                            '//div[@data-pk-edit-card="injury"]/@data-sc-injury-id')
         self.assertEqual(folded, [str(resolved.id)])
         # A coach's report from the player page (unverified) shows in the
         # therapist's dossier as soon as it exists.
@@ -259,9 +259,9 @@ class TestClinicDossierInline1590(ClinicDossier1590Common):
         self.assertEqual(report.stage, 'unverified')
         self._login_tp()
         _text, tree = self._get(self._dossier_url())
-        card = tree.xpath('//details[@id="clinic-injury-%s"]' % report.id)
+        card = tree.xpath('//div[@id="clinic-injury-%s"]' % report.id)
         self.assertTrue(card)
-        self.assertIn('o_pk_tone_yellow', ' '.join(card[0].xpath('.//summary//span/@class')))
+        self.assertIn('o_pk_tone_yellow', ' '.join(card[0].xpath('.//div[contains(@class, "o_sc_injury_head")]//span/@class')))
 
     # -- UC-CD6 ----------------------------------------------------------
     def test_quick_note_saves_with_stamp(self):
@@ -279,7 +279,7 @@ class TestClinicDossierInline1590(ClinicDossier1590Common):
         self.assertTrue(self.injury.last_external_note_info)
         self.assertEqual(answer.get('hint'), self.injury.last_external_note_info)
         _text, tree = self._get(self._dossier_url())
-        card = tree.xpath('//details[@id="clinic-injury-%s"]' % self.injury.id)[0]
+        card = tree.xpath('//div[@id="clinic-injury-%s"]' % self.injury.id)[0]
         props = self._props(card)
         self.assertEqual(props['external_notes']['value'], 'Synthetic 1590 current state')
         self.assertEqual(props['external_notes']['hint'], self.injury.last_external_note_info)
@@ -292,11 +292,11 @@ class TestClinicDossierInline1590(ClinicDossier1590Common):
         hidden = self._new_injury('Synthetic 1590 hidden')
         self.assertTrue(hidden.hidden_from_coaches)
         _text, tree = self._get(self._dossier_url())
-        card = tree.xpath('//details[@id="clinic-injury-%s"]' % hidden.id)[0]
+        card = tree.xpath('//div[@id="clinic-injury-%s"]' % hidden.id)[0]
         self.assertTrue(card.xpath('.//*[contains(@class, "o_pk_chip_secondary")]'))
         self._login_coach()
         text, tree = self._get('/my/player?player_id=%s&tab=injuries' % self.player.id)
-        self.assertFalse(tree.xpath('//details[@id="injury-%s"]' % hidden.id))
+        self.assertFalse(tree.xpath('//div[@id="injury-%s"]' % hidden.id))
         self.assertNotIn('Synthetic 1590 hidden', text)
         resp = self.url_open(self._dossier_url())
         self.assertNotEqual(resp.status_code, 200)
@@ -309,7 +309,7 @@ class TestClinicDossierInline1590(ClinicDossier1590Common):
         add = tree.xpath('//details[@id="sc_new_injury"]')
         self.assertEqual(len(add), 1)
         self.assertFalse(add[0].xpath('.//input[@name="sc_origin"]'))
-        card = tree.xpath('//details[@id="injury-%s"]' % self.injury.id)[0]
+        card = tree.xpath('//div[@id="injury-%s"]' % self.injury.id)[0]
         props = self._props(card)
         self.assertNotIn('hint', props['external_notes'])
         self.assertIs(props['external_notes'].get('replace'), True)

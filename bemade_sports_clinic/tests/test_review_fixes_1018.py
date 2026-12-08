@@ -93,7 +93,7 @@ class TestReviewFixes1018(PlayerInlineCommon):
     # -- RF-DATES (a) ----------------------------------------------------
     def _card(self, injury):
         _text_, tree = self._get(self._url(tab='injuries', injury=injury.id))
-        cards = tree.xpath('//details[@id and .//*[@data-pk-fragment="sports.patient.injury:%s:read"]]' % injury.id)
+        cards = tree.xpath('//div[contains(@class, "o_sc_injury_item")][.//*[@data-pk-fragment="sports.patient.injury:%s:read"]]' % injury.id)
         self.assertEqual(len(cards), 1)
         return cards[0]
 

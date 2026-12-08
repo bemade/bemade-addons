@@ -174,7 +174,7 @@ tours.add("sc_1611_player_fragments", {
 });
 
 // ------------------------------------- injury card (player Injuries tab)
-const CARD = ".o_sc_injury_item[open]";
+const CARD = ".o_sc_injury_item[data-sc-open]";
 
 const CARD_DETAILS = `${CARD} section[data-pk-edit-card="injury-details"]`;
 
@@ -183,7 +183,7 @@ tours.add("sc_1611_injury_stage", {
         {
             content: "Open card: the Details pencil (task 1616: one per group)",
             // Task 1736 (deliberate update): the Details pencil is the card's top-bar pencil.
-            trigger: `${CARD} > summary button[data-pk-edit-toggle][data-pk-edit-for="injury-details"]`,
+            trigger: `${CARD} > .o_sc_injury_head button[data-pk-edit-toggle][data-pk-edit-for="injury-details"]`,
             run(helpers) {
                 markNoReload();
                 return helpers.click();
@@ -193,12 +193,12 @@ tours.add("sc_1611_injury_stage", {
         // resolve sheet), no longer in the Details edit view.
         {
             content: "Open the status pill",
-            trigger: `${CARD} > summary [data-pk-pill-key="stage"]:not([aria-busy]) button.o_pk_pill_select`,
+            trigger: `${CARD} > .o_sc_injury_head [data-pk-pill-key="stage"]:not([aria-busy]) button.o_pk_pill_select`,
             run: "click",
         },
         {
             content: "« Resolved »",
-            trigger: `${CARD} > summary [data-pk-pill-key="stage"] [role="menuitemradio"][data-pk-pill-value="resolved"]`,
+            trigger: `${CARD} > .o_sc_injury_head [data-pk-pill-key="stage"] [role="menuitemradio"][data-pk-pill-value="resolved"]`,
             run: "click",
         },
         {
@@ -208,7 +208,7 @@ tours.add("sc_1611_injury_stage", {
         },
         {
             content: "The summary turns green at once, the card stays open in edit mode",
-            trigger: `${CARD} > summary .o_pk_dot.o_pk_tone_green`,
+            trigger: `${CARD} > .o_sc_injury_head .o_pk_dot.o_pk_tone_green`,
             run() {
                 assert(document.querySelector(`${CARD_DETAILS}[data-pk-edit-open]`), "the card closed");
                 assertNoReload();

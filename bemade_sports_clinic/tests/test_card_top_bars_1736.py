@@ -122,9 +122,11 @@ class TestCardTopBars1736(TopBars1736Common):
     def test_injury_card_top_bar(self):
         self._login_tp()
         _text, tree = self._get(self._player_url('injuries'))
-        card = self._one(tree, '//details[@id="injury-%s"]' % self.injury.id)
-        summary = self._one(card, './summary')
-        self.assertEqual(summary.get('tabindex'), '-1')
+        card = self._one(tree, '//div[@id="injury-%s"]' % self.injury.id)
+        summary = self._one(card, './div[contains(@class, "o_sc_injury_head")]')
+        # Task 1798: the head is a plain <div> (no <summary>): not a control.
+        self.assertEqual(summary.tag, 'div')
+        self.assertIsNone(summary.get('tabindex'))
         self.assertFalse(summary.get('data-pk-fragment'), 'the icons are outside the fragment')
         self.assertTrue(summary.xpath('./*[@data-pk-fragment="sports.patient.injury:%s:summary"]'
                                       % self.injury.id))
@@ -156,8 +158,8 @@ class TestCardTopBars1736(TopBars1736Common):
     def test_injury_card_coach_no_trash(self):
         self._login_coach()
         _text, tree = self._get(self._player_url('injuries'))
-        card = self._one(tree, '//details[@id="injury-%s"]' % self.injury.id)
-        self.assertNotIn('o_pk_card_trash', self._icons(card.xpath('./summary')[0]))
+        card = self._one(tree, '//div[@id="injury-%s"]' % self.injury.id)
+        self.assertNotIn('o_pk_card_trash', self._icons(card.xpath('./div[contains(@class, "o_sc_injury_head")]')[0]))
 
     # -- AC-2: emergency contact ----------------------------------------------
     def test_contact_trash_edit_only(self):
@@ -428,7 +430,7 @@ class TestCardTopBarsI18n1736(TopBars1736Common):
         _text, tree = self._fr(self._player_url('injuries'))
         hero = self._one(tree, '//*[@data-pk-section="player.hero"]')
         self.assertEqual(self._one(hero, './/button[@data-sc-follow]').get('aria-label'), 'Suivre')
-        card = self._one(tree, '//details[@id="injury-%s"]' % self.injury.id)
+        card = self._one(tree, '//div[@id="injury-%s"]' % self.injury.id)
         self.assertEqual(self._one(card, './/button[contains(@class, "o_pk_card_trash")]').get('aria-label'),
                          'Supprimer la blessure')
         self.assertEqual(self._one(card, './/button[@data-sc-injury-toggle]').get('aria-label'),

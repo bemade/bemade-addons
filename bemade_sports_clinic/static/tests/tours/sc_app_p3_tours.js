@@ -79,12 +79,12 @@ tours.add("sc_1540_clinic", {
         {
             // Task 1736 (deliberate update): only the chevron unfolds the card.
             content: "Open the injury card (task 1590: inline, no sheet)",
-            trigger: '[data-pk-section="clinic.dossier.injuries"] details[data-pk-edit-card="injury"] > summary button[data-sc-injury-toggle]',
+            trigger: '[data-pk-section="clinic.dossier.injuries"] div[data-pk-edit-card="injury"] > .o_sc_injury_head button[data-sc-injury-toggle]',
             run: "click",
         },
         {
             content: "The card's read view is shown, with its pencil",
-            trigger: '[data-pk-section="clinic.dossier.injuries"] details[data-pk-edit-card="injury"][open] button[data-pk-edit-toggle]',
+            trigger: '[data-pk-section="clinic.dossier.injuries"] div[data-pk-edit-card="injury"][data-sc-open] button[data-pk-edit-toggle]',
         },
     ],
 });

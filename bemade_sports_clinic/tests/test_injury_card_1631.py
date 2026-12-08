@@ -72,7 +72,7 @@ class InjuryCard1631Mixin:
 
     def _card(self, tree, injury=None, prefix='injury-'):
         injury = injury or self.injury
-        nodes = tree.xpath('//details[@id="%s%s"]' % (prefix, injury.id))
+        nodes = tree.xpath('//div[@id="%s%s"]' % (prefix, injury.id))
         self.assertEqual(len(nodes), 1, 'one card for injury %s' % injury.id)
         return nodes[0]
 
@@ -121,7 +121,7 @@ class TestInjuryCard1631(InjuryCard1631Mixin, FragmentsCommon):
         self._login_tp()
         _text, tree = self._get(self._url())
         card = self._card(tree)
-        summary = card.xpath('./summary')[0]
+        summary = card.xpath('./div[contains(@class, "o_sc_injury_head")]')[0]
         pill = self._pill(summary, 'stage')
         self.assertIsNotNone(pill, 'the stage pill sits in the summary')
         self.assertEqual(pill.get('data-pk-model'), 'sports.patient.injury')
@@ -154,7 +154,7 @@ class TestInjuryCard1631(InjuryCard1631Mixin, FragmentsCommon):
         self.injury.sudo().with_context(mail_notrack=True).write({'stage': 'unverified'})
         self._login_tp()
         _text, tree = self._get(self._url())
-        pill = self._pill(self._card(tree).xpath('./summary')[0], 'stage')
+        pill = self._pill(self._card(tree).xpath('./div[contains(@class, "o_sc_injury_head")]')[0], 'stage')
         items = self._items(tree, pill)
         self.assertEqual(items['active'].get('data-pk-pill-action'), 'injury.verify')
         self.assertEqual(items['resolved'].get('data-pk-pill-action'), 'injury.resolve')
@@ -165,7 +165,7 @@ class TestInjuryCard1631(InjuryCard1631Mixin, FragmentsCommon):
             {'stage': 'resolved', 'resolution_date': D('2026-03-01')})
         self._login_tp()
         _text, tree = self._get(self._url())
-        pill = self._pill(self._card(tree).xpath('./summary')[0], 'stage')
+        pill = self._pill(self._card(tree).xpath('./div[contains(@class, "o_sc_injury_head")]')[0], 'stage')
         self.assertIn('o_pk_chip_green', pill.xpath('.//button')[0].get('class'))
         items = self._items(tree, pill)
         for value in ('unverified', 'active'):
@@ -177,7 +177,7 @@ class TestInjuryCard1631(InjuryCard1631Mixin, FragmentsCommon):
         self._login_coach()
         _text, tree = self._get(self._url())
         card = self._card(tree)
-        pill = self._pill(card.xpath('./summary')[0], 'stage')
+        pill = self._pill(card.xpath('./div[contains(@class, "o_sc_injury_head")]')[0], 'stage')
         self.assertIsNotNone(pill)
         self.assertEqual(pill.get('data-pk-pill-readonly'), '1')
         self.assertIn('o_pk_chip_red', pill.get('class'))

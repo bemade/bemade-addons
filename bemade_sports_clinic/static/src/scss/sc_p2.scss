@@ -915,15 +915,18 @@
         line-height: 1.2;
     }
 
-    // Task 1662: the injury card's summary trailing group (quick button,
+    // Task 1662: the injury card's head trailing group (quick button,
     // status pill) wraps instead of overflowing; the row gap keeps wrapped
     // lines apart, so nothing overlaps.
-    // Task 1736 (owner 2026-11-01): the summary is the card's top bar — the
+    // Task 1736 (owner 2026-11-01): the head is the card's top bar — the
     // read fragment's dot, text and quick button + status pill (a
     // ``display: contents`` holder: its parts are the grid's cells), then
     // the icon group (clock, trash, pencil) and the chevron. Phone: the
     // pill line goes under the title, the icons stay on the title's line.
-    .o_sc_injury_item > summary.o_sc_injury_head {
+    // Task 1798: a <div> head (no <summary>: the card is a <div>, its
+    // chevron the one disclosure button); open (data-sc-open), it joins the
+    // body as the kit's .o_pk_expand[open] > summary did.
+    .o_sc_injury_item > .o_sc_injury_head {
         grid-template-columns: auto minmax(0, 1fr) auto;
         row-gap: var(--pk-space-1);
         cursor: default;
@@ -1024,8 +1027,19 @@
         transition: transform .15s ease;
     }
 
-    .o_sc_injury_item[open] > summary .o_sc_injury_toggle .o_pk_icon {
-        transform: rotate(180deg);
+    .o_sc_injury_item[data-sc-open] > .o_sc_injury_head {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+
+        .o_sc_injury_toggle .o_pk_icon {
+            transform: rotate(180deg);
+        }
+    }
+
+    // Task 1798: a lazy body's holder (filled by the kit) lays its content
+    // out as the inline body does (the body's flex gap applies to it).
+    .o_sc_injury_body > .o_pk_lazy_body {
+        display: contents;
     }
 }
 
