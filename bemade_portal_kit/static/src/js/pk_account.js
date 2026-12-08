@@ -19,10 +19,15 @@
  *   (.is-invalid);
  * - saves never overlap: a change during a save is sent right after it,
  *   with the values of that moment.
- * A new country is saved without a province (the core address JS reloads
- * the province list for that country; the user then picks one).
+ * A new country is saved without a province; the province list is reloaded
+ * for that country from the core /my/address/country_info/<country> (in the
+ * reader's language), the user then picks one. Task 5734: the slim shell
+ * (kit 1.21) does not load the core address script, so the kit reloads the
+ * list itself (only when that script is absent).
  */
 import { _t } from "@web/core/l10n/translation";
+import { registry } from "@web/core/registry";
+import { rpc } from "@web/core/network/rpc";
 import { requestRefresh } from "@bemade_portal_kit/js/pk_fragments";
 import { pkFetch } from "@bemade_portal_kit/js/pk_fetch";
 
@@ -238,11 +243,72 @@ if (document.readyState === "loading") {
     init();
 }
 
+/** Task 5734: the country whose provinces ``select`` lists (at first, the
+ * country the page was rendered with). */
+const statesCountry = new WeakMap();
+
+function listedCountry(form) {
+    const select = form.elements.state_id;
+    if (!statesCountry.has(select)) {
+        const rendered = [...form.elements.country_id.options].find((option) => option.defaultSelected);
+        statesCountry.set(select, rendered ? rendered.value : "");
+    }
+    return statesCountry.get(select);
+}
+
+/** Task 5734: the province list of the form's country (core route), when
+ * the list is another country's. Also when the country goes back to the
+ * saved one while a save is in flight (no save then, but a reload). */
+async function reloadStates(form) {
+    const select = form.elements.state_id;
+    // The core address script (when a layout loads it) reloads the list.
+    if (!select || registry.category("public.interactions").contains("portal.customer_address")) {
+        return;
+    }
+    const value = form.elements.country_id.value;
+    if (listedCountry(form) === value) {
+        return;
+    }
+    const countryId = parseInt(value, 10);
+    let states = [];
+    if (countryId) {
+        const addressType = form.elements.address_type;
+        const data = await rpc(`/my/address/country_info/${countryId}`, {
+            address_type: (addressType && addressType.value) || "billing",
+        });
+        // Changed again meanwhile: that change's reload wins.
+        if (parseInt(form.elements.country_id.value, 10) !== countryId) {
+            return;
+        }
+        states = data.states || [];
+    }
+    statesCountry.set(select, value);
+    // Keep the placeholder.
+    select.options.length = 1;
+    for (const [id, name, code] of states) {
+        const option = new Option(name, id);
+        option.setAttribute("data-code", code);
+        select.appendChild(option);
+    }
+    select.value = "";
+    lastSaved.set(select, "");
+    const box = select.closest("#div_state");
+    if (box) {
+        box.style.display = states.length ? "" : "none";
+    }
+}
+
 // A text field saves on blur (« change »), a select when picked.
 document.addEventListener("change", (ev) => {
     const field = accountField(ev.target);
-    if (field && changed(field)) {
+    if (!field) {
+        return;
+    }
+    if (changed(field)) {
         saveField(field);
+    }
+    if (field.name === "country_id") {
+        reloadStates(field.form);
     }
 });
 

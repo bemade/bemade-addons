@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit',
-    'version': '19.0.1.27.0',
+    'version': '19.0.1.28.0',
     'category': 'Website/Portal',
     'summary': 'Reusable portal app shell toolkit: roles, navigation, visibility and page registries.',
     'description': """
@@ -13,7 +13,8 @@ Bemade Portal Kit
 A toolkit for building a role-aware app on the Odoo portal. It holds the
 generic machinery of a portal « app shell »; the addons built on it (its
 consumers) bring the content: their roles, menu entries, visibility keys and
-pages. The kit installs on Odoo Community and depends on ``portal`` only.
+pages. The kit installs on Odoo Community and depends on ``portal`` and
+``bemade_country_state_translate`` only (version 1.28, below, « Provinces »).
 
 Version 1.0 provides the four registries of the shell; version 1.1 adds the
 shell's generic scripts (below), later versions its styles and first
@@ -35,7 +36,8 @@ version 1.22 makes lazy sheet bodies behave like inline ones (below,
 switch (``'standalone'``, below, « Apps »); version 1.25 shows dates in the
 reader's language (below, « Dates »); version 1.26 puts files on a record
 (below, « Files »); version 1.27 shows a date with its time the same way
-(below, « Dates »).
+(below, « Dates »); version 1.28 shows Canada's provinces and territories
+in French (below, « Provinces »).
 
 Registries
 ----------
@@ -578,6 +580,24 @@ A date with its time (version 1.27, task 5703):
 that shows a date with its time uses ``pk_datetime``, never Odoo's
 ``format_datetime``, ``datetime`` widget or a ``t-field``.
 
+Provinces
+---------
+Version 1.28 (task 5734). Odoo does not translate state names: a French
+reader saw « New Brunswick » on « My account ». The kit depends on
+``bemade_country_state_translate`` (bemade-addons, depends on ``base``
+only), which makes ``res.country.state.name`` translatable and ships the
+official French names of Canada's provinces and territories. « My
+account » prints ``state_id.name`` as before, so the region line, the
+province list and the list the core reloads after a change of country
+(``/my/address/country_info/<country>``) follow the reader's language; the
+list keeps Odoo's order (by code). Nothing to call: no helper, no route.
+On the slim shell (no core address script since version 1.21) the list was
+no longer reloaded after a change of country: ``pk_account.js`` now
+reloads it from that core route (only when the core script is absent).
+A consumer that vendors the kit must also vendor
+``bemade_country_state_translate`` (add it to its ``addons.lock``); its
+own province lists that read ``state.name`` become French with it.
+
 Files
 -----
 Version 1.26 (task 5691). A record's files in the app: listed, added,
@@ -1015,7 +1035,7 @@ of this week (``/pk/styleguide/calendar-feed``) and an empty week.
     'maintainers': ['dureposd'],
     'website': 'https://www.bemade.org',
     'license': 'LGPL-3',
-    'depends': ['portal'],
+    'depends': ['portal', 'bemade_country_state_translate'],
     'data': [
         'security/ir.model.access.csv',
         'security/pk_security.xml',
