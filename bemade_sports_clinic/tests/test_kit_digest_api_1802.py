@@ -122,7 +122,8 @@ class TestKitDigestApi1802(TransactionCase):
             "UPDATE ir_module_module SET latest_version = '19.0.1.18.0' WHERE name = 'bemade_portal_kit'")
         with self.assertRaises(PkKitVersionError) as ctx:
             self._load_guard().migrate(self.env.cr, '19.0.2.3.1')
-        self.assertIn('>= 19.0.1.21.0', str(ctx.exception))
+        # Task 1806: the minimum is kit 1.23 now (above 1.18.1).
+        self.assertIn('>= 19.0.1.23.0', str(ctx.exception))
         self.env.cr.execute(
-            "UPDATE ir_module_module SET latest_version = '19.0.1.21.0' WHERE name = 'bemade_portal_kit'")
+            "UPDATE ir_module_module SET latest_version = '19.0.1.23.0' WHERE name = 'bemade_portal_kit'")
         self.assertIsNone(self._load_guard().migrate(self.env.cr, '19.0.2.3.1'))

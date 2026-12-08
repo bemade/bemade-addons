@@ -369,23 +369,55 @@ class EventsPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
         return self._sc_render('bemade_sports_clinic.sc_app_events_calendar', values)
 
     @http.route(['/my/events/calendar/data'], type='http', auth='user', methods=['GET'], website=True)
-    def view_events_calendar_data(self, start=None, end=None, team_id=None,
-                                  organization_id=None, assigned_user_id=None,
-                                  date_from=None, date_to=None, **kw):
-        """JSON feed for FullCalendar.
+    def view_events_calendar_data(self, start=None, end=None, **kw):
+        """JSON feed for FullCalendar (``_sc_events_feed_payload``)."""
+        payload = self._sc_events_feed_payload(start, end, **kw)
+        return http.request.make_response(
+            json.dumps(payload or []),
+            headers=[('Content-Type', 'application/json')],
+        )
+
+    @staticmethod
+    def _sc_feed_bound(value):
+        """A feed bound as naive UTC: FullCalendar's ISO datetime (with or
+        without tz, a trailing 'Z'), or a datetime (naive = UTC); None when
+        missing or malformed."""
+        if not value:
+            return None
+        if isinstance(value, datetime):
+            dt = value
+        else:
+            value = str(value)
+            if value.endswith('Z'):
+                # Valid ISO-8601 but not accepted by fromisoformat on older
+                # Pythons — the value is already UTC.
+                value = value[:-1]
+            try:
+                dt = datetime.fromisoformat(value)
+            except ValueError:
+                return None
+        if dt.tzinfo is not None:
+            return dt.astimezone(pytz.UTC).replace(tzinfo=None)
+        return dt
+
+    def _sc_events_feed_payload(self, start=None, end=None, team_id=None, organization_id=None,
+                                assigned_user_id=None, date_from=None, date_to=None, **kw):
+        """Task 1806: the calendar feed's events (FullCalendar dicts), shared
+        by the feed route and the calendar page's first view (this week,
+        ``_sc_events_calendar_values``). None for a user without access to
+        events.
 
         Returns events the current user is allowed to see (record rules
         already enforce coach team scoping; therapists see all). Honors
-        the `start`/`end` ISO datetime window FullCalendar provides; if
-        omitted, returns a wide rolling window. Past events are included.
-        """
-        import json as _json
+        the ``start`` / ``end`` window (FullCalendar's ISO datetimes, or naive
+        UTC datetimes); if omitted, no bound on that side. Past events are
+        included."""
         user = http.request.env.user
         is_therapist = user.has_group('bemade_sports_clinic.group_portal_treatment_professional') or \
                       user.has_group('bemade_sports_clinic.group_sports_clinic_treatment_professional')
         is_coach = user.has_group('bemade_sports_clinic.group_portal_team_coach')
         if not (is_therapist or is_coach or user.has_group('base.group_system')):
-            return http.request.make_response('[]', headers=[('Content-Type', 'application/json')])
+            return None
 
         # Cancelled events are hidden by default; show_cancelled=1 includes them (task 1235).
         include_cancelled = bool(kw.get('show_cancelled'))
@@ -412,28 +444,11 @@ class EventsPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             event_type=event_type,
             search=kw.get('search'),
         )
-        # FullCalendar passes ISO datetimes (with or without tz). Normalize
-        # to naive UTC so the comparison against Odoo's UTC-stored
-        # date_start / date_end fields is correct regardless of the
-        # offset the client sent.
-        def _parse(dt_str):
-            if not dt_str:
-                return None
-            try:
-                if dt_str.endswith('Z'):
-                    # Trailing 'Z' is valid ISO-8601 but not accepted by
-                    # fromisoformat on older Pythons — drop it; the value
-                    # is already UTC.
-                    return datetime.fromisoformat(dt_str[:-1])
-                dt = datetime.fromisoformat(dt_str)
-                if dt.tzinfo is not None:
-                    return dt.astimezone(pytz.UTC).replace(tzinfo=None)
-                return dt
-            except Exception:
-                return None
-
-        start_dt = _parse(start)
-        end_dt = _parse(end)
+        # Normalize to naive UTC so the comparison against Odoo's UTC-stored
+        # date_start / date_end fields is correct regardless of the offset
+        # the client sent.
+        start_dt = self._sc_feed_bound(start)
+        end_dt = self._sc_feed_bound(end)
         if start_dt is not None:
             domain.append(('date_end', '>=', fields.Datetime.to_string(start_dt)))
         if end_dt is not None:
@@ -479,10 +494,7 @@ class EventsPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
                     'venue': ev_sudo.venue_id.name or '',
                 },
             })
-        return http.request.make_response(
-            _json.dumps(payload),
-            headers=[('Content-Type', 'application/json')],
-        )
+        return payload
 
     @http.route(['/my/event', '/my/event/<int:event_id>'], type='http', auth='user', website=True)
     @sc_app_page
@@ -1532,8 +1544,19 @@ class EventsPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
         filters_open = any(values.get(key) for key in (
             'organization_id', 'team_id', 'show_cancelled', 'search')) or (
             bool(values.get('assigned_user_id')) and not mine)
+        # Task 1806 (kit 1.23, « First view »): this week's events with the
+        # page — drawn at once as a plain list, and the calendar's first
+        # fetch of that week answered from them (the same feed, the same
+        # filters: no request).
+        kit = env['portal.kit']
+        week = kit._pk_calendar_week()
+        first = kit._pk_calendar_initial(
+            self._sc_events_feed_payload(week['utc_start'], week['utc_end'], **{
+                key: val for key, val in params.items() if key not in ('start', 'end')}) or [])
         return dict(
             bar,
+            initial_events=first['initial_events'],
+            initial_range=first['initial_range'],
             sc_events_back_url=back_url,
             sc_event_filters_open=filters_open,
             sc_event_filter_action='/my/events/calendar',
@@ -1555,6 +1578,7 @@ class EventsPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
                 'showAllLabel': str(_("Show all therapists")),
                 'unassignedLabel': str(_("Unassigned")),
                 'assigneeParam': 'assigned_user_id',
+                **first['props'],
             }),
             sc_event_segments=[(key, labels[key], urls[key]) for key in SC_EVENT_SEGMENTS],
         )

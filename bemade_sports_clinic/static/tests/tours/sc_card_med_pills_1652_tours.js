@@ -7,6 +7,9 @@
  * therapist unticks « Risque vital » on the allergy's card in the popup
  * (task 1677): saved, the card refreshes and its Allergies pill is gone.
  *
+ * Task 1806: the page holds ONE shared sheet per family, its body fetched on
+ * open from the pill's data-pk-sheet-url; the head pill comes with it.
+ *
  * Real phone taps stay UNVERIFIED until /dev-review.
  */
 import { registry } from "@web/core/registry";
@@ -31,7 +34,8 @@ async function waitFor(check, message, timeout = 8000) {
 
 // Review round 2 (owner 2026-10-27): every card shows both pills (grey
 // included) on their own line under Match / Practice — take the red one.
-const PILL = 'button.o_sc_med_urgent[data-sc-med-card-sheet^="sc_med_card_allergy_"]';
+const PILL = 'button.o_sc_med_urgent.o_sc_med_card_pill[data-pk-sheet-open="sc_med_card_allergy"]';
+const SHEET = "dialog#sc_med_card_allergy[open]";
 
 tours.add("sc_1652_card_pill", {
     steps: () => [
@@ -41,7 +45,7 @@ tours.add("sc_1652_card_pill", {
             run() {
                 window.__sc1652NoReload = "1";
                 const pill = document.querySelector(PILL);
-                window.__sc1652Sheet = pill.dataset.scMedCardSheet;
+                window.__sc1652Url = pill.dataset.pkSheetUrl;
                 const line = pill.closest(".o_sc_row_status");
                 assert(line.matches("[data-sc-row-med]"), "not on the card's medical line");
                 const above = line.previousElementSibling;
@@ -56,14 +60,14 @@ tours.add("sc_1652_card_pill", {
                 pill.scrollIntoView({ block: "center" });
                 const box = pill.getBoundingClientRect();
                 const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-                assert(hit && hit.closest("[data-sc-med-card-sheet]") === pill,
+                assert(hit && hit.closest("[data-pk-sheet-open]") === pill,
                     `a tap on the pill lands on ${hit && hit.outerHTML.slice(0, 80)}`);
                 hit.click();
             },
         },
         {
             content: "The popup is open, the card did not toggle, no navigation",
-            trigger: 'dialog[id^="sc_med_card_allergy_"][open] [data-sc-med-item] button[data-pk-edit-toggle]',
+            trigger: `${SHEET} [data-sc-med-item] button[data-pk-edit-toggle]`,
             run(helpers) {
                 assert(window.__sc1652NoReload === "1", "the tap navigated");
                 const pill = document.querySelector(PILL);
@@ -74,12 +78,13 @@ tours.add("sc_1652_card_pill", {
         },
         {
             content: "Turn off « Risque vital » (task 1726: a switch — tap its row)",
-            trigger: 'dialog[id^="sc_med_card_allergy_"][open] [data-sc-med-item] [data-pk-edit-view="edit"]:not([hidden]) label.o_pk_switch:has(input[data-sc-med-item-field="life_threatening"])',
+            trigger: `${SHEET} [data-sc-med-item] [data-pk-edit-view="edit"]:not([hidden]) label.o_pk_switch:has(input[data-sc-med-item-field="life_threatening"])`,
             run: "click",
         },
         {
             content: "Saved (the popup's pill is yellow); close the popup",
-            trigger: 'dialog[id^="sc_med_card_allergy_"][open] [data-sc-med-head][data-sc-med-level="minor"]',
+            // Task 1806: the head pill (from the body) is shown in the sheet's head.
+            trigger: `${SHEET} [data-sc-med-head-slot] [data-sc-med-head][data-sc-med-level="minor"]`,
             run() {
                 this.anchor.closest("dialog").close();
             },
@@ -89,11 +94,11 @@ tours.add("sc_1652_card_pill", {
             trigger: ".o_pk_app",
             async run() {
                 await waitFor(
-                    () => document.querySelector(`button.o_sc_med_minor[data-sc-med-card-sheet="${window.__sc1652Sheet}"]`),
+                    () => document.querySelector(`button.o_sc_med_minor[data-pk-sheet-url="${window.__sc1652Url}"]`),
                     "the Allergies pill did not turn yellow"
                 );
                 assert(window.__sc1652NoReload === "1", "the page reloaded");
-                assert(document.querySelector('button[data-sc-med-card-sheet^="sc_med_card_medical_alert_"]'),
+                assert(document.querySelector('button[data-pk-sheet-open="sc_med_card_medical_alert"]'),
                     "the medical-alert pill went");
             },
         },

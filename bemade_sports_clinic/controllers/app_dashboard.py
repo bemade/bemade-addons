@@ -261,13 +261,17 @@ class AppDashboardPortal(TeamManagementPortal, TaskManagementPortal):
         if data.get('verify'):
             injuries = data['verify']
             tp_view = self._sc_injury_tp_view(ctx['viewer']['is_tp'])
-            documents = self._sc_injury_card_documents(injuries)
+            # Task 1806: a card's body (its sections, islands, upload form,
+            # delete sheet — and its documents) is fetched on first unfold
+            # (/my/injury/<id>/card/body), never rendered with the home.
+            cards = []
+            for injury in injuries:
+                row = self._sc_injury_card_row(injury, '', ctx['viewer']['is_tp'], tp_view)
+                row['lazy_url'] = '/my/injury/%s/card/body' % injury.id
+                cards.append(self._sc_dash_injury_player_head(row, ctx))
             lines.append({
                 'kind': 'verify', 'tone': 'yellow', 'label': env._("Injuries to verify"),
-                'card': 'injury', 'url': False,
-                'cards': [self._sc_dash_injury_player_head(self._sc_injury_card_row(
-                    injury, '', ctx['viewer']['is_tp'], tp_view, documents=documents), ctx)
-                    for injury in injuries],
+                'card': 'injury', 'url': False, 'cards': cards,
             })
         if data.get('removals'):
             players = data['removals']

@@ -15,12 +15,17 @@ clinic's own early « back » check (deleted).
 
 Toolkit task 5585: kit >= 19.0.1.21.0 (``PK_SHELL_MIN_VERSION``), whose slim
 shell bundles carry the clinic's app styles and scripts.
+
+Task 1806: kit >= 19.0.1.23.0 — lazy bodies that behave like inline ones
+(1.22: the cards' medical popups, the home's injury cards) and the
+calendar's first view (1.23: ``_pk_calendar_week`` / ``_pk_calendar_initial``).
 """
-from odoo.addons.bemade_portal_kit.tools.version_guard import PK_SHELL_MIN_VERSION, require_kit
+from odoo.addons.bemade_portal_kit.tools.version_guard import require_kit
 
 # Task 1802: the kit's early « back » check (toolkit #5589), 19.0.1.18.1;
-# toolkit #5585: the slim shell bundles, 19.0.1.21.0.
-SC_KIT_MIN_VERSION = PK_SHELL_MIN_VERSION
+# toolkit #5585: the slim shell bundles, 19.0.1.21.0; task 1806: lazy
+# bodies + the calendar's first view (toolkit #5654 / #5655), 19.0.1.23.0.
+SC_KIT_MIN_VERSION = '19.0.1.23.0'
 
 
 def migrate(cr, version):

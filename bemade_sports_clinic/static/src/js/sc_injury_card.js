@@ -58,6 +58,38 @@ document.addEventListener("click", (ev) => {
     ev.preventDefault();
 });
 
+// Task 1806: a card whose body comes on first unfold (the home's
+// « Injuries to verify », details[data-pk-lazy-url]): its top-bar pencil
+// names a group of the body (data-pk-edit-for) that is not there yet — the
+// tap unfolds the card and opens that group once the body is in.
+document.addEventListener(
+    "click",
+    (ev) => {
+        const pencil =
+            ev.target.closest &&
+            ev.target.closest("details.o_sc_injury_item[data-pk-lazy-url] > summary [data-pk-edit-toggle][data-pk-edit-for]");
+        const details = pencil && pencil.closest("details.o_sc_injury_item");
+        if (!details || !inShell(details) || details.dataset.pkLoaded === "1") {
+            return; // the body is in (or coming): the kit's pencil
+        }
+        ev.preventDefault();
+        ev.stopPropagation();
+        const key = pencil.dataset.pkEditFor;
+        details.addEventListener(
+            "pk:lazy-loaded",
+            () => {
+                const card = details.querySelector(`[data-pk-edit-card="${CSS.escape(key)}"]`);
+                if (card && !card.dataset.pkEditOpen) {
+                    card.dispatchEvent(new CustomEvent("pk:edit-open", { bubbles: true }));
+                }
+            },
+            { once: true }
+        );
+        details.open = true;
+    },
+    true
+);
+
 // The trash of a folded card (its Details left in edit mode): unfold it
 // first — its confirmation sheet lives in the card's body.
 document.addEventListener(

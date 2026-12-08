@@ -10,9 +10,14 @@ on every upgrade of this module, first among its pre-migrations, and stops
 the run before anything is written, naming the command that does it right
 (upgrade the kit in the same run). Not run on a fresh install (the clinic,
 a dependency, is installed first and its own guard has checked the kit).
+
+Task 1806: kit >= 19.0.1.23.0, the calendar's first view
+(``portal.kit._pk_calendar_week`` / ``_pk_calendar_initial``).
 """
-from odoo.addons.bemade_portal_kit.tools.version_guard import PK_SHELL_MIN_VERSION, require_kit
+from odoo.addons.bemade_portal_kit.tools.version_guard import require_kit
+
+SCB_KIT_MIN_VERSION = '19.0.1.23.0'
 
 
 def migrate(cr, version):
-    require_kit(cr, PK_SHELL_MIN_VERSION, caller='bemade_sports_clinic_bookings')
+    require_kit(cr, SCB_KIT_MIN_VERSION, caller='bemade_sports_clinic_bookings')

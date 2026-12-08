@@ -1207,11 +1207,11 @@ class AppShellMixin:
             # Task 1598: a system admin also sees the TP actions legacy
             # granted them (registry keys flagged ``system``).
             'sc_can': lambda key: kit.pk_can(key, roles, is_system=is_system),
-            # Task 1652: the players whose red card pills this page shows
-            # (filled while the rows are built) and the viewer's role there.
-            'sc_card_med_patients': lambda: request.env['sports.patient'].browse(
-                getattr(request, '_sc_card_med_ids', None) or []).exists(),
-            'sc_card_med_tp': lambda: bool(self._is_treatment_professional()),
+            # Task 1652: this page shows player cards with medical pills
+            # (noted while the rows are built). Task 1806: they open ONE
+            # shared sheet per family, filled on open (no per-player popup).
+            'sc_card_med_any': lambda: bool(getattr(request, '_sc_card_med_ids', None)),
+            'sc_card_med_families': self._sc_card_med_families,
             # Task 1604: today in the user's timezone (the resolve sheet's
             # default and latest resolution date).
             'sc_today_iso': fields.Date.to_string(fields.Date.context_today(user)),
@@ -1342,6 +1342,13 @@ class AppShellMixin:
     # Injuries tab and the clinic dossier (template sc_injury_card).
     # ------------------------------------------------------------------
     SC_INJURY_TONES = {'unverified': 'yellow', 'active': 'red', 'resolved': 'green'}
+
+    @staticmethod
+    def _sc_card_med_families():
+        """Task 1806: the families of the cards' shared medical popups,
+        ``[(key, title)]`` (the titles of ``sports.patient._sc_medical_pills``)."""
+        env = request.env
+        return [('allergy', env._("Allergies")), ('medical_alert', env._("Medical alert"))]
 
     @staticmethod
     def _sc_injury_tp_view(is_tp):
@@ -1619,6 +1626,29 @@ class AppShellMixin:
 
 
 class AppShellPortal(PortalKitShell, AccessControlMixin, AppShellMixin):
+
+    @classmethod
+    def _pk_sheet_body_values(cls, values):
+        """Task 1806: a lazy body (``_pk_sheet_body_response``) renders the
+        clinic's templates alone — give it the clinic's render helpers its
+        templates read (the role checks, today, a file's size), as the page
+        (``_sc_app_values``) does; never the navigation."""
+        env = request.env
+        user = env.user
+        roles = user._sc_app_roles()
+        is_system = user.has_group('base.group_system')
+        kit = env['portal.kit']
+        today = fields.Date.to_string(fields.Date.context_today(user))
+        body = {
+            'sc_roles': roles,
+            'sc_can': lambda key: kit.pk_can(key, roles, is_system=is_system),
+            'sc_today': today,
+            'sc_today_iso': today,
+            'sc_file_size': lambda size: sc_file_size(size, env),
+            'pk_contact_href': pk_contact_href,
+        }
+        body.update(values)
+        return super()._pk_sheet_body_values(body)
 
     # ------------------------------------------------------------------
     # /my/home — the app home (« Tableau de bord ») when the shell is

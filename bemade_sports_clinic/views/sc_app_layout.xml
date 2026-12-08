@@ -101,18 +101,24 @@
                 <!-- Task 1804: the page's own sheets first (the kit's to-do
                      pages put their « Done » / « Delete » sheets here). -->
                 <t t-out="pk_layout_sheets"/>
-                <!-- Task 1652: the popups of the red medical pills on this
-                     page's player cards — once per player, outside every
-                     read fragment (they hold islands). Rendered after the
-                     page body, which lists the players. -->
-                <t t-if="sc_card_med_patients and sc_can('patient.medical_alerts')">
-                    <t t-set="sc_card_med_is_tp" t-value="sc_card_med_tp()"/>
-                    <t t-foreach="sc_card_med_patients()" t-as="sc_card_med_patient">
-                        <t t-call="bemade_sports_clinic.sc_medical_sheets">
-                            <t t-set="patient" t-value="sc_card_med_patient"/>
-                            <t t-set="scope" t-value="'card'"/>
-                            <t t-set="tp" t-value="sc_card_med_is_tp"/>
-                            <t t-set="editable" t-value="sc_card_med_is_tp"/>
+                <!-- Task 1652: the popups of the medical pills on this
+                     page's player cards, outside every read fragment.
+                     Task 1806: ONE shared sheet per family, its body
+                     fetched on open from the pill's data-pk-sheet-url
+                     (/my/player/<id>/medical/<family>/body) — no per-player
+                     popup, no per-player query in the page. The family's
+                     head pill comes with the body (data-sc-med-head-slot,
+                     sc_med_card_pills.js). Rendered after the page body,
+                     which lists the players. -->
+                <t t-if="sc_card_med_any and sc_card_med_any() and sc_can('patient.medical_alerts')">
+                    <t t-foreach="sc_card_med_families()" t-as="sc_card_med_family">
+                        <t t-call="bemade_portal_kit.pk_sheet">
+                            <t t-set="sheet_id" t-value="'sc_med_card_%s' % sc_card_med_family[0]"/>
+                            <t t-set="lazy_url" t-value="False"/>
+                            <t t-set="title" t-value="sc_card_med_family[1]"/>
+                            <t t-set="head_extra">
+                                <div class="o_sc_med_head" data-sc-med-head-slot="1"/>
+                            </t>
                         </t>
                     </t>
                 </t>

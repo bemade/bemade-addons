@@ -9,8 +9,9 @@ The bookings list their app files in the kit's slim shell bundle
 Acceptance criteria:
 
 * UC-B1 The check is a ``0.0.0`` pre-migration (run first on every upgrade).
-* UC-B2 On a kit older than 19.0.1.21.0 (``PK_SHELL_MIN_VERSION``) it raises
-  ``PkKitVersionError`` naming this addon; on 19.0.1.21.0 it is a no-op.
+* UC-B2 On a kit older than 19.0.1.23.0 (task 1806: the calendar's first
+  view) it raises ``PkKitVersionError`` naming this addon; on 19.0.1.23.0 it
+  is a no-op.
 * UC-B3 The check is the script's first statement.
 """
 import ast
@@ -48,11 +49,12 @@ class TestBookingsKitVersionGuard5585(TransactionCase):
     # UC-B2
     @mute_logger('odoo.addons.bemade_portal_kit.tools.version_guard')
     def test_needs_the_slim_shell(self):
-        self._set_kit('19.0.1.20.0')
+        # Task 1806: the calendar's first view, kit 1.23.
+        self._set_kit('19.0.1.22.0')
         with self.assertRaises(PkKitVersionError) as ctx:
             load_script().migrate(self.env.cr, '19.0.1.10.0')
-        self.assertIn('bemade_sports_clinic_bookings needs bemade_portal_kit >= 19.0.1.21.0', str(ctx.exception))
-        self._set_kit('19.0.1.21.0')
+        self.assertIn('bemade_sports_clinic_bookings needs bemade_portal_kit >= 19.0.1.23.0', str(ctx.exception))
+        self._set_kit('19.0.1.23.0')
         self.assertIsNone(load_script().migrate(self.env.cr, '19.0.1.10.0'))
 
     # UC-B3

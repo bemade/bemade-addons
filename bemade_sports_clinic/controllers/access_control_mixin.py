@@ -536,9 +536,11 @@ class AccessControlMixin:
         # Review round 2 (owner 2026-10-27): both pills in EVERY card, grey
         # included (a therapist; a coach: yellow / red only).
         medical = players._sc_card_medical_pills(tp=bool(self._is_treatment_professional()))
-        # Task 1652: a red card pill opens the player page's popup — the
-        # page renders those sheets once per player (sc_app_layout, outside
-        # the read fragments); the pill falls back to the player's Info tab.
+        # Task 1652: a card pill opens the player's medical popup; the pill
+        # falls back to the player's Info tab. Task 1806: the page renders
+        # ONE shared sheet per family (sc_app_layout, outside the read
+        # fragments), its body fetched on open from ``body_url`` — never a
+        # popup (nor its query) per player.
         seen = getattr(request, '_sc_card_med_ids', None)
         if seen is None:
             seen = request._sc_card_med_ids = []
@@ -546,7 +548,8 @@ class AccessControlMixin:
             if player_id not in seen:
                 seen.append(player_id)
             for pill in pills:
-                pill['sheet'] = 'sc_med_card_%s_%s' % (pill['key'], player_id)
+                pill['sheet'] = 'sc_med_card_%s' % pill['key']
+                pill['body_url'] = '/my/player/%s/medical/%s/body' % (player_id, pill['key'])
                 pill['fallback'] = '/my/player?player_id=%s&tab=info' % player_id
         extras = {}
         for player in players:

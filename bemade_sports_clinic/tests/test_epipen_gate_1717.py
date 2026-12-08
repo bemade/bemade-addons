@@ -205,8 +205,9 @@ class TestEpiPenGate1717(EpiPen1717Common):
         with self.assertRaisesRegex(ValidationError, 'EpiPen'):
             self.env['sports.patient.critical.item'].with_user(self.tp).with_context(lang='fr_CA').create({
                 'patient_id': player.id, 'family': 'allergy', 'name': 'Synthetic nut'})
-        # AC-8: the switch in French (the popup's view translation).
-        arch = env.ref('bemade_sports_clinic.sc_medical_sheets').with_context(lang='fr_CA').arch_db
+        # AC-8: the switch in French (the popup's view translation; task
+        # 1806: the popup's body is its own view).
+        arch = env.ref('bemade_sports_clinic.sc_medical_sheet_body').with_context(lang='fr_CA').arch_db
         self.assertIn('<t t-set="sc_epipen_ask_label">EpiPen ?</t>', arch)  # #1739
         self.assertIn('<t t-set="sc_epipen_no">Non</t>', arch)
         self.assertIn('<t t-set="sc_epipen_yes">Oui</t>', arch)
