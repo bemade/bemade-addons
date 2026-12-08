@@ -243,14 +243,33 @@ if (document.readyState === "loading") {
     init();
 }
 
-/** Task 5734: the province list of the form's new country (core route). */
+/** Task 5734: the country whose provinces ``select`` lists (at first, the
+ * country the page was rendered with). */
+const statesCountry = new WeakMap();
+
+function listedCountry(form) {
+    const select = form.elements.state_id;
+    if (!statesCountry.has(select)) {
+        const rendered = [...form.elements.country_id.options].find((option) => option.defaultSelected);
+        statesCountry.set(select, rendered ? rendered.value : "");
+    }
+    return statesCountry.get(select);
+}
+
+/** Task 5734: the province list of the form's country (core route), when
+ * the list is another country's. Also when the country goes back to the
+ * saved one while a save is in flight (no save then, but a reload). */
 async function reloadStates(form) {
     const select = form.elements.state_id;
     // The core address script (when a layout loads it) reloads the list.
     if (!select || registry.category("public.interactions").contains("portal.customer_address")) {
         return;
     }
-    const countryId = parseInt(form.elements.country_id.value, 10);
+    const value = form.elements.country_id.value;
+    if (listedCountry(form) === value) {
+        return;
+    }
+    const countryId = parseInt(value, 10);
     let states = [];
     if (countryId) {
         const addressType = form.elements.address_type;
@@ -263,6 +282,7 @@ async function reloadStates(form) {
         }
         states = data.states || [];
     }
+    statesCountry.set(select, value);
     // Keep the placeholder.
     select.options.length = 1;
     for (const [id, name, code] of states) {
@@ -281,11 +301,14 @@ async function reloadStates(form) {
 // A text field saves on blur (« change »), a select when picked.
 document.addEventListener("change", (ev) => {
     const field = accountField(ev.target);
-    if (field && changed(field)) {
+    if (!field) {
+        return;
+    }
+    if (changed(field)) {
         saveField(field);
-        if (field.name === "country_id") {
-            reloadStates(field.form);
-        }
+    }
+    if (field.name === "country_id") {
+        reloadStates(field.form);
     }
 });
 
