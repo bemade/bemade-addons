@@ -22,8 +22,8 @@ function intersects(a, b) {
 }
 
 function checkRow(quick) {
-    const summary = quick.closest("summary");
-    assert(summary, "the quick button is not in a card summary");
+    const summary = quick.closest(".o_sc_injury_head"); // task 1798: the card head (no <summary>)
+    assert(summary, "the quick button is not in a card head");
     const pill = summary.querySelector(".o_pk_pill_select, .o_pk_status_pill");
     assert(pill, "no status pill on the row");
     const qh = quick.getBoundingClientRect().height;
@@ -58,7 +58,7 @@ tours.add("sc_1662_quick_btn_height", {
                 const resolve = document.querySelectorAll('[data-sc-injury-quick="resolve"]');
                 const verify = document.querySelectorAll('[data-sc-injury-quick="verify"]');
                 assert(resolve.length && verify.length, "both quick buttons expected");
-                const chips = resolve[0].closest("summary").querySelectorAll(".o_pk_chip");
+                const chips = resolve[0].closest(".o_sc_injury_head").querySelectorAll(".o_pk_chip");
                 assert(chips.length >= 2, "the active injury should carry its two chips");
                 [...resolve, ...verify].forEach(checkRow);
             },
