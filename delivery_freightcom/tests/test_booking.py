@@ -122,3 +122,16 @@ class TestBooking(FreightcomPickingCommon):
         with self.fake_freightcom(routes) as fake:
             self.carrier._freightcom().services()
         self.assertTrue(fake.calls[0]["url"].startswith("https://external-api.freightcom.com"))
+
+    def test_test_host_override_ignored_in_production(self):
+        self.env["ir.config_parameter"].sudo().set_param(
+            "delivery_freightcom.test_url", "https://sandbox.example.com/"
+        )
+        routes = {("GET", "https://sandbox.example.com/services"): FakeResponse(200, {"services": []})}
+        with self.fake_freightcom(routes) as fake:
+            self.carrier._freightcom().services()
+        self.assertEqual(fake.calls[0]["url"], "https://sandbox.example.com/services")
+        self.carrier.prod_environment = True
+        with self.fake_freightcom({("GET", "/services"): FakeResponse(200, {"services": []})}) as fake:
+            self.carrier._freightcom().services()
+        self.assertEqual(fake.calls[0]["url"], "https://external-api.freightcom.com/services")

@@ -19,6 +19,8 @@ _logger = logging.getLogger(__name__)
 
 LIVE_URL = "https://external-api.freightcom.com"
 TEST_URL = "https://customer-external-api.ssd-test.freightcom.com"
+# Freightcom does not publish its test host; an admin can set it here (test mode only).
+TEST_URL_PARAM = "delivery_freightcom.test_url"
 TIMEOUT = 20  # seconds, per HTTP call
 POLL_INTERVAL = 1  # seconds between polls of an async request
 RATE_BUDGET = 25  # seconds to wait for all rates
@@ -29,7 +31,11 @@ class FreightcomRequest:
     def __init__(self, carrier):
         self.carrier = carrier
         self.env = carrier.env
-        self.base_url = LIVE_URL if carrier.prod_environment else TEST_URL
+        if carrier.prod_environment:
+            self.base_url = LIVE_URL
+        else:
+            override = carrier.env["ir.config_parameter"].sudo().get_param(TEST_URL_PARAM)
+            self.base_url = (override or TEST_URL).rstrip("/")
         self.api_key = carrier.sudo().freightcom_api_key or ""
 
     # -- transport -------------------------------------------------------
