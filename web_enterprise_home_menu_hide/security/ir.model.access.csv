@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_home_menu_app_user,res.users.home.menu.app user,model_res_users_home_menu_app,base.group_user,1,1,0,0
+access_home_menu_app_manager,res.users.home.menu.app manager,model_res_users_home_menu_app,base.group_erp_manager,1,1,1,1
