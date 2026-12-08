@@ -25,9 +25,8 @@ from urllib.parse import urlencode
 
 from odoo import _, fields
 from odoo.http import request
-from odoo.tools import format_datetime
 
-from odoo.addons.bemade_portal_kit.tools import pk_fold, pk_name_matches
+from odoo.addons.bemade_portal_kit.tools import pk_fold, pk_format_datetime, pk_name_matches
 
 from ..models.sc_name_match import NEAR, NameIndex
 from .team_staff_portal import TeamStaffPortal
@@ -119,4 +118,4 @@ class AppSearchPortal(TeamStaffPortal):
 
     @staticmethod
     def _sc_search_date(event):
-        return format_datetime(request.env, event.date_start, dt_format='short') if event.date_start else ''
+        return pk_format_datetime(request.env, event.date_start) if event.date_start else ''

@@ -55,8 +55,9 @@ from psycopg2 import IntegrityError
 from odoo import _, fields, http
 from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
 from odoo.http import request
-from odoo.tools import format_date, format_datetime
+from odoo.tools import format_datetime
 from odoo.addons.portal.controllers.portal import CustomerPortal, pager
+from odoo.addons.bemade_portal_kit.tools import pk_format_date
 
 from .access_control_mixin import AccessControlMixin
 from .app_shell import AppShellMixin, sc_app_page
@@ -1079,7 +1080,7 @@ class ClinicPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
                 'noShow': bool(attendance.is_no_show),
                 'kiosk': attendance.source == 'kiosk',
                 'toConfirm': bool(attendance.needs_confirmation and patient),
-                'dob': (format_date(env, attendance.kiosk_date_of_birth)
+                'dob': (pk_format_date(env, attendance.kiosk_date_of_birth)
                         if not patient and attendance.kiosk_date_of_birth else ''),
                 'arrivedAt': self._sc_hm(attendance.arrived_at),
                 'seenAt': self._sc_hm(attendance.seen_at),

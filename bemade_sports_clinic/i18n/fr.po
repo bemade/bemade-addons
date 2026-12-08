@@ -7340,6 +7340,11 @@ msgid "Open the event"
 msgstr "Ouvrir l'événement"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_popout
+msgid "<span>Open the to-do</span>"
+msgstr "<span>Ouvrir la tâche</span>"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_change_detail
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_row_detail
 msgid "Open the player page"

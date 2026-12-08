@@ -394,7 +394,7 @@
                                 <span class="o_pk_row_title" t-out="kiosk_device.name"/>
                                 <span t-if="kiosk_device.last_seen_at" class="o_pk_row_subtitle">
                                     <span>Last seen</span>
-                                    <span t-out="kiosk_device.last_seen_at" t-options="{'widget': 'datetime'}"/>
+                                    <span t-out="pk_datetime(kiosk_device.last_seen_at)"/>
                                 </span>
                             </span>
                             <form t-attf-action="/my/clinic/#{event.id}/kiosk/unbind" method="post" class="o_pk_row_trailing">

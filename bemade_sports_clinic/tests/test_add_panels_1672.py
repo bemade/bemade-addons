@@ -48,9 +48,9 @@ class TestAddPanelsCheckDob1672(PlayerAdd1655Common):
     def test_suggestions_show_each_players_dob(self):
         self._login_tp()
         _resp, tree = self._check(first='Pat', last='One')
-        self.assertEqual(self._dob(tree, self.player), ['Born on 04/05/2009'])
+        self.assertEqual(self._dob(tree, self.player), ['Born on Apr 5, 2009'])
         _resp, tree = self._check(first='elodie', last='synthe')
-        self.assertEqual(self._dob(tree, self.elodie), ['Born on 02/03/2010'])
+        self.assertEqual(self._dob(tree, self.elodie), ['Born on Feb 3, 2010'])
         # No date of birth: no line.
         self.assertFalse(self._dob(tree, self.archived))
 
@@ -63,7 +63,7 @@ class TestAddPanelsCheckDob1672(PlayerAdd1655Common):
         for dob in ('2010-02-03', ''):
             resp, tree = self._check(first='elo', last='synthe', dob=dob)
             self.assertEqual(resp.status_code, 200)
-            self.assertEqual(self._dob(tree, self.elodie), ['Born on 02/03/2010'], dob)
+            self.assertEqual(self._dob(tree, self.elodie), ['Born on Feb 3, 2010'], dob)
         _resp, tree = self._check(first='elo', last='synthe', dob='2001-01-01')
         self.assertFalse(self._dob(tree, self.elodie))
 

@@ -36,7 +36,8 @@ access-checked save) and format in the caller's language.
 from datetime import timedelta
 
 from odoo import fields, models
-from odoo.tools import format_date
+
+from odoo.addons.bemade_portal_kit.tools import pk_format_date
 
 
 class SportsPatient(models.Model):
@@ -57,7 +58,7 @@ class SportsPatient(models.Model):
         return max(dates) if dates else False
 
     def _sc_proposal_date_display(self, value):
-        return format_date(self.env, value) if value else '—'
+        return pk_format_date(self.env, value) if value else '—'
 
     def _sc_proposal_item(self, record, field, label, current, proposed,
                           editable=False, tickable=True, checked=True):

@@ -8,7 +8,8 @@ Acceptance criteria:
   (Québec), with « The due date cannot be in the past. » (« La date
   d'échéance ne peut pas être dans le passé. »): the create (/my/activity/save
   → ?error=past_deadline), the in-place save (/my/app/save/mail.activity →
-  400 + message), the legacy reschedule. Today and later pass.
+  400 + message), the kit's « Postpone » to a date (task 1807: the legacy
+  reschedule route is gone). Today and later pass.
 * UC-2 An overdue activity saved WITHOUT changing its date is fine (the
   stored date is not « new »); crons / internal code are not blocked.
 * UC-3 The date inputs carry ``min`` = today (the stored overdue date on the
@@ -76,26 +77,27 @@ class TestActivityDates1744(AppShellCommon):
         self.assertEqual(save(self.today).status_code, 200)
         self.assertEqual(act.date_deadline, self.today)
 
-    def test_legacy_reschedule(self):
-        # Task 1804: the update route is gone (the kit's save route above);
-        # the reschedule route stays for an old page's post.
+    def test_postpone_to_a_date(self):
+        # Task 1807: the legacy reschedule route is gone; the kit's
+        # « Postpone » (a date) refuses the past too.
         self._login_tp()
         act = self.act_player
         act.date_deadline = self.today + timedelta(days=3)
-        resp = self._post('/my/activity/reschedule', activity_id=act.id,
-                          new_deadline=self.yesterday.isoformat(), return_url='/my/app/activities')
-        self.assertIn('error=past_deadline', resp.headers['Location'])
+        url = '/my/app/activities/%s/postpone' % act.id
+        resp = self._post(url, when='date', date=self.yesterday.isoformat(), return_url='/my/app/activities')
+        self.assertEqual(resp.status_code, 303)
         act.invalidate_recordset()
         self.assertEqual(act.date_deadline, self.today + timedelta(days=3))
-        # A malformed date: refused, not stored (was written as is).
-        resp = self._post('/my/activity/reschedule', activity_id=act.id, new_deadline='2026-13-45',
-                          return_url='/my/app/activities')
-        self.assertIn('error=', resp.headers['Location'])
+        # A malformed date: refused, not stored.
+        self._post(url, when='date', date='2026-13-45', return_url='/my/app/activities')
+        act.invalidate_recordset()
+        self.assertEqual(act.date_deadline, self.today + timedelta(days=3))
         tomorrow = self.today + timedelta(days=1)
-        self._post('/my/activity/reschedule', activity_id=act.id, new_deadline=tomorrow.isoformat(),
-                   return_url='/my/app/activities')
+        self._post(url, when='date', date=tomorrow.isoformat(), return_url='/my/app/activities')
         act.invalidate_recordset()
         self.assertEqual(act.date_deadline, tomorrow)
+        self.assertEqual(self.url_open('/my/activity/reschedule', data={
+            'csrf_token': self._csrf(), 'activity_id': act.id}).status_code, 404)
 
     # -- UC-2 ---------------------------------------------------------------
     def test_overdue_kept_and_internal_free(self):

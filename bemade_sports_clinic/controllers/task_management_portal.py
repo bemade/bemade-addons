@@ -1,28 +1,26 @@
 import logging
 from odoo import http, fields, _
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import UserError
 from odoo.http import request
 from odoo.addons.portal.controllers.portal import CustomerPortal, pager
 from .access_control_mixin import (
     AccessControlMixin, parse_portal_date, sc_deadline_in_past, sc_past_deadline_message,
 )
-from .app_shell import AppShellMixin, sc_app_page, sc_file_size
+from .app_shell import AppShellMixin, sc_app_page
 from ..models import sc_app_nav
 from datetime import date, timedelta
 from urllib.parse import quote, urlencode
 
-import base64
 
 import werkzeug.exceptions
 
+from odoo.addons.bemade_portal_kit.controllers.pk_app import pk_render_helpers
 from odoo.addons.bemade_portal_kit_activities.controllers.activities import PortalKitActivities
 
 KIT_LIST_URL = '/my/app/activities'
 # Task 1804: the old list's tabs on the kit's (« planned » is « upcoming »).
 OLD_TABS = {'all': 'all', 'overdue': 'overdue', 'today': 'today', 'planned': 'upcoming',
             'upcoming': 'upcoming'}
-# An attachment of a to-do (task 1804: the clinic's upload): 10 MB.
-SC_ACTIVITY_ATTACHMENT_MAX = 10 * 1024 * 1024
 
 _logger = logging.getLogger(__name__)
 
@@ -325,44 +323,6 @@ class TaskManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
         return_url = self._safe_return_url(post.get('return_url'), None) or KIT_LIST_URL
         return request.redirect(_append_query(return_url, 'error=not_allowed'))
 
-    @http.route(['/my/activity/reschedule'], type='http', auth='user', website=True, methods=['POST'])
-    def reschedule_activity(self, **post):
-        """Reschedule an activity to a new date (``new_deadline``). Task
-        1804: kept for a post from an old page; the app reschedules on the
-        kit card's due date (edited in place, as since task 1736 r1)."""
-        activity_id = post.get('activity_id')
-        if not activity_id:
-            return request.redirect(KIT_LIST_URL)
-            
-        activity = request.env['mail.activity'].browse(int(activity_id))
-        
-        if not activity.exists():
-            return request.redirect(KIT_LIST_URL)
-        # Task 1589: whoever may act on the activity may reschedule it (was:
-        # the assignee only), then sudo() (coaches: read-only ACL).
-        if not self._activity_act_access(activity):
-            return self._sc_activity_refused(post)
-
-        new_deadline = post.get('new_deadline')
-        if not new_deadline:
-            return request.redirect(KIT_LIST_URL)
-        # Task 1744: parsed like the other routes (task 1640); never a NEW
-        # due date in the past.
-        try:
-            new_deadline = parse_portal_date(new_deadline)
-        except ValidationError:
-            new_deadline = False
-        if not new_deadline or sc_deadline_in_past(new_deadline, activity.date_deadline):
-            return_url = self._safe_return_url(post.get('return_url'), KIT_LIST_URL)
-            return request.redirect(_append_query(
-                return_url, 'error=past_deadline' if new_deadline else 'error=missing_fields'))
-
-        activity.sudo().write({'date_deadline': new_deadline})
-        # Task 1804: back to the page it was posted from, else the card.
-        return_url = self._safe_return_url(post.get('return_url'), None) \
-            or '/my/app/activities/%s' % activity.id
-        return request.redirect(_append_query(return_url, 'success=activity_updated'))
-    
     @http.route(['/my/activity/<int:activity_id>/edit'], type='http', auth='user', website=True)
     @sc_app_page
     def edit_activity_form(self, activity_id, **kw):
@@ -372,18 +332,12 @@ class TaskManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
     @http.route(['/my/activity/<int:activity_id>/attachment/<int:attachment_id>'],
                 type='http', auth='user', methods=['GET'])
     def download_activity_attachment(self, activity_id, attachment_id, **kw):
-        """Task 1586: download one attachment of an activity. Whoever may open
-        the activity (``_activity_view_access``) may download its attachments;
-        anyone else — and any attachment not of this activity — gets a 404.
-        No access token: the URL grants nothing on its own."""
-        activity = request.env['mail.activity'].browse(activity_id)
-        if not activity.exists() or not self._activity_view_access(activity):
-            raise request.not_found()
-        attachment = request.env['ir.attachment'].sudo().browse(attachment_id)
-        if not attachment.exists() or attachment not in self._activity_attachments(activity):
-            raise request.not_found()
-        stream = request.env['ir.binary']._get_stream_from(attachment)
-        return stream.get_response(as_attachment=True)
+        """Task 1586's download link (old notifications, bookmarks). Task
+        1807: a to-do's files are the kit's (bemade_portal_kit_activities
+        1.7, ``_pk_attachment_specs``): a permanent redirect to the kit's
+        download, which applies the to-do's gate (whoever may open it)."""
+        return request.redirect('/my/app/attachment/mail.activity/%s/%s' % (
+            int(activity_id), int(attachment_id)), code=301)
 
     @http.route(['/my/activity/<int:activity_id>/popout'], type='http', auth='user', website=True,
                 methods=['GET'])
@@ -396,50 +350,23 @@ class TaskManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
         activity = request.env['mail.activity'].browse(activity_id)
         if not activity.exists() or not self._activity_view_access(activity):
             raise request.not_found()
+        kit = request.env['portal.kit']
         today = fields.Date.context_today(request.env.user)
         deadline = activity.sudo().date_deadline
-        return request.render('bemade_sports_clinic.sc_activity_popout', {
+        values = pk_render_helpers()
+        values.update({
             'activity': activity,
-            'act_links': self._sc_activity_related(activity),
+            # Task 1807: the kit card's linked records (player, injury).
+            'act_links': [link for link in kit._pk_activity_record_links(activity) or [] if link],
             'act_state': 'overdue' if deadline < today else ('today' if deadline == today else 'planned'),
-            'attachments': self._activity_attachments(activity),
+            # Task 1807: the kit's file list, download only (add / delete
+            # on the card, « Open the to-do »).
+            'act_files': kit.pk_attachment_view(activity.sudo(), can_edit=False),
             # Task 1804: the kit's « Created by » (« Created automatically »
             # for the system's).
-            'act_creator': request.env['portal.kit'].pk_activity_created_by(activity),
-            'sc_file_size': lambda size: sc_file_size(size, request.env),
+            'act_creator': kit.pk_activity_created_by(activity),
         })
-
-    @http.route(['/my/activity/<int:activity_id>/attachment/upload'], type='http', auth='user',
-                website=True, methods=['POST'])
-    def upload_activity_attachment(self, activity_id, attachment=None, return_url=None, **kw):
-        """Task 1804: attach a file to a to-do (the kit's card page). Whoever
-        may act on it (``_activity_act_access``) may; anyone else gets a
-        404. sudo() after that check: coaches have no ir.attachment write on
-        mail.activity. Back to the card (or ``return_url``)."""
-        activity = request.env['mail.activity'].browse(activity_id)
-        if not activity.exists() or not self._activity_act_access(activity):
-            raise request.not_found()
-        back = self._safe_return_url(return_url, None) or '/my/app/activities/%s' % activity.id
-        upload = attachment if hasattr(attachment, 'read') else None
-        data = upload.read() if upload else b''
-        error = None
-        if not data:
-            error = request.env._("Please fill in all required fields.")
-        elif len(data) > SC_ACTIVITY_ATTACHMENT_MAX:
-            error = request.env._("The file is too large (10 MB maximum).")
-        if error:
-            request.session['notification'] = {'type': 'danger', 'title': '', 'message': error}
-            return request.redirect(back)
-        request.env['ir.attachment'].sudo().create({
-            'name': upload.filename or 'file',
-            'datas': base64.b64encode(data),
-            'res_model': 'mail.activity',
-            'res_id': activity.id,
-            'mimetype': upload.content_type or None,
-        })
-        request.session['notification'] = {
-            'type': 'success', 'title': '', 'message': request.env._("File attached.")}
-        return request.redirect(back)
+        return request.render('bemade_sports_clinic.sc_activity_popout', values)
 
     @http.route(['/my/activity/<int:activity_id>'], type='http', auth='user', website=True)
     @sc_app_page

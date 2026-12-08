@@ -29,10 +29,10 @@ import re
 from odoo import fields, http
 from odoo.exceptions import AccessError
 from odoo.http import request
-from odoo.tools import format_date, format_datetime, html2plaintext
+from odoo.tools import format_datetime, html2plaintext
 
 from odoo.addons.bemade_portal_kit.controllers.pk_app import PortalKitApp
-from odoo.addons.bemade_portal_kit.tools import pk_field_props
+from odoo.addons.bemade_portal_kit.tools import pk_field_props, pk_format_date
 from odoo.addons.bemade_portal_kit_dashboard.controllers.pk_dashboard import PK_DASH_ROWS_SHOWN
 
 from ..models.sc_app_nav import SC_APP
@@ -371,7 +371,8 @@ class AppDashboardPortal(TeamManagementPortal, TaskManagementPortal):
                 'team': team.name or '',
                 'url': '/my/team?team_id=%s' % team.id,
                 'text': team.announcement,
-                'until': (env._("Until %(date)s", date=format_date(env, team.announcement_deadline))
+                # Task 1807: the team page's « Until <date> » (kit medium date).
+                'until': (env._("Until %(date)s", date=pk_format_date(env, team.announcement_deadline))
                           if team.announcement_deadline else ''),
             })
         return {'items': items}

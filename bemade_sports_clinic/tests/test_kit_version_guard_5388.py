@@ -16,7 +16,8 @@ Acceptance criteria:
 * UC-C4 (toolkit #5585) The minimum is the slim shell's, 19.0.1.21.0: a
   kit 19.0.1.20.0 stops the upgrade (the clinic's app files are in
   ``bemade_portal_kit.assets_shell``). Task 1806: raised to 19.0.1.23.0
-  (lazy bodies, the calendar's first view): a kit 19.0.1.22.0 stops it.
+  (lazy bodies, the calendar's first view); task 1807: 19.0.1.27.0 (the
+  to-dos 1.7 hooks): a kit 19.0.1.26.0 stops it.
 """
 import ast
 import importlib.util
@@ -74,14 +75,14 @@ class TestKitVersionGuard5388(TransactionCase):
     # UC-C4
     @mute_logger('odoo.addons.bemade_portal_kit.tools.version_guard')
     def test_minimum_is_the_slim_shell(self):
-        # Task 1806: lazy bodies + the calendar's first view, kit 1.23 (above
-        # the slim shell's minimum).
+        # Task 1806: lazy bodies + the calendar's first view, kit 1.23; task
+        # 1807: the to-dos 1.7 hooks, kit 1.27 (above the slim shell's minimum).
         script = load_script()
-        self.assertEqual(script.SC_KIT_MIN_VERSION, '19.0.1.23.0')
+        self.assertEqual(script.SC_KIT_MIN_VERSION, '19.0.1.27.0')
         self.assertLessEqual(PK_SHELL_MIN_VERSION, script.SC_KIT_MIN_VERSION)
-        self._set_kit('19.0.1.22.0')
+        self._set_kit('19.0.1.26.0')
         with self.assertRaises(PkKitVersionError) as ctx:
             script.migrate(self.env.cr, '19.0.2.3.5')
-        self.assertIn('bemade_sports_clinic needs bemade_portal_kit >= 19.0.1.23.0', str(ctx.exception))
-        self._set_kit('19.0.1.23.0')
+        self.assertIn('bemade_sports_clinic needs bemade_portal_kit >= 19.0.1.27.0', str(ctx.exception))
+        self._set_kit('19.0.1.27.0')
         self.assertIsNone(script.migrate(self.env.cr, '19.0.2.3.5'))

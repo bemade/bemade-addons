@@ -128,14 +128,12 @@ class TestPortalReturnUrl1544(PortalCovCommon):
         self._assert_location(resp, '/my/clinic/1?patient=%s&error=no_file' % self.player.id)
 
     def test_activity_reschedule_return_url(self):
-        # Task 1804: update / reassign are the kit's save route; the
-        # reschedule route keeps its same-site return URL.
+        # Task 1807: the kit's « Postpone » (the legacy reschedule is gone)
+        # keeps a same-site return URL only.
         self._login_tp()
-        resp = self._post('/my/activity/reschedule', {
-            'activity_id': self.act_player.id, 'new_deadline': '2031-01-02',
-            'return_url': 'https://evil.example/x'})
-        self._assert_location(resp, '/my/app/activities/%s?success=activity_updated' % self.act_player.id)
-        resp = self._post('/my/activity/reschedule', {
-            'activity_id': self.act_player.id, 'new_deadline': '2031-01-03',
-            'return_url': '/my/player?player_id=%s' % self.player.id})
-        self._assert_location(resp, '/my/player?player_id=%s&success=activity_updated' % self.player.id)
+        url = '/my/app/activities/%s/postpone' % self.act_player.id
+        resp = self._post(url, {'when': 'date', 'date': '2031-01-02', 'return_url': 'https://evil.example/x'})
+        self._assert_location(resp, '/my/app/activities')
+        resp = self._post(url, {'when': 'date', 'date': '2031-01-03',
+                                'return_url': '/my/player?player_id=%s' % self.player.id})
+        self._assert_location(resp, '/my/player?player_id=%s' % self.player.id)

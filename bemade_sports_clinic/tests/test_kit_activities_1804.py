@@ -11,7 +11,10 @@ Acceptance criteria:
   therapist and an unrelated user — request-free (no ``http.request``).
 * UC-K2 The card gate (``pk_activity_get``) is the old open/act rule: a team
   therapist opens a colleague's to-do on a team player, a coach never opens
-  another's, an out-of-scope therapist gets nothing.
+  another's, an out-of-scope therapist gets nothing. Task 1807: through the
+  kit's ``_pk_activity_view_domain`` hook — the clinic overrides neither
+  ``pk_activity_get`` nor ``_pk_activities_on_for`` (its app is registered
+  ``'standalone': True``: the to-dos are on with the kit's switch off).
 * UC-K3 A portal assignee gets ONE e-mail: the kit's, its « Open the to-do »
   button to ``/my/app/activities/<id>``; no Odoo notice besides.
 * UC-K4 The badge (the kit's count, the clock's and the app icon's) =
@@ -23,7 +26,11 @@ Acceptance criteria:
 * UC-K6 The kit's pages in the clinic: the list is the clinic's « Activities »
   tab (one nav entry), the clock opens it (« back » to the page it was tapped
   on), a card opens the details popout, the card page lists the to-do's files
-  and takes a new one (upload gated like the download).
+  and takes a new one (upload gated like the download). Task 1807: the kit's
+  files (``/my/app/attachment/mail.activity/...``), one block.
+* UC-K8 (task 1807) The card's linked records: the player, then the injury
+  the to-do is about (``_pk_activity_record_links``), the injury only when
+  the viewer may open it; a record the viewer may not open is plain text.
 * UC-K7 The kit's create form takes a to-do on a team player (the clinic's
   ``_pk_activity_create_on``) and refuses another team's.
 """
@@ -33,6 +40,7 @@ from odoo import Command, fields
 from odoo.tests import tagged
 from odoo.tools.misc import mute_logger
 
+from odoo.addons.bemade_sports_clinic.models.sc_app_nav import SC_APP
 from odoo.addons.bemade_sports_clinic.tests.test_app_shell_switch_1538 import AppShellCommon
 
 
@@ -122,6 +130,23 @@ class TestKitActivities1804(AppShellCommon):
             kit.with_user(user)._pk_activity_record_link(self.act_player)
 
     # -- UC-K2 -------------------------------------------------------------
+    def test_no_clinic_override_of_the_kit_accessors(self):
+        """Task 1807: the kit's hooks replace the clinic's overrides."""
+        for name in ('pk_activity_get', '_pk_activities_on_for'):
+            owners = [cls.__module__ for cls in type(self.env['portal.kit']).__mro__ if name in vars(cls)]
+            self.assertTrue(owners, name)
+            self.assertFalse([m for m in owners if m.startswith('odoo.addons.bemade_sports_clinic')],
+                             (name, owners))
+
+    def test_standalone_app_has_todos_without_the_switch(self):
+        self.env['ir.config_parameter'].sudo().set_param('bemade_portal_kit.enabled', False)
+        kit = self.env['portal.kit']
+        self.assertTrue(kit._pk_apps()[SC_APP].get('standalone'))
+        for user in (self.tp, self.coach, self.itp):
+            self.assertTrue(kit.with_user(user)._pk_activities_on_for(user), user.login)
+        self.assertFalse(kit.with_user(self.plain)._pk_activities_on_for(self.plain))
+        self.assertTrue(self._kit(self.tp).pk_activity_get(self.coach_created.id, self.tp))
+
     def test_card_gate_is_the_act_rule(self):
         get = lambda user, act: self._kit(user).pk_activity_get(act.id, user)  # noqa: E731
         self.assertTrue(get(self.tp, self.coach_created), "a team therapist opens a colleague's")
@@ -234,10 +259,15 @@ class TestKitActivities1804(AppShellCommon):
         self.assertEqual(ids, set((self.act_event | self.itp_own).ids))
 
     def test_card_page_attachments_upload_and_download(self):
+        """Task 1807: the kit's files block (one), upload / download gated by
+        the to-do's open / act rule."""
         self._login_tp()
         text, tree = self._get('/my/app/activities/%s' % self.coach_created.id)
-        self.assertTrue(tree.xpath('//form[contains(@action, "/attachment/upload")]'))
-        resp = self.url_open('/my/activity/%s/attachment/upload' % self.coach_created.id,
+        base = '/my/app/attachment/mail.activity/%s' % self.coach_created.id
+        self.assertEqual(len(tree.xpath('//section[@data-pk-attachments]')), 1)
+        self.assertTrue(tree.xpath('//form[@action="%s/upload"]' % base))
+        self.assertFalse(tree.xpath('//form[contains(@action, "/my/activity/")]'))
+        resp = self.url_open('%s/upload' % base,
                              data={'csrf_token': self._csrf()},
                              files={'attachment': ('ka-note.txt', b'synthetic file 1804', 'text/plain')},
                              allow_redirects=False)
@@ -246,17 +276,48 @@ class TestKitActivities1804(AppShellCommon):
             ('res_model', '=', 'mail.activity'), ('res_id', '=', self.coach_created.id)])
         self.assertEqual(attachment.name, 'ka-note.txt')
         _text, tree = self._get('/my/app/activities/%s' % self.coach_created.id)
-        link = '/my/activity/%s/attachment/%s' % (self.coach_created.id, attachment.id)
+        link = '%s/%s' % (base, attachment.id)
         self.assertTrue(tree.xpath('//a[@href="%s"]' % link))
         self.assertEqual(self.url_open(link).content, b'synthetic file 1804')
+        # The old download URL (notifications, bookmarks) still downloads.
+        self.assertEqual(self.url_open('/my/activity/%s/attachment/%s' % (
+            self.coach_created.id, attachment.id)).content, b'synthetic file 1804')
         # Another team's therapist: no upload, no download.
         self.authenticate('ka.tpb@example.com', 'ka-tpb')
         with mute_logger('odoo.http'):
-            resp = self.url_open('/my/activity/%s/attachment/upload' % self.coach_created.id,
+            resp = self.url_open('%s/upload' % base,
                                  data={'csrf_token': self._csrf()},
                                  files={'attachment': ('x.txt', b'x', 'text/plain')}, allow_redirects=False)
             self.assertEqual(resp.status_code, 404)
             self.assertEqual(self.url_open(link).status_code, 404)
+
+    # -- UC-K8 -------------------------------------------------------------
+    def test_card_links_player_and_injury(self):
+        kit = self._kit(self.tp)
+        links = kit._pk_activity_record_links(self.act_injury)
+        self.assertEqual([(link['model'], link['url']) for link in links], [
+            ('sports.patient', '/my/player?player_id=%s' % self.player.id),
+            ('sports.patient.injury', '/my/player?player_id=%s&tab=injuries&injury=%s#injury-%s' % (
+                self.player.id, self.injury.id, self.injury.id)),
+        ])
+        self.assertEqual(links[1]['label'], 'Sprain')
+        # A to-do without injury: the record alone.
+        self.assertEqual(len(kit._pk_activity_record_links(self.act_player)), 1)
+        # The card page shows both.
+        self._login_tp()
+        _text, tree = self._get('/my/app/activities/%s' % self.act_injury.id)
+        models = tree.xpath('//dd[@data-pk-activity-link]//*[@data-pk-row-link]/@data-pk-row-link')
+        self.assertEqual(models, ['sports.patient', 'sports.patient.injury'])
+
+    def test_card_links_plain_text_when_not_openable(self):
+        # Another team's therapist assigned a to-do on a player they do not
+        # staff: the player is plain text (the to-do's res_name), the injury
+        # (medical data) not named at all.
+        self.act_injury.sudo().user_id = self.tp_b
+        links = self._kit(self.tp_b)._pk_activity_record_links(self.act_injury)
+        self.assertEqual(len(links), 1, links)
+        self.assertFalse(links[0]['url'])
+        self.assertEqual(links[0]['model'], 'sports.patient')
 
     # -- UC-K7 -------------------------------------------------------------
     def test_create_on_team_player_only(self):

@@ -29,11 +29,10 @@ from datetime import timedelta
 from odoo import Command, _, fields, http
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.http import request
-from odoo.tools import format_date
 
 from .access_control_mixin import parse_portal_date
 from ..models.sc_name_match import NEAR, NameIndex
-from odoo.addons.bemade_portal_kit.tools import pk_fold, pk_words
+from odoo.addons.bemade_portal_kit.tools import pk_fold, pk_format_date, pk_words
 from .team_staff_portal import TeamStaffPortal
 
 _logger = logging.getLogger(__name__)
@@ -108,7 +107,7 @@ class AppPlayerAddPortal(TeamStaffPortal):
                     # to tell namesakes apart — the row's data, never the
                     # typed date (S2: the answer stays the same whatever
                     # date is typed).
-                    'dob': format_date(env, row['date_of_birth']) if row['date_of_birth'] else '',
+                    'dob': pk_format_date(env, row['date_of_birth']) if row['date_of_birth'] else '',
                     'archived': not player.active,
                     'exact': exact,
                     'url': '/my/player?player_id=%s' % player.id if accessible else False,

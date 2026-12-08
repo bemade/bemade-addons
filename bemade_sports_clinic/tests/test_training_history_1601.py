@@ -43,7 +43,9 @@ from odoo import Command, fields
 from odoo.exceptions import AccessError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
-from odoo.tools.misc import format_date, mute_logger
+from odoo.tools.misc import mute_logger
+
+from odoo.addons.bemade_portal_kit.tools import pk_format_date
 
 from odoo.addons.bemade_sports_clinic.tests.test_app_shell_history_1581 import History1581Common
 from odoo.addons.bemade_sports_clinic.tests.test_app_shell_clinic_1540 import Clinic1540Common
@@ -51,7 +53,7 @@ from odoo.addons.bemade_sports_clinic.tests.test_app_shell_clinic_1540 import Cl
 
 def _stamp(env, when, author):
     day = fields.Date.context_today(env['sports.patient'], timestamp=when)
-    return 'Updated on %s by %s' % (format_date(env, day), author)
+    return 'Updated on %s by %s' % (pk_format_date(env, day), author)
 
 
 @tagged('post_install', '-at_install')

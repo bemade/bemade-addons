@@ -12,9 +12,10 @@
       the kit's « Done » / « Delete » sheets (sc_activity_sheets) and the
       inline « Add » (sc_activity_add_sheet, /my/activity/save: back to the
       record);
-    * a tap on a card opens the details popout (task 1736 r1);
-    * the card page lists the to-do's attachments (download) and takes a new
-      one (upload);
+    * a tap on a card opens the details popout (task 1736 r1; task 1807:
+      read-only, its files a download, « Open the to-do » to the kit's card);
+    * task 1807: the card page's linked records (player + injury) and files
+      are the kit's (_pk_activity_record_links, pk_attachments);
     * the create form's advisory « not on this team's staff » warning (task
       1402, sc_activities.js).
 -->
@@ -99,15 +100,17 @@
     <!--
         Task 1736 r1 (owner 2026-11-01) — the read-only details of an
         activity: its page the cards' details popout (task 1804: the page is the kit's card).
-        Variables: activity, act_links (sc_activity_related), act_creator,
-        act_popout (no in-place refresh keys — fetched on every open).
+        Variables: activity, act_links (portal.kit._pk_activity_record_links),
+        act_creator, act_popout (no in-place refresh keys — fetched on every
+        open). Task 1807: the dates in the reader's language (pk_date /
+        pk_datetime, « 4 déc. 2026 »).
     -->
     <template id="sc_activity_detail_read" name="App shell: activity details">
         <dl class="o_pk_kv">
             <dt>Summary</dt><dd><span t-att-data-pk-display="None if act_popout else pk_display_key(activity, 'summary')" t-out="activity.summary or '—'"/></dd>
             <!-- Task 1739 review (owner 2026-11-02): no « Activity Type »
                  line — every activity is a To-Do « À faire » now. -->
-            <dt>Due Date</dt><dd><span t-att-data-pk-display="None if act_popout else pk_display_key(activity, 'date_deadline')" t-field="activity.date_deadline" t-options="{'widget': 'date'}"/></dd>
+            <dt>Due Date</dt><dd><span t-att-data-pk-display="None if act_popout else pk_display_key(activity, 'date_deadline')" t-out="pk_date(activity.date_deadline)"/></dd>
             <dt>Assigned To</dt><dd><span t-att-data-pk-display="None if act_popout else pk_display_key(activity, 'user_id')" t-out="activity.sudo().user_id.name"/></dd>
             <!-- Task 1595: the same access-gated links as the row. -->
             <t t-if="act_links">
@@ -118,7 +121,7 @@
             </t>
             <!-- Task 1595: « Créée le ». Task 1736 r1: and by whom. -->
             <dt>Created</dt>
-            <dd><span data-sc-activity-created="1" t-field="activity.create_date" t-options="{'widget': 'datetime', 'hide_seconds': True}"/></dd>
+            <dd><span data-sc-activity-created="1" t-out="pk_datetime(activity.create_date)"/></dd>
             <!-- Task 1744: « Créé automatiquement » for the system's.
                  Task 1804: the kit's label (pk_activity_created_by). -->
             <t t-if="act_creator">
@@ -129,29 +132,11 @@
         <div t-if="activity.note" class="o_sc_activity_note"><div t-field="activity.note"/></div>
     </template>
 
-    <!-- The attachments of an activity (task 1586: each a download).
-         Variables: activity, attachments. -->
-    <template id="sc_activity_attachments" name="App shell: activity attachments">
-        <section t-if="attachments" class="o_pk_section" data-pk-section="activity.attachments">
-            <t t-call="bemade_portal_kit.pk_section_header"><t t-set="title">Attachments</t></t>
-            <div class="o_pk_list">
-                <t t-foreach="attachments" t-as="attachment">
-                    <a t-attf-href="/my/activity/#{activity.id}/attachment/#{attachment.id}" download=""
-                       class="o_pk_entity_row" t-att-data-sc-attachment="attachment.id">
-                        <span class="o_pk_row_lead"><t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'documents'"/></t></span>
-                        <span class="o_pk_row_text">
-                            <span class="o_pk_row_title" t-field="attachment.name"/>
-                            <span class="o_pk_row_subtitle" t-out="sc_file_size(attachment.file_size)"/>
-                        </span>
-                    </a>
-                </t>
-            </div>
-        </section>
-    </template>
-
     <!-- Task 1736 r1: the body of the details popout
          (/my/activity/<id>/popout). Variables: activity, act_links,
-         attachments, act_state, sc_file_size. -->
+         act_state, act_files (pk_attachment_view, download only: task 1807,
+         the kit's file list and URLs). « Open the to-do »: the kit's card
+         (files, « Postpone », « Done »), its back arrow the to-do list. -->
     <template id="sc_activity_popout" name="App shell: activity details popout">
         <div class="o_sc_activity_popout" data-pk-section="activity.popout" t-att-data-sc-activity-popout-body="activity.id"
              data-pk-lazy-filled="1">
@@ -164,7 +149,16 @@
             <t t-call="bemade_sports_clinic.sc_activity_detail_read">
                 <t t-set="act_popout" t-value="True"/>
             </t>
-            <t t-call="bemade_sports_clinic.sc_activity_attachments"/>
+            <div t-if="act_files and act_files['items']" class="o_sc_activity_popout_files" data-pk-section="activity.attachments">
+                <t t-call="bemade_portal_kit.pk_attachments"><t t-set="att" t-value="act_files"/></t>
+            </div>
+            <div class="o_pk_card_actions o_sc_activity_popout_actions">
+                <a t-attf-href="/my/app/activities/#{activity.id}" class="o_pk_btn o_pk_btn_primary"
+                   data-sc-activity-open="1" data-pk-action="activity.open">
+                    <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'activities'"/></t>
+                    <span>Open the to-do</span>
+                </a>
+            </div>
         </div>
     </template>
 
@@ -210,13 +204,6 @@
         <xpath expr="//t[@t-call='bemade_portal_kit.pk_link_row']" position="inside">
             <t t-if="pk_activity_popout and not full" t-set="main_attrs" t-value="{'data-pk-sheet-open': 'sc_activity_detail_sheet', 'data-pk-sheet-url': '/my/activity/%s/popout' % activity.id, 'data-sc-activity-popout': activity.id, 'aria-haspopup': 'dialog'}"/>
         </xpath>
-        <!-- The card page: the injury the to-do is ABOUT (task 1409's
-             injury_id) next to its player, when the viewer may open it
-             (task 1595 / 1616: its open card). -->
-        <xpath expr="//dd[@data-pk-activity-link]" position="inside">
-            <t t-set="sc_injury_link" t-value="sc_activity_injury_link and sc_activity_injury_link(activity)"/>
-            <t t-if="sc_injury_link" t-call="bemade_portal_kit.pk_row_links"><t t-set="links" t-value="[sc_injury_link]"/></t>
-        </xpath>
     </template>
 
     <template id="sc_pk_activity_sheets" name="Clinic to-dos: popout sheet" inherit_id="bemade_portal_kit_activities.pk_activity_sheets">
@@ -225,29 +212,6 @@
                 <t t-set="sheet_id" t-value="'sc_activity_detail_sheet'"/>
                 <t t-set="title">To-do</t>
                 <t t-set="lazy_url" t-value="False"/>
-            </t>
-        </xpath>
-    </template>
-
-    <!-- The card page: the attachments (download) and « Attach a file ». -->
-    <template id="sc_pk_activity_page_card" name="Clinic to-dos: attachments" inherit_id="bemade_portal_kit_activities.pk_activity_page_card">
-        <xpath expr="//t[@t-call='bemade_portal_kit_activities.pk_activity_card']" position="after">
-            <t t-if="sc_activity_attachments_of">
-                <t t-set="activity" t-value="pk_activity"/>
-                <t t-set="attachments" t-value="sc_activity_attachments_of(pk_activity)"/>
-                <t t-call="bemade_sports_clinic.sc_activity_attachments"/>
-                <form t-if="pk_activity_card(pk_activity)['can_act']" method="post" enctype="multipart/form-data"
-                      t-attf-action="/my/activity/#{pk_activity.id}/attachment/upload"
-                      class="o_pk_card o_pk_form o_sc_activity_upload" data-pk-section="activity.attachments.upload">
-                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <div class="o_pk_field">
-                        <label for="sc_activity_attachment" class="o_pk_field_label">Attach a file</label>
-                        <input type="file" id="sc_activity_attachment" name="attachment" class="o_pk_input" required="required"/>
-                    </div>
-                    <div class="o_pk_form_actions">
-                        <button type="submit" class="o_pk_btn o_pk_btn_primary" data-sc-action="activity.attachment.upload">Attach</button>
-                    </div>
-                </form>
             </t>
         </xpath>
     </template>

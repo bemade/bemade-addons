@@ -3,7 +3,9 @@ from datetime import date, timedelta
 
 from odoo.addons.portal.controllers.portal import CustomerPortal, pager
 from odoo import fields, http, _
-from odoo.tools import format_date, format_datetime
+from odoo.tools import format_datetime
+from odoo.addons.bemade_portal_kit.controllers.pk_app import pk_date, pk_datetime
+from odoo.addons.bemade_portal_kit.tools import pk_format_date
 from odoo.exceptions import UserError, AccessError, MissingError
 
 from .access_control_mixin import AccessControlMixin, sc_past_deadline_message
@@ -691,6 +693,8 @@ class TeamStaffPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
         if team_id and team_id in player.sudo().team_ids.ids:
             player_url += '&team_id=%s' % team_id
         values['player_url'] = player_url
+        # Task 1807: the dates in the reader's language (the kit's).
+        values.update(pk_date=pk_date, pk_datetime=pk_datetime)
         return http.request.render(
             'bemade_sports_clinic.sc_player_change_detail', values)
 
@@ -733,6 +737,9 @@ class TeamStaffPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             'team': team,
             'player_url': player_url,
             'active_injuries': player._card_active_injuries(is_tp),
+            # Task 1807: the dates in the reader's language (the kit's).
+            'pk_date': pk_date,
+            'pk_datetime': pk_datetime,
         })
 
     @http.route(route=['/my/player/<int:player_id>/training-history'], type='http',
@@ -937,7 +944,9 @@ class TeamStaffPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             ctx_qs += f'&clinic_id={clinic_event.id}'
 
         def _tab_url(tab):
-            return f'/my/player?player_id={player.id}{ctx_qs}#{tab}'
+            # Task 1807: the server picks the tab from ?tab= (the hash alone
+            # rendered Injuries first, then the script switched: a flash).
+            return f'/my/player?player_id={player.id}{ctx_qs}&tab={tab}#{tab}'
 
         documents_tab_return = _tab_url('documents')
         notes_tab_return = _tab_url('notes')
@@ -1118,7 +1127,7 @@ class TeamStaffPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             'can_manage': doc._sc_can_manage(user),
             'meta': ' · '.join(part for part in (
                 dict(doc._fields['category']._description_selection(env)).get(doc.category, ''),
-                format_date(env, doc.create_date),
+                pk_format_date(env, doc.create_date),
                 doc.created_by_id.display_name or '') if part),
         } for doc in values['patient_documents']]
 

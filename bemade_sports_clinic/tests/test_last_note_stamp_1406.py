@@ -28,7 +28,7 @@ from datetime import date, datetime, timedelta
 
 from odoo import Command, fields
 from odoo.tests import Form, HttpCase, tagged
-from odoo.tools.misc import format_date
+from odoo.addons.bemade_portal_kit.tools import pk_format_date
 
 from .portal_cov_common import PortalCovCommon
 
@@ -87,7 +87,7 @@ class TestLastNoteStamp1406(PortalCovCommon):
     # helpers
     # ------------------------------------------------------------------
     def _stamp(self, when, author):
-        return 'Last note on %s by %s' % (format_date(self.env, when), author)
+        return 'Last note on %s by %s' % (pk_format_date(self.env, when), author)
 
     @property
     def internal_stamp(self):
@@ -250,9 +250,9 @@ class TestLastNoteStampFrCA1406(HttpCase):
         fr_env = self.env(context=dict(self.env.context, lang='fr_CA'))
         for when in (date(2026, 3, 5), date(2026, 3, 3)):
             self.assertIn(
-                'Dernière note le %s par LN Thérapeute' % format_date(fr_env, when), html)
+                'Dernière note le %s par LN Thérapeute' % pk_format_date(fr_env, when), html)
         self.assertNotIn('Last note on', html)
         # model-level too (the backend form path)
         self.assertEqual(
             self.injury.with_context(lang='fr_CA').last_external_note_info,
-            'Dernière note le %s par LN Thérapeute' % format_date(fr_env, date(2026, 3, 3)))
+            'Dernière note le %s par LN Thérapeute' % pk_format_date(fr_env, date(2026, 3, 3)))

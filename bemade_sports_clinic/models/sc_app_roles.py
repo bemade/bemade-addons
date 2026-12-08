@@ -153,6 +153,10 @@ class SportsClinicPortalKit(models.AbstractModel):
             # Task 1804: the to-dos are bemade_portal_kit_activities' pages
             # (models/sc_activity_scope.py holds the clinic's rules).
             'activities': True,
+            # Task 1807: the clinic's app is served whether or not the kit's
+            # switch is on (task 1541), so the kit's per-user gates
+            # (_pk_app_live: the to-dos) treat it as served too.
+            'standalone': True,
             'search_placeholder': _lt("Players, teams, events…"),
             # The dashboard's home (/my/home, bemade_portal_kit_dashboard):
             # sc_app_home with the clinic's shell values

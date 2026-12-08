@@ -4,7 +4,9 @@ from odoo.tools import format_datetime, html2plaintext, plaintext2html
 from odoo.exceptions import UserError, AccessError
 from datetime import datetime, timedelta
 from .access_control_mixin import AccessControlMixin
-from odoo.addons.bemade_portal_kit.tools import pk_form_props, pk_now_ms, pk_options
+from babel.dates import format_date as babel_format_date
+
+from odoo.addons.bemade_portal_kit.tools import pk_form_props, pk_locale, pk_now_ms, pk_options
 
 from .app_shell import AppShellMixin, sc_app_page, sc_event_team_choices, sc_event_team_ids_check
 import json
@@ -232,7 +234,9 @@ class EventsPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
                     ldt = _localize(ev.date_start)
                     if ldt:
                         key = f"{ldt.year}-{ldt.month:02d}"
-                        label = ldt.strftime('%B %Y')
+                        # Task 1807: « décembre 2026 » in the reader's language (was
+                        # the server locale's strftime: « December 2026 »).
+                        label = babel_format_date(ldt.date(), 'LLLL y', locale=pk_locale(http.request.env.lang)).capitalize()
                     else:
                         key = 'no_date'
                         label = _('No Date')

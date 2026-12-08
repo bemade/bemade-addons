@@ -79,7 +79,7 @@ class TestPlayerAddInline1655(PlayerAdd1655Common):
         # Task 1672 (owner, 2026-10-24): each suggestion shows its OWN date
         # of birth (namesakes); the typed one never filters an out-of-scope
         # row (test_adversarial_review_1022 AR-S2).
-        self.assertEqual(row.xpath('.//*[@data-sc-check-dob]//text()')[-1].strip(), '02/03/2010')
+        self.assertEqual(row.xpath('.//*[@data-sc-check-dob]//text()')[-1].strip(), 'Feb 3, 2010')  # task 1807: the kit's medium date
         self.assertEqual(tree.xpath('//*[@data-sc-check-results]/@data-sc-exact'), ['0'])
         # DOB refines + the exact twin. Task 1716 (DOB-oracle concern
         # waived): also for Élodie (PC Team B, outside the user's teams) —

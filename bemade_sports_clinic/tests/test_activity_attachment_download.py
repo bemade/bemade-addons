@@ -22,6 +22,15 @@ Acceptance criteria:
 * UC-D8 fr_CA (website-aware): the file size unit reads « Ko ».
 * UC-D9 The size helper: bytes / KB / MB.
 * UC-D10 (browser tour) the shell row's link answers the file.
+
+Task 1807: a to-do's files are the kit's (bemade_portal_kit_activities 1.7,
+``/my/app/attachment/mail.activity/<id>/<att>``). The old URL above is a
+301 to it (old notifications, bookmarks), so UC-D1..D4 hold through the
+redirect with the kit's gate (whoever may open the to-do). UC-D5 / D8 / D10
+read the kit card page's ONE files block (``pk_attachments``).
+* UC-D11 The old URL answers 301 to the kit's download URL.
+* UC-D12 The card page shows exactly one files block (the kit's), no
+  clinic upload form.
 """
 import base64
 
@@ -74,6 +83,9 @@ class AttachmentDownloadCommon(AppShellCommon):
 
     def _url(self, att, activity=None):
         return '/my/activity/%s/attachment/%s' % ((activity or self.act_player).id, att.id)
+
+    def _kit_url(self, att, activity=None):
+        return '/my/app/attachment/mail.activity/%s/%s' % ((activity or self.act_player).id, att.id)
 
 
 @tagged('post_install', '-at_install')
@@ -141,21 +153,37 @@ class TestActivityAttachmentDownload(AttachmentDownloadCommon):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.content, b'm2m content')
 
-    # -- UC-D5 -----------------------------------------------------------
+    # -- UC-D5 / UC-D12 ----------------------------------------------------
     def test_shell_rows_are_download_links(self):
         self._switch(True)
         self._login_coach()
-        _text, tree = self._get('/my/activity/%s' % self.act_player.id)
+        _text, tree = self._get('/my/app/activities/%s' % self.act_player.id)
         self.assertIsNotNone(self._shell(tree))
-        links = tree.xpath('//a[@data-sc-attachment]')
+        links = tree.xpath('//a[@data-pk-attachment-download]')
         hrefs = sorted(a.get('href') for a in links)
-        self.assertEqual(hrefs, sorted([self._url(self.att), self._url(self.att_m2m)]))
+        self.assertEqual(hrefs, sorted([self._kit_url(self.att), self._kit_url(self.att_m2m)]))
         for a in links:
             self.assertIsNotNone(a.get('download'))
-        row = tree.xpath('//a[@data-sc-attachment="%s"]' % self.att.id)[0]
+        row = tree.xpath('//a[@data-pk-attachment-download="%s"]' % self.att.id)[0]
         self.assertIn('synthetic-plan.pdf', row.text_content())
         self.assertIn('2.1 KB', row.text_content())
 
+    def test_card_has_one_files_block(self):
+        """Task 1807 (UC-D12): the kit's files block only — the clinic's
+        own list and upload form are gone (else the card showed two)."""
+        self._switch(False)
+        self._login_coach()
+        _text, tree = self._get('/my/app/activities/%s' % self.act_player.id)
+        self.assertEqual(len(tree.xpath('//section[@data-pk-attachments]')), 1)
+        self.assertFalse(tree.xpath('//a[@data-sc-attachment]'))
+        self.assertFalse(tree.xpath('//form[contains(@action, "/my/activity/")]'))
+
+    # -- UC-D11 ------------------------------------------------------------
+    def test_old_url_redirects_to_kit(self):
+        self._login_coach()
+        resp = self.url_open(self._url(self.att), allow_redirects=False)
+        self.assertEqual(resp.status_code, 301)
+        self.assertTrue(resp.headers['Location'].endswith(self._kit_url(self.att)), resp.headers['Location'])
 
     # -- UC-D7 -----------------------------------------------------------
     def test_single_view_helper(self):
@@ -191,10 +219,10 @@ class TestActivityAttachmentDownloadFr(AttachmentDownloadCommon):
         self._switch(True)
         self._login_coach()
         self.opener.cookies.set('frontend_lang', 'fr_CA')
-        _text, tree = self._get('/my/activity/%s' % self.act_player.id)
-        row = tree.xpath('//a[@data-sc-attachment="%s"]' % self.att.id)[0]
+        _text, tree = self._get('/my/app/activities/%s' % self.act_player.id)
+        row = tree.xpath('//a[@data-pk-attachment-download="%s"]' % self.att.id)[0]
         self.assertIn('2,1 Ko', row.text_content())
-        self.assertIn('Pièces jointes', ' '.join(tree.xpath('//section//text()')))
+        self.assertIn('Fichiers', ' '.join(tree.xpath('//section[@data-pk-attachments]//text()')))
 
 
 @tagged('post_install', '-at_install')
@@ -205,5 +233,5 @@ class TestActivityAttachmentTour(AttachmentDownloadCommon):
 
     def test_download_tour(self):
         self._switch(True)
-        self.start_tour('/my/activity/%s' % self.act_player.id, 'sc_1586_attachment_download',
+        self.start_tour('/my/app/activities/%s' % self.act_player.id, 'sc_1586_attachment_download',
                         login='pc.coach@example.com')

@@ -18,7 +18,7 @@ Who sees what (unchanged, tasks 1577 / 1589 / 1664 / 1714):
   they cover), or their notepad reminders; task 1804 adds the personal
   to-dos (the kit's « New to-do » from the list, on a partner) assigned to
   them;
-* **open / act** (the card, done, delete, edit — ``pk_activity_get`` /
+* **open / act** (the card, done, delete, edit — ``_pk_activity_view_domain`` /
   ``_pk_activity_can_act``): an administrator everything; a coach-only user
   the to-dos assigned to or created by them in their scope; anyone else the
   to-dos assigned to them or in their scope (covered events included);
@@ -288,36 +288,22 @@ class SportsClinicActivityScope(models.AbstractModel):
     # The kit's to-do hooks (bemade_portal_kit_activities)
     # ------------------------------------------------------------------
     @api.model
-    def _pk_activities_on_for(self, user):
-        """Task 1541: the clinic's app is served whether or not the kit's
-        switch (``bemade_portal_kit.enabled``) is on, so its to-dos are too:
-        a user of the clinic's app has them on while the app's registration
-        says ``'activities': True``. Anyone else: the kit's rule."""
-        if self._sc_is_app_for(user):
-            return bool(self._pk_activities_enabled(SC_APP))
-        return super()._pk_activities_on_for(user)
-
-    @api.model
     def _pk_activity_domain(self, user):
         if not self._sc_is_app_for(user):
             return super()._pk_activity_domain(user)
         return self._sc_my_activities_domain(user)
 
     @api.model
-    def pk_activity_get(self, activity_id, user=None):
-        """The card / done / delete / e-mail gate: in the clinic's app, the
-        to-dos ``user`` may open (``_sc_activity_view_domain``) — wider than
-        « My to-dos » (a therapist opens a colleague's to-do on their team's
-        player, as before)."""
-        user = user or self.env.user
+    def _pk_activity_view_domain(self, user):
+        """The card / done / delete / postpone / files / e-mail gate (the
+        kit's ``pk_activity_get`` reads it): in the clinic's app, the to-dos
+        ``user`` may open (``_sc_activity_view_domain``) — wider than « My
+        to-dos » (a therapist opens a colleague's to-do on their team's
+        player, as before). Task 1807: the kit's hook (1.7) replaces the
+        clinic's own ``pk_activity_get`` override."""
         if not self._sc_is_app_for(user):
-            return super().pk_activity_get(activity_id, user)
-        try:
-            activity_id = int(activity_id)
-        except (TypeError, ValueError):
-            return self.env['mail.activity'].sudo()
-        domain = [('id', '=', activity_id)] + list(self._sc_activity_view_domain(user))
-        return self.env['mail.activity'].sudo().search(domain, limit=1)
+            return super()._pk_activity_view_domain(user)
+        return self._sc_activity_view_domain(user)
 
     @api.model
     def _pk_activity_can_act(self, activity):
@@ -340,38 +326,65 @@ class SportsClinicActivityScope(models.AbstractModel):
         return users
 
     @api.model
+    def _sc_activity_link_to(self, user, record, plain_label=None):
+        """``{'url', 'label', 'icon', 'model'}`` of ``record`` (a player,
+        team, event, injury or notepad note) for ``user``: its page (an
+        injury's open card, a reminder's note) when ``user`` may open it,
+        else ``plain_label`` as plain text (task 1595's gate: ``url``
+        False), or None without a label."""
+        record = record.sudo().exists()
+        if not record or record._name not in RECORD_LINKS:
+            return None
+        model = record._name
+        pattern, icon = RECORD_LINKS[model]
+        if not self._sc_user_may_open(user, record):
+            return {'url': False, 'label': plain_label, 'icon': icon, 'model': model} if plain_label else None
+        if model == 'sports.patient.injury':
+            url = pattern % (record.patient_id.id, record.id, record.id)
+            label = record.diagnosis or record.display_name
+        else:
+            url = pattern % record.id
+            if model == 'sports.patient':
+                label = record._portal_list_name(with_jersey=False)
+            elif model == 'sports.quick.note':
+                label = self.env._("Notepad")
+            else:
+                label = record.display_name
+        return {'url': url, 'label': label, 'icon': icon, 'model': model}
+
+    @api.model
     def _pk_activity_record_link(self, activity):
         """The card's « linked to »: the player / team / event page (an
         injury's open card, a notepad reminder's note) when the viewer may
-        open it, else its name as plain text (task 1595's gate). ``model``
-        names the record's kind (``data-pk-row-link``)."""
+        open it, else its name as plain text (task 1595: the to-do's own
+        res_name, already visible to them, never a link). ``model`` names
+        the record's kind (``data-pk-row-link``)."""
         user = self.env.user
         if not self._sc_is_app_for(user):
             return super()._pk_activity_record_link(activity)
         act = activity.sudo()
         if act.res_model not in RECORD_LINKS or not act.res_id:
             return super()._pk_activity_record_link(activity)
-        record = self.env[act.res_model].sudo().browse(act.res_id).exists()
-        if not record:
-            return None
-        pattern, icon = RECORD_LINKS[act.res_model]
-        if not self._sc_user_may_open(user, record):
-            # Task 1595: a record the viewer may not open is plain text (the
-            # to-do's own res_name, already visible to them), never a link.
-            return {'url': False, 'label': act.res_name or '', 'icon': icon, 'model': act.res_model} \
-                if act.res_name else None
-        if act.res_model == 'sports.patient.injury':
-            url = pattern % (record.patient_id.id, record.id, record.id)
-            label = record.diagnosis or record.display_name
-        else:
-            url = pattern % record.id
-            if act.res_model == 'sports.patient':
-                label = record._portal_list_name(with_jersey=False)
-            elif act.res_model == 'sports.quick.note':
-                label = self.env._("Notepad")
-            else:
-                label = record.display_name
-        return {'url': url, 'label': label, 'icon': icon, 'model': act.res_model}
+        return self._sc_activity_link_to(user, self.env[act.res_model].browse(act.res_id), act.res_name or '')
+
+    @api.model
+    def _pk_activity_record_links(self, activity):
+        """Task 1807 (kit 1.7's hook): the card's linked records — the
+        record the to-do is on (``_pk_activity_record_link``), then the
+        injury it is ABOUT (task 1409's ``injury_id``) when that is another
+        record and the viewer may open it. An injury the viewer may not
+        open is not named at all (its diagnosis is medical data)."""
+        user = self.env.user
+        if not self._sc_is_app_for(user):
+            return super()._pk_activity_record_links(activity)
+        links = list(super()._pk_activity_record_links(activity))
+        act = activity.sudo()
+        injury = act.injury_id
+        if injury and not (act.res_model == 'sports.patient.injury' and act.res_id == injury.id):
+            link = self._sc_activity_link_to(user, injury)
+            if link and link['url']:
+                links.append(link)
+        return links
 
     @api.model
     def _pk_activity_create_on(self, user, model, res_id):

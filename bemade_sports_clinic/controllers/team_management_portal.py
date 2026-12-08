@@ -10,7 +10,9 @@ from urllib.parse import urlparse
 from dateutil.relativedelta import relativedelta
 from werkzeug.exceptions import Forbidden
 
-from odoo.tools import format_date, format_datetime
+from odoo.tools import format_datetime
+from odoo.addons.bemade_portal_kit.controllers.pk_app import pk_date
+from odoo.addons.bemade_portal_kit.tools import pk_format_date
 
 _logger = logging.getLogger(__name__)
 
@@ -491,11 +493,11 @@ class TeamManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
                 self._sc_announcement_undo(team)
                 if request.httprequest.args.get('announcement_archived') else None),
             'sc_announcement_deadline': (
-                format_date(env, team.announcement_deadline)
+                pk_format_date(env, team.announcement_deadline)
                 if team.announcement_deadline else ''),
             # Task 1719: the compact « Jusqu'au <date> » line.
             'sc_announcement_until': (
-                env._("Until %(date)s", date=format_date(env, team.announcement_deadline))
+                env._("Until %(date)s", date=pk_format_date(env, team.announcement_deadline))
                 if team.announcement_deadline else ''),
             'sc_team_url': '/my/team?team_id=%s' % team.id,
             # Task 1635: the Activities tab counts what its panel lists.
@@ -562,7 +564,7 @@ class TeamManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             'default_url': f'/my/team?team_id={team.id}',
         }
         # team_digest_render is rendered unchanged inside the app card.
-        values['sc_digest_date'] = format_date(request.env, digest.snapshot_date)
+        values['sc_digest_date'] = pk_format_date(request.env, digest.snapshot_date)
         return self._sc_render('bemade_sports_clinic.sc_app_team_digest', values)
 
     @http.route(['/my/team/<int:team_id>/digest/<int:digest_id>/body'],
@@ -580,6 +582,8 @@ class TeamManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             'digest': digest,
             'players': digest._render_for_role(role),
             'announcement': (digest.item_data or {}).get('announcement'),
+            # Task 1807: the snapshot's dates in the reader's language.
+            'pk_date': pk_date,
         }
         html = request.env['ir.ui.view']._render_template(
             'bemade_sports_clinic.sc_digest_body', values)
@@ -668,7 +672,7 @@ class TeamManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
                 else 'coach')
         values['sc_digest_rows'] = [{
             'id': d.id,
-            'label': format_date(request.env, d.snapshot_date),
+            'label': pk_format_date(request.env, d.snapshot_date),
             'subtitle': d._sc_counts_label(role),
             'url': '/my/team/%d/digest/%d' % (team.id, d.id),
             'body_url': '/my/team/%d/digest/%d/body' % (team.id, d.id),

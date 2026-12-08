@@ -90,8 +90,8 @@ class TestPortalCsrf1544(PortalCovCommon):
             # Task 1804: done / delete are the kit's routes.
             '/my/app/activities/%s/done' % self.act_event.id: {'feedback': ''},
             '/my/app/activities/%s/delete' % self.act_injury.id: {'return_url': '/my/app/activities'},
-            '/my/activity/reschedule': {
-                'activity_id': self.act_player.id, 'new_deadline': '2031-01-02'},
+            # Task 1807: the kit's « Postpone » (the legacy reschedule is gone).
+            '/my/app/activities/%s/postpone' % self.act_player.id: {'when': 'date', 'date': '2031-01-02'},
         }
 
     @mute_logger('odoo.http')
