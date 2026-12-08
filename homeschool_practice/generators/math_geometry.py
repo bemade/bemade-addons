@@ -349,3 +349,68 @@ def curved(rng, p):
     phrase = rng.choice(["Lequel de ces solides a une surface courbe ?", "Lequel de ces solides n'a pas que des faces planes ?",
                          "Lequel de ces solides a une partie arrondie ?"])
     return {"prompt": phrase, "options": _sorted_opts(right, wrongs)}
+
+
+# ----------------------------------------------------------------------------- matching (task 137)
+# Term ↔ short definition (8 words at most), from the deck's own terms, a few wordings per
+# definition. A definition may also fit a more precise term (« 4 angles droits » fits the
+# square too): a card is then still solved one way only, since every term must get a
+# definition that fits it, and the hint says to start with the most precise one.
+TERMS = {
+    "polygons": {
+        "un polygone": ["une ligne brisée fermée", "une figure fermée faite de segments"],
+        "un triangle": ["un polygone à 3 côtés", "il a 3 côtés et 3 sommets"],
+        "un quadrilatère": ["un polygone à 4 côtés", "il a 4 côtés et 4 sommets"],
+        "un pentagone": ["un polygone à 5 côtés", "il a 5 côtés et 5 sommets"],
+        "un hexagone": ["un polygone à 6 côtés", "il a 6 côtés et 6 sommets"],
+        "un octogone": ["un polygone à 8 côtés", "il a 8 côtés et 8 sommets"],
+        "un sommet": ["le point où deux côtés se rejoignent", "un coin du polygone"],
+    },
+    "triangles": {
+        "équilatéral": ["3 côtés égaux", "ses 3 côtés ont la même longueur"],
+        "isocèle": ["exactement 2 côtés égaux", "seulement 2 côtés de même longueur"],
+        "scalène": ["aucun côté égal", "3 côtés de longueurs différentes"],
+        "rectangle": ["un angle droit", "il a un coin carré"],
+        "rectangle et isocèle": ["un angle droit et 2 côtés égaux", "un coin carré et 2 côtés égaux"],
+    },
+    "quads": {
+        "carré": ["4 côtés égaux et 4 angles droits", "4 angles droits, tous ses côtés égaux"],
+        "rectangle": ["4 angles droits", "ses 4 angles sont droits"],
+        "losange": ["4 côtés égaux", "ses 4 côtés ont la même longueur"],
+        "parallélogramme": ["2 paires de côtés parallèles", "ses côtés opposés sont parallèles"],
+        "trapèze": ["une seule paire de côtés parallèles", "seulement 2 côtés parallèles"],
+    },
+    "circle": {
+        "le centre": ["le point au milieu du cercle", "le point d'où partent tous les rayons"],
+        "le rayon": ["du centre jusqu'au cercle", "un segment du centre au cercle"],
+        "le diamètre": ["traverse le cercle en passant par le centre", "deux rayons bout à bout"],
+        "la circonférence": ["la longueur du tour du cercle", "la mesure du contour du cercle"],
+        "le disque": ["la surface à l'intérieur du cercle", "le cercle et tout son intérieur"],
+        "un angle au centre": ["un angle dont le sommet est le centre", "son sommet est au centre du cercle"],
+    },
+    "angles": {
+        "un angle droit": ["comme le coin d'une feuille", "il mesure 90 degrés"],
+        "un angle aigu": ["plus petit qu'un angle droit", "plus fermé qu'un angle droit"],
+        "un angle obtus": ["plus grand qu'un angle droit", "plus ouvert qu'un angle droit"],
+        "des droites parallèles": ["elles ne se croisent jamais", "toujours à la même distance"],
+        "des droites perpendiculaires": ["elles se croisent à angle droit", "elles forment 4 angles droits"],
+    },
+}
+PROMPTS = ["Associe chaque mot à sa définition.", "Relie chaque mot à ce qu'il veut dire."]
+HINTS = {
+    "polygons": "Compte les côtés : tri- 3, quadri- 4, penta- 5, hexa- 6, octo- 8.",
+    "triangles": "Regarde les côtés égaux et l'angle droit. Commence par la définition la plus précise.",
+    "quads": "Commence par la définition la plus précise (le carré), puis élimine.",
+    "circle": "Le rayon va du centre au cercle. Le diamètre, c'est 2 rayons bout à bout.",
+    "angles": "Compare avec le coin d'une feuille : c'est un angle droit.",
+}
+
+
+@register("math_geometry.match_terms")
+def match_terms(rng, p):
+    """Matching card: four terms of a bank (``bank`` polygons / triangles / quads / circle
+    / angles), each with its definition in one of its wordings."""
+    bank = TERMS[p.get("bank", "polygons")]
+    terms = rng.sample(sorted(bank), 4)
+    return {"prompt": rng.choice(PROMPTS), "pairs": [(t, rng.choice(bank[t])) for t in terms],
+            "hint": HINTS[p.get("bank", "polygons")]}

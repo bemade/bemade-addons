@@ -140,3 +140,63 @@ body[data-handedness="left"] .hp-stage { direction: rtl; } body[data-handedness=
 /* « Bizarre ? » (task 135): small, after answering only */
 .hp-odd { margin-left: 14px; padding: 6px 12px; border: 0; border-radius: 16px; background: transparent; color: var(--muted); font-size: 18px; text-decoration: underline; }
 .hp-odd.is-sent { text-decoration: none; color: var(--accent); }
+
+/* ---------- tile board (task 137): ordering and matching cards; drag or tap-tap, iPad first ---------- */
+.hp-board-stage { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 18px; padding-top: 14px; width: 100%; max-width: 1040px; margin: 0 auto; }
+.hp-board-prompt { font-size: 36px; line-height: 1.2; text-align: center; }
+.hp-howto { flex: 0 0 auto; width: 56px; height: 56px; border-radius: 50%; background: var(--panel); color: var(--muted); font-size: 26px; font-weight: 800; }
+.hp-board { touch-action: none; -webkit-touch-callout: none; width: 100%; display: flex; flex-direction: column; gap: 22px; }
+.hp-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+.hp-pairs { display: flex; flex-direction: column; gap: 12px; }
+.hp-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 14px; align-items: stretch; }
+.hp-left { display: flex; align-items: center; justify-content: center; min-height: 76px; padding: 8px 16px; border-radius: var(--r); background: var(--panel); font-size: 30px; font-weight: 800; text-align: center; }
+.hp-slot { position: relative; display: flex; align-items: center; justify-content: center; min-height: 84px; padding: 4px; border-radius: var(--r); border: 3px dashed rgba(255,255,255,.28); background: rgba(255,255,255,.04); transition: border-color .15s, background .15s; }
+.hp-slot-n { color: var(--muted); font-size: 22px; font-weight: 700; }
+.hp-slot.is-target { border-color: var(--accent); border-style: solid; background: var(--panel2); }
+.hp-slot.is-right { border-style: solid; border-color: var(--good); background: #1b4a3a; }
+.hp-slot.is-wrong { border-style: solid; border-color: var(--miss); background: #4a3030; }
+.hp-slot.is-shown { border-style: solid; border-color: var(--accent); }
+.hp-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; min-height: 104px; padding: 14px; border-radius: var(--r); background: var(--panel); }
+.hp-tile {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 72px; min-width: 104px; padding: 6px 18px;
+    border-radius: var(--r); background: var(--panel2); color: var(--ink); font-size: 34px; font-weight: 800; line-height: 1.15; text-align: center;
+    box-shadow: 0 4px 0 rgba(0,0,0,.35); touch-action: none; -webkit-user-select: none; user-select: none; cursor: grab;
+}
+.hp-tile.is-long { font-size: 22px; font-weight: 700; max-width: 100%; }
+.hp-slot .hp-tile { width: 100%; }
+.hp-tile.is-selected { box-shadow: 0 0 0 4px var(--accent); transform: translateY(-3px); }
+.hp-tile.is-lifted { opacity: .3; }
+.hp-tile.is-locked { background: transparent; box-shadow: none; color: var(--good); cursor: default; }
+.hp-slot.is-wrong .hp-tile { color: var(--miss); }
+.hp-ghost { position: fixed; z-index: 30; margin: 0; pointer-events: none; transform: scale(1.06); opacity: .95; box-shadow: 0 10px 24px rgba(0,0,0,.45); }
+.hp-board-actions { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.hp-verify:disabled { opacity: .35; }
+.hp-show { white-space: nowrap; }
+@media (orientation: portrait) {
+    .hp-board-prompt { font-size: 32px; }
+    .hp-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* a sideways tablet with little height: tighter board first, then fit() shrinks the rest */
+@media (orientation: landscape) and (max-height: 820px) {
+    .hp-board-stage { gap: 10px; padding-top: 4px; }
+    .hp-board { gap: 12px; }
+    .hp-pairs { gap: 8px; }
+    .hp-slots { gap: 10px; }
+    .hp-left { min-height: 60px; }
+    .hp-slot { min-height: 64px; }
+    .hp-tile { min-height: 56px; }
+    .hp-tray { min-height: 76px; padding: 10px; gap: 10px; }
+}
+.hp-turn { position: fixed; top: 22px; right: 92px; z-index: 6; padding: 8px 14px; border-radius: 16px; background: var(--panel2); color: var(--muted); font-size: 18px; pointer-events: none; }
+@media (orientation: portrait) { .hp-turn { display: none; } }
+/* « Comment jouer »: a tile slides into its box, over and over (CSS only, no timer) */
+.hp-tip { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; background: rgba(10,16,32,.82); animation: fade .2s ease; }
+.hp-tip-card { max-width: 640px; margin: 20px; padding: 28px 32px; border-radius: 24px; border: 3px solid var(--accent); background: var(--panel); text-align: center; }
+.hp-tip-card p { font-size: 24px; line-height: 1.45; margin: 18px 0 24px; }
+.hp-tip-demo { position: relative; display: flex; justify-content: center; gap: 18px; height: 150px; }
+.hp-tip-slot { width: 110px; height: 64px; border: 3px dashed rgba(255,255,255,.35); border-radius: 14px; }
+.hp-tip-demo.is-match .hp-tip-slot:first-child { border-style: solid; background: var(--panel2); }
+.hp-tip-tile { position: absolute; left: calc(50% - 55px); top: 84px; width: 110px; height: 64px; display: grid; place-items: center; border-radius: 14px; background: var(--accent); color: #14213d; font-size: 28px; font-weight: 800; animation: tip-move 2.4s ease-in-out infinite; }
+.hp-tip-demo.is-order .hp-tip-tile { animation-name: tip-move-order; }
+@keyframes tip-move { 0%, 15% { transform: translate(0, 0); } 55%, 85% { transform: translate(64px, -84px); } 100% { transform: translate(0, 0); } }
+@keyframes tip-move-order { 0%, 15% { transform: translate(0, 0); } 55%, 85% { transform: translate(-64px, -84px); } 100% { transform: translate(0, 0); } }

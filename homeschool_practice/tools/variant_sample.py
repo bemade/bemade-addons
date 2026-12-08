@@ -7,7 +7,7 @@
 
 For every card that varies (a generator and/or authored versions; the times tables never
 do), ``n`` random versions: the prompt, the choices (the right one in bold) or the keypad
-answer. Markdown, one section per set and unit, so a reader skims it for French or English
+answer (ordering cards: the tiles in their right order; matching cards: the pairs). Markdown, one section per set and unit, so a reader skims it for French or English
 that reads wrong."""
 import argparse
 import os
@@ -22,8 +22,13 @@ from generators import catalog, core  # noqa: E402
 
 
 def fmt(v):
+    mode = core.mode_of(v)
     if v["options"]:
         ans = " · ".join("**%s**" % lb if ok else lb for lb, ok in v["options"])
+    elif mode == "order":  # task 137: the tiles in their right order
+        ans = "→ **%s**" % " · ".join(core.parse_order(v["answer"]))
+    elif mode == "match":  # task 137: the pairs
+        ans = "→ " + " · ".join("**%s ↔ %s**" % pair for pair in core.parse_pairs(v["answer"]))
     else:
         ans = "→ **%s**" % v["answer"]
     fig = " `[%s]`" % v["figure"] if v.get("figure") else ""

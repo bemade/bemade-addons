@@ -4,7 +4,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     "name": "Homeschool Practice",
-    "version": "19.0.3.1.2",
+    "version": "19.0.3.2.0",
     "category": "Education",
     "summary": "Short, frequent retrieval practice with game mechanics and family-defined rewards, "
     "touch-first (iPad).",
@@ -70,8 +70,21 @@ effect on scoring. ``tools/variant_sample.py`` prints sample versions of every c
 proofreading; ``tools/variety_check.py`` checks them.
 
 Each item has an answer mode: a **keypad** (the learner produces the answer —
-e.g. multiplication facts) or **choices** (the learner picks — e.g. infinitive
-or past participle).
+e.g. multiplication facts), **choices** (the learner picks — e.g. infinitive
+or past participle), **ordering** (he puts four tiles in order — fractions,
+decimals and percentages, from the smallest or from the largest) or
+**matching** (he pairs each tile with its partner — a fraction and its decimal,
+a verb and its infinitive, a geometry word and its definition). Tiles move by
+dragging or by tapping a tile then its place; « Vérifier » checks the board once
+it is full. Ordering and matching are all or nothing: a partly right card counts
+as a miss, the right tiles turn green, and the learner corrects the others on the
+spot (the correction is not scored, and the card does not come back in that
+round); a card with nothing right comes back like any miss. The first card of
+each type shows a « Comment jouer » tip, once per learner. Their first cards are
+generated (fresh tiles every showing) in « Ordonner des fractions », « Fraction,
+nombre décimal, pourcentage », « Les fractions équivalentes », « Infinitif ou
+verbe conjugué » and the units of « La géométrie »; an upgrade adds them to every
+family's loaded decks.
 
 Response time is measured silently (first touch and submit latency, tagged by
 device and input type) and used only to assess automaticity against the

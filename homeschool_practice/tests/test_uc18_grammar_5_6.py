@@ -55,8 +55,10 @@ class TestGrammar56(PracticeCase):
     def test_cards(self):
         for unit in self.load().unit_ids:
             self.assertTrue(unit.intro, unit.name)
-            self.assertTrue(12 <= len(unit.item_ids) <= 16, unit.name)
-            for item in unit.item_ids:
+            # ordering / matching cards (task 137) are checked in UC-38
+            items = unit.item_ids.filtered(lambda i: i.answer_mode not in ("order", "match"))
+            self.assertTrue(12 <= len(items) <= 16, unit.name)
+            for item in items:
                 self.assertEqual(item.answer_mode, "choices")
                 self.assertEqual(len(item.choice_ids.filtered("correct")), 1, item.key)
                 self.assertEqual(item.answer, item.choice_ids.filtered("correct").label)

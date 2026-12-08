@@ -27,6 +27,8 @@ SETS = ("grammar_fr", "grammar_fr_56", "english_grammar", "math_conversions", "m
 DRAWS = 400
 TARGET_GENERATED = 30
 TARGET_AUTHORED = 10
+# ordering / matching cards (task 137): at least 4 × a round's size (10) of distinct versions
+TARGET_TILES = 40
 
 
 def _rows(path):
@@ -52,11 +54,11 @@ def _version(row):
 
 def cards(set_name):
     """The shipped cards of a set, in file order, each a version dict plus ``unit``, ``key``
-    and ``mode`` (keypad / choices)."""
+    and ``mode`` (keypad / choices / order / match)."""
     out = []
     for row in _rows(os.path.join(DATA, "%s_cards.csv" % set_name)):
         v = _version(row)
-        v.update(unit=row["unit"], key=row["key"], mode="choices" if v["options"] else "keypad")
+        v.update(unit=row["unit"], key=row["key"], mode=core.mode_of(v))
         out.append(v)
     return out
 
@@ -114,7 +116,7 @@ def check_set(set_name, draws=DRAWS):
             source.append("authored")
         for v in vars_.get(c["key"], []):
             problems += ["variant %r: %s" % (v["prompt"], p) for p in core.check(v)]
-            if bool(v["options"]) != (c["mode"] == "choices"):
+            if core.mode_of(v) != c["mode"]:
                 problems.append("variant %r: answer mode differs from the card" % v["prompt"])
             keys.add(core.version_key(_norm(v)))
         authored = len(keys)
@@ -130,7 +132,7 @@ def check_set(set_name, draws=DRAWS):
                 except Exception as e:  # noqa: BLE001 — report every broken draw
                     problems.append("generator %s %s: %s" % (gen[0], gen[1], e))
                     break
-                if bool(v["options"]) != (c["mode"] == "choices"):
+                if v["mode"] != c["mode"]:
                     problems.append("generator %s: answer mode differs from the card" % gen[0])
                     break
                 if c["unit"] in fixed and frozenset(lb for lb, _ok in v["options"]) != fixed[c["unit"]]:
@@ -140,11 +142,16 @@ def check_set(set_name, draws=DRAWS):
                 gkeys.add(core.version_key(v))
             generated = len(gkeys)
             keys |= gkeys
+        if c["mode"] in core.TILE_MODES:
+            problems += ["card: %s" % p for p in core.check(c)]
+            meets = generated >= TARGET_TILES
+        else:
+            meets = generated >= TARGET_GENERATED or authored >= TARGET_AUTHORED
         report.append({
             "key": c["key"], "unit": c["unit"], "mode": c["mode"], "source": "+".join(source) or "original",
             "count": len(keys), "authored": authored, "generated": generated, "problems": problems,
             "exception": excs.get(c["key"], ""),
-            "meets": generated >= TARGET_GENERATED or authored >= TARGET_AUTHORED,
+            "meets": meets,
         })
     for key in set(pats) | set(vars_):
         if key not in known:
@@ -154,7 +161,7 @@ def check_set(set_name, draws=DRAWS):
 
 
 def _norm(v):
-    return {"prompt": core.nbsp(v["prompt"]), "answer": v["answer"],
+    return {"prompt": core.nbsp(v["prompt"]), "answer": core.canonical(core.mode_of(v), v["answer"]),
             "options": [(core.nbsp(lb), ok) for lb, ok in v.get("options") or []], "figure": v.get("figure") or ""}
 
 

@@ -9,6 +9,7 @@ written for the numbers shown.
 Choices are listed in a stable order (smallest first, or sorted labels): the lesson screen
 shuffles them anyway.
 """
+from fractions import Fraction
 from math import gcd
 
 from .core import register
@@ -515,3 +516,184 @@ def percent_to_fraction(rng, p):
         wrongs += ["%s/10" % pc, _frac(b, a) if a > 1 else None]
     wrongs.append(_frac(b, a) if a > 1 else _frac(a, b * 2))
     return {"prompt": "%s %% en fraction" % pc, "options": _opts(_frac(a, b), wrongs)}
+
+
+# ----------------------------------------------------------------------------- tiles (task 137)
+# Ordering and matching cards: the learner moves tiles. Every label of a card is unique, and
+# the values of an ordering card are all different (never two equivalent fractions).
+ASC, DESC = "du plus petit au plus grand", "du plus grand au plus petit"
+
+
+def _direction(rng):
+    return rng.random() < 0.5
+
+
+def _ordered(fracs, ascending):
+    """Labels of ``(a, b)`` fractions in value order."""
+    return [_frac(a, b) for a, b in sorted(fracs, key=lambda f: f[0] / f[1], reverse=not ascending)]
+
+
+def _distinct_values(fracs):
+    return len({Fraction(a, b) for a, b in fracs}) == len(fracs)
+
+
+def _same_den(rng):
+    b = rng.randint(5, 12)
+    return [(a, b) for a in rng.sample(range(1, b), 4)], \
+        "Même dénominateur : compare les numérateurs. Plus le numérateur est grand, plus la fraction est grande."
+
+
+def _same_num(rng):
+    a = rng.randint(1, 4)
+    dens = rng.sample(range(a + 1, 13), 4)
+    return [(a, b) for b in dens], \
+        ("Même numérateur : plus le dénominateur est grand, plus les parts sont petites. %s/%s est plus "
+         "petite que %s/%s." % (a, max(dens), a, min(dens)))
+
+
+ZONES = ("zero", "below", "half", "above", "one", "over")
+
+
+def _in_zone(rng, zone):
+    """A fraction of the zone: 0, under ½, ½, between ½ and 1, 1, over 1 (denominator 2 to 12)."""
+    while True:
+        b = rng.randint(2, 12)
+        if zone == "zero":
+            return 0, b
+        if zone == "half":
+            if b % 2 == 0:
+                return b // 2, b
+            continue
+        if zone == "one":
+            return b, b
+        if zone == "over":
+            return rng.randint(b + 1, 2 * b - 1) if b > 2 else 3, b
+        pool = [a for a in range(1, b) if (2 * a < b if zone == "below" else 2 * a > b)]
+        if pool:
+            return rng.choice(pool), b
+
+
+def _benchmarks(rng):
+    for _try in range(50):
+        zones = sorted(rng.sample(ZONES, 4), key=ZONES.index)
+        fracs = [_in_zone(rng, z) for z in zones]
+        if len({f[1] for f in fracs}) >= 3 and _distinct_values(fracs):
+            return fracs, ("Compare chaque fraction à 1/2 et à 1 : double le numérateur et compare-le au "
+                           "dénominateur. Le numérateur égal au dénominateur : la fraction vaut 1.")
+    raise ValueError("no benchmark set")
+
+
+COMMON = {8: [2, 4, 8], 10: [2, 5, 10], 12: [2, 3, 4, 6, 12]}
+
+
+def _mixed(rng):
+    """Four fractions whose denominators divide 8, 10 or 12 (at least 3 different ones), all
+    of different values: the hint puts them on the common denominator."""
+    for _try in range(100):
+        common = rng.choice(sorted(COMMON))
+        nums = rng.sample(range(1, common), 4)
+        fracs = []
+        for n in nums:
+            dens = [d for d in COMMON[common] if (n * d) % common == 0]
+            d = rng.choice(dens)
+            fracs.append((n * d // common, d))
+        if len({f[1] for f in fracs}) >= 3:
+            shown = ", ".join("%s = %s/%s" % (_frac(*f), f[0] * common // f[1], common)
+                              for f in sorted(fracs, key=lambda f: f[0] / f[1]) if f[1] != common)
+            return fracs, "Mets-les toutes sur %s : %s." % (common, shown)
+    raise ValueError("no mixed set")
+
+
+FAMILIES = {"den": _same_den, "num": _same_num, "bench": _benchmarks, "mixed": _mixed}
+
+
+@register("math_fractions.order_tiles")
+def order_tiles(rng, p):
+    """Ordering card: four fractions to put in order (``family`` den / num / bench / mixed),
+    from the smallest or from the largest."""
+    fracs, hint = FAMILIES[p.get("family", "den")](rng)
+    ascending = _direction(rng)
+    return {"prompt": "Range ces fractions %s." % (ASC if ascending else DESC),
+            "order": _ordered(fracs, ascending), "hint": hint}
+
+
+FDP_FRACTIONS = [(1, 2), (1, 4), (3, 4), (1, 5), (2, 5), (3, 5), (4, 5), (1, 10), (3, 10), (7, 10), (9, 10),
+                 (1, 20), (3, 20), (7, 20), (9, 20), (11, 20), (1, 25), (2, 25), (3, 25)]
+
+
+def _pct(h):
+    return "%s %%" % h
+
+
+@register("math_fractions.order_fdp")
+def order_fdp(rng, p):
+    """Ordering card: a fraction, a decimal and a percentage (and one more of any form), all
+    of different values, to put in order."""
+    forms = ["frac", "dec", "pct", rng.choice(["frac", "dec", "pct"])]
+    rng.shuffle(forms)
+    tiles, used = [], set()
+    for form in forms:
+        while True:
+            if form == "frac":
+                a, b = rng.choice(FDP_FRACTIONS)
+                h, label = _hundredths(a, b), _frac(a, b)
+            else:
+                h = rng.randint(1, 99) if rng.random() < 0.3 else rng.randrange(5, 100, 5)
+                label = _decimal(h) if form == "dec" else _pct(h)
+            if h not in used:
+                used.add(h)
+                tiles.append((h, label))
+                break
+    ascending = _direction(rng)
+    tiles.sort(reverse=not ascending)
+    shown = ", ".join("%s = %s" % (label, _pct(h)) for h, label in tiles if not label.endswith("%"))
+    return {"prompt": "Range ces nombres %s." % (ASC if ascending else DESC),
+            "order": [label for _h, label in tiles],
+            "hint": "Écris-les tous en pourcentage : %s." % shown}
+
+
+@register("math_fractions.match_fdp")
+def match_fdp(rng, p):
+    """Matching card: four fractions, each with its decimal (``to=decimal``) or its
+    percentage (``to=percent``)."""
+    to = p.get("to", "decimal")
+    fracs = rng.sample(FDP_FRACTIONS, 4)
+    pairs = []
+    for a, b in fracs:
+        h = _hundredths(a, b)
+        pairs.append((_frac(a, b), _decimal(h) if to == "decimal" else _pct(h)))
+    a, b = fracs[0]
+    k = 100 // b
+    if to == "decimal":
+        prompt = "Associe chaque fraction à son nombre décimal."
+        hint = "Ramène la fraction sur 100 : %s = %s/100 = %s." % (_frac(a, b), a * k, _decimal(a * k))
+    else:
+        prompt = "Associe chaque fraction à son pourcentage."
+        hint = "Ramène la fraction sur 100 : %s = %s/100 = %s." % (_frac(a, b), a * k, _pct(a * k))
+    return {"prompt": prompt, "pairs": pairs, "hint": hint}
+
+
+@register("math_fractions.match_equivalent")
+def match_equivalent(rng, p):
+    """Matching card: four fractions of different values, each with an equivalent one —
+    multiplied (« 2/3 ↔ 8/12 ») or reduced (« 6/8 ↔ 3/4 »), the kind drawn per card."""
+    reduce_ = rng.random() < 0.5
+    for _try in range(100):
+        bases = set()
+        while len(bases) < 4:
+            bases.add(_reduce(*_proper(rng, 2, 9)))
+        pairs = []
+        for a, b in sorted(bases):
+            k = rng.randint(2, 5 if b <= 5 else 3)
+            pairs.append(((_frac(a * k, b * k), _frac(a, b)) if reduce_ else (_frac(a, b), _frac(a * k, b * k)), k))
+        labels = [x for (l, r), _k in pairs for x in (l, r)]
+        if len(set(labels)) == len(labels):
+            break
+    (left, right), k = pairs[0]
+    if reduce_:
+        prompt = "Associe chaque fraction à sa fraction réduite."
+        hint = "Divise le haut et le bas par le même nombre : %s, ÷ %s, donne %s." % (left, k, right)
+    else:
+        prompt = "Associe chaque fraction à une fraction équivalente."
+        hint = "Multiplie le haut et le bas par le même nombre : %s, × %s, donne %s." % (left, k, right)
+    return {"prompt": prompt, "pairs": [pair for pair, _k in pairs], "hint": hint}

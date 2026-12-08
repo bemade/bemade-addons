@@ -72,3 +72,8 @@ s-11;math_geometry.solid_count;what=edges
 s-12;math_geometry.solid_count;what=any named=1 figure=0
 s-13;math_geometry.solid_count;what=vertices
 s-14;math_geometry.curved;
+fp-17;math_geometry.match_terms;bank=polygons
+tr-17;math_geometry.match_terms;bank=triangles
+q-17;math_geometry.match_terms;bank=quads
+c-17;math_geometry.match_terms;bank=circle
+a-17;math_geometry.match_terms;bank=angles

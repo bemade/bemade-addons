@@ -15,6 +15,7 @@ Figures planes et polygones;fp-13;Quel est ce polygone ?;*un octogone|un hexagon
 Figures planes et polygones;fp-14;Quel est ce polygone ?;*un pentagone|un hexagone|un quadrilatère;;;poly pts=0,0/2,0/2,1.4/1,2.3/0,1.4 rot=160 s=.7
 Figures planes et polygones;fp-15;Quel est ce polygone ?;*un quadrilatère|un pentagone|un triangle;;;poly pts=0,0/3,0.5/2.4,2/0.3,1.6 rot=-20
 Figures planes et polygones;fp-16;Un polygone qui a 6 côtés s'appelle…;*un hexagone|un pentagone|un octogone;;;
+Figures planes et polygones;fp-17;Associe chaque mot à sa définition.;;Compte les côtés : tri- 3, quadri- 4, penta- 5, hexa- 6, octo- 8.;un polygone=une figure fermée faite de segments|un quadrilatère=un polygone à 4 côtés|un sommet=le point où deux côtés se rejoignent|un triangle=il a 3 côtés et 3 sommets;
 Les triangles;tr-01;Quel est ce triangle ?;*équilatéral|scalène|rectangle;;;tri kind=equilateral s=.8
 Les triangles;tr-02;Quel est ce triangle ?;*isocèle|équilatéral|scalène;;;tri kind=isosceles rot=20
 Les triangles;tr-03;Quel est ce triangle ?;*scalène|isocèle|équilatéral;Aucun petit trait : aucun côté n'est égal à un autre.;;tri kind=scalene
@@ -31,6 +32,7 @@ Les triangles;tr-13;Un triangle équilatéral a aussi…;*3 angles égaux|un ang
 Les triangles;tr-14;Un triangle rectangle a…;*un angle droit|3 angles droits|2 angles droits;;;
 Les triangles;tr-15;Un triangle peut-il être à la fois rectangle et isocèle ?;*Oui|Non;Un angle droit et 2 côtés égaux, c'est possible : c'est un triangle rectangle isocèle.;;
 Les triangles;tr-16;Un triangle peut-il avoir 2 angles droits ?;*Non|Oui;Avec 2 angles droits, les deux côtés ne se rejoindraient jamais.;;
+Les triangles;tr-17;Relie chaque mot à ce qu'il veut dire.;;Regarde les côtés égaux et l'angle droit. Commence par la définition la plus précise.;isocèle=exactement 2 côtés égaux|rectangle=un angle droit|scalène=aucun côté égal|équilatéral=ses 3 côtés ont la même longueur;
 Les quadrilatères;q-01;Quel est le nom le plus précis de ce quadrilatère ?;*carré|rectangle|losange;;;quad kind=square s=.8
 Les quadrilatères;q-02;Quel est le nom le plus précis de ce quadrilatère ?;*rectangle|carré|parallélogramme;;;quad kind=rectangle rot=10
 Les quadrilatères;q-03;Quel est le nom le plus précis de ce quadrilatère ?;*carré|losange|rectangle;Un carré penché reste un carré : 4 côtés égaux et 4 angles droits.;;quad kind=square rot=45 s=.7
@@ -47,6 +49,7 @@ Les quadrilatères;q-13;Quel quadrilatère a toujours 4 côtés égaux ?;*le los
 Les quadrilatères;q-14;Un carré est aussi…;*un rectangle et un losange|un trapèze seulement|un triangle;Le carré a 4 angles droits (comme le rectangle) et 4 côtés égaux (comme le losange).;;
 Les quadrilatères;q-15;Un rectangle est-il toujours un carré ?;*Non|Oui;Un rectangle a 4 angles droits, mais ses côtés ne sont pas toujours égaux.;;
 Les quadrilatères;q-16;Combien de paires de côtés parallèles a un parallélogramme ?;;Un parallélogramme : ses côtés opposés sont parallèles, 2 paires.;2;
+Les quadrilatères;q-17;Relie chaque mot à ce qu'il veut dire.;;Commence par la définition la plus précise (le carré), puis élimine.;carré=4 côtés égaux et 4 angles droits|losange=ses 4 côtés ont la même longueur|parallélogramme=ses côtés opposés sont parallèles|rectangle=4 angles droits;
 Le cercle;c-01;Comment s'appelle la partie en orange ?;*le centre|le rayon|le disque;;;circle mark=center
 Le cercle;c-02;Comment s'appelle la partie en orange ?;*le rayon|le diamètre|le centre;;;circle mark=radius rot=20
 Le cercle;c-03;Comment s'appelle la partie en orange ?;*le diamètre|le rayon|la circonférence;;;circle mark=diameter rot=-10
@@ -63,6 +66,7 @@ Le cercle;c-13;Le rayon mesure 9 mm. Le diamètre mesure ___ mm.;;;18;
 Le cercle;c-14;Le diamètre d'un cercle mesure…;*2 fois le rayon|la moitié du rayon|3 fois le rayon;;;
 Le cercle;c-15;Un cercle, c'est…;*seulement la ligne (le contour)|la ligne et toute la surface à l'intérieur|un segment qui passe par le centre;"Le cercle est la ligne ; la surface à l'intérieur, c'est le disque.";;
 Le cercle;c-16;Tous les rayons d'un même cercle ont…;*la même longueur|des longueurs différentes;;;
+Le cercle;c-17;Relie chaque mot à ce qu'il veut dire.;;Le rayon va du centre au cercle. Le diamètre, c'est 2 rayons bout à bout.;la circonférence=la mesure du contour du cercle|le centre=le point d'où partent tous les rayons|le rayon=un segment du centre au cercle|un angle au centre=un angle dont le sommet est le centre;
 Les angles et les droites;a-01;Cet angle est…;*droit|aigu|obtus;;;angle deg=90
 Les angles et les droites;a-02;Cet angle est…;*aigu|droit|obtus;;;angle deg=40 rot=10
 Les angles et les droites;a-03;Cet angle est…;*obtus|aigu|droit;;;angle deg=130 rot=20
@@ -79,6 +83,7 @@ Les angles et les droites;a-13;Ces droites sont-elles perpendiculaires ?;*Non, e
 Les angles et les droites;a-14;Le symbole // veut dire…;*parallèles|perpendiculaires;;;
 Les angles et les droites;a-15;Le symbole ⊥ veut dire…;*perpendiculaires|parallèles;;;
 Les angles et les droites;a-16;Deux droites perpendiculaires forment…;*4 angles droits|4 angles aigus|2 angles obtus;;;
+Les angles et les droites;a-17;Relie chaque mot à ce qu'il veut dire.;;Compare avec le coin d'une feuille : c'est un angle droit.;des droites parallèles=toujours à la même distance|des droites perpendiculaires=elles forment 4 angles droits|un angle aigu=plus fermé qu'un angle droit|un angle droit=comme le coin d'une feuille;
 Les solides;s-01;Quel est ce solide ?;*un cube|une pyramide|un cylindre;;;solid kind=cube
 Les solides;s-02;Quel est ce solide ?;*un cylindre|un cône|une boule;;;solid kind=cylinder s=.8
 Les solides;s-03;Quel est ce solide ?;*un cône|un cylindre|une pyramide;;;solid kind=cone s=.9

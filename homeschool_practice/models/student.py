@@ -18,6 +18,16 @@ RUN_FALLBACK_SECONDS = 50  # … or this, without any finished round
 class Student(models.Model):
     _inherit = "homeschool.student"
 
+    def _practice_tip_once(self, mode):
+        """The « Comment jouer » tip of an ordering or matching card (task 137): True the first
+        time this learner meets the card type (and it is then marked seen), False after."""
+        self.ensure_one()
+        seen = set((self.practice_tips_seen or "").split(","))
+        if mode in seen:
+            return False
+        self.sudo().practice_tips_seen = ",".join(sorted((seen | {mode}) - {""}))
+        return True
+
     practice_handedness = fields.Selection(
         [("right", "Right-handed"), ("left", "Left-handed")], default="right", required=True,
         help="The lesson screen puts the keypad and the choices on this side.")
@@ -37,6 +47,9 @@ class Student(models.Model):
         "Subject quests", help="A subject with two or more unlocked decks gets one quest « N sessions of <subject> » "
                                "(any of its decks counts) instead of a quest per deck.")
     practice_unit_access_ids = fields.One2many("homeschool.practice.unit.access", "student_id", string="Units")
+    practice_tips_seen = fields.Char(
+        "Tips seen", help="The card types whose « Comment jouer » tip the learner was shown once "
+                          "(« order », « match »): it is not shown again.")
 
     practice_ramp_start = fields.Date(
         "Ramp from", help="With a ramp: the day the learner's bigger day starts growing (week 1).")

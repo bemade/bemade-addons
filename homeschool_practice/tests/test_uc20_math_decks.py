@@ -97,8 +97,10 @@ class TestMathDecks(PracticeCase):
     def test_cards(self):
         for unit in self.load().unit_ids:
             self.assertTrue(unit.intro, unit.name)
-            self.assertTrue(12 <= len(unit.item_ids) <= 16, unit.name)
-            for item in unit.item_ids:
+            # ordering / matching cards (task 137) are checked in UC-38
+            items = unit.item_ids.filtered(lambda i: i.answer_mode not in ("order", "match"))
+            self.assertTrue(12 <= len(items) <= 16, unit.name)
+            for item in items:
                 self.assertTrue(item.hint, item.key)
                 if item.answer_mode == "keypad":
                     self.assertRegex(item.answer, r"^\d+$", item.key)
@@ -114,7 +116,7 @@ class TestMathDecks(PracticeCase):
 
     def test_both_answer_modes(self):
         items = self.load().item_ids
-        self.assertEqual(set(items.mapped("answer_mode")), {"keypad", "choices"})
+        self.assertEqual(set(items.mapped("answer_mode")), {"keypad", "choices", "order", "match"})  # task 137
         conversions = items.filtered(lambda i: i.deck_id.name == "Les conversions")
         self.assertEqual(set(conversions.mapped("answer_mode")), {"keypad"})
 
@@ -128,7 +130,7 @@ class TestMathDecks(PracticeCase):
     def test_number_choices_are_right(self):
         decks = self.load()
         unit = decks.unit_ids.filtered(lambda u: u.name == "Fraction, nombre décimal, pourcentage")
-        for item in unit.item_ids:
+        for item in unit.item_ids.filtered(lambda i: i.answer_mode == "choices"):  # tiles: UC-38
             source = value(re.split(r" = | en ", plain(item.prompt))[0])
             for choice in item.choice_ids:
                 self.assertEqual(value(choice.label) == source, choice.correct, (item.prompt, choice.label))

@@ -133,3 +133,4 @@ tc-11;fr_conjugaison.tc_pick;tense=plus_que_parfait
 tc-12;fr_conjugaison.tc_pick;tense=futur_anterieur
 tc-13;fr_conjugaison.tc_pick;tense=conditionnel_passe
 tc-14;fr_conjugaison.tc_name;tense=conditionnel_passe
+inf-17;fr_conjugaison.match_inf;

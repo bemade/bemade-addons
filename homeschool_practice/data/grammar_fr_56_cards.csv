@@ -1,4 +1,4 @@
-unit;key;prompt;options;hint
+unit;key;prompt;options;hint;answer
 Les sortes de déterminants;ddt-01;___ arbre est très vieux.;ce|*cet|cette;
 Les sortes de déterminants;ddt-02;Je te présente ___ amie Léa.;ma|*mon;Devant une voyelle, on dit « mon », même si le nom est féminin.
 Les sortes de déterminants;ddt-03;Elle a oublié ___ écharpe.;*son|sa;Devant une voyelle, on dit « son », même si le nom est féminin.
@@ -203,6 +203,7 @@ Infinitif ou verbe conjugué;inf-13;Il commence à ___.;neigé|neige|*neiger;
 Infinitif ou verbe conjugué;inf-14;Nous allons ___ une tuque.;*acheter|acheté|achetez;
 Infinitif ou verbe conjugué;inf-15;Emma a oublié de ___ la porte.;fermé|*fermer|fermez;
 Infinitif ou verbe conjugué;inf-16;Avant de ___, Zoé se lave les mains.;mangé|mangez|*manger;
+Infinitif ou verbe conjugué;inf-17;Associe chaque verbe conjugué à son infinitif.;;Pour trouver l'infinitif, dis « il faut… » : il faut dire. L'infinitif ne change pas selon le sujet.;elles écrivent=écrire|tu achètes=acheter|tu lis=lire|vous dites=dire
 Les verbes en « -cer » et « -ger »;cg-01;Nous ___ le match. (commencer);commencons|*commençons;
 Les verbes en « -cer » et « -ger »;cg-02;Nous ___ des pommes. (manger);*mangeons|mangons;
 Les verbes en « -cer » et « -ger »;cg-03;Nous ___ dans le lac. (plonger);plongons|*plongeons;

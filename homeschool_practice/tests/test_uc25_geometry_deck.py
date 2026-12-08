@@ -98,9 +98,11 @@ class TestGeometryDeck(PracticeCase):
     def test_cards(self):
         for unit in self.geo.unit_ids:
             self.assertTrue(unit.intro, unit.name)
-            self.assertTrue(12 <= len(unit.item_ids) <= 16, unit.name)
+            # ordering / matching cards (task 137) are checked in UC-38
+            items = unit.item_ids.filtered(lambda i: i.answer_mode not in ("order", "match"))
+            self.assertTrue(12 <= len(items) <= 16, unit.name)
             self.assertTrue(unit.item_ids.filtered("figure"), "%s has figure cards" % unit.name)
-            for item in unit.item_ids:
+            for item in items:
                 self.assertTrue(item.hint, item.key)
                 if item.answer_mode == "keypad":
                     self.assertRegex(item.answer, r"^\d+$", item.key)

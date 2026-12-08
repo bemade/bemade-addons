@@ -49,7 +49,14 @@ class PracticeItemVariant(models.Model):
     def _check_version(self):
         for v in self:
             opts = catalog.parse_options(v.options or "")
-            if v.item_id.answer_mode == "choices":
+            mode = v.item_id.answer_mode
+            if mode in core.TILE_MODES:  # ordering / matching (task 137): the answer holds the tiles
+                if opts or core.mode_of({"answer": v.answer}) != mode or core.tile_problems(mode, v.answer):
+                    raise ValidationError(self.env._(
+                        "A version of an ordering or matching item has no options and an answer of the "
+                        "item's kind (%(key)s).", key=v.item_id.key))
+                continue
+            if mode == "choices":
                 if not opts or len(opts) < 2 or sum(ok for _lb, ok in opts) != 1:
                     raise ValidationError(self.env._(
                         "A version of a choices item has two options or more, exactly one starred (%(key)s).",
@@ -105,7 +112,7 @@ class PracticeItem(models.Model):
             except (core.GeneratorError, KeyError, ValueError, IndexError) as e:
                 raise ValidationError(self.env._("This generator can't draw a card (%(key)s): %(err)s",
                                                  key=item.key, err=e)) from e
-            if bool(v["options"]) != (item.answer_mode == "choices"):
+            if v["mode"] != item.answer_mode:
                 raise ValidationError(self.env._(
                     "The generator draws cards of another answer mode (%(key)s).", key=item.key))
 
@@ -197,7 +204,17 @@ class PracticeItem(models.Model):
         given = (given or "").strip()
         if self.answer_mode == "keypad":
             return given.lstrip("0") == (answer or "").lstrip("0") if given.isdigit() else False
+        if self.answer_mode in core.TILE_MODES:
+            return core.tiles_correct(self.answer_mode, answer, given)
         return given == answer
+
+    def _parts_right(self, answer, given):
+        """Ordering / matching (task 137): the indices of the parts placed right (the slots,
+        or the left labels in the answer's order). Empty for the other modes."""
+        self.ensure_one()
+        if self.answer_mode not in core.TILE_MODES:
+            return []
+        return core.parts_right(self.answer_mode, answer, (given or "").strip())
 
 
 class PracticeReport(models.Model):
@@ -255,7 +272,7 @@ def load_variety(env, set_name, decks=None):
         gen = pats.get(item.key)
         if gen and not item.generator and gen[0] in generators.REGISTRY:
             item.write({"generator": gen[0], "generator_params": gen[1]})
-        mode_ok = [v for v in vars_.get(item.key, []) if bool(v["options"]) == (item.answer_mode == "choices")]
+        mode_ok = [v for v in vars_.get(item.key, []) if core.mode_of(v) == item.answer_mode]
         if mode_ok:
             have = set(item.with_context(active_test=False).variant_ids.mapped("prompt"))
             new = []
@@ -266,7 +283,7 @@ def load_variety(env, set_name, decks=None):
                 have.add(prompt)
                 new.append({
                     "item_id": item.id, "sequence": i, "source": "authored", "prompt": prompt,
-                    "answer": core.nbsp(v["answer"]) if v["options"] else v["answer"],
+                    "answer": core.nbsp(v["answer"]) if v["options"] else core.canonical(item.answer_mode, v["answer"]),
                     "options": "|".join(("*" if ok else "") + core.nbsp(lb) for lb, ok in v["options"]) or False,
                     "hint": core.nbsp(v["hint"]) if v["hint"] else False,
                     "figure_spec": v["figure"] or False,

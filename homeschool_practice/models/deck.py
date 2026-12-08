@@ -9,7 +9,10 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tools.misc import file_open
 
+from ..generators import core as gen_core
 from . import figures
+
+TILE_MODES = gen_core.TILE_MODES  # ordering and matching cards (task 137)
 
 
 class PracticeDeck(models.Model):
@@ -189,28 +192,32 @@ class PracticeDeck(models.Model):
         deck._generate_add_sub()
         return True
 
-    def _generate_choice_cards(self, unit, cards):
+    def _generate_choice_cards(self, unit, cards, only=None):
         """``cards``: list of ``(key, prompt, options, hint)`` or ``(key, prompt, options, hint,
         figure)``; ``options`` is a list of ``(label, correct)`` (a choices card; options keep
-        their order) or the answer itself, a string of digits (a keypad card); ``figure``
-        (optional) is a figure spec (``figures.render``), drawn on the card (UC-25)."""
+        their order) or the answer itself: a string of digits (a keypad card), labels in
+        their right order ``a|b|c`` (an ordering card) or pairs ``a=1|b=2|c=3`` (a matching
+        card, task 137); ``figure`` (optional) is a figure spec (``figures.render``), drawn on
+        the card (UC-25)."""
         self.ensure_one()
         Item = self.env["homeschool.practice.item"]
         existing = set(self.item_ids.with_context(active_test=False).mapped("key"))
+        created = Item.browse()
         for step, (key, prompt, options, hint, *figure) in enumerate(cards):
-            if key in existing:
+            if key in existing or (only is not None and key not in only):
                 continue
             vals = {"unit_id": unit.id, "key": key, "step": step, "prompt": prompt, "hint": hint}
             if figure and figure[0]:
                 vals["figure_spec"] = figure[0]
             if isinstance(options, str):
-                vals.update(answer_mode="keypad", answer=options)
+                mode = gen_core.mode_of({"answer": options})
+                vals.update(answer_mode=mode, answer=gen_core.canonical(mode, options))
             else:
                 vals.update(answer_mode="choices", answer=next(label for label, ok in options if ok),
                             choice_ids=[fields.Command.create({"label": label, "correct": ok, "sequence": i})
                                         for i, (label, ok) in enumerate(options)])
-            Item.create(vals)
-        return True
+            created |= Item.create(vals)
+        return created
 
     @api.model
     def action_load_grammar_fr(self):
@@ -272,8 +279,9 @@ class PracticeDeck(models.Model):
         ``homeschool.item`` records (codes not found are skipped). ``cards_path``:
         unit;key;prompt;options;hint, options separated by « | », the right one starred
         (``*à``). An empty card hint takes the unit's. Optional columns: ``quest_daily`` on units
-        (« 1 »: the deck, when created, gets a quest every day), ``answer`` on cards (digits
-        with empty ``options``: a keypad card) and ``figure`` on cards (a figure spec: the card
+        (« 1 »: the deck, when created, gets a quest every day), ``answer`` on cards (with
+        empty ``options``: digits for a keypad card, ``a|b|c`` in the right order for an
+        ordering card, ``a=1|b=2|c=3`` for a matching card, task 137) and ``figure`` on cards (a figure spec: the card
         shows that drawing, UC-25)."""
         Unit = self.env["homeschool.practice.unit"]
         units, hints = {}, {}
@@ -316,6 +324,50 @@ class PracticeDeck(models.Model):
         from .variant import load_variety  # after this module: variant.py extends its models
         load_variety(self.env, set_name, decks)
         return True
+
+    @api.model
+    def _seed_cards(self, units_path, cards_path, keys):
+        """Add the shipped cards ``keys`` of ``cards_path`` to every loaded copy of their unit,
+        in every family (units matched by deck and unit name, like ``_relink_unit_refs``),
+        where the deck has no card with that key yet; then attach the shipped variety
+        (generators) and introduce the new cards to the learners who have the unit unlocked:
+        the unit is already taught, so teach-first holds (task 137). Idempotent. Returns the
+        items created."""
+        keys = set(keys)
+        decks_of, hints = {}, {}
+        with io.TextIOWrapper(file_open(units_path, "rb"), encoding="utf-8") as f:
+            for row in csv.DictReader(f, delimiter=";"):
+                decks_of[row["unit"]], hints[row["unit"]] = row["deck"], row["hint"]
+        cards = {}
+        with io.TextIOWrapper(file_open(cards_path, "rb"), encoding="utf-8") as f:
+            for row in csv.DictReader(f, delimiter=";"):
+                answer = (row.get("answer") or "").strip()
+                options = answer if answer and not row["options"] else [
+                    (_nbsp(o.lstrip("*")), o.startswith("*")) for o in row["options"].split("|")]
+                cards.setdefault(row["unit"], []).append(
+                    (row["key"], _nbsp(row["prompt"]), options, row["hint"] or hints.get(row["unit"], ""),
+                     (row.get("figure") or "").strip()))
+        Unit = self.env["homeschool.practice.unit"].sudo().with_context(active_test=False)
+        Mastery = self.env["homeschool.practice.mastery"].sudo()
+        Access = self.env["homeschool.practice.unit.access"].sudo()
+        created = self.env["homeschool.practice.item"].sudo()
+        for unit_name, unit_cards in cards.items():
+            if not keys & {c[0] for c in unit_cards}:
+                continue
+            for unit in Unit.search([("name", "=", unit_name), ("deck_id.name", "=", decks_of[unit_name])]):
+                new = unit.deck_id.sudo()._generate_choice_cards(unit, unit_cards, only=keys)
+                if not new:
+                    continue
+                created |= new
+                for access in Access.search([("unit_id", "=", unit.id), ("state", "=", "unlocked")]):
+                    student = access.student_id
+                    today = student._practice_today()
+                    Mastery.create([{"student_id": student.id, "item_id": i.id, "due_on": today} for i in new])
+        if created:
+            from .variant import load_variety  # after this module: variant.py extends its models
+            set_name = cards_path.rsplit("/", 1)[-1].removesuffix("_cards.csv")
+            load_variety(self.env, set_name, created.deck_id)
+        return created
 
     @api.model
     def _relink_unit_refs(self, units_path):
@@ -617,7 +669,11 @@ class PracticeItem(models.Model):
     step = fields.Integer(default=0, help="Progression order inside the unit (smaller first).")
     prompt = fields.Char(required=True, translate=True)
     answer = fields.Char(required=True)
-    answer_mode = fields.Selection([("keypad", "Keypad"), ("choices", "Choices")], required=True, default="keypad")
+    answer_mode = fields.Selection(
+        [("keypad", "Keypad"), ("choices", "Choices"), ("order", "Ordering"), ("match", "Matching")],
+        required=True, default="keypad",
+        help="Ordering: the learner puts the tiles in order (answer « a|b|c|d », the right order). "
+             "Matching: he pairs each tile with its partner (answer « a=1|b=2|… »).")
     choice_ids = fields.One2many("homeschool.practice.choice", "item_id", string="Choices")
     hint = fields.Char(translate=True, help="The strategy shown after a miss.")
     calibration = fields.Boolean(help="Needs no recall (× 0, × 1, × 10): used for the learner's timing baseline.")
@@ -642,6 +698,13 @@ class PracticeItem(models.Model):
                 if len(item.choice_ids) < 2 or len(item.choice_ids.filtered("correct")) != 1:
                     raise ValidationError(self.env._(
                         "A choices item needs at least two choices and exactly one correct (%(key)s).", key=item.key))
+            if item.answer_mode in TILE_MODES and (
+                    gen_core.mode_of({"answer": item.answer}) != item.answer_mode
+                    or gen_core.tile_problems(item.answer_mode, item.answer)):
+                raise ValidationError(self.env._(
+                    "An ordering answer is 3 tiles or more in their right order (« a|b|c »); a matching "
+                    "answer is 3 pairs or more sorted by their left label (« a=1|b=2|c=3 »), every label "
+                    "once (%(key)s).", key=item.key))
 
     @api.depends("figure_spec")
     def _compute_figure(self):
@@ -686,6 +749,8 @@ class PracticeItem(models.Model):
         given = (given or "").strip()
         if self.answer_mode == "keypad":
             return given.lstrip("0") == self.answer.lstrip("0") if given.isdigit() else False
+        if self.answer_mode in TILE_MODES:  # all or nothing (task 137)
+            return gen_core.tiles_correct(self.answer_mode, self.answer, given)
         return given == self.answer
 
 
