@@ -143,6 +143,9 @@ class PracticeApi(http.Controller):
             "xp_next_level": student._practice_level_req(level + 1),
             "quests": [self._quest_payload(q) for q in quests],
             "sittings": self._sittings_payload(quests),
+            # seconds until the next locked sitting opens (task 141): the screen fetches again
+            # then; never drawn (no clock, no countdown)
+            "next_open_in": quests.sitting_id._next_open_in(),
             "long_goals": student._practice_long_goal_progress(today) if quests.sitting_id else False,
             "goals": student._practice_goal_progress(today),
             "balances": student._practice_balances(),
