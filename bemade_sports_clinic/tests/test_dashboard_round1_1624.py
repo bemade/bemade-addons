@@ -187,7 +187,9 @@ class TestDashboardRound1_1624(Dashboard1624Common):
         # data-pk-row-expand target), its .o_pk_lazy_body inside it.
         card = cards[0]
         body = card.xpath('./div[contains(@class, "o_sc_injury_body")]')[0]
-        self.assertEqual(body.get('data-pk-lazy-url'), '/my/injury/%s/card/body' % injury.id)
+        # Review of #1806: the home's widget scope rides along (?home=…).
+        self.assertRegex(body.get('data-pk-lazy-url'),
+                         r'^/my/injury/%s/card/body\?home=dash-[\w-]+$' % injury.id)
         self.assertFalse(card.xpath('.//*[contains(@class, "o_sc_injury_sections")] | .//owl-component'))
         self.assertTrue(body.xpath('./div[contains(@class, "o_pk_lazy_body")]/p[contains(@class, "o_pk_lazy_loading")]'))
         resp = self.url_open(body.get('data-pk-lazy-url'))
