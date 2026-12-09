@@ -13,6 +13,7 @@ reward rules once, and the next sitting opens ``practice_sitting_gap_minutes`` l
 (computed on read: no cron). Sittings not done by the end of the day lapse: no carry-over,
 nothing shown. The learner is never shown when the next one opens (« Plus tard »): no
 clock, no countdown (owner rule)."""
+import math
 from datetime import timedelta
 
 from odoo import api, fields, models
@@ -51,6 +52,26 @@ class PracticeSitting(models.Model):
             ready = s.sequence <= 1 or (prev.done_at and (not s.available_from or s.available_from <= now))
             today = s.student_id._practice_today() if s.student_id else s.day
             s.state = "open" if ready and s.day == today else "locked"
+
+    def _seconds_until_open(self):
+        """Seconds until this sitting opens when it waits only on its gap: ``available_from``
+        - now, floored at 0. ``None`` when it is done, the first one, its previous one is not
+        done, it has no ``available_from`` or it is not today's. For the screen's next fetch
+        only: never shown to the learner (no clock, no countdown)."""
+        self.ensure_one()
+        if self.done_at or self.sequence <= 1 or not self.available_from:
+            return None
+        if self.day != self.student_id._practice_today() or not self._previous().done_at:
+            return None
+        return max(0, math.ceil((self.available_from - fields.Datetime.now()).total_seconds()))
+
+    def _next_open_in(self):
+        """The smallest ``_seconds_until_open`` over the locked sittings of the set (an open
+        one never counts), ``None`` when none waits on a time."""
+        self.invalidate_recordset(["state"])  # time-dependent: read it fresh
+        waits = [s._seconds_until_open() for s in self if s.state == "locked"]
+        waits = [w for w in waits if w is not None]
+        return min(waits) if waits else None
 
     def _previous(self):
         self.ensure_one()

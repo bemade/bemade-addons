@@ -21,7 +21,7 @@
     // Misses in a row inside one choices unit before its trick shows on the card by itself.
     var TRICK_AFTER = 2;
     var FIGURE = /^data:image\/svg\+xml;base64,[A-Za-z0-9+\/=]+$/;
-    var state = { home: null, session: null, item: null, typed: "", shownAt: 0, firstTouch: null, hintUsed: false, busy: false };
+    var state = { home: null, session: null, item: null, typed: "", shownAt: 0, firstTouch: null, hintUsed: false, busy: false, onHome: false };
 
     // ------------------------------------------------------------------ utils
     function esc(s) {
@@ -29,7 +29,7 @@
             return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
         });
     }
-    function h(html) { app.innerHTML = html; fit(); }
+    function h(html) { state.onHome = false; app.innerHTML = html; fit(); }
     // A card never scrolls: when the page is taller than the screen, the figure, the prompt,
     // the choices and the intro text step down in size until everything fits (UC-24, UC-25).
     var FIT = [[".hp-prompt", 84, 24], [".hp-choice", 40, 20], [".hp-intro-card p", 28, 17], [".hp-trick", 26, 17]];
@@ -118,8 +118,10 @@
         return '<div class="hp-bar"><div class="hp-bar-fill" style="width:' + pct + '%"></div></div>';
     }
     function loadHome() {
+        clearRefresh();
         state.session = null;
         state.busy = false;
+        state.onHome = false;  // a fetch is under way: no second one on top of it
         return rpc("/home").then(function (data) {
             state.home = data; L = data.labels; renderHome();
             if (startQuest) {
@@ -131,6 +133,34 @@
             }
         }, function () { h('<div class="hp-loading">' + esc(L.offline || "…") + "</div>"); setTimeout(loadHome, 4000); });
     }
+    // A locked sitting opens by itself once its gap has passed (task 141): the home screen
+    // fetches again when the server says the next one opens (``next_open_in`` seconds, read
+    // here only, never drawn), every minute while a sitting is locked, and when the app comes
+    // back to the foreground. Never during a round. No clock, no countdown on screen.
+    var refresh = { at: null, poll: null };
+    function clearRefresh() {
+        if (refresh.at) { clearTimeout(refresh.at); refresh.at = null; }
+        if (refresh.poll) { clearTimeout(refresh.poll); refresh.poll = null; }
+    }
+    function refreshHome() {
+        if (!state.onHome || state.session != null || state.busy) { return; }
+        // a celebration left open stays on top: the home behind it is fetched all the same, so
+        // the next sitting is open when he taps « Continuer » (badges are seen on the first fetch)
+        loadHome();
+    }
+    function scheduleRefresh(d) {
+        clearRefresh();
+        if (!state.onHome || state.session != null || state.busy || !d) { return; }
+        var locked = (d.sittings || []).some(function (s) { return s.status === "locked"; });
+        if (typeof d.next_open_in === "number") {
+            refresh.at = setTimeout(refreshHome, (Math.max(0, d.next_open_in) + 2) * 1000);
+        }
+        if (locked) { refresh.poll = setTimeout(refreshHome, 60000); }
+    }
+    document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") { refreshHome(); }
+    });
+    window.addEventListener("pageshow", function () { refreshHome(); });
     /** Sitting mode: a quest can be started only while its sitting is the open one. */
     function questOpen(q) {
         if (!q.sitting || !state.home || !state.home.sittings) { return true; }
@@ -215,6 +245,8 @@
                 '<div class="hp-card"><h3>🏁 ' + esc(L.goals) + "</h3>" + goals + "</div>" +
                 '<div class="hp-card"><h3>🏅 ' + esc(L.badges) + " (" + d.badge_count + ')</h3><div class="hp-badges">' + (badges || "—") + "</div></div>" +
             "</aside></div>");
+        state.onHome = true;
+        scheduleRefresh(d);
         app.querySelectorAll("[data-quest]").forEach(function (b) {
             b.addEventListener("click", function () { start({ quest_id: +b.dataset.quest }); });
         });
@@ -225,7 +257,7 @@
             });
         });
         var fresh = d.badges.filter(function (b) { return b.new; });
-        if (fresh.length) { celebrate([{ icon: fresh[0].icon, title: L.new_badge, text: fresh[0].name }]); }
+        if (fresh.length && !document.querySelector(".hp-celebrate")) { celebrate([{ icon: fresh[0].icon, title: L.new_badge, text: fresh[0].name }]); }
     }
     function fmt(n) { return (Math.round(n * 100) / 100).toString(); }
 
@@ -270,6 +302,7 @@
     // ------------------------------------------------------------------ lesson
     function start(params) {
         if (state.busy) { return; }
+        clearRefresh();
         state.busy = true;
         params.input_type = INPUT;
         params.device = (navigator.userAgent || "").slice(0, 120);
@@ -281,7 +314,7 @@
             state.misses = {};
             if (!res.item) { finish(); return; }
             showItem(res.item);
-        }, function () { state.busy = false; });
+        }, function () { state.busy = false; scheduleRefresh(state.home); });
     }
     function showItem(item) {
         state.item = item; state.typed = ""; state.firstTouch = null; state.hintUsed = false; state.busy = false;
