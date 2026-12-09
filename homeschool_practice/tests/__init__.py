@@ -36,3 +36,4 @@ from . import test_uc34_long_goals
 from . import test_uc35_sitting_portal
 from . import test_uc36_card_versions
 from . import test_uc37_generators
+from . import test_session_cap
