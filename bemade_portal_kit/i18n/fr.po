@@ -296,6 +296,7 @@ msgstr "<span>État vide</span>"
 
 #. module: bemade_portal_kit
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
 msgid "<span>Fields</span>"
 msgstr "<span>Champs</span>"
 
@@ -736,6 +737,7 @@ msgstr "Jeter le brouillon"
 #: model:ir.model.fields,field_description:bemade_portal_kit.field_portal_kit_help__display_name
 #: model:ir.model.fields,field_description:bemade_portal_kit.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:bemade_portal_kit.field_res_users__display_name
+#: model:ir.model.fields,field_description:bemade_portal_kit.field_ir_qweb__display_name
 msgid "Display Name"
 msgstr "Nom affiché"
 
@@ -776,6 +778,7 @@ msgstr "Modifiée"
 
 #. module: bemade_portal_kit
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_app_account
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
 msgid "Email"
 msgstr "Courriel"
 
@@ -822,6 +825,7 @@ msgstr "https://…"
 #: model:ir.model.fields,field_description:bemade_portal_kit.field_portal_kit_help__id
 #: model:ir.model.fields,field_description:bemade_portal_kit.field_res_config_settings__id
 #: model:ir.model.fields,field_description:bemade_portal_kit.field_res_users__id
+#: model:ir.model.fields,field_description:bemade_portal_kit.field_ir_qweb__id
 msgid "ID"
 msgstr "Identifiant"
 
@@ -933,6 +937,7 @@ msgstr "Mon compte"
 #. module: bemade_portal_kit
 #. odoo-javascript
 #: code:addons/bemade_portal_kit/static/src/js/pk_autosave_field.js:0
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_field_autosave
 msgid "N/A"
 msgstr "S/O"
 
@@ -967,6 +972,7 @@ msgstr "Nouveau mot de passe"
 #. module: bemade_portal_kit
 #. odoo-javascript
 #: code:addons/bemade_portal_kit/static/src/js/pk_autosave_field.js:0
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_field_autosave
 msgid "New text"
 msgstr "Nouveau texte"
 
@@ -1030,6 +1036,7 @@ msgstr "Mot de passe et connexion"
 
 #. module: bemade_portal_kit
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_app_account
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
 msgid "Phone"
 msgstr "Téléphone"
 
@@ -1115,6 +1122,7 @@ msgstr "Retirer cet appareil"
 #. module: bemade_portal_kit
 #. odoo-javascript
 #: code:addons/bemade_portal_kit/static/src/js/pk_autosave_field.xml:0
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_field_autosave
 msgid "Replaces the previous text; the old one is kept in the history."
 msgstr ""
 "Remplace le texte précédent ; l'ancien est conservé dans l'historique."
@@ -1122,6 +1130,7 @@ msgstr ""
 #. module: bemade_portal_kit
 #. odoo-javascript
 #: code:addons/bemade_portal_kit/static/src/js/pk_autosave_field.js:0
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_field_autosave
 msgid "Reuse current text"
 msgstr "Reprendre le texte actuel"
 
@@ -1587,6 +1596,7 @@ msgstr "Ce changement retire les choix de l'autre groupe : %s."
 #. odoo-javascript
 #: code:addons/bemade_portal_kit/static/src/js/pk_autosave_field.xml:0
 #: code:addons/bemade_portal_kit/static/src/js/pk_picker.js:0
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_field_autosave
 msgid "Clear"
 msgstr "Effacer"
 
@@ -1691,6 +1701,7 @@ msgstr "Chargement impossible. Fermez et rouvrez pour réessayer."
 #. module: bemade_portal_kit
 #. odoo-javascript
 #: code:addons/bemade_portal_kit/static/src/js/pk_autosave_field.js:0
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_field_autosave
 msgid "Current text"
 msgstr "Texte actuel"
 
@@ -1989,3 +2000,102 @@ msgstr "Téléversement…"
 #: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide
 msgid "<span>Files</span>"
 msgstr "<span>Fichiers</span>"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
+msgid ""
+"A first line of notes.\n"
+"A second line, to show the text area's height."
+msgstr ""
+"Une première ligne de notes.\n"
+"Une deuxième ligne, pour montrer la hauteur de la zone de texte."
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
+msgid "Advanced"
+msgstr "Avancé"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
+msgid "Beginner"
+msgstr "Débutant"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
+msgid "Evening group"
+msgstr "Groupe du soir"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
+msgid "Fields"
+msgstr "Champs"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
+msgid "Full name"
+msgstr "Nom complet"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
+msgid "Groups"
+msgstr "Groupes"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
+msgid "Intermediate"
+msgstr "Intermédiaire"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
+msgid "Left"
+msgstr "Gauche"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
+msgid "Level"
+msgstr "Niveau"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
+msgid "Morning group"
+msgstr "Groupe du matin"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
+msgid "Next visit"
+msgstr "Prochaine visite"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
+msgid "Notes"
+msgstr "Notes"
+
+#. module: bemade_portal_kit
+#: model:ir.model,name:bemade_portal_kit.model_ir_qweb
+msgid "Qweb"
+msgstr "Qweb"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
+msgid "Return date"
+msgstr "Date de retour"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
+msgid "Right"
+msgstr "Droite"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
+msgid "Saved on this device while you type."
+msgstr "Enregistré sur cet appareil pendant la saisie."
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
+msgid "Side"
+msgstr "Côté"
+
+#. module: bemade_portal_kit
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit.pk_styleguide_fields
+msgid "Weekend group"
+msgstr "Groupe de la fin de semaine"

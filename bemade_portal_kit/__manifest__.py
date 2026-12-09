@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit',
-    'version': '19.0.1.29.0',
+    'version': '19.0.1.30.0',
     'category': 'Website/Portal',
     'summary': 'Reusable portal app shell toolkit: roles, navigation, visibility and page registries.',
     'description': """
@@ -38,7 +38,9 @@ reader's language (below, « Dates »); version 1.26 puts files on a record
 (below, « Files »); version 1.27 shows a date with its time the same way
 (below, « Dates »); version 1.28 shows Canada's provinces and territories
 in French (below, « Provinces »); version 1.29 gives the nav's gates the
-viewing user (``ctx['pk_user']``, below, « Registries »).
+viewing user (``ctx['pk_user']``, below, « Registries »); version 1.30
+draws the autosave fields' labels and values before the scripts load
+(below, « First view »).
 
 Registries
 ----------
@@ -997,8 +999,8 @@ Push from the installed app, Odoo's own ``mail.push.device`` and keys).
 * ``portal.kit._pk_app_badge_count(user)``: the number on the installed
   app's icon (0 in the kit; the chat counts the unread messages).
 
-First view (version 1.23)
--------------------------
+First view (versions 1.23, 1.30)
+--------------------------------
 Two parts of a page that waited for the lazy scripts show at once.
 
 * The calendar: a consumer passes this week's events and the template
@@ -1029,6 +1031,22 @@ Two parts of a page that waited for the lazy scripts show at once.
   server can show before any script (``'on'`` / ``'off'``; the card's
   ``data-pk-push-current``); ``bemade_portal_kit_pwa`` answers it and shows
   the line early from a plain script.
+
+* The autosave field (version 1.30, task 5739): the template
+  ``pk_field_autosave`` draws, inside its ``owl-component``, the field as
+  the mounted one shows it (label, value, the chosen option, tags or
+  segment, the « replace » editor's current text, the hint): same classes,
+  so the same box, inert (``[data-pk-field-fallback]``, no form ``name``,
+  ids suffixed ``_fallback``, no ``data-pk-autosave*`` marker). Core's
+  public-component interaction empties the component before mounting it,
+  so the live field replaces it; nothing changes for a consumer. The data
+  comes from ``tools.pk_field_fallback(props)`` (pure: the JSON props ->
+  what the template draws; None for props it can't read, then nothing is
+  drawn inside, as before), given to every render by ``ir.qweb`` and to
+  the shell's render helpers. A draft restored on the device, a conflict
+  or a status still appear once the field is mounted. The style guide's
+  ``/pk/styleguide/fields`` shows a card of such fields (``?read=1``: the
+  same values read-only, the first-paint baseline).
 
 Style guide
 ------------

@@ -1035,7 +1035,7 @@
 .o_pk_app [data-pk-section="player.training.edit"] {
     position: relative;
 
-    .o_pk_autosave > .o_pk_field_label {
+    :is(.o_pk_autosave, [data-pk-field-fallback]) > .o_pk_field_label {
         position: absolute;
         top: 0;
         right: 0;
@@ -1054,9 +1054,11 @@
 // « Historique » wraps under the title when short (.o_pk_edit_card_title
 // wraps). The label box is dissolved (display: contents) so its parts can
 // be placed around the input; it stays the input's <label> (accessible name).
+// Toolkit #5739 (kit 1.30): the same rules style the kit's first-paint
+// fallback ([data-pk-field-fallback]), so the field does not move at mount.
 @media (max-width: 767.98px) {
     .o_pk_app [data-pk-section="player.header.edit"] {
-        .o_pk_autosave {
+        :is(.o_pk_autosave, [data-pk-field-fallback]) {
             display: flex;
             flex-direction: row;
             flex-wrap: wrap;
@@ -1109,7 +1111,7 @@
         }
 
         // The training label row is no longer laid over the title line.
-        [data-pk-section="player.training.edit"] .o_pk_autosave > .o_pk_field_label {
+        [data-pk-section="player.training.edit"] :is(.o_pk_autosave, [data-pk-field-fallback]) > .o_pk_field_label {
             position: static;
             min-height: 0;
         }

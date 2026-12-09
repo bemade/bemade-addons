@@ -36,7 +36,7 @@ from .guard import PK_GUARD_HEADER
 # Task 5381 (P4c2): the read view's render helpers.
 from .display import pk_contact_href, pk_display, pk_display_key
 # Task 5382 (P4c3): the autosave field's props builders.
-from .field_props import pk_draft_props, pk_field_props, pk_form_props, pk_options
+from .field_props import pk_draft_props, pk_field_fallback, pk_field_props, pk_form_props, pk_options
 # Task 5200 (P5): the search's / pickers' name matching and the data moves.
 from .match import pk_fold, pk_name_matches, pk_words
 # Task 5585: the slim shell's guard against app files left in web.assets_frontend.

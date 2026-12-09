@@ -29,7 +29,7 @@ from odoo.addons.portal.controllers.portal import CustomerPortal
 
 from ..tools import (
     PK_FRAGMENTS_HEADER, PK_GUARD_HEADER, pk_contact_href, pk_display, pk_display_key, pk_draft_props,
-    pk_extract_fragments, pk_field_props, pk_form_props, pk_format_date, pk_format_datetime, pk_fragment_key,
+    pk_extract_fragments, pk_field_fallback, pk_field_props, pk_form_props, pk_format_date, pk_format_datetime, pk_fragment_key,
     pk_now_ms, pk_parse_fragment_keys, pk_save_value, pk_validate_save_spec,
 )
 
@@ -66,6 +66,8 @@ def pk_render_helpers():
         'pk_field_props': pk_field_props,
         'pk_draft_props': pk_draft_props,
         'pk_form_props': pk_form_props,
+        # Task 5739: also given to every render by ir.qweb (models/ir_qweb.py).
+        'pk_field_fallback': pk_field_fallback,
         'pk_display': pk_display,
         'pk_display_key': pk_display_key,
         'pk_contact_href': pk_contact_href,

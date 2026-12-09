@@ -334,9 +334,95 @@
         bemade_portal_kit.pk_autosave_field, static/src/js/pk_autosave_field.js).
         Variable: props = the JSON of a props builder (tools/field_props.py:
         pk_field_props, pk_draft_props or pk_form_props).
+        Task 5739 (kit 1.30): the component's first view is drawn here, inside
+        it (data-pk-field-fallback): the label and the value as the mounted
+        field shows them, with its classes (same box), inert, no form name, its
+        ids suffixed « _fallback ». Core's PublicComponentInteraction empties
+        the owl-component (replaceChildren) before mounting the live field.
+        Props pk_field_fallback can't read: nothing inside, as before.
     -->
     <template id="pk_field_autosave" name="Portal kit: autosave field">
-        <owl-component name="bemade_portal_kit.pk_autosave_field" t-att-props="props"/>
+        <owl-component name="bemade_portal_kit.pk_autosave_field" t-att-props="props"><t
+                t-set="pk_fb" t-value="pk_field_fallback(props) if pk_field_fallback else None"/><div
+                t-if="pk_fb" class="o_pk_field" data-pk-field-fallback="1" inert=""
+                t-att-hidden="'hidden' if pk_fb['hidden'] else None">
+            <t t-set="pk_fb_id" t-value="pk_fb['input_id'] or None"/>
+            <label class="o_pk_field_label" t-att-for="pk_fb_id">
+                <span t-att-class="'visually-hidden' if pk_fb['label_hidden'] else None" t-out="pk_fb['label']"/>
+                <button t-if="pk_fb['clear']" type="button" tabindex="-1" class="o_pk_link_btn o_pk_clear_btn">Clear</button>
+                <button t-if="pk_fb['history_label'] and not pk_fb['replace']" type="button" tabindex="-1"
+                        class="o_pk_link_btn o_pk_field_history" t-out="pk_fb['history_label']"/>
+            </label>
+            <t t-if="pk_fb['replace']">
+                <div t-if="pk_fb['current']" class="o_pk_replace_current">
+                    <span class="o_pk_replace_caption"><t t-if="pk_fb['current_label']" t-out="pk_fb['current_label']"/><t t-else="">Current text</t></span>
+                    <div class="o_pk_replace_current_text o_pk_pre" t-out="pk_fb['current']"/>
+                    <small t-if="pk_fb['hint']" class="o_pk_hint" t-out="pk_fb['hint']"/>
+                </div>
+                <div class="o_pk_replace_new_head">
+                    <span class="o_pk_replace_caption"><t t-if="pk_fb['new_label']" t-out="pk_fb['new_label']"/><t t-else="">New text</t></span>
+                    <button t-if="pk_fb['reuse']" type="button" tabindex="-1" class="o_pk_link_btn o_pk_replace_reuse"><t
+                            t-if="pk_fb['reuse_label']" t-out="pk_fb['reuse_label']"/><t t-else="">Reuse current text</t></button>
+                </div>
+                <textarea class="o_pk_input o_pk_textarea" rows="4" tabindex="-1"
+                          t-att-id="pk_fb_id" t-att-placeholder="pk_fb['placeholder'] or None"
+                          t-att-disabled="'disabled' if pk_fb['disabled'] else None"/>
+                <t t-set="pk_fb_replace_hint">Replaces the previous text; the old one is kept in the history.</t>
+                <small class="o_pk_hint o_pk_replace_hint">
+                    <span t-out="pk_fb_replace_hint"/>
+                    <button t-if="pk_fb['history_label']" type="button" tabindex="-1" class="o_pk_link_btn o_pk_field_history"
+                            t-out="pk_fb['history_label']"/>
+                </small>
+            </t>
+            <textarea t-elif="pk_fb['type'] == 'textarea'" class="o_pk_input o_pk_textarea" rows="4"
+                      tabindex="-1" t-att-id="pk_fb_id"
+                      t-att-placeholder="pk_fb['placeholder'] or None"
+                      t-att-disabled="'disabled' if pk_fb['disabled'] else None" t-out="pk_fb['value']"/>
+            <select t-elif="pk_fb['type'] == 'select'" class="o_pk_input o_pk_select" tabindex="-1"
+                    t-att-id="pk_fb_id" t-att-disabled="'disabled' if pk_fb['disabled'] else None">
+                <option selected="selected" t-out="pk_fb['selected_label']"/>
+            </select>
+            <div t-elif="pk_fb['type'] == 'segmented'" class="o_pk_segmented o_pk_segmented_full o_pk_seg_input"
+                 role="group" t-att-id="pk_fb_id" t-att-aria-label="pk_fb['label']">
+                <t t-foreach="pk_fb['segments']" t-as="pk_fb_seg">
+                    <button type="button" tabindex="-1" t-att-aria-pressed="'true' if pk_fb_seg[2] else 'false'"
+                            t-att-disabled="'disabled' if pk_fb['disabled'] else None" t-out="pk_fb_seg[1]"/>
+                </t>
+            </div>
+            <div t-elif="pk_fb['type'] == 'tags'" class="o_pk_tags_field" data-pk-tags-open="0">
+                <ul class="o_pk_tags" t-att-aria-label="pk_fb['label']">
+                    <li t-foreach="pk_fb['tags']" t-as="pk_fb_tag" class="o_pk_tag">
+                        <span t-out="pk_fb_tag"/>
+                        <button type="button" tabindex="-1" class="o_pk_tag_remove"
+                                t-att-disabled="'disabled' if pk_fb['disabled'] else None">×</button>
+                    </li>
+                </ul>
+                <input type="search" class="o_pk_input o_pk_tags_search" tabindex="-1"
+                       autocomplete="off" t-att-id="pk_fb_id" t-att-placeholder="pk_fb['placeholder'] or None"
+                       t-att-disabled="'disabled' if pk_fb['disabled'] else None"/>
+            </div>
+            <div t-elif="pk_fb['type'] == 'date_na'" class="o_pk_date_na">
+                <input class="o_pk_input" type="date" tabindex="-1" t-att-id="pk_fb_id"
+                       t-att-value="pk_fb['value']"
+                       t-att-disabled="'disabled' if pk_fb['is_na'] or pk_fb['disabled'] else None"/>
+                <t t-set="pk_fb_na">N/A</t>
+                <label class="o_pk_switch o_pk_switch_inline">
+                    <span class="o_pk_switch_text"><span class="o_pk_switch_label" t-out="pk_fb_na"/></span>
+                    <span class="o_pk_switch_control">
+                        <input type="checkbox" role="switch" class="o_pk_switch_input" tabindex="-1"
+                               t-att-checked="'checked' if pk_fb['is_na'] else None"
+                               t-att-aria-checked="'true' if pk_fb['is_na'] else 'false'"
+                               t-att-disabled="'disabled' if pk_fb['disabled'] else None"/>
+                        <span class="o_pk_switch_track" aria-hidden="true"><span class="o_pk_switch_thumb"/></span>
+                    </span>
+                </label>
+            </div>
+            <input t-else="" class="o_pk_input" t-att-type="pk_fb['type']" tabindex="-1"
+                   t-att-id="pk_fb_id" t-att-value="pk_fb['value']" t-att-placeholder="pk_fb['placeholder'] or None"
+                   t-att-inputmode="'tel' if pk_fb['type'] == 'tel' else None"
+                   t-att-disabled="'disabled' if pk_fb['disabled'] else None"/>
+            <small t-if="pk_fb['hint'] and not pk_fb['replace']" class="o_pk_hint" t-out="pk_fb['hint']"/>
+        </div></owl-component>
     </template>
 
     <!--
