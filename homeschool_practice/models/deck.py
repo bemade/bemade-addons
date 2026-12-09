@@ -370,6 +370,34 @@ class PracticeDeck(models.Model):
         return created
 
     @api.model
+    def _seed_units(self, units_path, unit_names, links_from=None):
+        """Add the shipped units ``unit_names`` of ``units_path`` to every loaded copy of their
+        deck, in every family (decks matched by name, like ``_seed_cards``), where the deck has
+        no unit of that name yet: name, sequence and intro from the file, curriculum links
+        from its ``refs`` plus those of the deck's unit named ``links_from`` (task 136: the new
+        unit practises what « Sujet, groupe verbe, complément de phrase » does). The new unit
+        is locked for every learner (teach first). Run ``_seed_cards`` next for its cards.
+        Idempotent. Returns the units created."""
+        Deck = self.sudo().with_context(active_test=False)
+        Unit = self.env["homeschool.practice.unit"].sudo().with_context(active_test=False)
+        created = Unit.browse()
+        with io.TextIOWrapper(file_open(units_path, "rb"), encoding="utf-8") as f:
+            rows = [r for r in csv.DictReader(f, delimiter=";") if r["unit"] in unit_names]
+        for row in rows:
+            for deck in Deck.search([("name", "=", row["deck"])]):
+                if deck.unit_ids.filtered(lambda u, n=row["unit"]: u.name == n):
+                    continue
+                unit = Unit.create({"deck_id": deck.id, "name": row["unit"], "sequence": int(row["unit_sequence"]),
+                                    "intro": row["intro"]})
+                self._link_curriculum(unit, (row.get("refs") or "").split())
+                sibling = deck.unit_ids.filtered(lambda u: u.name == links_from)[:1] if links_from else Unit
+                if sibling.curriculum_item_ids - unit.curriculum_item_ids:
+                    unit.curriculum_item_ids = [fields.Command.link(i.id)
+                                                for i in sibling.curriculum_item_ids - unit.curriculum_item_ids]
+                created |= unit
+        return created
+
+    @api.model
     def _relink_unit_refs(self, units_path):
         """Link every loaded unit (all companies, matched by deck and unit name) to the
         curriculum codes of its row in ``units_path`` where not linked yet (task 135).

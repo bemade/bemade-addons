@@ -4,7 +4,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     "name": "Homeschool Practice",
-    "version": "19.0.3.2.0",
+    "version": "19.0.3.3.0",
     "category": "Education",
     "summary": "Short, frequent retrieval practice with game mechanics and family-defined rewards, "
     "touch-first (iPad).",
@@ -85,6 +85,16 @@ generated (fresh tiles every showing) in « Ordonner des fractions », « Fracti
 nombre décimal, pourcentage », « Les fractions équivalentes », « Infinitif ou
 verbe conjugué » and the units of « La géométrie »; an upgrade adds them to every
 family's loaded decks.
+
+In « Syntaxe et ponctuation », the unit « Des phrases plus complexes » (after « Le
+complément de phrase ») asks for the sujet, the groupe verbe, the complément de phrase or
+the pronoun that replaces the subject in longer sentences: an expanded subject (adjective,
+complément du nom, relative clause), a pronoun subject (on, quelqu'un, chacun…), a subject
+placed after its verb, one or two compléments de phrase at the start, two clauses joined by
+et, mais, quand or parce que. Its cards are drawn from small word lists with every form
+written out and from a hand-written bank whose groups are marked, so the answer and the
+wrong choices are the sentence's own groups. Like every concept unit it stays locked until
+the lesson is given; an upgrade adds it to every family's loaded copy of the deck.
 
 Response time is measured silently (first touch and submit latency, tagged by
 device and input type) and used only to assess automaticity against the
