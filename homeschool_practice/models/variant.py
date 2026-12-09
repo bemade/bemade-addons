@@ -165,7 +165,9 @@ class PracticeItem(models.Model):
         n = float("inf") if self.generator else len(variants)
         k = int(min(RECENT_MAX, n - 1))
         avoid = set(recent[:k].mapped("version_key"))
-        avoid_text = set(recent[:k].mapped("shown_prompt"))  # a generated twin of a recent card counts too
+        # a generated twin of a recent card counts too: same prompt AND same right answer (a
+        # card whose prompt never changes, « Lequel est un nombre carré ? », varies by its answer)
+        avoid_text = {(a.shown_prompt, a.shown_answer) for a in recent[:k]}
         authored = [v for v in variants if "v:%s" % v.id not in avoid]
         if self.generator and (not authored or rng.random() < GENERATED_SHARE):
             for _try in range(20):
@@ -175,7 +177,7 @@ class PracticeItem(models.Model):
                     _logger.exception("practice generator %s failed on %s", self.generator, self.key)
                     break
                 key = core.version_key(v)
-                if key not in avoid and v["prompt"] not in avoid_text:
+                if key not in avoid and (v["prompt"], v["answer"]) not in avoid_text:
                     v.update(variant_id=False, key=key, hint=v["hint"] or self.hint or "",
                              figure=v["figure"] or self.figure_spec or "")
                     return v

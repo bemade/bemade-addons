@@ -256,6 +256,23 @@ class PracticeDeck(models.Model):
         return True
 
     @api.model
+    def action_load_sequences(self):
+        """Load « Les suites de nombres » (task 138: square, triangular and prime numbers and
+        their sequences, generated cards) in the current company, and nothing else. A family
+        loads it when it wants it: it is never seeded into every family. Idempotent: the deck
+        is found again by its cards' keys (« seq: »), so a renamed deck is not loaded twice."""
+        if not self.env.su and not self.env.user.has_group("homeschool.group_homeschool_manager"):
+            raise AccessError(self.env._("Only a parent (homeschool manager) loads practice decks."))
+        deck = self.env["homeschool.practice.item"].with_context(active_test=False).search(
+            [("key", "=like", "seq:%"), ("company_id", "=", self.env.company.id)], limit=1).deck_id
+        self._load_choice_csv("homeschool_practice/data/math_sequences_units.csv",
+                              "homeschool_practice/data/math_sequences_cards.csv", deck=deck or None)
+        deck = self.env["homeschool.practice.item"].with_context(active_test=False).search(
+            [("key", "=like", "seq:%"), ("company_id", "=", self.env.company.id)], limit=1).deck_id
+        self._link_curriculum(deck, SEQUENCE_CODES)
+        return True
+
+    @api.model
     def _flag_daily_decks(self):
         """Set the « quest every day until mastered » flag on databases loaded before it meant
         that: on for the times-tables decks (items keyed « 7x8 »), off for the « Grammaire »
@@ -270,7 +287,7 @@ class PracticeDeck(models.Model):
         return tables
 
     @api.model
-    def _load_choice_csv(self, units_path, cards_path):
+    def _load_choice_csv(self, units_path, cards_path, deck=None):
         """``units_path``: deck;deck_sequence;subject;new_per_session;unit;unit_sequence;hint;intro;refs —
         ``new_per_session`` sets both the items introduced at unlock and the new items per
         session (cards of an already-taught concept: variety beats repeats); ``subject`` is the
@@ -282,12 +299,16 @@ class PracticeDeck(models.Model):
         (« 1 »: the deck, when created, gets a quest every day), ``answer`` on cards (with
         empty ``options``: digits for a keypad card, ``a|b|c`` in the right order for an
         ordering card, ``a=1|b=2|c=3`` for a matching card, task 137) and ``figure`` on cards (a figure spec: the card
-        shows that drawing, UC-25)."""
+        shows that drawing, UC-25); ``intro_figure`` on units (a figure spec drawn with the
+        unit's intro, task 138). ``deck``: load every row into this deck (found by its cards'
+        keys) instead of the deck of that name."""
         Unit = self.env["homeschool.practice.unit"]
+        given = deck
         units, hints = {}, {}
         with io.TextIOWrapper(file_open(units_path, "rb"), encoding="utf-8") as f:
             for row in csv.DictReader(f, delimiter=";"):
-                deck = self.search([("name", "=", row["deck"]), ("company_id", "=", self.env.company.id)], limit=1)
+                deck = given or self.search(
+                    [("name", "=", row["deck"]), ("company_id", "=", self.env.company.id)], limit=1)
                 if not deck:
                     new = int(row["new_per_session"])
                     subject = self.env.ref(row["subject"], raise_if_not_found=False) if row["subject"] else None
@@ -299,7 +320,8 @@ class PracticeDeck(models.Model):
                 unit = deck.unit_ids.filtered(lambda u, n=row["unit"]: u.name == n)[:1]
                 if not unit:
                     unit = Unit.create({"deck_id": deck.id, "name": row["unit"],
-                                        "sequence": int(row["unit_sequence"]), "intro": row["intro"]})
+                                        "sequence": int(row["unit_sequence"]), "intro": row["intro"],
+                                        "intro_figure_spec": (row.get("intro_figure") or "").strip() or False})
                 codes = (row.get("refs") or "").split()
                 if codes:
                     found = self.env["homeschool.item"].with_context(active_test=False).search([("code", "in", codes)])
@@ -388,7 +410,8 @@ class PracticeDeck(models.Model):
                 if deck.unit_ids.filtered(lambda u, n=row["unit"]: u.name == n):
                     continue
                 unit = Unit.create({"deck_id": deck.id, "name": row["unit"], "sequence": int(row["unit_sequence"]),
-                                    "intro": row["intro"]})
+                                    "intro": row["intro"],
+                                    "intro_figure_spec": (row.get("intro_figure") or "").strip() or False})
                 self._link_curriculum(unit, (row.get("refs") or "").split())
                 sibling = deck.unit_ids.filtered(lambda u: u.name == links_from)[:1] if links_from else Unit
                 if sibling.curriculum_item_ids - unit.curriculum_item_ids:
@@ -451,6 +474,8 @@ def _nbsp(text):
 
 
 MINUS = "−"
+# « Les suites de nombres » (task 138): the PDA items it practises (absent codes are skipped)
+SEQUENCE_CODES = ["MATH-SEN-A.9", "MATH-SEN-A.11.b", "MATH-SEN-A.12", "MATH-OPE-A.13.c", "MATH-OPE-A.14"]
 
 
 def _expr(*tokens):
@@ -678,10 +703,30 @@ class PracticeUnit(models.Model):
     company_id = fields.Many2one(related="deck_id.company_id", store=True, index=True)
     sequence = fields.Integer(default=10)
     intro = fields.Text(translate=True, help="The worked example shown the first time the unit is served.")
+    intro_figure_spec = fields.Char(
+        "Intro figure spec",
+        help="A figure shown with the intro (e.g. « dots kind=squares n=4 »), drawn like the cards' figures.")
     item_ids = fields.One2many("homeschool.practice.item", "unit_id", string="Items")
     curriculum_item_ids = fields.Many2many(
         "homeschool.item", "homeschool_practice_unit_item_rel", "unit_id", "item_id", string="Curriculum items")
     active = fields.Boolean(default=True)
+
+
+    @api.constrains("intro_figure_spec")
+    def _check_intro_figure(self):
+        for unit in self.filtered("intro_figure_spec"):
+            try:
+                figures.render(unit.intro_figure_spec)
+            except (ValueError, KeyError, IndexError) as e:
+                raise ValidationError(self.env._("This figure can't be drawn (%(unit)s): %(spec)s",
+                                                 unit=unit.name, spec=unit.intro_figure_spec)) from e
+
+    def _intro_figure_uri(self):
+        """The intro's figure as an image URI (data only, never markup); empty without one."""
+        self.ensure_one()
+        if not self.intro_figure_spec:
+            return ""
+        return "data:image/svg+xml;base64," + base64.b64encode(figures.render(self.intro_figure_spec).encode()).decode()
 
 
 class PracticeItem(models.Model):

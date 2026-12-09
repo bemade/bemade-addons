@@ -4,7 +4,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     "name": "Homeschool Practice",
-    "version": "19.0.3.3.0",
+    "version": "19.0.3.4.0",
     "category": "Education",
     "summary": "Short, frequent retrieval practice with game mechanics and family-defined rewards, "
     "touch-first (iPad).",
@@ -95,6 +95,19 @@ et, mais, quand or parce que. Its cards are drawn from small word lists with eve
 written out and from a hand-written bank whose groups are marked, so the answer and the
 wrong choices are the sentence's own groups. Like every concept unit it stays locked until
 the lesson is given; an upgrade adds it to every family's loaded copy of the deck.
+
+« Les suites de nombres » is loaded on its own, by a parent, in his family only (« Load
+number sequences »; never added to every family): the square numbers up to 144, the
+triangular numbers up to 78 and the prime numbers up to 50, in four units (the squares, the
+triangular numbers, the primes, then « Tout mélangé »). Each unit's intro comes with a
+drawing of dots (in squares, in triangles, in rectangles: a ``dots`` figure). Every card is
+generated fresh. In the squares and triangular units: the next number (choices, then the
+keypad, with a hint that points at the family) and the one member among look-alikes; he is
+never asked to name a family not taught yet. From the primes on: name the sequence
+(« Cette suite, c'est… », near-misses for « aucune »), the next term, the one member, the
+nature of a number. 1 and 36
+are square and triangular, 3 is prime and triangular: their cards take the combined option,
+which also shows as a wrong choice on about 3 other cards in 10, so it is never a giveaway.
 
 Response time is measured silently (first touch and submit latency, tagged by
 device and input type) and used only to assess automaticity against the

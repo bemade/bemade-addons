@@ -111,6 +111,9 @@ body[data-handedness="left"] .hp-stage { direction: rtl; } body[data-handedness=
 .hp-intro, .hp-summary { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; text-align: center; }
 .hp-intro-card { max-width: 720px; background: var(--panel); border-radius: 24px; padding: 32px; }
 .hp-intro-card p { font-size: 28px; line-height: 1.5; margin: 18px 0 28px; }
+/* the intro's drawing (task 138): dots in a square, a triangle… */
+.hp-intro-figure { display: block; margin: 12px auto 0; height: 30vh; height: 30dvh; width: auto; max-width: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+@media (orientation: portrait) { .hp-intro-figure { height: 22vh; height: 22dvh; } }
 .hp-summary { align-content: center; gap: 12px; }
 .hp-sum-stats { display: flex; gap: 18px; margin: 12px 0 24px; }
 .hp-sum-stats div { background: var(--panel); border-radius: var(--r); padding: 16px 26px; display: flex; flex-direction: column; }

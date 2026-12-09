@@ -340,8 +340,14 @@
     function showItem(item) {
         state.item = item; state.typed = ""; state.firstTouch = null; state.hintUsed = false; state.busy = false;
         if (item.first_time && item.intro) {
-            h('<div class="hp-intro"><div class="hp-intro-card"><h2>✨ ' + esc(L.new_unit) + "</h2><h3>" + esc(item.unit) + "</h3><p>" +
+            // the intro's drawing (task 138), an image only when it is an SVG data URI, like a card's figure
+            var introFigure = FIGURE.test(item.intro_figure || "") ?
+                '<img class="hp-intro-figure" src="' + item.intro_figure + '" alt="' + esc(L.figure || "") + '" draggable="false">' : "";
+            h('<div class="hp-intro"><div class="hp-intro-card"><h2>✨ ' + esc(L.new_unit) + "</h2><h3>" + esc(item.unit) + "</h3>" +
+                introFigure + "<p>" +
                 esc(item.intro) + '</p><button class="hp-big" id="hp-intro-ok">' + esc(L.got_it) + "</button></div></div>");
+            var introImg = app.querySelector(".hp-intro-figure");
+            if (introImg && !introImg.complete) { introImg.addEventListener("load", fit); }
             document.getElementById("hp-intro-ok").addEventListener("click", function () { item.first_time = false; showItem(item); });
             return;
         }
