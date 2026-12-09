@@ -29,6 +29,20 @@ cp-13;fr_syntaxe.cp_meaning;meaning=temps pos=debut order=cause,temps,but,lieu
 cp-14;fr_syntaxe.cp_pick;what=si
 cp-15;fr_syntaxe.cp_meaning;meaning=lieu pos=debut order=temps,but,lieu,cause
 cp-16;fr_syntaxe.cp_pronoun;
+spx-01;fr_syntaxe.cx_t1;ask=sujet subj=adj
+spx-02;fr_syntaxe.cx_t1;ask=sujet subj=cdn
+spx-03;fr_syntaxe.cx_t1;ask=pronom
+spx-04;fr_syntaxe.cx_t1;ask=gv
+spx-05;fr_syntaxe.cx_t1;ask=sujet subj=rel
+spx-06;fr_syntaxe.cx_t2;ask=sujet
+spx-07;fr_syntaxe.cx_t2;ask=cp
+spx-08;fr_syntaxe.cx_t4;ask=cp
+spx-09;fr_syntaxe.cx_t4;ask=sujet
+spx-10;fr_syntaxe.cx_t4;ask=gv
+spx-11;fr_syntaxe.cx_t3;ask=sujet
+spx-12;fr_syntaxe.cx_t3;ask=cp
+spx-13;fr_syntaxe.cx_t5;ask=sujet
+spx-14;fr_syntaxe.cx_t5;ask=pronom
 typ-01;fr_syntaxe.type;type=imp person=1 order=déclaratif,interrogatif,impératif
 typ-02;fr_syntaxe.type;type=int form=estceque order=interrogatif,déclaratif,impératif
 typ-03;fr_syntaxe.type;type=decl order=interrogatif,déclaratif,impératif

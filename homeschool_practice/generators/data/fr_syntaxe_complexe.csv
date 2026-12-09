@@ -1,0 +1,53 @@
+type;sentence;marked
+T3;Dans la forêt vivait un vieil ours.;[cp:Dans {la forêt}] [v:vivait/vit] [s:un vieil ours].
+T3;Au loin hurlaient les loups.;[cp:Au loin] [v:hurlaient/hurlent] [s:les loups].
+T3;Sur la glace glissaient les joueurs.;[cp:Sur {la glace}] [v:glissaient/glissent] [s:les joueurs].
+T3;Dans le ciel brillaient des milliers d'étoiles.;[cp:Dans {le ciel}] [v:brillaient/brillent] [s:des milliers d'étoiles].
+T3;Au fond du lac dormait un vieux bateau.;[cp:Au fond du lac] [v:dormait/dort] [s:un vieux bateau].
+T3;Derrière la maison coulait une petite rivière.;[cp:Derrière {la maison}] [v:coulait/coule] [s:une petite rivière].
+T3;Sur la tablette brillait le trophée de l'équipe.;[cp:Sur {la tablette}] [v:brillait/brille] [s:le trophée de l'équipe].
+T3;Au milieu de la cour se dressait un énorme bonhomme de neige.;[cp:Au milieu de {la cour}] [v:se dressait/se dresse] [s:un énorme bonhomme de neige].
+T3;Dans la boîte dormaient des centaines de blocs Lego.;[cp:Dans {la boîte}] [v:dormaient/dorment] [s:des centaines de blocs Lego].
+T3;Sur la patinoire arrivait la surfaceuse.;[cp:Sur {la patinoire}] [v:arrivait/arrive] [s:la surfaceuse].
+T3;Dans la grotte se cachait un creeper.;[cp:Dans {la grotte}] [v:se cachait/se cache] [s:un creeper].
+T3;Au bout du quai attendait la chaloupe de mon grand-père.;[cp:Au bout du quai] [v:attendait/attend] [s:la chaloupe de mon grand-père].
+T3;Dans la cuisine flottait une odeur de crêpes.;[cp:Dans {la cuisine}] [v:flottait/flotte] [s:une odeur de crêpes].
+T3;Près de la porte traînaient les bottes mouillées des enfants.;[cp:Près de {la porte}] [v:traînaient/traînent] [s:les bottes mouillées des enfants].
+T3;Sous le lit dormait le chat de Zoé.;[cp:Sous {le lit}] [v:dormait/dort] [s:le chat de Zoé].
+T3;Dans le garage ronronnait la vieille imprimante 3D.;[cp:Dans {le garage}] [v:ronronnait/ronronne] [s:la vieille imprimante 3D].
+T3;Au-dessus du filet pendait une bannière rouge.;[cp:Au-dessus du filet] [v:pendait/pend] [s:une bannière rouge].
+T3;Le long du sentier poussaient des fleurs sauvages.;[cp:Le long du sentier] [v:poussaient/poussent] [s:des fleurs sauvages].
+T3;Dans les estrades criaient les partisans de l'équipe.;[cp:Dans {les estrades}] [v:criaient/crient] [s:les partisans de l'équipe].
+T3;Au sommet de la montagne soufflait un vent glacial.;[cp:Au sommet de {la montagne}] [v:soufflait/souffle] [s:un vent glacial].
+T3;Dans la classe régnait un grand silence.;[cp:Dans {la classe}] [v:régnait/règne] [s:un grand silence].
+T3;Entre les deux maisons passait un petit sentier.;[cp:Entre {les deux maisons}] [v:passait/passe] [s:un petit sentier].
+T5;Le gardien a plongé, mais la rondelle est entrée dans le filet.;[s1=il:Le gardien] [g1:{a plongé}], mais [s2=elle:la rondelle] [g2:{est entrée} dans le filet].
+T5;Les joueurs applaudissent quand la capitaine soulève la coupe.;[s1=ils:Les joueurs] [g1:{applaudissent}] quand [s2=elle:la capitaine] [g2:{soulève} la coupe].
+T5;Ma sœur construit un château de Lego et mon petit frère trie les blocs.;[s1=elle:Ma sœur] [g1:{construit} un château de Lego] et [s2=il:mon petit frère] [g2:{trie} les blocs].
+T5;Papa lance l'impression, et l'imprimante 3D commence à chauffer.;[s1=il:Papa] [g1:{lance} l'impression], et [s2=elle:l'imprimante 3D] [g2:{commence} à chauffer].
+T5;Mes cousins jouent à Minecraft quand la pluie tombe.;[s1=ils:Mes cousins] [g1:{jouent} à Minecraft] quand [s2=elle:la pluie] [g2:{tombe}].
+T5;Zoé a trouvé des diamants, mais un creeper a détruit sa maison.;[s1=elle:Zoé] [g1:{a trouvé} des diamants], mais [s2=il:un creeper] [g2:{a détruit} sa maison].
+T5;Le chien jappe parce que le facteur arrive.;[s1=il:Le chien] [g1:{jappe}] parce que [s2=il:le facteur] [g2:{arrive}].
+T5;Maman prépare des crêpes et les enfants mettent la table.;[s1=elle:Maman] [g1:{prépare} des crêpes] et [s2=ils:les enfants] [g2:{mettent} la table].
+T5;Noah a raté l'autobus parce que son réveil a sonné trop tard.;[s1=il:Noah] [g1:{a raté} l'autobus] parce que [s2=il:son réveil] [g2:{a sonné} trop tard].
+T5;Les filles patinent, et les garçons font un bonhomme de neige.;[s1=elles:Les filles] [g1:{patinent}], et [s2=ils:les garçons] [g2:{font} un bonhomme de neige].
+T5;Les spectateurs crient quand l'équipe marque un but.;[s1=ils:Les spectateurs] [g1:{crient}] quand [s2=elle:l'équipe] [g2:{marque} un but].
+T5;Mon oncle répare le vélo, mais la chaîne casse encore.;[s1=il:Mon oncle] [g1:{répare} le vélo], mais [s2=elle:la chaîne] [g2:{casse} encore].
+T5;Léa a gagné la partie parce que ses adversaires ont oublié une règle.;[s1=elle:Léa] [g1:{a gagné} la partie] parce que [s2=ils:ses adversaires] [g2:{ont oublié} une règle].
+T5;Les élèves sortent quand la cloche sonne.;[s1=ils:Les élèves] [g1:{sortent}] quand [s2=elle:la cloche] [g2:{sonne}].
+T5;La tempête a commencé, et le courant a manqué.;[s1=elle:La tempête] [g1:{a commencé}], et [s2=il:le courant] [g2:{a manqué}].
+T5;Samuel finit son casse-tête, mais la dernière pièce manque.;[s1=il:Samuel] [g1:{finit} son casse-tête], mais [s2=elle:la dernière pièce] [g2:{manque}].
+T5;Mes parents lisent le journal quand les jumelles dorment.;[s1=ils:Mes parents] [g1:{lisent} le journal] quand [s2=elles:les jumelles] [g2:{dorment}].
+T5;La rondelle a frappé le poteau, et les partisans ont crié.;[s1=elle:La rondelle] [g1:{a frappé} le poteau], et [s2=ils:les partisans] [g2:{ont crié}].
+T5;Le robot de Lego avance quand Emma appuie sur le bouton.;[s1=il:Le robot de Lego] [g1:{avance}] quand [s2=elle:Emma] [g2:{appuie} sur le bouton].
+T5;Mon père a imprimé un support parce que la tablette glissait.;[s1=il:Mon père] [g1:{a imprimé} un support] parce que [s2=elle:la tablette] [g2:{glissait}].
+T5;Mes cousines construisent un village, et Olivier garde les moutons.;[s1=elles:Mes cousines] [g1:{construisent} un village], et [s2=il:Olivier] [g2:{garde} les moutons].
+T5;Le chat dort, mais la souris grignote le fromage.;[s1=il:Le chat] [g1:{dort}], mais [s2=elle:la souris] [g2:{grignote} le fromage].
+T5;L'arbitre siffle parce que le défenseur a fait trébucher un joueur.;[s1=il:L'arbitre] [g1:{siffle}] parce que [s2=il:le défenseur] [g2:{a fait} trébucher un joueur].
+T5;Les invités arrivent quand le gâteau sort du four.;[s1=ils:Les invités] [g1:{arrivent}] quand [s2=il:le gâteau] [g2:{sort} du four].
+T5;Grand-maman tricote une tuque, et Samuel choisit la couleur.;[s1=elle:Grand-maman] [g1:{tricote} une tuque], et [s2=il:Samuel] [g2:{choisit} la couleur].
+T5;Ma sœur a ri quand le chiot a volé sa mitaine.;[s1=elle:Ma sœur] [g1:{a ri}] quand [s2=il:le chiot] [g2:{a volé} sa mitaine].
+T5;L'équipe a perdu, mais les joueurs ont souri.;[s1=elle:L'équipe] [g1:{a perdu}], mais [s2=ils:les joueurs] [g2:{ont souri}].
+T5;Zoé est tombée parce que la glace était glissante.;[s1=elle:Zoé] [g1:{est tombée}] parce que [s2=elle:la glace] [g2:{était} glissante].
+T5;Noah reste à la maison parce qu'il tousse.;[s1=il:Noah] [g1:{reste} à la maison] parce qu'[s2:il] [g2:{tousse}].
+T5;Les jumelles rient quand elles regardent ce film.;[s1=elles:Les jumelles] [g1:{rient}] quand [s2:elles] [g2:{regardent} ce film].
