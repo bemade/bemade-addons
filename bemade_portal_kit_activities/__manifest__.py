@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: To-dos',
-    'version': '19.0.1.7.0',
+    'version': '19.0.1.8.0',
     'category': 'Website/Portal',
     'summary': "The user's to-dos (mail.activity) in the portal app: a list with tabs, "
                'cards to edit, finish or delete them, a create form, an e-mail and a phone notification '
@@ -54,6 +54,23 @@ Hooks (``portal.kit``, extend with ``super()``)
 * ``_pk_activities_enabled(app)``: the to-dos are on for ``app``.
   Default: the app's registration ``_pk_apps()[app]['activities']``
   (``'activities': True``).
+* ``_pk_activities_for_user(user, app)`` (task 5731, kit 1.29): the
+  per-user switch, in ``app`` (the user's served app, with the to-dos on).
+  Default: True. Return False to keep the to-dos away from some users of
+  an app: for them the pages, the card and the new to-do page answer 404,
+  the badge counts none, the « To-dos » entry hides itself (its
+  ``requires`` reads the viewing user, ``ctx['pk_user']``), no to-do e-mail
+  goes to them and they cannot act or assign. E.g. the club's staff only::
+
+      @api.model
+      def _pk_activities_for_user(self, user, app):
+          if app == 'myapp' and not user._myapp_is_staff():
+              return False
+          return super()._pk_activities_for_user(user, app)
+
+  Override this hook, not ``_pk_activities_on_for(user)`` (the accessor
+  every gate reads: the served app, its to-dos on, then this hook), and
+  do not re-declare the « To-dos » entry for a per-user gate.
 * ``_pk_activity_domain(user)``: the domain of the to-dos ``user`` sees
   in the list (the tabs, the counts, the badge). Per user, never cached.
   Default: ``[('user_id', '=', user.id)]``, the user's own. A consumer

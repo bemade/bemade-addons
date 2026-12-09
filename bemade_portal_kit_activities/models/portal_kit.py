@@ -5,6 +5,7 @@
 accessors.
 
 Hooks (the manifest documents them): ``_pk_activities_enabled(app)``,
+``_pk_activities_for_user(user, app)`` (task 5731),
 ``_pk_activity_domain(user)``, ``_pk_activity_view_domain(user)``,
 ``_pk_activity_record_link(activity)``,
 ``_pk_activity_record_links(activity)``,
@@ -36,6 +37,16 @@ def _activities_enabled(kit, app):
     return kit._pk_activities_enabled(app)
 
 
+def _activities_nav_on(ctx):
+    """Task 5731: the « To-dos » entry's per-user gate. ``ctx['pk_user']``
+    (kit 1.29, ``pk_visible_nav``): the viewing user, whose to-dos must be on
+    (``_pk_activities_on_for``). A ctx without it (a direct call): shown."""
+    user = ctx.get('pk_user')
+    if user is None:
+        return True
+    return bool(user.env['portal.kit']._pk_activities_on_for(user))
+
+
 def _activity_files_view(activity, user):
     kit = activity.env['portal.kit'].with_user(user)
     return kit._pk_activities_on_for(user) and bool(kit.pk_activity_get(activity.id, user))
@@ -62,6 +73,24 @@ class PortalKit(models.AbstractModel):
         """Are the to-dos on for ``app`` (default: the current app)?
         Default: the app's registration says ``'activities': True``."""
         return bool(self.pk_app_spec(app).get('activities'))
+
+    @api.model
+    def _pk_activities_for_user(self, user, app):
+        """Task 5731: are the to-dos on for ``user``, in ``app`` (their
+        served app, where the to-dos are on)? Default: True. The per-user
+        switch: override it (with ``super()``) to keep the to-dos to some
+        users of an app; the pages, the card, the badge, the « To-dos »
+        entry, the e-mail and the actions all follow. E.g. the club's staff
+        only, in one app::
+
+            @api.model
+            def _pk_activities_for_user(self, user, app):
+                if app == 'myapp' and not user._myapp_is_staff():
+                    return False
+                return super()._pk_activities_for_user(user, app)
+
+        Never called for the public user nor a user outside a served app."""
+        return True
 
     @api.model
     def _pk_activity_domain(self, user):
@@ -147,7 +176,9 @@ class PortalKit(models.AbstractModel):
     @api.model
     def _pk_activity_nav(self):
         """« To-dos » under « More », for each app with the to-dos on
-        (``_pk_nav`` adds it; a consumer re-declares the key to move it)."""
+        (``_pk_nav`` adds it; a consumer re-declares the key to move it).
+        Task 5731: hidden for a user the to-dos are off for
+        (``_pk_activities_for_user``), through ``ctx['pk_user']``."""
         entries = []
         roles = self._pk_roles()
         for app in self._pk_apps():
@@ -156,7 +187,7 @@ class PortalKit(models.AbstractModel):
             include = [role for role, spec in roles.items() if pk_role_app(spec.get('app', True)) == app]
             if include:
                 entries.append(pk_nav(NAV_KEY, _lt("To-dos"), 'activities', '/my/app/activities', include,
-                                      60, ('plus',), app=app))
+                                      60, ('plus',), requires=_activities_nav_on, app=app))
         return entries
 
     @api.model
@@ -223,11 +254,13 @@ class PortalKit(models.AbstractModel):
     def _pk_activities_on_for(self, user):
         """``user`` is in a served app (``_pk_app_live``: the kit's switch is
         on, or task 5694, the app is registered ``'standalone': True``) and
-        the to-dos are on for it."""
+        the to-dos are on for it, and task 5731, for the user
+        (``_pk_activities_for_user``). The accessor: do not override it;
+        override ``_pk_activities_for_user``."""
         if not user or user._is_public():
             return False
         app = self._pk_app_live(user)
-        return bool(app) and self._pk_activities_enabled(app)
+        return bool(app) and self._pk_activities_enabled(app) and bool(self._pk_activities_for_user(user, app))
 
     @api.model
     def _pk_activities_active(self):
