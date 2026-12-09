@@ -191,5 +191,6 @@ class TestProgressPageLocalDate(PracticeHttpCase):
         res = self.url_open("/my/homeschool/%d/practice/progress" % self.student.id)
         self.assertEqual(res.status_code, 200)
         line = re.search(r'(?s)data-hs-unit="%d">.*?</tr>' % t7.id, res.text).group(0)
-        self.assertIn("11/18/2026", line)
-        self.assertNotIn("11/19/2026", line)
+        # task 139: the kit's medium style (pk_format_date), in the reader's language
+        self.assertIn("Nov 18, 2026", line)
+        self.assertNotIn("Nov 19, 2026", line)

@@ -534,7 +534,7 @@
                     </thead>
                     <tbody>
                         <tr t-foreach="traces" t-as="trace">
-                            <td><span t-field="trace.date" /></td>
+                            <td><t t-out="pk_date(trace.date)" /></td>
                             <td><a t-attf-href="#{base_url}/traces/#{trace.id}"><t
                     t-out="trace.name"
                   /></a></td>
@@ -570,7 +570,7 @@
                     <div>
                         <h3 class="mb-1"><t t-out="trace.name" /></h3>
                         <div class="text-muted">
-                            <span t-field="trace.date" /> · <t t-out="trace.code" />
+                            <t t-out="pk_date(trace.date)" /> · <t t-out="trace.code" />
                         </div>
                         <div t-if="trace.subject_ids" class="mt-1 o_hs_subjects">
                             <span class="text-muted small me-1">Subjects:</span>
@@ -626,9 +626,8 @@
                                 <div
                   t-if="trace.validated and trace.validated_at"
                   class="mb-1"
-                ><span class="text-muted">Validated on</span> <span
-                    t-field="trace.validated_at"
-                    t-options='{"widget": "date"}'
+                ><span class="text-muted">Validated on</span> <t
+                    t-out="pk_date(trace.validated_at)"
                   /></div>
                                 <a
                   t-attf-href="#{base_url}/traces"
@@ -780,9 +779,9 @@
                             <td class="d-none d-md-table-cell text-muted"><t
                   t-out="book.author or ''"
                 /></td>
-                            <td><span t-if="book.started" t-field="book.started" /></td>
+                            <td><t t-if="book.started" t-out="pk_date(book.started)" /></td>
                             <td>
-                                <span t-if="book.finished" t-field="book.finished" />
+                                <t t-if="book.finished" t-out="pk_date(book.finished)" />
                                 <span
                   t-else=""
                   class="badge text-bg-info"

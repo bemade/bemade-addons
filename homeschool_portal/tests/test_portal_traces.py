@@ -158,10 +158,17 @@ class TestPortalTraces(HomeschoolPortalCase):
     @mute_logger("odoo.http", "odoo.addons.base.models.ir_rule", "odoo.addons.base.models.ir_model")
     def test_teacher_comments_through_the_chatter(self):
         self.login(self.teacher)
+        # The payload the trace page's composer (portal.message_thread) sends. Core
+        # forces mt_comment for portal posters only since odoo/odoo 6bcd33452
+        # ("[FIX] mail: cleanup post data", Aug 2026); older cores default to mt_note.
         result = self.rpc(
             "/mail/message/post",
             thread_model="homeschool.trace", thread_id=self.trace_inst.id,
-            post_data={"body": "Well done on the poster!"},
+            post_data={
+                "body": "Well done on the poster!",
+                "message_type": "comment",
+                "subtype_xmlid": "mail.mt_comment",
+            },
         )
         self.assertNotIn("error", result, result)
         message = self.env["mail.message"].browse(result["result"]["message_id"])

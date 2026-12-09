@@ -35,6 +35,7 @@ from odoo.fields import Command
 from odoo.http import request
 from odoo.tools import format_date
 
+from odoo.addons.bemade_portal_kit.controllers.pk_app import pk_render_helpers
 from odoo.addons.bemade_portal_kit.tools import pk_safe_return_url
 from odoo.addons.bemade_portal_kit_dashboard.controllers.pk_dashboard import PortalKitDashboard
 from odoo.addons.homeschool.models.day import iso_week_label
@@ -50,6 +51,15 @@ STOCK_LAYOUT = "portal.portal_layout"
 SESSION_STUDENT = "hs_student_id"
 # The sections a nav entry opens for the current learner (/my/homeschool/<section>).
 SECTIONS = ("day", "week", "traces", "reading")
+
+
+def _hs_with_render_helpers(values):
+    """``values`` with the kit's render helpers (``pk_date``, ``pk_datetime``…, kit
+    19.0.1.27.0), on every homeschool page: the templates show their dates with
+    ``pk_date``, in the reader's language, on the kit's shell and on the stock layout."""
+    for key, helper in pk_render_helpers().items():
+        values.setdefault(key, helper)
+    return values
 
 
 def _fmt_hour(value):
@@ -224,7 +234,9 @@ class HomeschoolPortal(PortalKitDashboard):
 
     def _hs_render(self, template, values, page_key, title=None, active_nav=None):
         """A homeschool page: in the kit's shell when it is on for the user (the page's
-        template draws itself on ``hs_layout``), else on the stock portal layout."""
+        template draws itself on ``hs_layout``), else on the stock portal layout. Both
+        carry the kit's render helpers (``pk_date``)."""
+        _hs_with_render_helpers(values)
         if not self._hs_shell_on():
             values["hs_layout"] = STOCK_LAYOUT
             return request.render(template, values)
@@ -259,6 +271,7 @@ class HomeschoolPortal(PortalKitDashboard):
                 "hs_today_label": format_date(request.env, today, date_format="EEEE d MMMM"),
             })
         student = values.get("hs_student")
+        _hs_with_render_helpers(values)
         if self._hs_learner_only():
             values["pk_dash_configure_url"] = False  # the learner's Today is set up for him
         values.update({
