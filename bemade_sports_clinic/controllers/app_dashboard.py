@@ -29,10 +29,10 @@ import re
 from odoo import fields, http
 from odoo.exceptions import AccessError
 from odoo.http import request
-from odoo.tools import format_date, format_datetime, html2plaintext
+from odoo.tools import format_datetime, html2plaintext
 
 from odoo.addons.bemade_portal_kit.controllers.pk_app import PortalKitApp
-from odoo.addons.bemade_portal_kit.tools import pk_field_props
+from odoo.addons.bemade_portal_kit.tools import pk_field_props, pk_format_date
 from odoo.addons.bemade_portal_kit_dashboard.controllers.pk_dashboard import PK_DASH_ROWS_SHOWN
 
 from ..models.sc_app_nav import SC_APP
@@ -95,6 +95,9 @@ class AppDashboardPortal(TeamManagementPortal, TaskManagementPortal):
         })
         values.update(self._sc_injury_card_options())
         values['sc_dash_kept_rows'] = self._sc_dash_kept_rows(ctx)
+        # Review of #1806: the messages of a home injury card's round trip
+        # (upload, document delete, injury delete).
+        values['pk_flash'] = self._sc_injury_card_flash(request.params)
         return values
 
     def _sc_dash_scope_rows(self, ctx, row_scope, teams, rows, changed=False):
@@ -261,13 +264,30 @@ class AppDashboardPortal(TeamManagementPortal, TaskManagementPortal):
         if data.get('verify'):
             injuries = data['verify']
             tp_view = self._sc_injury_tp_view(ctx['viewer']['is_tp'])
-            documents = self._sc_injury_card_documents(injuries)
+            # Task 1806: a card's body (its sections, islands, upload form,
+            # delete sheet — and its documents) is fetched on first unfold
+            # (/my/injury/<id>/card/body), never rendered with the home.
+            # Review of #1806 (owner 2026-12-09): an upload / delete from a
+            # home card comes back HOME (the card open after an upload, with
+            # the page's message), not to the player's page. ?injury=<id>
+            # renders that card open, its body inline.
+            try:
+                opened = int(request.params.get('injury') or 0)
+            except (TypeError, ValueError):
+                opened = 0
+            list_url = self._sc_home_injury_list_url(scope)
+            cards = []
+            for injury in injuries:
+                is_open = injury.id == opened
+                row = self._sc_injury_card_row(
+                    injury, '', ctx['viewer']['is_tp'], tp_view, opened_id=opened,
+                    list_url=list_url, anchor_prefix='%s-injury-' % scope,
+                    documents=self._sc_injury_card_documents(injury) if is_open else None)
+                row['lazy_url'] = '/my/injury/%s/card/body?home=%s' % (injury.id, scope)
+                cards.append(self._sc_dash_injury_player_head(row, ctx))
             lines.append({
                 'kind': 'verify', 'tone': 'yellow', 'label': env._("Injuries to verify"),
-                'card': 'injury', 'url': False,
-                'cards': [self._sc_dash_injury_player_head(self._sc_injury_card_row(
-                    injury, '', ctx['viewer']['is_tp'], tp_view, documents=documents), ctx)
-                    for injury in injuries],
+                'card': 'injury', 'url': False, 'cards': cards,
             })
         if data.get('removals'):
             players = data['removals']
@@ -367,7 +387,8 @@ class AppDashboardPortal(TeamManagementPortal, TaskManagementPortal):
                 'team': team.name or '',
                 'url': '/my/team?team_id=%s' % team.id,
                 'text': team.announcement,
-                'until': (env._("Until %(date)s", date=format_date(env, team.announcement_deadline))
+                # Task 1807: the team page's « Until <date> » (kit medium date).
+                'until': (env._("Until %(date)s", date=pk_format_date(env, team.announcement_deadline))
                           if team.announcement_deadline else ''),
             })
         return {'items': items}

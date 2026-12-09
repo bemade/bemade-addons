@@ -177,10 +177,26 @@ class TestDashboardRound1_1624(Dashboard1624Common):
         _text, tree = self._get('/my/home')
         todo = self._section(tree, 'todo')
         verify = todo.xpath('.//details[@data-sc-todo="verify"]')[0]
-        cards = verify.xpath('.//details[@data-pk-edit-card="injury"]')
+        cards = verify.xpath('.//div[@data-pk-edit-card="injury"]')
         self.assertEqual([int(c.get('data-sc-injury-id')) for c in cards], [injury.id])
         # The injury card's quick « Verify ».
         self.assertTrue(verify.xpath('.//button[@data-sc-injury-quick="verify"]'))
+        # Task 1806: the card's body (sections, islands, upload form, delete
+        # sheet) is fetched on its first unfold, never rendered with the home.
+        # Task 1798: the lazy region is the card's body (the chevron's
+        # data-pk-row-expand target), its .o_pk_lazy_body inside it.
+        card = cards[0]
+        body = card.xpath('./div[contains(@class, "o_sc_injury_body")]')[0]
+        # Review of #1806: the home's widget scope rides along (?home=…).
+        self.assertRegex(body.get('data-pk-lazy-url'),
+                         r'^/my/injury/%s/card/body\?home=dash-[\w-]+$' % injury.id)
+        self.assertFalse(card.xpath('.//*[contains(@class, "o_sc_injury_sections")] | .//owl-component'))
+        self.assertTrue(body.xpath('./div[contains(@class, "o_pk_lazy_body")]/p[contains(@class, "o_pk_lazy_loading")]'))
+        resp = self.url_open(body.get('data-pk-lazy-url'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('o_sc_injury_sections', resp.text)
+        self.assertIn('owl-component', resp.text)
+        self.assertIn('sc_delete_injury_sheet_%s' % injury.id, resp.text)
         removals = todo.xpath('.//details[@data-sc-todo="removals"]')[0]
         self.assertEqual([int(i) for i in removals.xpath('.//*[@data-sc-player-id]/@data-sc-player-id')],
                          [self.red.id])

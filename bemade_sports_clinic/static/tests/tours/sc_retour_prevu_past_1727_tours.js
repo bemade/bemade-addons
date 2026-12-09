@@ -42,7 +42,7 @@ function typeAndLeave(input, value) {
 const FIELD = '[data-pk-section="player.predicted_return"] .o_pk_autosave[data-pk-autosave-field="predicted_return_date"]';
 const READ = '[data-pk-section="player.return"]';
 const SHEET = "dialog#sc_proposal_sheet";
-const CARD = ".o_sc_injury_item[open]";
+const CARD = ".o_sc_injury_item[data-sc-open]";
 
 tours.add("sc_1727_header_past", {
     steps: () => [

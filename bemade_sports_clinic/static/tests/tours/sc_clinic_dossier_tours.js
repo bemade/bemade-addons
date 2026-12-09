@@ -57,7 +57,7 @@ function addSteps(diagnosis) {
         },
         {
             content: "Back on the clinic: the new injury is open in edit mode",
-            trigger: `${NEW_CARD}[open] [data-pk-edit-view="edit"]:not([hidden])`,
+            trigger: `${NEW_CARD}[data-sc-open] [data-pk-edit-view="edit"]:not([hidden])`,
             run() {
                 onClinicDossier();
                 assert(this.anchor.closest(".o_sc_injury_item").textContent.includes(diagnosis), "another card");
@@ -106,7 +106,7 @@ tours.add("sc_1590_clinic_injury_edit", {
         },
         {
             content: "Same clinic, same patient, file tab; the card reads the note",
-            trigger: `[data-pk-section="clinic.dossier.injuries"] .o_sc_injury_item[open] [data-pk-edit-card="injury-notes-external"] [data-pk-edit-view="read"]:not([hidden])`,
+            trigger: `[data-pk-section="clinic.dossier.injuries"] .o_sc_injury_item[data-sc-open] [data-pk-edit-card="injury-notes-external"] [data-pk-edit-view="read"]:not([hidden])`,
             run() {
                 onClinicDossier();
                 assert(this.anchor.textContent.includes(QUICK_NOTE), "the read view misses the note");
@@ -121,12 +121,12 @@ tours.add("sc_1590_clinic_injury_edit", {
         {
             content: "The Details pencil opens its edit view again",
             // Task 1736 (deliberate update): the Details pencil is the card's top-bar pencil.
-            trigger: '[data-pk-section="clinic.dossier.injuries"] .o_sc_injury_item[open]:has([data-pk-edit-card="injury-details"]:not([data-pk-edit-open])) > summary button[data-pk-edit-toggle][data-pk-edit-for="injury-details"]',
+            trigger: '[data-pk-section="clinic.dossier.injuries"] .o_sc_injury_item[data-sc-open]:has([data-pk-edit-card="injury-details"]:not([data-pk-edit-open])) > .o_sc_injury_head button[data-pk-edit-toggle][data-pk-edit-for="injury-details"]',
             run: "click",
         },
         {
             content: "Edit view shown, no legacy form anywhere",
-            trigger: '[data-pk-section="clinic.dossier.injuries"] .o_sc_injury_item[open] [data-pk-edit-card="injury-details"] [data-pk-edit-view="edit"]:not([hidden]) .o_pk_autosave[data-pk-autosave-field="sc_injury_date"]',
+            trigger: '[data-pk-section="clinic.dossier.injuries"] .o_sc_injury_item[data-sc-open] [data-pk-edit-card="injury-details"] [data-pk-edit-view="edit"]:not([hidden]) .o_pk_autosave[data-pk-autosave-field="sc_injury_date"]',
             run() {
                 assert(!document.querySelector('form[action*="/my/injury/save"]'), "a legacy injury form");
             },

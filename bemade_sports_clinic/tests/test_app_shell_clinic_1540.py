@@ -150,7 +150,7 @@ class TestAppShellClinic1540(Clinic1540Common):
         self.assertEqual(form.xpath('.//input[@name="event_id"]/@value'), [str(self.clinic.id)])
         self.assertEqual(form.getparent().get('open'), 'open')
         # Task 1590: the injuries are inline pencil cards (no fragment sheet).
-        self.assertTrue(tree.xpath('//details[@id="clinic-injury-%s"][@data-pk-edit-card="injury"]'
+        self.assertTrue(tree.xpath('//div[@id="clinic-injury-%s"][@data-pk-edit-card="injury"]'
                                    % self.injury.id))
         self.assertFalse(tree.xpath('//dialog[@id="sc_clinic_injury_%s"]' % self.injury.id))
         # Task 1541: the legacy fragment route is gone with the legacy page.

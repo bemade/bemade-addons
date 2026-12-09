@@ -24,7 +24,7 @@ async function waitFor(check, message, timeout = 10000) {
 }
 
 const LINE = 'section[data-pk-dash-instance="todo"] details[data-sc-todo="verify"]';
-const cards = () => [...document.querySelectorAll(`${LINE} details[data-pk-edit-card="injury"]`)];
+const cards = () => [...document.querySelectorAll(`${LINE} div[data-pk-edit-card="injury"]`)];
 const count = () => (document.querySelector(`${LINE} [data-sc-todo-count]`) || {}).textContent;
 const line = () => document.querySelector(LINE);
 
@@ -44,13 +44,13 @@ tours.add("sc_1740_verify_drop", {
             content: "Verify the first: the card leaves, the count follows",
             trigger: `${LINE} button[data-sc-injury-quick="verify"]`,
             async run() {
-                const card = this.anchor.closest('details[data-pk-edit-card="injury"]');
+                const card = this.anchor.closest('div[data-pk-edit-card="injury"]');
                 const id = card.dataset.scInjuryId;
                 this.anchor.click();
                 await waitFor(() => !cards().some((c) => c.dataset.scInjuryId === id), "the card leaves");
                 await waitFor(() => (count() || "").trim() === "1", "the count reads 1");
                 assert(cards().length === 1, `1 card expected, got ${cards().length}`);
-                assert(!cards()[0].querySelector(".o_sc_injury_head, summary") ||
+                assert(!cards()[0].querySelector(".o_sc_injury_head") ||
                        cards()[0].textContent.trim(), "the remaining card is not an empty shell");
                 assert(window.__sc1740, "no reload");
             },

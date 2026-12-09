@@ -11,20 +11,20 @@ class TestCovTaskManagementPortalPost(PortalCovCommon):
     Task 1804: done / delete / reassign are the kit's routes (its suite)."""
 
     def test_reschedule_activity(self):
+        # Task 1807: the kit's « Postpone » (the legacy route is gone).
         self._login_tp()
-        resp = self.url_open('/my/activity/reschedule', data={
-            'csrf_token': self._csrf(), 'activity_id': self.act_player.id,
-            'new_deadline': '2026-12-31',
+        resp = self.url_open('/my/app/activities/%s/postpone' % self.act_player.id, data={
+            'csrf_token': self._csrf(), 'when': 'date', 'date': '2031-12-31',
         })
         self.assertEqual(resp.status_code, 200)
         self.act_player.invalidate_recordset(['date_deadline'])
-        self.assertEqual(self.act_player.date_deadline, date(2026, 12, 31))
+        self.assertEqual(self.act_player.date_deadline, date(2031, 12, 31))
 
     def test_reschedule_activity_missing_deadline(self):
         self._login_tp()
         original = self.act_player.date_deadline
-        self.url_open('/my/activity/reschedule', data={
-            'csrf_token': self._csrf(), 'activity_id': self.act_player.id,
+        self.url_open('/my/app/activities/%s/postpone' % self.act_player.id, data={
+            'csrf_token': self._csrf(), 'when': 'date',
         })
         self.act_player.invalidate_recordset(['date_deadline'])
         self.assertEqual(self.act_player.date_deadline, original, "no deadline -> no change")

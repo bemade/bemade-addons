@@ -971,7 +971,7 @@ class PatientInjuryPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
 
         # Task 1544: same-site paths only — never redirect off-host.
         return_url = self._safe_return_url(
-            post.get('return_url'), f'/my/player?player_id={patient.id}#documents')
+            post.get('return_url'), f'/my/player?player_id={patient.id}&tab=documents#documents')
 
         def _redirect(qs):
             # Insert qs before any URL fragment so the anchor survives.

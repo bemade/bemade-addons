@@ -2,11 +2,12 @@
  * Task 1586 — an activity's attachment row is a download link to
  * /my/activity/<activity>/attachment/<attachment>; following it answers the
  * file (tests/test_activity_attachment_download.py). Language-independent
- * triggers.
+ * triggers. Task 1807: the kit card's files block (pk_attachments), its
+ * links the kit's /my/app/attachment/mail.activity/<activity>/<attachment>.
  */
 import { registry } from "@web/core/registry";
 
-const ROW = "a.o_pk_entity_row[data-sc-attachment][download]";
+const ROW = "a[data-pk-attachment-download][download]";
 
 registry.category("web_tour.tours").add("sc_1586_attachment_download", {
     steps: () => [
@@ -14,9 +15,14 @@ registry.category("web_tour.tours").add("sc_1586_attachment_download", {
             content: "The attachment row is a download link to the activity's attachment route",
             trigger: ROW,
             async run() {
-                const link = document.querySelector(ROW);
+                // The kit lists every file of the to-do; take the synthetic plan.
+                const link = [...document.querySelectorAll(ROW)].find((el) =>
+                    el.textContent.includes("synthetic-plan.pdf"));
+                if (!link) {
+                    throw new Error("no row for synthetic-plan.pdf");
+                }
                 const href = link.getAttribute("href");
-                if (!/^\/my\/activity\/\d+\/attachment\/\d+$/.test(href)) {
+                if (!/^\/my\/app\/attachment\/mail\.activity\/\d+\/\d+$/.test(href)) {
                     throw new Error(`href is « ${href} »`);
                 }
                 const resp = await fetch(href, { credentials: "same-origin" });

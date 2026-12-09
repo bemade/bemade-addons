@@ -123,7 +123,7 @@ class TestAppShellRosterRows1593(Rows1593Common):
         self.assertEqual(_text(training[0]), 'Synthetic bike only Second line of advice')
         ret = row.xpath('.//*[@data-sc-row-return]')
         self.assertTrue(ret)
-        self.assertIn('03/15/2030', _text(ret[0]))
+        self.assertIn('Mar 15, 2030', _text(ret[0]))  # task 1807: the kit's medium date
         # The detail is NOT rendered with the page: a lazy region + control.
         self.assertNotIn('Synthetic external note', _text(row))
         button = row.xpath('.//button[@data-pk-row-expand]')

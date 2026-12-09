@@ -311,7 +311,7 @@ tours.add("sc_injury_inline_create", {
         },
         {
             content: "The new injury is open in edit mode, with « Undo » offered",
-            trigger: '.o_sc_injury_item[data-sc-created-injury][open] [data-pk-edit-view="edit"]:not([hidden])',
+            trigger: '.o_sc_injury_item[data-sc-created-injury][data-sc-open] [data-pk-edit-view="edit"]:not([hidden])',
         },
         {
             content: "Undo",
@@ -336,7 +336,7 @@ tours.add("sc_injury_resolve_date", {
     steps: () => [
         {
             content: "The injury is open; mark the page and edit it",
-            trigger: ".o_sc_injury_item[open] [data-pk-edit-toggle]",
+            trigger: ".o_sc_injury_item[data-sc-open] [data-pk-edit-toggle]",
             run(helpers) {
                 window.__scResolveNoReload = true;
                 helpers.click();
@@ -346,10 +346,10 @@ tours.add("sc_injury_resolve_date", {
             // Review fixes 2026-10-18: the resolution date field is hidden
             // until the injury is resolved.
             content: "No resolution date yet (its field hidden while active)",
-            trigger: '.o_sc_injury_item[open] .o_pk_autosave[data-pk-autosave-field="predicted_resolution_date"] input',
+            trigger: '.o_sc_injury_item[data-sc-open] .o_pk_autosave[data-pk-autosave-field="predicted_resolution_date"] input',
             run() {
                 const input = document.querySelector(
-                    '.o_sc_injury_item[open] .o_pk_autosave[data-pk-autosave-field="resolution_date"] input'
+                    '.o_sc_injury_item[data-sc-open] .o_pk_autosave[data-pk-autosave-field="resolution_date"] input'
                 );
                 if (input.value) {
                     throw new Error(`resolution date already set: ${input.value}`);
@@ -361,12 +361,12 @@ tours.add("sc_injury_resolve_date", {
         },
         {
             content: "Resolve from the status pill (task 1631)",
-            trigger: '.o_sc_injury_item[open] [data-pk-pill-key="stage"]:not([aria-busy]) button.o_pk_pill_select',
+            trigger: '.o_sc_injury_item[data-sc-open] [data-pk-pill-key="stage"]:not([aria-busy]) button.o_pk_pill_select',
             run: "click",
         },
         {
             content: "« Resolved »",
-            trigger: '.o_sc_injury_item[open] [data-pk-pill-key="stage"] [role="menuitemradio"][data-pk-pill-value="resolved"]',
+            trigger: '.o_sc_injury_item[data-sc-open] [data-pk-pill-key="stage"] [role="menuitemradio"][data-pk-pill-value="resolved"]',
             run: "click",
         },
         {
@@ -376,7 +376,7 @@ tours.add("sc_injury_resolve_date", {
         },
         {
             content: "The resolution date shows at once (no reload)",
-            trigger: `.o_sc_injury_item[open] .o_pk_autosave[data-pk-autosave-field="resolution_date"] input:value(${new Date().getFullYear()})`,
+            trigger: `.o_sc_injury_item[data-sc-open] .o_pk_autosave[data-pk-autosave-field="resolution_date"] input:value(${new Date().getFullYear()})`,
             run() {
                 if (!window.__scResolveNoReload) {
                     throw new Error("the page reloaded");

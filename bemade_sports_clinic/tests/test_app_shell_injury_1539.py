@@ -121,8 +121,8 @@ class TestAppShellInjury1539(AppShellCommon):
     def _card(self, tree):
         """Task 1616: the injury page is the open card (an old link lands
         on it) — its fields are the card's."""
-        card = tree.xpath('//details[@id="injury-%s"]' % self.injury.id)[0]
-        self.assertEqual(card.get('open'), 'open')
+        card = tree.xpath('//div[@id="injury-%s"]' % self.injury.id)[0]
+        self.assertEqual(card.get('data-sc-open'), '1')
         return card
 
     def test_edit_therapist(self):
@@ -159,7 +159,7 @@ class TestAppShellInjury1539(AppShellCommon):
         self.assertNotIn('TP-only synthetic remark', text)
         self.assertFalse(tree.xpath('.//*[@data-pk-action="injury.delete"]'))
         # The diagnosis and status read in the card's summary (task 1616).
-        summary = tree.xpath('./summary')[0]
+        summary = tree.xpath('./div[contains(@class, "o_sc_injury_head")]')[0]
         self.assertIn(self.injury.diagnosis or '', summary.text_content())
         self.assertFalse([p for p in tree.xpath('.//owl-component/@props') if '"stage"' in p])
 
@@ -263,7 +263,7 @@ class TestAppShellDocuments1539(AppShellCommon):
         _text, tree = self._get(self.url + '&team_id=%s' % self.team_a.id)
         self.assertIsNotNone(self._shell(tree))
         # Task 1616: the documents are the open card's « Documents ».
-        card = tree.xpath('//details[@id="injury-%s"][@open]' % self.injury.id)[0]
+        card = tree.xpath('//div[@id="injury-%s"][@data-sc-open]' % self.injury.id)[0]
         upload = card.xpath('.//dialog[@id="sc_injury_%s_documents_add"]//form' % self.injury.id)[0]
         self.assertEqual(upload.get('action'), '/my/patient/document/upload')
         self.assertEqual(upload.get('enctype'), 'multipart/form-data')

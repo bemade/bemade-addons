@@ -257,25 +257,29 @@ class TestActivityPermissions1589(ActivityPermissionsCommon):
             self.assertEqual(resp.status_code, 303)
             self.assertFalse(activity.exists(), who)
 
-    # -- UC-P1: reschedule ------------------------------------------------
+    # -- UC-P1: reschedule (task 1807: the kit's « Postpone ») ------------
+    def _postpone(self, activity, day):
+        return self._post('/my/app/activities/%s/postpone' % activity.id, when='date', date=day,
+                          return_url='/my/app/activities')
+
+    @mute_logger('odoo.http')
     def test_reschedule_matrix(self):
         new_day = '2031-03-04'
         self._login('coach')
-        # The creator (not the assignee) may reschedule now.
-        resp = self._post('/my/activity/reschedule', activity_id=self.act_coach_created.id,
-                          new_deadline=new_day, return_url='/my/activities')
-        self.assertIn('success=activity_updated', resp.headers['Location'])
+        # The creator (not the assignee) may reschedule.
+        resp = self._postpone(self.act_coach_created, new_day)
+        self.assertEqual(resp.status_code, 303)
+        self.act_coach_created.invalidate_recordset()
         self.assertEqual(fields.Date.to_string(self.act_coach_created.date_deadline), new_day)
         before = self.act_player.date_deadline
-        resp = self._post('/my/activity/reschedule', activity_id=self.act_player.id,
-                          new_deadline=new_day)
-        self.assertIn('error=not_allowed', resp.headers['Location'])
+        resp = self._postpone(self.act_player, new_day)
+        self.assertIn(resp.status_code, (403, 404))
         self.act_player.invalidate_recordset()
         self.assertEqual(self.act_player.date_deadline, before)
         # A TP in scope reschedules an activity assigned to someone else.
         self._login('tp')
-        self._post('/my/activity/reschedule', activity_id=self.act_coach_assigned.id,
-                   new_deadline=new_day)
+        self.assertEqual(self._postpone(self.act_coach_assigned, new_day).status_code, 303)
+        self.act_coach_assigned.invalidate_recordset()
         self.assertEqual(fields.Date.to_string(self.act_coach_assigned.date_deadline), new_day)
 
     # -- UC-P1: reassign (task 1804: the kit card's assignee field) ---------

@@ -16,6 +16,7 @@ from urllib.parse import urlencode
 import pytz
 
 from odoo import fields, http
+from odoo.fields import Domain
 from odoo.http import request
 from odoo.tools import format_datetime
 
@@ -93,9 +94,18 @@ class BookingShellPortal(BookingPortal, AppShellMixin):
         props['detailKeys'] += [
             [self._sc_booking_answer_key(question.id), question.name]
             for question in self._sc_booking_questions()]
+        # Task 1806 (kit 1.23, « First view »): this week's bookings with the
+        # page — drawn at once as a plain list, and the calendar's first
+        # fetch of that week answered from them (no request).
+        kit = env['portal.kit']
+        week = kit._pk_calendar_week()
+        first = kit._pk_calendar_initial(self._sc_bookings_feed_payload(week['utc_start'], week['utc_end']))
+        props.update(first['props'])
         return self._sc_bookings_shell(
             response, 'bemade_sports_clinic_bookings.sc_app_bookings_calendar',
             {'sc_calendar_props': json.dumps(props),
+             'initial_events': first['initial_events'],
+             'initial_range': first['initial_range'],
              'sc_booking_segments': self._sc_booking_segments(None)})
 
     # ------------------------------------------------------------------
@@ -130,30 +140,73 @@ class BookingShellPortal(BookingPortal, AppShellMixin):
             *[t._get_main_phone_question() for t in types])
         return (questions - main_phones).sorted(lambda q: (q.sequence, q.id))
 
-    @http.route()
-    def portal_my_bookings_calendar_data(self, start=None, end=None, **kwargs):
-        response = super().portal_my_bookings_calendar_data(start=start, end=end, **kwargs)
-        if not self._sc_app_user():
-            return response
-        payload = json.loads(response.get_data(as_text=True) or '[]')
-        if not payload:
-            return response
-        # The rows are the bookings the parent's search (as the session
-        # user, record rule applied) returned; sudo only to read them.
-        bookings = request.env['calendar.event'].sudo().with_context(active_test=False).browse(
-            [item['id'] for item in payload])
-        answers = {booking.id: self._sc_booking_answers(booking) for booking in bookings}
-        manage = {booking.id: self._sc_booking_manage_urls(booking, '/my/bookings/calendar')
-                  for booking in bookings}
-        for item in payload:
-            for answer in answers.get(item['id'], ()):
+    @staticmethod
+    def _sc_booking_feed_bound(value):
+        """A feed bound as naive UTC (FullCalendar's ISO string, with an
+        offset or a trailing Z; or a datetime, naive = UTC); None when
+        missing or malformed (as appointment_portal_staff's feed)."""
+        if not value:
+            return None
+        if isinstance(value, datetime):
+            parsed = value
+        else:
+            value = str(value)
+            if value.endswith('Z'):
+                value = value[:-1] + '+00:00'
+            try:
+                parsed = datetime.fromisoformat(value)
+            except ValueError:
+                return None
+        if parsed.tzinfo:
+            return parsed.astimezone(pytz.UTC).replace(tzinfo=None)
+        return parsed
+
+    def _sc_bookings_feed_payload(self, start, end):
+        """Task 1806: the calendar feed's bookings between ``start`` and
+        ``end`` (naive UTC datetimes or ISO strings), shared by the feed and
+        the calendar page's first view (this week). appointment_portal_staff's
+        payload (``_get_booking_base_domain``, searched as the session user —
+        record rule applied — then read with sudo; ``_booking_detail_values``)
+        plus the clinic's: the question answers (task 1732) and the change /
+        cancel links (task 1737). ``[]`` without both bounds."""
+        start_utc = self._sc_booking_feed_bound(start)
+        end_utc = self._sc_booking_feed_bound(end)
+        if not start_utc or not end_utc:
+            return []
+        Event = request.env['calendar.event'].with_context(active_test=False)
+        domain = Domain.AND([
+            self._get_booking_base_domain(),
+            [('start', '<', end_utc), ('stop', '>', start_utc)],
+        ])
+        bookings = Event.search(domain, order='start asc').sudo()
+        payload = []
+        for booking in bookings:
+            item = self._booking_detail_values(booking)
+            item.update({
+                'id': booking.id,
+                'title': item['client'],
+                'start': pytz.UTC.localize(booking.start).isoformat() if booking.start else None,
+                'end': pytz.UTC.localize(booking.stop).isoformat() if booking.stop else None,
+                # ``description`` is a sanitized html field (booking answers).
+                'description': booking.description or '',
+            })
+            for answer in self._sc_booking_answers(booking):
                 item[self._sc_booking_answer_key(answer['question_id'])] = answer['value']
             # Task 1737: the calendar detail's change / cancel links.
-            if manage.get(item['id']):
-                item['sc_edit_url'] = manage[item['id']]['edit']
-                item['sc_cancel_url'] = manage[item['id']]['cancel']
+            manage = self._sc_booking_manage_urls(booking, '/my/bookings/calendar')
+            if manage:
+                item['sc_edit_url'] = manage['edit']
+                item['sc_cancel_url'] = manage['cancel']
+            payload.append(item)
+        return payload
+
+    @http.route()
+    def portal_my_bookings_calendar_data(self, start=None, end=None, **kwargs):
+        if not self._sc_app_user():
+            return super().portal_my_bookings_calendar_data(start=start, end=end, **kwargs)
         return request.make_response(
-            json.dumps(payload), headers=[('Content-Type', 'application/json')])
+            json.dumps(self._sc_bookings_feed_payload(start, end)),
+            headers=[('Content-Type', 'application/json')])
 
     # ------------------------------------------------------------------
     # Task 1734: « Paramètres » › « Courriels de rendez-vous »

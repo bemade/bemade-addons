@@ -13,7 +13,7 @@ function assert(condition, message) {
     }
 }
 
-const CARD = 'details.o_sc_injury_item[open] [data-pk-edit-card="injury-notes-external"]';  // task 1675
+const CARD = 'div.o_sc_injury_item[data-sc-open] [data-pk-edit-card="injury-notes-external"]';  // task 1675
 const FIELD = `${CARD} .o_pk_autosave[data-pk-autosave-field="external_notes"]`;
 const NEW = "T1669 tour new note";
 

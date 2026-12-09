@@ -72,7 +72,7 @@ class TestIdentityWarning1716(Warning1716Common):
         self.assertFalse(row)
         resp, tree = self._check(first='Élodie', last='Synthé-Côté')
         row = tree.xpath('//li[@data-sc-check-player="%s"]' % self.elodie.id)[0]
-        self.assertIn('02/03/2010', row.text_content())
+        self.assertIn('Feb 3, 2010', row.text_content())  # task 1807: the kit's medium date
         self.assertIn('PC Team B', row.text_content())
         resp = self._create(first_name='Élodie', last_name='Synthé-Côté', date_of_birth='2012-01-01',
                             team_ids=str(self.team_a.id))

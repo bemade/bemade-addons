@@ -26,7 +26,7 @@ import json
 import logging
 import re
 from datetime import timedelta
-from urllib.parse import urlencode
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from dateutil.relativedelta import relativedelta
 import werkzeug.exceptions
@@ -34,13 +34,13 @@ import werkzeug.exceptions
 from odoo import Command, _, fields, http
 from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
 from odoo.http import request
-from odoo.tools import format_date, format_datetime, html2plaintext, plaintext2html
+from odoo.tools import format_datetime, html2plaintext, plaintext2html
 
 from odoo.addons.bemade_portal_kit.controllers.pk_app import PortalKitApp
 from odoo.addons.bemade_portal_kit.controllers.pk_shell import PortalKitShell
 from odoo.addons.bemade_portal_kit.tools import (
     pk_contact_href, pk_display, pk_display_key, pk_draft_props, pk_field_props, pk_form_props, pk_fragment_key,
-    pk_now_ms,
+    pk_format_date, pk_now_ms,
 )
 
 from ..models import sc_app_nav, sc_app_roles
@@ -51,6 +51,19 @@ from .access_control_mixin import (
 )
 
 _logger = logging.getLogger(__name__)
+
+# Task 1807: the pages whose « To-dos » tab is ``?tab=activities``.
+TAB_PAGES_WITH_TODOS = ('/my/player', '/my/team')
+
+
+def _with_query_param(url, key, value):
+    """``url`` (a same-site path with its query) with ``key`` set to
+    ``value`` (replaced if present, added last otherwise)."""
+    parts = urlsplit(url)
+    query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k != key]
+    query.append((key, value))
+    return '%s?%s%s' % (parts.path, urlencode(query), '#' + parts.fragment if parts.fragment else '')
+
 
 # Task 5200 (kit P5): the switch, the theme choice, /my/app/pref and its
 # preferences are the kit's (controllers/pk_shell.py, portal.kit hooks).
@@ -544,7 +557,7 @@ def _injury_display(injury, field):
     if field == 'sc_injury_date':
         if injury.injury_date_na:
             return env._("N/A")
-        return format_date(env, injury.injury_date) if injury.injury_date else ''
+        return pk_format_date(env, injury.injury_date) if injury.injury_date else ''
     if field == 'hidden_from_coaches':
         return env._("Hidden from coaches") if injury.hidden_from_coaches else env._("Visible to coaches")
     return None
@@ -1118,10 +1131,8 @@ class AppShellMixin:
         """Task 1804: what the kit's to-do card (``pk_activity_card``) needs
         on a clinic page (``pk_activity_card``, ``pk_activity_today_str``,
         ``pk_activity_note_text``: the kit controller's own builders) and the
-        clinic's extras: ``sc_activity_injury_link`` (the card page's link to
-        the injury a to-do is about), ``pk_activity_popout`` (a tap opens the details
-        popout), ``sc_activity_attachments_of`` (the card page's files),
-        ``sc_activity_no_access`` (the create form's advisory warning) and
+        clinic's extras: ``pk_activity_popout`` (a tap opens the details
+        popout), ``sc_activity_no_access`` (the create form's advisory warning) and
         ``sc_clock_from`` (the list's way back to where the clock was
         tapped)."""
         from odoo.addons.bemade_portal_kit_activities.controllers.activities import PortalKitActivities
@@ -1140,17 +1151,21 @@ class AppShellMixin:
                 model, record.sudo(), self._activity_assignable_users_for(request.env.user))
             return ' '.join(str(uid) for uid, ok in (access or {}).items() if not ok) or None
 
-        def injury_link(activity):
-            act = activity.sudo()
-            if not act.injury_id or (act.res_model == 'sports.patient.injury' and act.res_id == act.injury_id.id):
-                return None
-            link = self._sc_activity_record_link(request.env['sports.patient.injury'].browse(act.injury_id.id))
-            return link if link and link.get('url') else None
+        kit_files_back = values.get('pk_activity_files_back')
+
+        def files_back(activity, current_url):
+            # Task 1807: a quick edit's files forms on a player / team page
+            # come back on its « To-dos » tab (the server picks the tab from
+            # ?tab=; the tab may have been switched in the browser since the
+            # page loaded), the row's quick edit open again (the kit's).
+            # (endswith: a website language prefix, /fr/my/player.)
+            if current_url and urlsplit(current_url).path.endswith(TAB_PAGES_WITH_TODOS):
+                current_url = _with_query_param(current_url, 'tab', 'activities')
+            return kit_files_back(activity, current_url)
 
         values.update({
-            'sc_activity_injury_link': injury_link,
             'pk_activity_popout': True,
-            'sc_activity_attachments_of': self._activity_attachments,
+            'pk_activity_files_back': files_back if kit_files_back else kit_files_back,
             'sc_activity_no_access': no_access,
             'sc_clock_from': (sc_app_nav.clock_origin(request.params.get('sc_from')) or False)
             if path == sc_app_nav.CLOCK_PATH else False,
@@ -1207,11 +1222,11 @@ class AppShellMixin:
             # Task 1598: a system admin also sees the TP actions legacy
             # granted them (registry keys flagged ``system``).
             'sc_can': lambda key: kit.pk_can(key, roles, is_system=is_system),
-            # Task 1652: the players whose red card pills this page shows
-            # (filled while the rows are built) and the viewer's role there.
-            'sc_card_med_patients': lambda: request.env['sports.patient'].browse(
-                getattr(request, '_sc_card_med_ids', None) or []).exists(),
-            'sc_card_med_tp': lambda: bool(self._is_treatment_professional()),
+            # Task 1652: this page shows player cards with medical pills
+            # (noted while the rows are built). Task 1806: they open ONE
+            # shared sheet per family, filled on open (no per-player popup).
+            'sc_card_med_any': lambda: bool(getattr(request, '_sc_card_med_ids', None)),
+            'sc_card_med_families': self._sc_card_med_families,
             # Task 1604: today in the user's timezone (the resolve sheet's
             # default and latest resolution date).
             'sc_today_iso': fields.Date.to_string(fields.Date.context_today(user)),
@@ -1344,6 +1359,13 @@ class AppShellMixin:
     SC_INJURY_TONES = {'unverified': 'yellow', 'active': 'red', 'resolved': 'green'}
 
     @staticmethod
+    def _sc_card_med_families():
+        """Task 1806: the families of the cards' shared medical popups,
+        ``[(key, title)]`` (the titles of ``sports.patient._sc_medical_pills``)."""
+        env = request.env
+        return [('allergy', env._("Allergies")), ('medical_alert', env._("Medical alert"))]
+
+    @staticmethod
     def _sc_injury_tp_view(is_tp):
         """A therapist who holds a therapist app role sees the TP fields."""
         return bool(is_tp and request.env.user._sc_app_roles() & sc_app_roles.TP)
@@ -1387,6 +1409,16 @@ class AppShellMixin:
         if clinic:
             url += '&clinic_id=%s' % clinic.id
         return '%s&tab=injuries&injury=%s#injury-%s' % (url, injury.id, injury.id)
+
+    @staticmethod
+    def _sc_home_injury_list_url(scope):
+        """Review of #1806: the « list » address of the home's « Injuries to
+        verify » cards of the widget ``scope`` (``dash-<id>``) — where an
+        upload / delete from such a card comes back to (``card_url`` adds
+        ``&injury=<id>#<scope>-injury-<id>``). None for anything else."""
+        if not scope or not re.fullmatch(r'dash-[A-Za-z0-9_-]{1,64}', scope):
+            return None
+        return '/my/home?sc_list=%s' % scope
 
     @staticmethod
     def _sc_injury_card_flash(kw):
@@ -1436,7 +1468,7 @@ class AppShellMixin:
                 # Task 1432: edit / delete for its uploader or an admin only.
                 'can_manage': doc._sc_can_manage(user),
                 'meta': ' · '.join(part for part in (
-                    labels.get(doc.category, ''), format_date(env, doc.create_date),
+                    labels.get(doc.category, ''), pk_format_date(env, doc.create_date),
                     doc.created_by_id.display_name or '') if part),
             })
         return out
@@ -1453,7 +1485,7 @@ class AppShellMixin:
         whole list) its Documents."""
         env = request.env
         stages = dict(injury._fields['stage']._description_selection(env))
-        when = (format_date(env, injury.injury_date) if injury.injury_date
+        when = (pk_format_date(env, injury.injury_date) if injury.injury_date
                 else env._("Date unknown"))
         card_url = ('%s&injury=%s#%s%s' % (list_url, injury.id, anchor_prefix, injury.id)
                     if list_url else self._sc_injury_card_url(injury))
@@ -1620,6 +1652,29 @@ class AppShellMixin:
 
 class AppShellPortal(PortalKitShell, AccessControlMixin, AppShellMixin):
 
+    @classmethod
+    def _pk_sheet_body_values(cls, values):
+        """Task 1806: a lazy body (``_pk_sheet_body_response``) renders the
+        clinic's templates alone — give it the clinic's render helpers its
+        templates read (the role checks, today, a file's size), as the page
+        (``_sc_app_values``) does; never the navigation."""
+        env = request.env
+        user = env.user
+        roles = user._sc_app_roles()
+        is_system = user.has_group('base.group_system')
+        kit = env['portal.kit']
+        today = fields.Date.to_string(fields.Date.context_today(user))
+        body = {
+            'sc_roles': roles,
+            'sc_can': lambda key: kit.pk_can(key, roles, is_system=is_system),
+            'sc_today': today,
+            'sc_today_iso': today,
+            'sc_file_size': lambda size: sc_file_size(size, env),
+            'pk_contact_href': pk_contact_href,
+        }
+        body.update(values)
+        return super()._pk_sheet_body_values(body)
+
     # ------------------------------------------------------------------
     # /my/home — the app home (« Tableau de bord ») when the shell is
     # active: task 5202 (kit P7), bemade_portal_kit_dashboard's route
@@ -1710,8 +1765,8 @@ class AppShellPortal(PortalKitShell, AccessControlMixin, AppShellMixin):
             return None  # same confirm step for every user (owner, 2026-10-12)
         _name, old, new_text = changes[patient.id][0]
         if field == 'date_of_birth':
-            old = format_date(patient.env, old) if old else ''
-            new_text = format_date(patient.env, new_text) if new_text else ''
+            old = pk_format_date(patient.env, old) if old else ''
+            new_text = pk_format_date(patient.env, new_text) if new_text else ''
         return {
             'confirm': True,
             'message': _("Correct this player's identity?"),

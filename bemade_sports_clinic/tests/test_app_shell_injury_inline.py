@@ -115,8 +115,8 @@ class TestAppShellInjuryInline(PlayerInlineCommon):
         self.assertTrue(location.endswith('#injury-%s' % injury.id))
         parts = urlparse(location)
         _text, tree = self._get('%s?%s' % (parts.path, parts.query))
-        item = tree.xpath('//details[@id="injury-%s"]' % injury.id)[0]
-        self.assertIsNotNone(item.get('open'))
+        item = tree.xpath('//div[@id="injury-%s"]' % injury.id)[0]
+        self.assertIsNotNone(item.get('data-sc-open'))
         self.assertEqual(item.get('data-sc-created-injury'), str(injury.id))
         edit = item.xpath('.//*[@data-pk-edit-view="edit"]')[0]
         self.assertIsNone(edit.get('hidden'))
@@ -168,15 +168,15 @@ class TestAppShellInjuryInline(PlayerInlineCommon):
         self.assertIn('created=%s' % report.id, location)
         parts = urlparse(location)
         text, tree = self._get('%s?%s' % (parts.path, parts.query))
-        item = tree.xpath('//details[@id="injury-%s"]' % report.id)
+        item = tree.xpath('//div[@id="injury-%s"]' % report.id)
         self.assertTrue(item, 'the coach must see the card of the report just made')
         item = item[0]
-        self.assertIsNotNone(item.get('open'))
+        self.assertIsNotNone(item.get('data-sc-open'))
         self.assertEqual(item.get('data-sc-created-injury'), str(report.id))
         self.assertTrue(item.xpath('.//form[@data-pk-undo-offer="injury"]'))
         # « Unverified » status chip, diagnosis editable, no therapist action.
         stages = dict(report._fields['stage']._description_selection(self.env))
-        self.assertIn(stages['unverified'], item.xpath('.//summary')[0].text_content())
+        self.assertIn(stages['unverified'], item.xpath('.//div[contains(@class, "o_sc_injury_head")]')[0].text_content())
         self.assertIn('"diagnosis"', ' '.join(self._fields_in(item)))
         self.assertFalse(item.xpath('.//*[@data-sc-injury-quick]'))
         self.assertFalse(item.xpath('.//*[@data-pk-edit-card="injury-notes-internal"]'))
@@ -193,10 +193,10 @@ class TestAppShellInjuryInline(PlayerInlineCommon):
         self._coach('pc.coachb.1681@example.com', self.team_b)
         self.authenticate('pc.coach2.1681@example.com', 'pc.coach2.1681@example.com')
         _text, tree = self._get(self._tab())
-        self.assertTrue(tree.xpath('//details[@id="injury-%s"]' % report.id))
-        self.assertTrue(tree.xpath('//details[@id="injury-%s"]' % self.injury.id))
-        self.assertFalse(tree.xpath('//details[@id="injury-%s"]' % hidden.id))
-        self.assertFalse(tree.xpath('//details[@id="injury-%s"]' % resolved.id))
+        self.assertTrue(tree.xpath('//div[@id="injury-%s"]' % report.id))
+        self.assertTrue(tree.xpath('//div[@id="injury-%s"]' % self.injury.id))
+        self.assertFalse(tree.xpath('//div[@id="injury-%s"]' % hidden.id))
+        self.assertFalse(tree.xpath('//div[@id="injury-%s"]' % resolved.id))
         # A coach of another team: not this player's page at all, and never
         # the report.
         self.authenticate('pc.coachb.1681@example.com', 'pc.coachb.1681@example.com')
@@ -206,7 +206,7 @@ class TestAppShellInjuryInline(PlayerInlineCommon):
         self._login_tp()
         _text, tree = self._get(self._tab())
         for injury in (report, hidden, resolved):
-            self.assertTrue(tree.xpath('//details[@id="injury-%s"]' % injury.id), injury.diagnosis)
+            self.assertTrue(tree.xpath('//div[@id="injury-%s"]' % injury.id), injury.diagnosis)
 
     def test_legacy_page_same_rule_1681(self):
         self._injury('Synthetic legacy report 1681', 'unverified')
@@ -262,8 +262,8 @@ class TestAppShellInjuryInline(PlayerInlineCommon):
                                   'parental_consent': False})
         self._login_tp()
         _text, tree = self._get(self._tab())
-        item = tree.xpath('//details[@id="injury-%s"][@data-pk-edit-card]' % self.injury.id)[0]
-        self.assertIsNone(item.get('open'))
+        item = tree.xpath('//div[@id="injury-%s"][@data-pk-edit-card]' % self.injury.id)[0]
+        self.assertIsNone(item.get('data-sc-open'))
         # Task 1616: the read views (Details, then Notes), one pencil per
         # group; together they edit what the card's single pencil did.
         reads = ' '.join(r.text_content() for r in item.xpath('.//*[@data-pk-edit-view="read"]'))
@@ -281,10 +281,10 @@ class TestAppShellInjuryInline(PlayerInlineCommon):
         self.assertEqual(sorted(item.xpath('.//*[@data-pk-pill-select]/@data-pk-field')),
                          ['hidden_from_coaches', 'parental_consent', 'stage'])
         self.assertFalse(item.xpath('.//a[contains(@href, "/my/injury/edit")]'))
-        self.assertTrue(item.xpath('.//summary//*[contains(@class, "o_sc_consent_todo")]'))
+        self.assertTrue(item.xpath('.//div[contains(@class, "o_sc_injury_head")]//*[contains(@class, "o_sc_consent_todo")]'))
         self._login_coach()
         _text, tree = self._get(self._tab())
-        item = tree.xpath('//details[@id="injury-%s"]' % self.injury.id)[0]
+        item = tree.xpath('//div[@id="injury-%s"]' % self.injury.id)[0]
         self.assertNotIn('Synthetic int', item.text_content())
         self.assertFalse(item.xpath('.//*[contains(@class, "o_sc_consent_todo")]'))
         fields_ = ' '.join(self._fields_in(item))

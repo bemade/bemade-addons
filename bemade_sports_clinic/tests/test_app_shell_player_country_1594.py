@@ -301,7 +301,7 @@ class TestPlayerCountryReturnStatus1594(PlayerInlineCommon):
         card = tree.xpath('//*[@data-sc-injury-id="%s"]' % injury.id)
         self.assertEqual(len(card), 1)
         stage_label = dict(injury._fields['stage']._description_selection(self.env))['active']
-        chips = [c.text_content().strip() for c in card[0].xpath('.//summary//*[contains(@class, "o_pk_chip")]')]
+        chips = [c.text_content().strip() for c in card[0].xpath('.//div[contains(@class, "o_sc_injury_head")]//*[contains(@class, "o_pk_chip")]')]
         self.assertIn(stage_label, chips)
 
 

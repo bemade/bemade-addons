@@ -75,16 +75,18 @@ tours.add("sc_1630_card_pills", {
                 assert(box.right <= rowBox.right + 1, "the pill overflows the card");
                 assert(document.documentElement.scrollWidth <= window.innerWidth + 1, "horizontal page scroll");
                 const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-                assert(hit && hit.closest("[data-sc-med-card-sheet]") === this.anchor,
+                assert(hit && hit.closest("[data-pk-sheet-open]") === this.anchor,
                     `a tap on the pill lands on ${hit && hit.outerHTML.slice(0, 80)}`);
                 hit.click();
             },
         },
         {
             content: "Task 1652: its popup opens (read-only for a coach)",
-            trigger: 'dialog[id^="sc_med_card_allergy_"][open]',
+            // Task 1806: the shared sheet, its body fetched on open.
+            trigger: "dialog#sc_med_card_allergy[open] .o_sc_med_sheet",
             run() {
-                assert(!this.anchor.querySelector("[data-pk-edit-toggle]"), "a coach gets a pencil");
+                const dialog = this.anchor.closest("dialog");
+                assert(!dialog.querySelector("[data-pk-edit-toggle]"), "a coach gets a pencil");
             },
         },
     ],

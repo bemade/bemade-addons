@@ -45,7 +45,7 @@ class _Player1748:
 class TestVerifyCardPlayer1748(_Player1748, FragmentsMixin, Dashboard1624Common):
 
     def _card(self, tree, injury):
-        found = tree.xpath('//details[@data-pk-edit-card="injury"][@data-sc-injury-id="%s"]' % injury.id)
+        found = tree.xpath('//div[@data-pk-edit-card="injury"][@data-sc-injury-id="%s"]' % injury.id)
         self.assertEqual(len(found), 1, injury.diagnosis)
         return found[0]
 
@@ -61,7 +61,7 @@ class TestVerifyCardPlayer1748(_Player1748, FragmentsMixin, Dashboard1624Common)
         for injury, teams in ((self.inj_yellow, [self.team_c]),
                               (self.inj_shared, [self.team_a, self.team_c])):
             card = self._card(line, injury)
-            heads = card.xpath('./summary/*[@data-sc-injury-player]')
+            heads = card.xpath('./div[contains(@class, "o_sc_injury_head")]/*[@data-sc-injury-player]')
             self.assertEqual(len(heads), 1, 'the header sits in the card summary')
             link = heads[0].xpath('.//a[@data-sc-injury-player-link]')[0]
             self.assertEqual(link.text_content().strip(), injury.patient_id._portal_list_name())
@@ -69,7 +69,7 @@ class TestVerifyCardPlayer1748(_Player1748, FragmentsMixin, Dashboard1624Common)
             team_text = self._text(heads[0].xpath('.//*[contains(@class, "o_sc_injury_player_teams")]')[0])
             for team in teams:
                 self.assertIn(team.name, team_text)
-            self.assertIn('o_sc_injury_head_with_player', card.xpath('./summary')[0].get('class'))
+            self.assertIn('o_sc_injury_head_with_player', card.xpath('./div[contains(@class, "o_sc_injury_head")]')[0].get('class'))
             # UC-4: the quick « Verify » stays on the card.
             self.assertTrue(card.xpath('.//button[@data-sc-injury-quick="verify"]'))
 
@@ -79,7 +79,7 @@ class TestVerifyCardPlayer1748(_Player1748, FragmentsMixin, Dashboard1624Common)
         self._login_tp()
         _text, tree = self._get('/my/home')
         head = self._card(self._verify_line(tree), self.inj_shared).xpath(
-            './summary/*[@data-sc-injury-player]')[0]
+            './div[contains(@class, "o_sc_injury_head")]/*[@data-sc-injury-player]')[0]
         self.assertNotIn(self.team_b.name, self._text(head))
 
     # -- UC-2 ---------------------------------------------------------------
@@ -93,19 +93,19 @@ class TestVerifyCardPlayer1748(_Player1748, FragmentsMixin, Dashboard1624Common)
         self.assertIn('tab=injuries', href)
         self.assertTrue(href.endswith('&injury=%s#injury-%s' % (self.inj_yellow.id, self.inj_yellow.id)), href)
         _text, page = self._get(href.split('#')[0])
-        card = page.xpath('//details[@id="injury-%s"]' % self.inj_yellow.id)
+        card = page.xpath('//div[@id="injury-%s"]' % self.inj_yellow.id)
         self.assertEqual(len(card), 1)
-        self.assertEqual(card[0].get('open'), 'open', 'the linked injury is unfolded')
-        other = page.xpath('//details[@data-pk-edit-card="injury"][not(@id="injury-%s")]' % self.inj_yellow.id)
-        self.assertFalse([c for c in other if c.get('open')], 'only that injury is unfolded')
+        self.assertEqual(card[0].get('data-sc-open'), '1', 'the linked injury is unfolded')
+        other = page.xpath('//div[@data-pk-edit-card="injury"][not(@id="injury-%s")]' % self.inj_yellow.id)
+        self.assertFalse([c for c in other if c.get('data-sc-open')], 'only that injury is unfolded')
 
     # -- UC-3 ---------------------------------------------------------------
     def test_player_page_has_no_player_header(self):
         self._login_tp()
         _text, tree = self._get('/my/player?player_id=%s&tab=injuries' % self.shared.id)
-        self.assertTrue(tree.xpath('//details[@id="injury-%s"]' % self.inj_shared.id))
+        self.assertTrue(tree.xpath('//div[@id="injury-%s"]' % self.inj_shared.id))
         self.assertFalse(tree.xpath('//*[@data-sc-injury-player]'))
-        self.assertFalse(tree.xpath('//summary[contains(@class, "o_sc_injury_head_with_player")]'))
+        self.assertFalse(tree.xpath('//div[contains(@class, "o_sc_injury_head_with_player")]'))
 
     # -- UC-4 ---------------------------------------------------------------
     def test_verify_still_drops_the_card_with_its_header(self):

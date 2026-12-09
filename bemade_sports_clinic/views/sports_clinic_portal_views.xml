@@ -43,9 +43,9 @@
                     <t t-if="inj['severity']"> · <span t-esc="inj['severity']"/></t>
                 </div>
                 <div t-if="inj['injury_date'] or inj['predicted_resolution_date'] or inj['resolution_date']" class="text-muted">
-                    <t t-if="inj['injury_date']"><span>Injured since:</span> <span t-esc="inj['injury_date']"/></t>
-                    <t t-if="inj['predicted_resolution_date']"> · <span>Predicted resolution:</span> <span t-esc="inj['predicted_resolution_date']"/></t>
-                    <t t-if="inj['resolution_date']"> · <span>Resolved:</span> <span t-esc="inj['resolution_date']"/></t>
+                    <t t-if="inj['injury_date']"><span>Injured since:</span> <span t-esc="(pk_date and pk_date(inj['injury_date'])) or inj['injury_date']"/></t>
+                    <t t-if="inj['predicted_resolution_date']"> · <span>Predicted resolution:</span> <span t-esc="(pk_date and pk_date(inj['predicted_resolution_date'])) or inj['predicted_resolution_date']"/></t>
+                    <t t-if="inj['resolution_date']"> · <span>Resolved:</span> <span t-esc="(pk_date and pk_date(inj['resolution_date'])) or inj['resolution_date']"/></t>
                 </div>
                 <!-- Task 1385 (CR-D2): external + internal notes in the static
                      active-injury detail. The dict is already audience-scoped by
@@ -176,7 +176,8 @@
                         <div class="mb-2 small">
                             <i class="fa fa-calendar-check-o me-1" aria-hidden="true"/>
                             <span class="fw-bold">Predicted return: </span>
-                            <span t-if="predicted_return_overdue" class="o_pk_overdue"><span t-out="predicted_return_date" t-options="{'widget': 'date'}"/><t t-call="bemade_portal_kit.pk_overdue_flag"/></span>
+                            <span t-if="predicted_return_overdue" class="o_pk_overdue"><span t-if="pk_date" t-out="pk_date(predicted_return_date)"/><span t-else="" t-out="predicted_return_date" t-options="{'widget': 'date'}"/><t t-call="bemade_portal_kit.pk_overdue_flag"/></span>
+                            <span t-elif="pk_date" t-out="pk_date(predicted_return_date)"/>
                             <span t-else="" t-out="predicted_return_date" t-options="{'widget': 'date'}"/>
                         </div>
                     </t>

@@ -1120,9 +1120,18 @@
 
     <template id="sc_injury_card" name="App shell: inline injury card">
         <t t-set="injury" t-value="row['injury']"/>
-        <details t-att-id="'%s%s' % (card_id_prefix or 'injury-', row['id'])" class="o_pk_expand o_pk_edit_card o_sc_injury_item"
+        <t t-set="sc_card_lazy" t-value="row.get('lazy_url') and not row['open']"/>
+        <!-- Task 1798 (a11y, axe « nested-interactive »): the card is a
+             <div>, not a <details> — its head holds buttons, links and the
+             status pill, which a <summary> (itself a control) may not
+             contain. The chevron is the one disclosure control (a real
+             button, aria-expanded / aria-controls = the body); the open
+             state is data-sc-open on the card, the body is hidden when
+             folded (sc_injury_card.js; the kit's [data-pk-row-expand]
+             toggles the body and fetches a lazy one). -->
+        <div t-att-id="'%s%s' % (card_id_prefix or 'injury-', row['id'])" class="o_pk_expand o_pk_edit_card o_sc_injury_item"
                  data-pk-edit-card="injury" t-att-data-pk-fragment-item="pk_fragment_key(injury, 'card')"
-                 t-att-data-sc-injury-id="row['id']" t-att-open="'open' if row['open'] else None"
+                 t-att-data-sc-injury-id="row['id']" t-att-data-sc-open="'1' if row['open'] else None"
                  t-att-data-sc-created-injury="row['id'] if row['created'] else None">
             <!-- Task 1616 (owner decision 2026-10-17): the open card IS the
                  injury's page — three sections, Details (left on a laptop,
@@ -1136,21 +1145,21 @@
             <t t-set="sc_card_doc_delete" t-value="sc_is_tp_view and sc_can('documents.delete')"/>
             <t t-set="sc_card_delete" t-value="sc_is_tp_view and sc_can('injury.delete')"/>
             <t t-set="sc_card_body_id" t-value="'%s%s-body' % (card_id_prefix or 'injury-', row['id'])"/>
-            <!-- Task 1736 (owner 2026-11-01): the summary is the card's top
+            <!-- Task 1736 (owner 2026-11-01): the head is the card's top
                  bar and ONLY the chevron folds / unfolds the card (a tap on
-                 the header does nothing; sc_injury_card.js) — the status
+                 the header does nothing) — the status
                  pill, the activities clock + count, the red trash (« Delete
                  injury », while the Details are edited), the pencil (the
                  Details group's), then the chevron. The quick « Verify » /
                  « Resolve » stay as they were. The left part is the summary
                  read fragment; the icons sit outside it (a refresh never
                  resets the pencil's ✓). -->
-            <summary t-attf-class="o_pk_entity_row o_sc_injury_head #{'o_sc_injury_head_with_player' if row.get('player_head') else ''}" tabindex="-1">
+            <div t-attf-class="o_pk_entity_row o_sc_injury_head #{'o_sc_injury_head_with_player' if row.get('player_head') else ''}">
                 <!-- Task 1748: a card shown away from its player's page (the
                      dashboard's « Injuries to verify ») names the player — a
                      link to the player page's Injuries tab, this injury
                      unfolded — and their teams. A link: it never folds the
-                     card (sc_injury_card.js lets head actions through). -->
+                     card. -->
                 <span t-if="row.get('player_head')" class="o_sc_injury_player_head" data-sc-injury-player="1">
                     <a t-att-href="row['player_head']['url']" class="o_sc_injury_player_link"
                        t-att-data-sc-injury-player-link="row['player_head']['id']"
@@ -1200,259 +1209,291 @@
                     </t>
                     <t t-set="sc_injury_fold_label">Show or hide the injury</t>
                     <button type="button" class="o_pk_icon_btn o_sc_injury_toggle" data-sc-injury-toggle="1"
+                            t-att-data-pk-row-expand="sc_card_body_id"
                             t-att-aria-expanded="'true' if row['open'] else 'false'" t-att-aria-controls="sc_card_body_id"
                             t-att-aria-label="sc_injury_fold_label" t-att-title="sc_injury_fold_label">
                         <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'down'"/></t>
                     </button>
                 </span>
-            </summary>
-            <t t-set="sc_note_history_base" t-value="'/my/injury/%s/notes/history/fragment' % injury.id"/>
-            <div class="o_pk_expand_body o_sc_injury_body" t-att-id="sc_card_body_id">
-                <div class="o_sc_injury_sections">
-                    <!-- ============================ Details ============================ -->
-                    <section class="o_sc_injury_section o_sc_injury_details o_pk_edit_card" data-pk-edit-card="injury-details"
-                             data-pk-section="injury.details" t-att-data-pk-edit-open="'1' if row['created'] else None">
-                        <!-- Task 1736: its pencil is the card's (the top bar). -->
-                        <div class="o_pk_edit_card_head">
-                            <h3 class="o_pk_edit_card_title">Details</h3>
-                        </div>
-                        <!-- Task 1631 (owner decision 2026-10-20): consent and
-                             visibility are two pill dropdowns side by side
-                             (one line on a laptop, stacked on a phone),
-                             always live — never behind the pencil. Their
-                             own read fragment (« flags »). -->
-                        <div t-if="sc_card_tp_fields or sc_card_visibility" class="o_sc_injury_flags"
-                             data-pk-section="injury.flags" t-att-data-pk-fragment="pk_fragment_key(injury, 'flags')">
-                            <t t-set="sc_flag_pills" t-value="injury._sc_flag_pills()"/>
-                            <t t-if="sc_card_tp_fields" t-call="bemade_portal_kit.pk_status_pill_select">
-                                <t t-set="pill" t-value="sc_flag_pills[0]"/>
-                                <t t-set="editable" t-value="sc_card_tp_fields"/>
-                                <t t-set="undo_message">Consent changed</t>
-                            </t>
-                            <t t-if="sc_card_visibility" t-call="bemade_portal_kit.pk_status_pill_select">
-                                <t t-set="pill" t-value="sc_flag_pills[1]"/>
-                                <t t-set="editable" t-value="sc_card_visibility"/>
-                                <t t-set="undo_message">Visibility changed</t>
-                            </t>
-                        </div>
-                        <dl class="o_pk_kv" data-pk-edit-view="read" t-att-hidden="'hidden' if row['created'] else None"
-                            t-att-data-pk-fragment="pk_fragment_key(injury, 'read')">
-                            <t t-call="bemade_portal_kit.pk_display_row"><t t-set="label">Date of Injury</t><t t-set="record" t-value="injury"/><t t-set="field" t-value="'sc_injury_date'"/></t>
-                            <t t-if="sc_card_tp_fields">
-                                <!-- Review fixes 2026-10-18: the predicted date until the
-                                     injury is resolved, the resolution date once it is. -->
-                                <t t-if="injury.stage != 'resolved'" t-call="bemade_portal_kit.pk_display_row"><t t-set="label">Predicted Resolution Date</t><t t-set="record" t-value="injury"/><t t-set="field" t-value="'predicted_resolution_date'"/></t>
-                                <t t-if="injury.stage == 'resolved'" t-call="bemade_portal_kit.pk_display_row"><t t-set="label">Resolution Date</t><t t-set="record" t-value="injury"/><t t-set="field" t-value="'resolution_date'"/></t>
-                            </t>
-                        </dl>
-                        <div class="o_pk_fields" data-pk-edit-view="edit" t-att-hidden="None if row['created'] else 'hidden'">
-                            <t t-set="lbl">Diagnosis/Description</t>
-                            <t t-if="row['diagnosis_editable']" t-call="bemade_portal_kit.pk_field_autosave">
-                                <t t-set="props" t-value="pk_field_props(injury, 'diagnosis', lbl)"/>
-                            </t>
-                            <t t-set="lbl">Date of Injury</t>
-                            <t t-call="bemade_portal_kit.pk_field_autosave">
-                                <t t-set="props" t-value="pk_field_props(injury, 'sc_injury_date', lbl, 'date_na')"/>
-                            </t>
-                            <t t-if="sc_card_tp_fields">
-                                <!-- Review fixes 2026-10-18: « Date prévue de résolution »
-                                     until resolved, « Date de résolution » once resolved;
-                                     sc_injury_card.js flips them on a status save (the
-                                     islands stay mounted, only their holders hide). -->
-                                <div class="o_sc_stage_only" t-att-data-sc-stage-of="injury.id" data-sc-stage-hide="resolved"
-                                     t-att-hidden="'hidden' if injury.stage == 'resolved' else None">
-                                    <t t-set="lbl">Predicted Resolution Date</t>
-                                    <t t-call="bemade_portal_kit.pk_field_autosave">
-                                        <t t-set="props" t-value="pk_field_props(injury, 'predicted_resolution_date', lbl, 'date')"/>
-                                    </t>
-                                </div>
-                                <div class="o_sc_stage_only" t-att-data-sc-stage-of="injury.id" data-sc-stage-show="resolved"
-                                     t-att-hidden="None if injury.stage == 'resolved' else 'hidden'">
-                                    <t t-set="lbl">Resolution Date</t>
-                                    <t t-call="bemade_portal_kit.pk_field_autosave">
-                                        <t t-set="props" t-value="pk_field_props(injury, 'resolution_date', lbl, 'date')"/>
-                                    </t>
-                                </div>
-                            </t>
-                            <t t-call="bemade_portal_kit.pk_edit_card_done"/>
-                        </div>
-                    </section>
-
-                    <!-- ============================= Notes ============================= -->
-                    <!-- Task 1675: two independent edit cards (external, then
-                         internal for therapists), one pencil each — opening
-                         one never opens the other. Task 1581/1631: ONE
-                         « History » in the section head (all scopes, the
-                         sheet keeps its Toutes / Internes / Externes
-                         filters). -->
-                    <section class="o_sc_injury_section o_sc_injury_notes" data-pk-section="injury.notes">
-                        <t t-set="sc_note_history_label">History</t>
-                        <div class="o_pk_edit_card_head">
-                            <h3 class="o_pk_edit_card_title">Notes</h3>
-                            <span class="o_pk_card_icons">
-                                <button type="button" class="o_pk_link_btn" t-att-data-pk-sheet-open="'sc_note_history_sheet_%s' % injury.id"
-                                        t-out="sc_note_history_label"/>
-                            </span>
-                        </div>
-                        <t t-set="sc_note_placeholder">Write the injury's current state — replaces the previous text</t>
-                        <!-- Task 5382: the kit's replace editor, with the clinic's « New note » caption. -->
-                        <t t-set="sc_note_new_label">New note</t>
-                        <t t-set="sc_edit_label">Edit</t>
-                        <!-- Task 1582: each note uses the « replace » editor
-                             (the current text above an empty « New note »)
-                             with its « last note » hint; task 1669: the read
-                             view carries the same stamp. -->
-                        <div class="o_pk_edit_card o_sc_injury_note_card" data-pk-edit-card="injury-notes-external"
-                             data-pk-section="injury.notes.external">
-                            <div class="o_pk_edit_card_head o_sc_injury_note_head">
-                                <h4 class="o_pk_edit_card_title">External Notes</h4>
-                                <!-- Owner review 2026-10-25 (#1675): coaches read the external
-                                     note, they no longer edit it (therapists only). -->
-                                <span t-if="sc_card_internal" class="o_pk_card_icons">
-                                    <button type="button" class="o_pk_icon_btn" data-pk-edit-toggle="1" aria-expanded="false"
-                                            t-att-aria-label="sc_edit_label" t-att-title="sc_edit_label">
-                                        <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'edit'"/></t>
-                                    </button>
-                                </span>
-                            </div>
-                            <div class="o_sc_injury_note_read" data-pk-edit-view="read" t-att-data-pk-fragment="pk_fragment_key(injury, 'notes-external')">
-                                <p class="o_pk_pre" t-att-data-pk-display="pk_display_key(injury, 'external_notes')" t-out="injury.external_notes or '—'"/>
-                                <p t-if="injury.last_external_note_info" class="o_pk_meta o_sc_note_stamp" data-sc-note-stamp="external"
-                                   t-out="injury.last_external_note_info"/>
-                            </div>
-                            <div t-if="sc_card_internal" class="o_pk_fields" data-pk-edit-view="edit" hidden="hidden">
-                                <t t-set="lbl">External Notes</t>
-                                <t t-call="bemade_portal_kit.pk_field_autosave">
-                                    <t t-set="props" t-value="pk_field_props(injury, 'external_notes', lbl, 'textarea', clearable=True, hint=injury.last_external_note_info or None, replace=True, replaceNewLabel=sc_note_new_label, placeholder=sc_note_placeholder)"/>
-                                </t>
-                                <t t-call="bemade_portal_kit.pk_edit_card_done"/>
-                            </div>
-                        </div>
-                        <div t-if="sc_card_internal" class="o_pk_edit_card o_sc_injury_note_card" data-pk-edit-card="injury-notes-internal"
-                             data-pk-section="injury.notes.internal">
-                            <div class="o_pk_edit_card_head o_sc_injury_note_head">
-                                <h4 class="o_pk_edit_card_title">Internal Notes (Medical Staff Only)</h4>
-                                <span class="o_pk_card_icons">
-                                    <button type="button" class="o_pk_icon_btn" data-pk-edit-toggle="1" aria-expanded="false"
-                                            t-att-aria-label="sc_edit_label" t-att-title="sc_edit_label">
-                                        <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'edit'"/></t>
-                                    </button>
-                                </span>
-                            </div>
-                            <div class="o_sc_injury_note_read" data-pk-edit-view="read" t-att-data-pk-fragment="pk_fragment_key(injury, 'notes-internal')">
-                                <p class="o_pk_pre" t-att-data-pk-display="pk_display_key(injury, 'internal_notes')" t-out="injury.internal_notes or '—'"/>
-                                <p t-if="injury.last_internal_note_info" class="o_pk_meta o_sc_note_stamp" data-sc-note-stamp="internal"
-                                   t-out="injury.last_internal_note_info"/>
-                            </div>
-                            <div class="o_pk_fields" data-pk-edit-view="edit" hidden="hidden">
-                                <t t-set="lbl">Internal Notes (Medical Staff Only)</t>
-                                <t t-call="bemade_portal_kit.pk_field_autosave">
-                                    <t t-set="props" t-value="pk_field_props(injury, 'internal_notes', lbl, 'textarea', clearable=True, hint=injury.last_internal_note_info or None, replace=True, replaceNewLabel=sc_note_new_label, placeholder=sc_note_placeholder)"/>
-                                </t>
-                                <t t-call="bemade_portal_kit.pk_edit_card_done"/>
-                            </div>
-                        </div>
-                        <t t-call="bemade_portal_kit.pk_sheet">
-                            <t t-set="sheet_id" t-value="'sc_note_history_sheet_%s' % injury.id"/>
-                            <t t-set="title">Note History</t>
-                            <t t-set="lazy_url" t-value="sc_note_history_base"/>
-                            <t t-set="lazy_fresh" t-value="True"/>
-                        </t>
-                    </section>
-
-                    <!-- =========================== Documents =========================== -->
-                    <section class="o_sc_injury_section o_sc_injury_documents" data-pk-section="injury.documents">
-                        <div class="o_pk_edit_card_head">
-                            <h3 class="o_pk_edit_card_title">Documents</h3>
-                        </div>
-                        <!-- Task 1607: the list header pattern (was a small ghost
-                             « Add » in the section head). -->
-                        <t t-if="sc_card_upload" t-call="bemade_portal_kit.pk_list_header">
-                            <t t-set="header_section" t-value="'injury.documents.header'"/>
-                            <t t-set="add_label">Add documents</t>
-                            <t t-set="add_sheet" t-value="'sc_injury_%s_documents_add' % injury.id"/>
-                            <t t-set="add_key" t-value="'injury.documents.add'"/>
-                        </t>
-                        <div t-if="row['documents']" class="o_pk_list o_sc_injury_doc_list">
-                            <t t-foreach="row['documents']" t-as="drow">
-                                <t t-set="doc" t-value="drow['doc']"/>
-                                <!-- Task 1432: edit / delete for the document's
-                                     uploader or a clinic administrator only. -->
-                                <t t-set="sc_doc_edit" t-value="sc_card_upload and drow.get('can_manage')"/>
-                                <t t-set="sc_doc_delete" t-value="sc_card_doc_delete and drow.get('can_manage')"/>
-                                <div t-attf-class="o_sc_injury_doc #{'o_pk_edit_card' if sc_doc_edit else ''}"
-                                     t-att-data-pk-edit-card="('document-%s' % doc.id) if sc_doc_edit else None">
-                                    <t t-call="bemade_sports_clinic.sc_document_row">
-                                        <t t-set="meta" t-value="drow['meta']"/>
-                                        <t t-set="download_url" t-value="'/my/injury/document/download/%s' % doc.id"/>
-                                        <t t-set="archive_return" t-value="sc_doc_delete and row['card_url']"/>
-                                        <t t-set="edit_toggle" t-value="sc_doc_edit"/>
-                                        <t t-set="fragment_key" t-value="pk_fragment_key(doc, 'row')"/>
-                                    </t>
-                                    <div t-if="sc_doc_edit" class="o_pk_fields" data-pk-edit-view="edit" hidden="hidden">
-                                        <t t-set="lbl">Name</t>
-                                        <t t-call="bemade_portal_kit.pk_field_autosave">
-                                            <t t-set="props" t-value="pk_field_props(doc, 'name', lbl)"/>
-                                        </t>
-                                        <t t-set="lbl">Category</t>
-                                        <t t-call="bemade_portal_kit.pk_field_autosave">
-                                            <t t-set="props" t-value="pk_field_props(doc, 'category', lbl, 'select', options=sc_document_category_options)"/>
-                                        </t>
-                                        <t t-set="lbl">Description</t>
-                                        <t t-call="bemade_portal_kit.pk_field_autosave">
-                                            <t t-set="props" t-value="pk_field_props(doc, 'description', lbl, 'textarea', clearable=True)"/>
-                                        </t>
-                                        <t t-call="bemade_portal_kit.pk_edit_card_done"/>
-                                    </div>
-                                </div>
-                            </t>
-                        </div>
-                        <p t-else="" class="o_pk_empty">No documents uploaded</p>
-                        <!-- Several files at once (each 10 MB at most; all or
-                             nothing), each with its own name / category /
-                             description (review fixes 2026-10-18 b). -->
-                        <t t-if="sc_card_upload" t-call="bemade_portal_kit.pk_sheet">
-                            <t t-set="sheet_id" t-value="'sc_injury_%s_documents_add' % injury.id"/>
-                            <t t-set="title">Add documents</t>
-                            <t t-set="lazy_url" t-value="False"/>
-                            <t t-call="bemade_sports_clinic.sc_document_upload_form">
-                                <t t-set="upload_prefix" t-value="'sc_idocs_%s' % injury.id"/>
-                                <t t-set="upload_form_key" t-value="'injury.documents.upload'"/>
-                                <t t-set="upload_patient_id" t-value="injury.sudo().patient_id.id"/>
-                                <t t-set="upload_injury" t-value="injury"/>
-                                <t t-set="upload_return_url" t-value="row['card_url']"/>
-                                <t t-set="upload_category_options" t-value="sc_document_category_options"/>
-                                <t t-set="upload_cancel" t-value="True"/>
-                            </t>
-                        </t>
-                    </section>
-                </div>
-                <!-- Task 1676: no bottom « Done » any more. Task 1736: « Delete
-                     injury » is the top bar's red trash (therapists only). -->
-                <t t-if="sc_card_delete" t-call="bemade_portal_kit.pk_confirm_sheet">
-                    <t t-set="sheet_id" t-value="'sc_delete_injury_sheet_%s' % injury.id"/>
-                    <t t-set="title">Delete Injury</t>
-                    <t t-set="message">This will also delete its treatment notes, documents and activity history. This action cannot be undone.</t>
-                    <t t-set="action" t-value="'/my/injury/delete'"/>
-                    <t t-set="hidden" t-value="dict([('injury_id', injury.id), ('return_url', row['list_url']), ('sc_card', '1')] + ([('team_id', team_context_id)] if team_context_id else []) + ([('clinic_id', clinic_event.id)] if clinic_event else []))"/>
-                    <t t-set="confirm_label">Yes, Delete Injury</t>
-                    <t t-set="danger" t-value="True"/>
-                </t>
-                <t t-if="row['created']">
-                    <t t-set="sc_created_label">Injury created</t>
-                    <t t-set="sc_undo_label">Undo</t>
-                    <form t-attf-action="/my/injury/#{row['id']}/undo-create" method="post" hidden="hidden"
-                          data-pk-undo-offer="injury" data-pk-undo-ms="120000" data-pk-undo-param="created"
-                          t-att-data-pk-toast-message="sc_created_label"
-                          t-att-data-pk-toast-action="sc_undo_label">
-                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                        <input t-if="team_context_id" type="hidden" name="team_id" t-att-value="team_context_id"/>
-                        <input t-if="clinic_event" type="hidden" name="clinic_id" t-att-value="clinic_event.id"/>
-            <input t-if="card_origin" type="hidden" name="sc_origin" t-att-value="card_origin"/>
-                    </form>
-                </t>
             </div>
-        </details>
+            <!-- Task 1806: a card listed away from its player's page (the
+                 home's « Injuries to verify », row['lazy_url']) gets its body
+                 on first unfold (task 1798: the kit's lazy row region — the
+                 body carries data-pk-lazy-url, its .o_pk_lazy_body is filled:
+                 the islands mount, a save refreshes the body's fragments from
+                 that URL); a card rendered open, and the player page / clinic
+                 dossier, render it inline as before. -->
+            <div class="o_pk_expand_body o_sc_injury_body" t-att-id="sc_card_body_id"
+                 t-att-hidden="None if row['open'] else 'hidden'"
+                 t-att-data-pk-lazy-url="row['lazy_url'] if sc_card_lazy else None">
+                <div t-if="sc_card_lazy" class="o_pk_lazy_body">
+                    <p class="o_pk_empty o_pk_lazy_loading">Loading…</p>
+                </div>
+                <t t-else="" t-call="bemade_sports_clinic.sc_injury_card_body"/>
+            </div>
+        </div>
+    </template>
+
+    <!--
+        Task 1806 — the body of an injury card (sc_injury_card): its Details,
+        Notes and Documents sections, the delete sheet, the « Undo » of a
+        creation. Inline in the card, or alone as the lazy body of a home
+        card (/my/injury/<id>/card/body). Variables: row (_sc_injury_card_row),
+        sc_is_tp_view, sc_can, the card options (_sc_injury_card_options),
+        optional team_context_id, clinic_event, card_origin.
+    -->
+    <template id="sc_injury_card_body" name="App shell: injury card body">
+        <t t-set="injury" t-value="row['injury']"/>
+        <t t-set="sc_card_tp_fields" t-value="sc_is_tp_view and sc_can('injury.tp_fields')"/>
+        <t t-set="sc_card_visibility" t-value="sc_is_tp_view and sc_can('injury.visibility.edit')"/>
+        <t t-set="sc_card_internal" t-value="sc_is_tp_view and sc_can('injury.internal_notes')"/>
+        <t t-set="sc_card_upload" t-value="sc_is_tp_view and sc_can('documents.upload')"/>
+        <t t-set="sc_card_doc_delete" t-value="sc_is_tp_view and sc_can('documents.delete')"/>
+        <t t-set="sc_card_delete" t-value="sc_is_tp_view and sc_can('injury.delete')"/>
+        <t t-set="sc_note_history_base" t-value="'/my/injury/%s/notes/history/fragment' % injury.id"/>
+        <div class="o_sc_injury_sections">
+            <!-- ============================ Details ============================ -->
+            <section class="o_sc_injury_section o_sc_injury_details o_pk_edit_card" data-pk-edit-card="injury-details"
+                     data-pk-section="injury.details" t-att-data-pk-edit-open="'1' if row['created'] else None">
+                <!-- Task 1736: its pencil is the card's (the top bar). -->
+                <div class="o_pk_edit_card_head">
+                    <h3 class="o_pk_edit_card_title">Details</h3>
+                </div>
+                <!-- Task 1631 (owner decision 2026-10-20): consent and
+                     visibility are two pill dropdowns side by side
+                     (one line on a laptop, stacked on a phone),
+                     always live — never behind the pencil. Their
+                     own read fragment (« flags »). -->
+                <div t-if="sc_card_tp_fields or sc_card_visibility" class="o_sc_injury_flags"
+                     data-pk-section="injury.flags" t-att-data-pk-fragment="pk_fragment_key(injury, 'flags')">
+                    <t t-set="sc_flag_pills" t-value="injury._sc_flag_pills()"/>
+                    <t t-if="sc_card_tp_fields" t-call="bemade_portal_kit.pk_status_pill_select">
+                        <t t-set="pill" t-value="sc_flag_pills[0]"/>
+                        <t t-set="editable" t-value="sc_card_tp_fields"/>
+                        <t t-set="undo_message">Consent changed</t>
+                    </t>
+                    <t t-if="sc_card_visibility" t-call="bemade_portal_kit.pk_status_pill_select">
+                        <t t-set="pill" t-value="sc_flag_pills[1]"/>
+                        <t t-set="editable" t-value="sc_card_visibility"/>
+                        <t t-set="undo_message">Visibility changed</t>
+                    </t>
+                </div>
+                <dl class="o_pk_kv" data-pk-edit-view="read" t-att-hidden="'hidden' if row['created'] else None"
+                    t-att-data-pk-fragment="pk_fragment_key(injury, 'read')">
+                    <t t-call="bemade_portal_kit.pk_display_row"><t t-set="label">Date of Injury</t><t t-set="record" t-value="injury"/><t t-set="field" t-value="'sc_injury_date'"/></t>
+                    <t t-if="sc_card_tp_fields">
+                        <!-- Review fixes 2026-10-18: the predicted date until the
+                             injury is resolved, the resolution date once it is. -->
+                        <t t-if="injury.stage != 'resolved'" t-call="bemade_portal_kit.pk_display_row"><t t-set="label">Predicted Resolution Date</t><t t-set="record" t-value="injury"/><t t-set="field" t-value="'predicted_resolution_date'"/></t>
+                        <t t-if="injury.stage == 'resolved'" t-call="bemade_portal_kit.pk_display_row"><t t-set="label">Resolution Date</t><t t-set="record" t-value="injury"/><t t-set="field" t-value="'resolution_date'"/></t>
+                    </t>
+                </dl>
+                <div class="o_pk_fields" data-pk-edit-view="edit" t-att-hidden="None if row['created'] else 'hidden'">
+                    <t t-set="lbl">Diagnosis/Description</t>
+                    <t t-if="row['diagnosis_editable']" t-call="bemade_portal_kit.pk_field_autosave">
+                        <t t-set="props" t-value="pk_field_props(injury, 'diagnosis', lbl)"/>
+                    </t>
+                    <t t-set="lbl">Date of Injury</t>
+                    <t t-call="bemade_portal_kit.pk_field_autosave">
+                        <t t-set="props" t-value="pk_field_props(injury, 'sc_injury_date', lbl, 'date_na')"/>
+                    </t>
+                    <t t-if="sc_card_tp_fields">
+                        <!-- Review fixes 2026-10-18: « Date prévue de résolution »
+                             until resolved, « Date de résolution » once resolved;
+                             sc_injury_card.js flips them on a status save (the
+                             islands stay mounted, only their holders hide). -->
+                        <div class="o_sc_stage_only" t-att-data-sc-stage-of="injury.id" data-sc-stage-hide="resolved"
+                             t-att-hidden="'hidden' if injury.stage == 'resolved' else None">
+                            <t t-set="lbl">Predicted Resolution Date</t>
+                            <t t-call="bemade_portal_kit.pk_field_autosave">
+                                <t t-set="props" t-value="pk_field_props(injury, 'predicted_resolution_date', lbl, 'date')"/>
+                            </t>
+                        </div>
+                        <div class="o_sc_stage_only" t-att-data-sc-stage-of="injury.id" data-sc-stage-show="resolved"
+                             t-att-hidden="None if injury.stage == 'resolved' else 'hidden'">
+                            <t t-set="lbl">Resolution Date</t>
+                            <t t-call="bemade_portal_kit.pk_field_autosave">
+                                <t t-set="props" t-value="pk_field_props(injury, 'resolution_date', lbl, 'date')"/>
+                            </t>
+                        </div>
+                    </t>
+                    <t t-call="bemade_portal_kit.pk_edit_card_done"/>
+                </div>
+            </section>
+
+            <!-- ============================= Notes ============================= -->
+            <!-- Task 1675: two independent edit cards (external, then
+                 internal for therapists), one pencil each — opening
+                 one never opens the other. Task 1581/1631: ONE
+                 « History » in the section head (all scopes, the
+                 sheet keeps its Toutes / Internes / Externes
+                 filters). -->
+            <section class="o_sc_injury_section o_sc_injury_notes" data-pk-section="injury.notes">
+                <t t-set="sc_note_history_label">History</t>
+                <div class="o_pk_edit_card_head">
+                    <h3 class="o_pk_edit_card_title">Notes</h3>
+                    <span class="o_pk_card_icons">
+                        <button type="button" class="o_pk_link_btn" t-att-data-pk-sheet-open="'sc_note_history_sheet_%s' % injury.id"
+                                t-out="sc_note_history_label"/>
+                    </span>
+                </div>
+                <t t-set="sc_note_placeholder">Write the injury's current state — replaces the previous text</t>
+                <!-- Task 5382: the kit's replace editor, with the clinic's « New note » caption. -->
+                <t t-set="sc_note_new_label">New note</t>
+                <t t-set="sc_edit_label">Edit</t>
+                <!-- Task 1582: each note uses the « replace » editor
+                     (the current text above an empty « New note »)
+                     with its « last note » hint; task 1669: the read
+                     view carries the same stamp. -->
+                <div class="o_pk_edit_card o_sc_injury_note_card" data-pk-edit-card="injury-notes-external"
+                     data-pk-section="injury.notes.external">
+                    <div class="o_pk_edit_card_head o_sc_injury_note_head">
+                        <h4 class="o_pk_edit_card_title">External Notes</h4>
+                        <!-- Owner review 2026-10-25 (#1675): coaches read the external
+                             note, they no longer edit it (therapists only). -->
+                        <span t-if="sc_card_internal" class="o_pk_card_icons">
+                            <button type="button" class="o_pk_icon_btn" data-pk-edit-toggle="1" aria-expanded="false"
+                                    t-att-aria-label="sc_edit_label" t-att-title="sc_edit_label">
+                                <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'edit'"/></t>
+                            </button>
+                        </span>
+                    </div>
+                    <div class="o_sc_injury_note_read" data-pk-edit-view="read" t-att-data-pk-fragment="pk_fragment_key(injury, 'notes-external')">
+                        <p class="o_pk_pre" t-att-data-pk-display="pk_display_key(injury, 'external_notes')" t-out="injury.external_notes or '—'"/>
+                        <p t-if="injury.last_external_note_info" class="o_pk_meta o_sc_note_stamp" data-sc-note-stamp="external"
+                           t-out="injury.last_external_note_info"/>
+                    </div>
+                    <div t-if="sc_card_internal" class="o_pk_fields" data-pk-edit-view="edit" hidden="hidden">
+                        <t t-set="lbl">External Notes</t>
+                        <t t-call="bemade_portal_kit.pk_field_autosave">
+                            <t t-set="props" t-value="pk_field_props(injury, 'external_notes', lbl, 'textarea', clearable=True, hint=injury.last_external_note_info or None, replace=True, replaceNewLabel=sc_note_new_label, placeholder=sc_note_placeholder)"/>
+                        </t>
+                        <t t-call="bemade_portal_kit.pk_edit_card_done"/>
+                    </div>
+                </div>
+                <div t-if="sc_card_internal" class="o_pk_edit_card o_sc_injury_note_card" data-pk-edit-card="injury-notes-internal"
+                     data-pk-section="injury.notes.internal">
+                    <div class="o_pk_edit_card_head o_sc_injury_note_head">
+                        <h4 class="o_pk_edit_card_title">Internal Notes (Medical Staff Only)</h4>
+                        <span class="o_pk_card_icons">
+                            <button type="button" class="o_pk_icon_btn" data-pk-edit-toggle="1" aria-expanded="false"
+                                    t-att-aria-label="sc_edit_label" t-att-title="sc_edit_label">
+                                <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'edit'"/></t>
+                            </button>
+                        </span>
+                    </div>
+                    <div class="o_sc_injury_note_read" data-pk-edit-view="read" t-att-data-pk-fragment="pk_fragment_key(injury, 'notes-internal')">
+                        <p class="o_pk_pre" t-att-data-pk-display="pk_display_key(injury, 'internal_notes')" t-out="injury.internal_notes or '—'"/>
+                        <p t-if="injury.last_internal_note_info" class="o_pk_meta o_sc_note_stamp" data-sc-note-stamp="internal"
+                           t-out="injury.last_internal_note_info"/>
+                    </div>
+                    <div class="o_pk_fields" data-pk-edit-view="edit" hidden="hidden">
+                        <t t-set="lbl">Internal Notes (Medical Staff Only)</t>
+                        <t t-call="bemade_portal_kit.pk_field_autosave">
+                            <t t-set="props" t-value="pk_field_props(injury, 'internal_notes', lbl, 'textarea', clearable=True, hint=injury.last_internal_note_info or None, replace=True, replaceNewLabel=sc_note_new_label, placeholder=sc_note_placeholder)"/>
+                        </t>
+                        <t t-call="bemade_portal_kit.pk_edit_card_done"/>
+                    </div>
+                </div>
+                <t t-call="bemade_portal_kit.pk_sheet">
+                    <t t-set="sheet_id" t-value="'sc_note_history_sheet_%s' % injury.id"/>
+                    <t t-set="title">Note History</t>
+                    <t t-set="lazy_url" t-value="sc_note_history_base"/>
+                    <t t-set="lazy_fresh" t-value="True"/>
+                </t>
+            </section>
+
+            <!-- =========================== Documents =========================== -->
+            <section class="o_sc_injury_section o_sc_injury_documents" data-pk-section="injury.documents">
+                <div class="o_pk_edit_card_head">
+                    <h3 class="o_pk_edit_card_title">Documents</h3>
+                </div>
+                <!-- Task 1607: the list header pattern (was a small ghost
+                     « Add » in the section head). -->
+                <t t-if="sc_card_upload" t-call="bemade_portal_kit.pk_list_header">
+                    <t t-set="header_section" t-value="'injury.documents.header'"/>
+                    <t t-set="add_label">Add documents</t>
+                    <t t-set="add_sheet" t-value="'sc_injury_%s_documents_add' % injury.id"/>
+                    <t t-set="add_key" t-value="'injury.documents.add'"/>
+                </t>
+                <div t-if="row['documents']" class="o_pk_list o_sc_injury_doc_list">
+                    <t t-foreach="row['documents']" t-as="drow">
+                        <t t-set="doc" t-value="drow['doc']"/>
+                        <!-- Task 1432: edit / delete for the document's
+                             uploader or a clinic administrator only. -->
+                        <t t-set="sc_doc_edit" t-value="sc_card_upload and drow.get('can_manage')"/>
+                        <t t-set="sc_doc_delete" t-value="sc_card_doc_delete and drow.get('can_manage')"/>
+                        <div t-attf-class="o_sc_injury_doc #{'o_pk_edit_card' if sc_doc_edit else ''}"
+                             t-att-data-pk-edit-card="('document-%s' % doc.id) if sc_doc_edit else None">
+                            <t t-call="bemade_sports_clinic.sc_document_row">
+                                <t t-set="meta" t-value="drow['meta']"/>
+                                <t t-set="download_url" t-value="'/my/injury/document/download/%s' % doc.id"/>
+                                <t t-set="archive_return" t-value="sc_doc_delete and row['card_url']"/>
+                                <t t-set="edit_toggle" t-value="sc_doc_edit"/>
+                                <t t-set="fragment_key" t-value="pk_fragment_key(doc, 'row')"/>
+                            </t>
+                            <div t-if="sc_doc_edit" class="o_pk_fields" data-pk-edit-view="edit" hidden="hidden">
+                                <t t-set="lbl">Name</t>
+                                <t t-call="bemade_portal_kit.pk_field_autosave">
+                                    <t t-set="props" t-value="pk_field_props(doc, 'name', lbl)"/>
+                                </t>
+                                <t t-set="lbl">Category</t>
+                                <t t-call="bemade_portal_kit.pk_field_autosave">
+                                    <t t-set="props" t-value="pk_field_props(doc, 'category', lbl, 'select', options=sc_document_category_options)"/>
+                                </t>
+                                <t t-set="lbl">Description</t>
+                                <t t-call="bemade_portal_kit.pk_field_autosave">
+                                    <t t-set="props" t-value="pk_field_props(doc, 'description', lbl, 'textarea', clearable=True)"/>
+                                </t>
+                                <t t-call="bemade_portal_kit.pk_edit_card_done"/>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+                <p t-else="" class="o_pk_empty">No documents uploaded</p>
+                <!-- Several files at once (each 10 MB at most; all or
+                     nothing), each with its own name / category /
+                     description (review fixes 2026-10-18 b). -->
+                <t t-if="sc_card_upload" t-call="bemade_portal_kit.pk_sheet">
+                    <t t-set="sheet_id" t-value="'sc_injury_%s_documents_add' % injury.id"/>
+                    <t t-set="title">Add documents</t>
+                    <t t-set="lazy_url" t-value="False"/>
+                    <t t-call="bemade_sports_clinic.sc_document_upload_form">
+                        <t t-set="upload_prefix" t-value="'sc_idocs_%s' % injury.id"/>
+                        <t t-set="upload_form_key" t-value="'injury.documents.upload'"/>
+                        <t t-set="upload_patient_id" t-value="injury.sudo().patient_id.id"/>
+                        <t t-set="upload_injury" t-value="injury"/>
+                        <t t-set="upload_return_url" t-value="row['card_url']"/>
+                        <t t-set="upload_category_options" t-value="sc_document_category_options"/>
+                        <t t-set="upload_cancel" t-value="True"/>
+                    </t>
+                </t>
+            </section>
+        </div>
+        <!-- Task 1676: no bottom « Done » any more. Task 1736: « Delete
+             injury » is the top bar's red trash (therapists only). -->
+        <t t-if="sc_card_delete" t-call="bemade_portal_kit.pk_confirm_sheet">
+            <t t-set="sheet_id" t-value="'sc_delete_injury_sheet_%s' % injury.id"/>
+            <t t-set="title">Delete Injury</t>
+            <t t-set="message">This will also delete its treatment notes, documents and activity history. This action cannot be undone.</t>
+            <t t-set="action" t-value="'/my/injury/delete'"/>
+            <t t-set="hidden" t-value="dict([('injury_id', injury.id), ('return_url', row['list_url']), ('sc_card', '1')] + ([('team_id', team_context_id)] if team_context_id else []) + ([('clinic_id', clinic_event.id)] if clinic_event else []))"/>
+            <t t-set="confirm_label">Yes, Delete Injury</t>
+            <t t-set="danger" t-value="True"/>
+        </t>
+        <t t-if="row['created']">
+            <t t-set="sc_created_label">Injury created</t>
+            <t t-set="sc_undo_label">Undo</t>
+            <form t-attf-action="/my/injury/#{row['id']}/undo-create" method="post" hidden="hidden"
+                  data-pk-undo-offer="injury" data-pk-undo-ms="120000" data-pk-undo-param="created"
+                  t-att-data-pk-toast-message="sc_created_label"
+                  t-att-data-pk-toast-action="sc_undo_label">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input t-if="team_context_id" type="hidden" name="team_id" t-att-value="team_context_id"/>
+                <input t-if="clinic_event" type="hidden" name="clinic_id" t-att-value="clinic_event.id"/>
+    <input t-if="card_origin" type="hidden" name="sc_origin" t-att-value="card_origin"/>
+            </form>
+        </t>
     </template>
 
     <!--

@@ -24,7 +24,7 @@ tours.add("sc_1582_note_replace", {
         {
             content: "Edit the notes card (pencil)",
             // Task 1616: the open injury card's Notes group.
-            trigger: 'details.o_sc_injury_item[open] [data-pk-edit-card="injury-notes-external"] button[data-pk-edit-toggle]',
+            trigger: 'div.o_sc_injury_item[data-sc-open] [data-pk-edit-card="injury-notes-external"] button[data-pk-edit-toggle]',
             run: "click",
         },
         {

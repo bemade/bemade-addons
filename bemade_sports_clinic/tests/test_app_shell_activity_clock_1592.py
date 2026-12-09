@@ -316,13 +316,13 @@ class TestActivityClockRows1592(Clock1592Common):
         self._login_tp()
         url = '/my/player?player_id=%s&team_id=%s' % (self.player.id, self.team_a.id)
         _text_, tree = self._get(url)
-        card = tree.xpath('//details[@id="injury-%s"]' % self.injury.id)[0]
+        card = tree.xpath('//div[@id="injury-%s"]' % self.injury.id)[0]
         # act_injury only (act_player is not about this injury).
         # Task 1736 (deliberate update): the top bar's clock icon + badge.
         clock = self._assert_card_clock(card, 1, 0, url + '&tab=activities')
         # In the summary row, beside the status chip.
-        self.assertTrue(clock.xpath('ancestor::summary'))
-        quiet = tree.xpath('//details[@id="injury-%s"]' % other.id)[0]
+        self.assertTrue(clock.xpath('ancestor::div[contains(@class, "o_sc_injury_head")]'))
+        quiet = tree.xpath('//div[@id="injury-%s"]' % other.id)[0]
         self.assertFalse(quiet.xpath('.//a[contains(@class, "o_pk_card_clock")]'))
         # The target tab lists the injury's activity.
         _text_, tree = self._get(url + '&tab=activities')
@@ -339,7 +339,7 @@ class TestActivityClockDossier1592(Clock1592Mixin, Clinic1540Common):
         self._activity(self.player, self.tp, days=-2, injury_id=self.injury.id)
         self._login_tp()
         _text_, tree = self._get('/my/clinic/%s?patient=%s&tab=dossier' % (self.clinic.id, self.player.id))
-        card = tree.xpath('//details[@id="clinic-injury-%s"]' % self.injury.id)[0]
+        card = tree.xpath('//div[@id="clinic-injury-%s"]' % self.injury.id)[0]
         # Task 1736 (deliberate update): the top bar's clock icon + badge.
         self._assert_card_clock(card, 2, 1, '/my/player?player_id=%s&clinic_id=%s&team_id=%s&tab=activities'
                                 % (self.player.id, self.clinic.id, self.team_a.id))

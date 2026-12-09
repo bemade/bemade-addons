@@ -15,7 +15,9 @@ Acceptance criteria:
   ``sports.patient:<id>:row-<scope>`` (a save refreshes them in place), never
   inside an <a>. Task 1652: each is a button opening the player page's popup
   (``data-sc-med-card-sheet``), rendered ONCE on the page, outside every
-  read fragment; the Info tab as the fallback.
+  read fragment; the Info tab as the fallback. Task 1806: ONE shared sheet
+  per family (``data-pk-sheet-open``), its body fetched on open from the
+  player's ``data-pk-sheet-url``.
 * CARD-3 « Not urgent » (yellow), « None » (grey) and « Not specified »
   never show on a card. Superseded by review round 2 (owner 2026-10-27):
   BOTH pills sit inside every card for a therapist, coloured by level —
@@ -68,14 +70,18 @@ class MedicalCards1630Common(CardPills1634Common):
         self.assertEqual(' '.join(pills['allergy'].text_content().split()), 'Synthetic peanut', where)
         self.assertEqual(' '.join(pills['medical_alert'].text_content().split()), 'Synthetic epilepsy', where)
         # Task 1652: the popup, once on the page, outside every fragment.
+        # Task 1806: the family's shared sheet, the player's body by URL.
         for key, node in pills.items():
-            sheet_id = 'sc_med_card_%s_%s' % (key, self.player.id)
-            self.assertEqual(node.get('data-sc-med-card-sheet'), sheet_id, (where, key))
+            sheet_id = 'sc_med_card_%s' % key
+            self.assertEqual(node.get('data-pk-sheet-open'), sheet_id, (where, key))
+            self.assertEqual(node.get('data-pk-sheet-url'),
+                             '/my/player/%s/medical/%s/body' % (self.player.id, key), (where, key))
             self.assertEqual(node.get('data-sc-med-fallback'),
                              '/my/player?player_id=%s&tab=info' % self.player.id, (where, key))
             sheets = row.getroottree().xpath('//dialog[@id="%s"]' % sheet_id)
             self.assertEqual(len(sheets), 1, (where, key))
             self.assertFalse(sheets[0].xpath('ancestor::*[@data-pk-fragment]'), (where, key))
+            self.assertFalse(sheets[0].xpath('.//*[contains(@class, "o_sc_med_sheet")]'), (where, key))
 
     def _all_rows(self, tree, player):
         return tree.xpath('//*[contains(@class, "o_sc_player_row")][@data-sc-player-id="%s"]' % player.id)
@@ -165,9 +171,9 @@ class TestMedicalCardPills1630(MedicalCards1630Common):
                     line = pill.getparent()
                     self.assertEqual(line.get('data-sc-row-med'), '1')
                     self.assertIn('o_sc_row_status', line.getprevious().get('class'))
-                    # The popup is on the page.
+                    # The popup is on the page (task 1806: shared, lazy).
                     self.assertTrue(node.getroottree().xpath('//dialog[@id="%s"]'
-                                                             % pill.get('data-sc-med-card-sheet')))
+                                                             % pill.get('data-pk-sheet-open')))
             # A coach: no grey pill (owner + MC 2026-10-21).
             self._login_coach()
             with self._presence():

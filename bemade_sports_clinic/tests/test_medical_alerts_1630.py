@@ -318,10 +318,15 @@ class TestMedicalDossier1630(Clinic1540Common):
         self.assertIn('o_sc_med_minor', pills[0].get('class'))
         self.assertIn('o_sc_med_none', pills[1].get('class'))
         self.assertEqual(pills[1].get('data-sc-med-level'), 'unset')
-        sheet = tree.xpath('//dialog[@id="%s"]' % pills[0].get('data-sc-med-card-sheet'))[0]
-        self.assertEqual(sheet.get('id'), 'sc_med_card_allergy_%s' % self.player.id)
-        self.assertIn('Synthetic pollen', sheet.text_content())
-        self.assertTrue(sheet.xpath('.//button[@data-pk-edit-toggle]'))
+        # Task 1806: the family's shared sheet, its body fetched on open.
+        sheet = tree.xpath('//dialog[@id="%s"]' % pills[0].get('data-pk-sheet-open'))[0]
+        self.assertEqual(sheet.get('id'), 'sc_med_card_allergy')
+        self.assertNotIn('Synthetic pollen', sheet.text_content())
+        body_url = pills[0].get('data-pk-sheet-url')
+        self.assertEqual(body_url, '/my/player/%s/medical/allergy/body' % self.player.id)
+        _text, body = self._get(body_url)
+        self.assertIn('Synthetic pollen', body.text_content())
+        self.assertTrue(body.xpath('.//button[@data-pk-edit-toggle]'))
         self.assertFalse(hero.xpath('.//*[contains(@class, "o_pk_banner")]'), 'no allergies banner')
 
 

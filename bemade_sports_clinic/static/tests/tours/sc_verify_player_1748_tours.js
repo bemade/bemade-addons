@@ -15,7 +15,7 @@ function assert(condition, message) {
 }
 
 const LINE = 'section[data-pk-dash-instance="todo"] details[data-sc-todo="verify"]';
-const YELLOW = `${LINE} details[data-pk-edit-card="injury"]:has([data-sc-injury-player-link]:contains("Synth, Yellow"))`;
+const YELLOW = `${LINE} div[data-pk-edit-card="injury"]:has([data-sc-injury-player-link]:contains("Synth, Yellow"))`;
 
 function visible(el) {
     const box = el && el.getBoundingClientRect();
@@ -31,16 +31,16 @@ tours.add("sc_1748_verify_card_player", {
         },
         {
             content: "Each card names its player and team(s), the header inside the card",
-            trigger: `${YELLOW} > summary [data-sc-injury-player] .o_sc_injury_player_teams:contains("DB Team C")`,
+            trigger: `${YELLOW} > .o_sc_injury_head [data-sc-injury-player] .o_sc_injury_player_teams:contains("DB Team C")`,
             run() {
-                const cards = [...document.querySelectorAll(`${LINE} details[data-pk-edit-card="injury"]`)];
+                const cards = [...document.querySelectorAll(`${LINE} div[data-pk-edit-card="injury"]`)];
                 assert(cards.length === 2, `2 cards expected, got ${cards.length}`);
                 for (const card of cards) {
-                    const link = card.querySelector(":scope > summary [data-sc-injury-player-link]");
+                    const link = card.querySelector(":scope > .o_sc_injury_head [data-sc-injury-player-link]");
                     assert(link && visible(link), "every card shows its player link");
                     assert(link.textContent.trim(), "the link names the player");
                     // The name line sits above the card's title (not beside it).
-                    const title = card.querySelector(":scope > summary .o_pk_row_title");
+                    const title = card.querySelector(":scope > .o_sc_injury_head .o_pk_row_title");
                     assert(link.getBoundingClientRect().bottom <= title.getBoundingClientRect().top + 1,
                            "the player line is above the injury title");
                 }
@@ -49,7 +49,7 @@ tours.add("sc_1748_verify_card_player", {
                 assert(teams.includes("PC Team A") && teams.includes("DB Team C"), `both teams: ${teams}`);
                 assert(document.documentElement.scrollWidth <= window.innerWidth, "no horizontal scroll");
                 // The card stays folded: a tap on the header line opens nothing.
-                assert(!cards.some((c) => c.open), "the cards are folded");
+                assert(!cards.some((c) => c.hasAttribute("data-sc-open")), "the cards are folded");
             },
         },
         {
@@ -60,12 +60,12 @@ tours.add("sc_1748_verify_card_player", {
         },
         {
             content: "The player page, Injuries tab, THAT injury unfolded",
-            trigger: "details.o_sc_injury_item[open]",
+            trigger: "div.o_sc_injury_item[data-sc-open]",
             run() {
                 const params = new URLSearchParams(window.location.search);
                 assert(window.location.pathname === "/my/player", window.location.pathname);
                 assert(params.get("tab") === "injuries", `tab=${params.get("tab")}`);
-                const open = [...document.querySelectorAll("details.o_sc_injury_item[open]")];
+                const open = [...document.querySelectorAll("div.o_sc_injury_item[data-sc-open]")];
                 assert(open.length === 1, `one open card, got ${open.length}`);
                 assert(open[0].id === `injury-${params.get("injury")}`, `${open[0].id} vs ${params.get("injury")}`);
                 assert(open[0].textContent.includes("Synthetic sprain 1748"), "the yellow injury");

@@ -2,7 +2,8 @@ from odoo import models, fields, api, _
 from datetime import datetime, date, timedelta
 from odoo.exceptions import ValidationError, UserError, AccessError
 from odoo.http import request
-from odoo.tools.misc import format_date
+
+from odoo.addons.bemade_portal_kit.tools import pk_format_date
 import logging
 
 from .sc_patient_owner_guard import sc_check_patient_unchanged
@@ -49,7 +50,9 @@ def history_stamp_date(record, when):
     """``when`` (a UTC datetime) as the reader's local date, formatted in the
     reader's lang — the date half of the « … on <date> by <author> » stamps
     (tasks 1406, 1601)."""
-    return format_date(record.env, fields.Date.context_today(record, timestamp=when))
+    # Task 1807: the kit's medium date, « 4 déc. 2026 » (was the language's
+    # date_format: ISO for fr_CA).
+    return pk_format_date(record.env, fields.Date.context_today(record, timestamp=when))
 
 
 external_tracking_fields = {

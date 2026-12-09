@@ -1398,11 +1398,13 @@ msgstr ""
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
 msgid "<strong>EpiPen</strong>"
 msgstr ""
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
 msgid "<strong>First aid</strong>"
 msgstr "<strong>Premiers soins</strong>"
 
@@ -1745,6 +1747,7 @@ msgstr "Retour réel : non défini"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_notepad
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
 msgid "Add"
 msgstr "Ajouter"
 
@@ -1810,6 +1813,7 @@ msgstr "Ajouter une note de traitement"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
 msgid "Add a condition"
 msgstr "Ajouter une condition"
 
@@ -1842,6 +1846,7 @@ msgstr "Ajouter un thérapeute…"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
 msgid "Add an allergy"
 msgstr "Ajouter une allergie"
 
@@ -1860,6 +1865,7 @@ msgstr "Ajouter une autre feuille"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Add documents"
 msgstr "Ajouter des documents"
 
@@ -2252,11 +2258,13 @@ msgstr "Répondez à « EpiPen ? » (Oui / Non) avant d'inscrire les allergies."
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
 msgid "Answer « EpiPen? » first."
 msgstr "Répondez d'abord à « EpiPen ? »."
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
 msgid ""
 "Answer « EpiPen? » first: then add the allergies or turn on « No known "
 "allergy »."
@@ -2669,6 +2677,7 @@ msgstr "Changements capturés (vue interne)"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_document_upload_form
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Category"
 msgstr "Catégorie"
 
@@ -3059,6 +3068,7 @@ msgstr "Confirmé"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Consent changed"
 msgstr "Consentement modifié"
 
@@ -3069,6 +3079,7 @@ msgstr "Consentement pour divulgation au parent"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Consent to complete"
 msgstr "Consentement à compléter"
 
@@ -3531,6 +3542,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient_injury__injury_date
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_new_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Date of Injury"
 msgstr "Date de la blessure"
 
@@ -3680,11 +3692,13 @@ msgstr "Supprimer"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Delete Injury"
 msgstr "Supprimer la blessure"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Delete injury"
 msgstr "Supprimer la blessure"
 
@@ -3732,6 +3746,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_event_view_form
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_event_view_form_calendar_popup
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Description"
 msgstr "Description"
 
@@ -3749,6 +3764,7 @@ msgstr "Description détaillée de l'événement"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_patient_injury_view_list
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_patient_view_list_embedded
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Details"
 msgstr "Détails"
 
@@ -3772,6 +3788,7 @@ msgstr "Diagnostic (p. ex. claquage des ischio-jambiers)"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_add_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_new_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Diagnosis/Description"
 msgstr "Diagnostic/Description"
 
@@ -3958,6 +3975,7 @@ msgstr "Document téléversé."
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_patient_injury_view_form
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_patient_view_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Documents"
 msgstr ""
 
@@ -4026,6 +4044,8 @@ msgstr "Passées"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Edit"
 msgstr "Modifier"
 
@@ -4187,6 +4207,7 @@ msgstr "Note EpiPen"
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient__allergy_epipen_state
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
 msgid "EpiPen?"
 msgstr "EpiPen ?"
 
@@ -4534,6 +4555,7 @@ msgstr "Externe"
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient_injury__external_notes
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_new_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "External Notes"
 msgstr "Notes externes"
 
@@ -4623,6 +4645,7 @@ msgstr "Prénom"
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient_critical_item__first_aid_note
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
 msgid "First aid"
 msgstr "Premiers soins"
 
@@ -4995,6 +5018,7 @@ msgstr "Caché aux entraîneurs"
 #. odoo-python
 #: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Hidden from coaches"
 msgstr "Masquée aux entraîneurs"
 
@@ -5018,6 +5042,7 @@ msgstr "Cacher aux entraîneurs"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_team_view_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "History"
 msgstr "Historique"
 
@@ -5350,6 +5375,7 @@ msgstr "Type de blessure"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Injury created"
 msgstr "Blessure créée"
 
@@ -5478,6 +5504,7 @@ msgstr "Notes internes"
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_new_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Internal Notes (Medical Staff Only)"
 msgstr "Notes internes (Personnel médical uniquement)"
 
@@ -5943,6 +5970,7 @@ msgstr "Anciens courriels par changement"
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient_critical_item__life_threatening
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
 msgid "Life-threatening"
 msgstr "Risque vital"
 
@@ -5983,11 +6011,13 @@ msgstr "En direct"
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_digest_history
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_row
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
 msgid "Loading…"
 msgstr "Chargement…"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
 msgid "Location / instructions"
 msgstr "Emplacement / instructions"
 
@@ -6373,6 +6403,8 @@ msgstr "S/O"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_add_panel
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Name"
 msgstr "Nom"
 
@@ -6408,6 +6440,7 @@ msgstr "Nouvelle blessure"
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.dashboard_change_item
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "New note"
 msgstr "Nouvelle note"
 
@@ -6472,6 +6505,7 @@ msgstr "Type de la prochaine activité"
 #: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_patient_injury__parental_consent__no
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_sheets
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
 msgid "No"
 msgstr "Non"
 
@@ -6589,6 +6623,7 @@ msgstr "Aucun sommaire enregistré pour l'instant."
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "No documents uploaded"
 msgstr "Aucun document téléversé"
 
@@ -6627,6 +6662,7 @@ msgstr "Aucune borne pour l'instant"
 #: code:addons/bemade_sports_clinic/models/patient.py:0
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient__allergy_none_confirmed
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
 msgid "No known allergy"
 msgstr "Aucune allergie connue"
 
@@ -6635,6 +6671,7 @@ msgstr "Aucune allergie connue"
 #: code:addons/bemade_sports_clinic/models/patient.py:0
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient__medical_none_confirmed
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
 msgid "No known condition"
 msgstr "Aucune condition connue"
 
@@ -6865,6 +6902,7 @@ msgstr "Non jumelée"
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/patient.py:0
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
 msgid "Not provided"
 msgstr "Non renseigné"
 
@@ -6898,6 +6936,7 @@ msgstr "Note"
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient_injury__note_history_ids
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_patient_injury_view_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Note History"
 msgstr "Historique des notes"
 
@@ -6954,6 +6993,7 @@ msgstr "Bloc-notes"
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient__team_info_notes
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_activity_form
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Notes"
 msgstr ""
 
@@ -7070,6 +7110,7 @@ msgstr "Hors ligne"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
 msgid "Old text (to validate)"
 msgstr "Ancien texte (à valider)"
 
@@ -7297,6 +7338,11 @@ msgstr "Ouvrir"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_dw_event_rows
 msgid "Open the event"
 msgstr "Ouvrir l'événement"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_activity_popout
+msgid "<span>Open the to-do</span>"
+msgstr "<span>Ouvrir la tâche</span>"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_change_detail
@@ -8437,6 +8483,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient_injury__predicted_resolution_date
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_new_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Predicted Resolution Date"
 msgstr "Date prévue de résolution"
 
@@ -9159,6 +9206,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient_injury__resolution_date
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_layout
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Resolution Date"
 msgstr "Date de résolution"
 
@@ -9738,6 +9786,7 @@ msgstr "Afficher les événements annulés"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Show or hide the injury"
 msgstr "Afficher ou masquer la blessure"
 
@@ -10089,6 +10138,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_status_line
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Status changed"
 msgstr "Statut modifié"
 
@@ -11444,6 +11494,7 @@ msgstr ""
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid ""
 "This will also delete its treatment notes, documents and activity history. "
 "This action cannot be undone."
@@ -12000,6 +12051,7 @@ msgstr "Dissocier"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Undo"
 msgstr "Annuler"
 
@@ -12327,6 +12379,7 @@ msgstr "Visibilité"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Visibility changed"
 msgstr "Visibilité modifiée"
 
@@ -12634,6 +12687,7 @@ msgstr "Rédiger une annonce pour tout le personnel de l'équipe…"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Write the injury's current state — replaces the previous text"
 msgstr "Écrire l'état actuel de la blessure — remplace le texte précédent"
 
@@ -12650,11 +12704,13 @@ msgstr "Rédigée le"
 #: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_patient__practice_status__yes
 #: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_patient_injury__parental_consent__yes
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
 msgid "Yes"
 msgstr "Oui"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Yes, Delete Injury"
 msgstr "Oui, supprimer la blessure"
 

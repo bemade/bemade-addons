@@ -17,8 +17,8 @@ const PROPOSAL = "dialog#sc_proposal_sheet";
 const HERO = '[data-pk-section="player.hero"]';
 
 function card(diagnosis) {
-    return [...document.querySelectorAll("details.o_sc_injury_item")].find((node) =>
-        node.querySelector("summary").textContent.includes(diagnosis)
+    return [...document.querySelectorAll("div.o_sc_injury_item")].find((node) =>
+        node.querySelector(".o_sc_injury_head").textContent.includes(diagnosis)
     );
 }
 
@@ -26,10 +26,10 @@ tours.add("sc_1670_last_statuses", {
     steps: () => [
         {
             content: "« Résoudre » on the last active injury",
-            trigger: "details.o_sc_injury_item:not([open]) summary button[data-sc-injury-quick=resolve]",
+            trigger: "div.o_sc_injury_item:not([data-sc-open]) .o_sc_injury_head button[data-sc-injury-quick=resolve]",
             run() {
                 window.__sc1670NoReload = "1";
-                card("Synthetic ankle").querySelector("summary button[data-sc-injury-quick=resolve]").click();
+                card("Synthetic ankle").querySelector(".o_sc_injury_head button[data-sc-injury-quick=resolve]").click();
             },
         },
         {

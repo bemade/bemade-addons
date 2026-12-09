@@ -98,7 +98,7 @@ function resolveSheet() {
 
 /** The injury's name, as its card row / page title shows it. */
 function injuryName(button) {
-    const row = button.closest("summary");
+    const row = button.closest(".o_sc_injury_head"); // task 1798: the card head (no <summary>)
     const title = row
         ? row.querySelector(".o_pk_row_title")
         : document.querySelector(".o_pk_appbar_title_text");

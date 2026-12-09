@@ -103,14 +103,14 @@ tours.add("sc_1018_header_pencil", {
     ],
 });
 
-const CARD = "details.o_sc_injury_item[open]";
+const CARD = "div.o_sc_injury_item[data-sc-open]";
 const DETAILS = `${CARD} [data-pk-edit-card="injury-details"]`;
 
 tours.add("sc_1018_injury_dates", {
     steps: () => [
         {
             content: "Open the card's details pencil",
-            trigger: `${CARD} > summary button[data-pk-edit-toggle][data-pk-edit-for="injury-details"]`, // task 1736: the top-bar pencil
+            trigger: `${CARD} > .o_sc_injury_head button[data-pk-edit-toggle][data-pk-edit-for="injury-details"]`, // task 1736: the top-bar pencil
             run: "click",
         },
         {
@@ -123,12 +123,12 @@ tours.add("sc_1018_injury_dates", {
         // Task 1631: resolved from the header pill (the resolve sheet).
         {
             content: "Open the status pill",
-            trigger: `${CARD} > summary [data-pk-pill-key="stage"]:not([aria-busy]) button.o_pk_pill_select`,
+            trigger: `${CARD} > .o_sc_injury_head [data-pk-pill-key="stage"]:not([aria-busy]) button.o_pk_pill_select`,
             run: "click",
         },
         {
             content: "Mark it resolved",
-            trigger: `${CARD} > summary [data-pk-pill-key="stage"] [role="menuitemradio"][data-pk-pill-value="resolved"]`,
+            trigger: `${CARD} > .o_sc_injury_head [data-pk-pill-key="stage"] [role="menuitemradio"][data-pk-pill-value="resolved"]`,
             run: "click",
         },
         {
@@ -138,7 +138,7 @@ tours.add("sc_1018_injury_dates", {
         },
         {
             content: "Resolved: the resolution date shows, the predicted one goes (in place)",
-            trigger: `${CARD} > summary [data-pk-pill-key="stage"]:not([aria-busy]) button.o_pk_pill_select.o_pk_chip_green`,
+            trigger: `${CARD} > .o_sc_injury_head [data-pk-pill-key="stage"]:not([aria-busy]) button.o_pk_pill_select.o_pk_chip_green`,
             async run() {
                 await waitFor(
                     () => visible(`${DETAILS} .o_pk_autosave[data-pk-autosave-field="resolution_date"]`)

@@ -24,7 +24,7 @@ function visible(el) {
 
 const IDENTITY = '[data-pk-edit-card="identity"]';
 const PENCIL = `${IDENTITY} button[data-pk-edit-toggle]`;
-const NOTE = 'details.o_sc_injury_item[open] [data-pk-edit-card="injury-notes-external"]';
+const NOTE = 'div.o_sc_injury_item[data-sc-open] [data-pk-edit-card="injury-notes-external"]';
 
 tours.add("sc_1676_info_check", {
     steps: () => [
@@ -75,12 +75,12 @@ tours.add("sc_1676_injury_check", {
             // Task 1736 (deliberate update): « Delete injury » is the top
             // bar's red trash (shown while the Details are edited), no foot.
             content: "No foot (no « Done »); « Delete injury » is the top bar's trash (hidden until editing)",
-            trigger: "details.o_sc_injury_item[open] > summary button[data-pk-edit-toggle][data-pk-edit-for='injury-details']",
+            trigger: "div.o_sc_injury_item[data-sc-open] > .o_sc_injury_head button[data-pk-edit-toggle][data-pk-edit-for='injury-details']",
             run() {
-                const card = this.anchor.closest("details");
+                const card = this.anchor.closest(".o_sc_injury_item");
                 assert(!card.querySelector(".o_sc_injury_card_actions"), "the foot is back");
                 assert(!card.querySelector("[data-sc-injury-done]"), "the bottom « Done » is back");
-                const trash = card.querySelector(":scope > summary button.o_pk_card_trash[data-pk-action='injury.delete']");
+                const trash = card.querySelector(":scope > .o_sc_injury_head button.o_pk_card_trash[data-pk-action='injury.delete']");
                 assert(trash, "no « Delete injury » in the top bar");
                 assert(!visible(trash), "the trash shows in read mode");
             },
@@ -101,12 +101,12 @@ tours.add("sc_1676_injury_check", {
         },
         {
             content: "The Details pencil (top bar)",
-            trigger: "details.o_sc_injury_item[open] > summary button[data-pk-edit-toggle][data-pk-edit-for='injury-details']",
+            trigger: "div.o_sc_injury_item[data-sc-open] > .o_sc_injury_head button[data-pk-edit-toggle][data-pk-edit-for='injury-details']",
             run: "click",
         },
         {
             content: "« Delete injury » (the trash, now shown) opens its confirm",
-            trigger: "details.o_sc_injury_item[open] > summary button.o_pk_card_trash[data-pk-action='injury.delete']:visible",
+            trigger: "div.o_sc_injury_item[data-sc-open] > .o_sc_injury_head button.o_pk_card_trash[data-pk-action='injury.delete']:visible",
             run: "click",
         },
         {

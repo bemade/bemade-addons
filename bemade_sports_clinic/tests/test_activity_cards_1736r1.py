@@ -59,6 +59,7 @@ from odoo import Command, fields
 from odoo.tests import tagged
 from odoo.tools.misc import mute_logger
 
+from odoo.addons.bemade_portal_kit.tools import pk_format_date
 from odoo.addons.bemade_sports_clinic.tests.test_activity_permissions_1589 import (
     ActivityPermissionsCommon,
 )
@@ -131,8 +132,15 @@ class TestActivityCards1736r1(ActivityCards1736r1Common):
             self.assertIn(expected, text)
         self.assertTrue(root[0].xpath('.//*[@data-pk-section="activity.related"]//a[@href]'),
                         'the related record link')
-        self.assertTrue(root[0].xpath('.//a[@href="/my/activity/%s/attachment/%s"]'
+        # Task 1807: the kit's file list (download only) and URLs, the dates
+        # in the reader's language, « Open the to-do » to the kit's card.
+        self.assertTrue(root[0].xpath('.//a[@href="/my/app/attachment/mail.activity/%s/%s"][@download]'
                                       % (self.act_coach_created.id, attachment.id)))
+        self.assertEqual(len(root[0].xpath('.//section[@data-pk-attachments]')), 1)
+        self.assertIn(pk_format_date(self.env, self.act_coach_created.date_deadline), text)
+        self.assertNotIn(str(self.act_coach_created.date_deadline), text)
+        self.assertEqual(root[0].xpath('.//a[@data-sc-activity-open]/@href'),
+                         ['/my/app/activities/%s' % self.act_coach_created.id])
         self.assertTrue(root[0].xpath('.//*[contains(@class, "o_pk_chip")]'), 'the state chip')
         # Read-only: no control, no in-place refresh keys.
         self.assertFalse(root[0].xpath('.//owl-component | .//button | .//form | .//input'))

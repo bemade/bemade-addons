@@ -2,7 +2,9 @@ from datetime import timedelta
 
 from odoo import models, fields, api, _
 from odoo.exceptions import AccessError, ValidationError
-from odoo.tools.misc import format_date, format_datetime
+from odoo.tools.misc import format_datetime
+
+from odoo.addons.bemade_portal_kit.tools import pk_format_date
 
 
 # Task 1413: the fields a portal edit may touch — the write() guard below only
@@ -72,7 +74,8 @@ class TreatmentNote(models.Model):
             if written and record.date == fields.Date.context_today(record, timestamp=written):
                 record.portal_when_label = record._portal_datetime(written)
             else:
-                record.portal_when_label = format_date(record.env, record.date) if record.date else ''
+                # Task 1807: the kit's medium date (was ISO for fr_CA).
+                record.portal_when_label = pk_format_date(record.env, record.date) if record.date else ''
 
     @api.depends('injury_id')
     def _compute_note_type(self):
