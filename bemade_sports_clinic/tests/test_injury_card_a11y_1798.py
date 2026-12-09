@@ -95,10 +95,33 @@ class TestInjuryCardA11yHome1798(_CardChecks, _Player1748, Dashboard1624Common):
         self.assertEqual(len(cards), 2)
         for card in cards:
             body = self._assert_card(card, is_open=False)
-            self.assertEqual(body.get('data-pk-lazy-url'),
-                             '/my/injury/%s/card/body' % card.get('data-sc-injury-id'))
+            self.assertRegex(body.get('data-pk-lazy-url'),
+                             r'^/my/injury/%s/card/body\?home=dash-[\w-]+$' % card.get('data-sc-injury-id'))
             self.assertTrue(body.xpath('./div[contains(@class, "o_pk_lazy_body")]'
                                        '/p[contains(@class, "o_pk_lazy_loading")]'))
+
+    def test_home_card_opened_by_param(self):
+        """Review of #1806: back home after an upload (?injury=<id>), that
+        card is rendered open with its body inline, the others stay lazy;
+        the page shows the round trip's message."""
+        self._login_tp()
+        tree = lxml_html.fromstring(self.url_open('/my/home').text)
+        line = self._section(tree, 'todo').xpath('.//details[@data-sc-todo="verify"]')[0]
+        first = line.xpath('.//div[contains(@class, "o_sc_injury_item")]')[0].get('data-sc-injury-id')
+        resp = self.url_open('/my/home?injury=%s&success=document_uploaded' % first)
+        tree = lxml_html.fromstring(resp.text)
+        line = self._section(tree, 'todo').xpath('.//details[@data-sc-todo="verify"]')[0]
+        for card in line.xpath('.//div[contains(@class, "o_sc_injury_item")]'):
+            is_open = card.get('data-sc-injury-id') == first
+            body = self._assert_card(card, is_open=is_open)
+            self.assertEqual(bool(body.get('data-pk-lazy-url')), not is_open)
+            if is_open:
+                self.assertTrue(body.xpath('.//*[contains(@class, "o_sc_injury_sections")]'))
+                returns = body.xpath('.//input[@name="return_url"]/@value')
+                self.assertTrue(returns)
+                self.assertFalse([r for r in returns if not r.startswith('/my/home?sc_list=dash-')],
+                                 returns)
+        self.assertTrue(tree.xpath('//*[contains(@class, "o_pk_banner")]'))
 
 
 class _Tours1798:

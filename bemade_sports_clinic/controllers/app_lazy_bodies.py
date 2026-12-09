@@ -64,7 +64,13 @@ class AppLazyBodiesPortal(AppShellPortal):
             injury = self._sc_body_access(self._check_access_to_injury, injury_id)
             is_tp = bool(self._is_treatment_professional())
             tp_view = self._sc_injury_tp_view(is_tp)
+            # Review of #1806: a home card's body (?home=<widget scope>)
+            # sends its upload / delete back home, the card open.
+            scope = kw.get('home')
+            list_url = self._sc_home_injury_list_url(scope)
             row = self._sc_injury_card_row(
-                injury, '', is_tp, tp_view, documents=self._sc_injury_card_documents(injury))
+                injury, '', is_tp, tp_view, documents=self._sc_injury_card_documents(injury),
+                list_url=list_url,
+                anchor_prefix=('%s-injury-' % scope) if list_url else 'injury-')
             return dict(self._sc_injury_card_options(), row=row, sc_is_tp_view=tp_view)
         return self._pk_sheet_body_response('bemade_sports_clinic.sc_injury_card_body', values)

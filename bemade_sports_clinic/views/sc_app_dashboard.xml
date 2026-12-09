@@ -20,6 +20,7 @@
     <template id="sc_app_home" name="Sports Clinic App: home">
         <t t-call="bemade_sports_clinic.sc_app_layout">
             <t t-set="pk_title">Dashboard</t>
+            <t t-call="bemade_portal_kit.pk_flash_banners"/>
             <t t-call="bemade_portal_kit_dashboard.pk_dash_home">
                 <!-- Task 1749: a fragment request only — the player cards the
                      page still shows in a section the fresh render no longer

@@ -118,6 +118,23 @@ class TestLazyBodies1806(MedicalCards1630Common):
         self._login_plain()
         self.assertIn(self._status(url % self.injury.id), (403, 404))
 
+    def test_injury_body_home_returns_home(self):
+        """Review of #1806 (owner 2026-12-09): a home card's body (``?home=
+        dash-<id>``) sends its upload back home with the card open, and its
+        delete back home; a forged scope falls back to the player's page."""
+        self._login_tp()
+        url = '/my/injury/%s/card/body' % self.injury.id
+        body = lxml_html.fromstring('<div>%s</div>' % self.url_open(url + '?home=dash-7').text)
+        returns = body.xpath('//input[@name="return_url"]/@value')
+        self.assertIn('/my/home?sc_list=dash-7&injury=%s#dash-7-injury-%s'
+                      % (self.injury.id, self.injury.id), returns)
+        self.assertIn('/my/home?sc_list=dash-7', returns)
+        self.assertFalse([r for r in returns if r.startswith('/my/player')], returns)
+        forged = lxml_html.fromstring('<div>%s</div>' % self.url_open(
+            url + '?home=https://evil.example').text)
+        self.assertFalse([r for r in forged.xpath('//input[@name="return_url"]/@value')
+                          if 'evil' in r or r.startswith('/my/home')])
+
     # -- UC-3 ----------------------------------------------------------------
     def _queries(self, url):
         self.env.flush_all()

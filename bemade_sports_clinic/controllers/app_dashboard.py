@@ -95,6 +95,9 @@ class AppDashboardPortal(TeamManagementPortal, TaskManagementPortal):
         })
         values.update(self._sc_injury_card_options())
         values['sc_dash_kept_rows'] = self._sc_dash_kept_rows(ctx)
+        # Review of #1806: the messages of a home injury card's round trip
+        # (upload, document delete, injury delete).
+        values['pk_flash'] = self._sc_injury_card_flash(request.params)
         return values
 
     def _sc_dash_scope_rows(self, ctx, row_scope, teams, rows, changed=False):
@@ -264,10 +267,23 @@ class AppDashboardPortal(TeamManagementPortal, TaskManagementPortal):
             # Task 1806: a card's body (its sections, islands, upload form,
             # delete sheet — and its documents) is fetched on first unfold
             # (/my/injury/<id>/card/body), never rendered with the home.
+            # Review of #1806 (owner 2026-12-09): an upload / delete from a
+            # home card comes back HOME (the card open after an upload, with
+            # the page's message), not to the player's page. ?injury=<id>
+            # renders that card open, its body inline.
+            try:
+                opened = int(request.params.get('injury') or 0)
+            except (TypeError, ValueError):
+                opened = 0
+            list_url = self._sc_home_injury_list_url(scope)
             cards = []
             for injury in injuries:
-                row = self._sc_injury_card_row(injury, '', ctx['viewer']['is_tp'], tp_view)
-                row['lazy_url'] = '/my/injury/%s/card/body' % injury.id
+                is_open = injury.id == opened
+                row = self._sc_injury_card_row(
+                    injury, '', ctx['viewer']['is_tp'], tp_view, opened_id=opened,
+                    list_url=list_url, anchor_prefix='%s-injury-' % scope,
+                    documents=self._sc_injury_card_documents(injury) if is_open else None)
+                row['lazy_url'] = '/my/injury/%s/card/body?home=%s' % (injury.id, scope)
                 cards.append(self._sc_dash_injury_player_head(row, ctx))
             lines.append({
                 'kind': 'verify', 'tone': 'yellow', 'label': env._("Injuries to verify"),

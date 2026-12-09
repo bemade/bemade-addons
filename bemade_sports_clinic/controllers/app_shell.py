@@ -1411,6 +1411,16 @@ class AppShellMixin:
         return '%s&tab=injuries&injury=%s#injury-%s' % (url, injury.id, injury.id)
 
     @staticmethod
+    def _sc_home_injury_list_url(scope):
+        """Review of #1806: the « list » address of the home's « Injuries to
+        verify » cards of the widget ``scope`` (``dash-<id>``) — where an
+        upload / delete from such a card comes back to (``card_url`` adds
+        ``&injury=<id>#<scope>-injury-<id>``). None for anything else."""
+        if not scope or not re.fullmatch(r'dash-[A-Za-z0-9_-]{1,64}', scope):
+            return None
+        return '/my/home?sc_list=%s' % scope
+
+    @staticmethod
     def _sc_injury_card_flash(kw):
         """Task 1616: the round-trip messages of an injury card (its
         documents' upload / delete, its deletion, an old injury-page save)
