@@ -364,7 +364,7 @@
                     <button t-if="pk_fb['reuse']" type="button" tabindex="-1" class="o_pk_link_btn o_pk_replace_reuse"><t
                             t-if="pk_fb['reuse_label']" t-out="pk_fb['reuse_label']"/><t t-else="">Reuse current text</t></button>
                 </div>
-                <textarea class="o_pk_input o_pk_textarea" rows="4" readonly="readonly" tabindex="-1"
+                <textarea class="o_pk_input o_pk_textarea" rows="4" tabindex="-1"
                           t-att-id="pk_fb_id" t-att-placeholder="pk_fb['placeholder'] or None"
                           t-att-disabled="'disabled' if pk_fb['disabled'] else None"/>
                 <t t-set="pk_fb_replace_hint">Replaces the previous text; the old one is kept in the history.</t>
@@ -375,7 +375,7 @@
                 </small>
             </t>
             <textarea t-elif="pk_fb['type'] == 'textarea'" class="o_pk_input o_pk_textarea" rows="4"
-                      readonly="readonly" tabindex="-1" t-att-id="pk_fb_id"
+                      tabindex="-1" t-att-id="pk_fb_id"
                       t-att-placeholder="pk_fb['placeholder'] or None"
                       t-att-disabled="'disabled' if pk_fb['disabled'] else None" t-out="pk_fb['value']"/>
             <select t-elif="pk_fb['type'] == 'select'" class="o_pk_input o_pk_select" tabindex="-1"
@@ -397,12 +397,12 @@
                                 t-att-disabled="'disabled' if pk_fb['disabled'] else None">×</button>
                     </li>
                 </ul>
-                <input type="search" class="o_pk_input o_pk_tags_search" readonly="readonly" tabindex="-1"
+                <input type="search" class="o_pk_input o_pk_tags_search" tabindex="-1"
                        autocomplete="off" t-att-id="pk_fb_id" t-att-placeholder="pk_fb['placeholder'] or None"
                        t-att-disabled="'disabled' if pk_fb['disabled'] else None"/>
             </div>
             <div t-elif="pk_fb['type'] == 'date_na'" class="o_pk_date_na">
-                <input class="o_pk_input" type="date" readonly="readonly" tabindex="-1" t-att-id="pk_fb_id"
+                <input class="o_pk_input" type="date" tabindex="-1" t-att-id="pk_fb_id"
                        t-att-value="pk_fb['value']"
                        t-att-disabled="'disabled' if pk_fb['is_na'] or pk_fb['disabled'] else None"/>
                 <t t-set="pk_fb_na">N/A</t>
@@ -417,7 +417,7 @@
                     </span>
                 </label>
             </div>
-            <input t-else="" class="o_pk_input" t-att-type="pk_fb['type']" readonly="readonly" tabindex="-1"
+            <input t-else="" class="o_pk_input" t-att-type="pk_fb['type']" tabindex="-1"
                    t-att-id="pk_fb_id" t-att-value="pk_fb['value']" t-att-placeholder="pk_fb['placeholder'] or None"
                    t-att-inputmode="'tel' if pk_fb['type'] == 'tel' else None"
                    t-att-disabled="'disabled' if pk_fb['disabled'] else None"/>
