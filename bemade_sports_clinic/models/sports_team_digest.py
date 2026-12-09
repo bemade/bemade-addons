@@ -4,7 +4,7 @@ import logging
 
 import pytz
 
-from odoo.tools import format_date
+from odoo.addons.bemade_portal_kit.tools import pk_format_date
 
 _logger = logging.getLogger(__name__)
 
@@ -184,7 +184,8 @@ class SportsTeamDigest(models.Model):
         self.ensure_one()
         return self.env._(
             "Snapshot of %(date)s%(tz)s — changes over the last %(hours)s h",
-            date=format_date(self.env, self.snapshot_date),
+            # #1807 review: the reader's locale (« 7 déc. 2026 »), like the app.
+            date=pk_format_date(self.env, self.snapshot_date),
             tz=" (%s)" % self.timezone if self.timezone else "",
             hours=(self.item_data or {}).get("window_hours") or SNAPSHOT_WINDOW_HOURS,
         )
