@@ -3525,3 +3525,28 @@ msgstr "Astuces vues"
 #: code:addons/homeschool_practice/controllers/api.py:0
 msgid "Verify"
 msgstr "Vérifier"
+
+#. module: homeschool_practice
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_deck_list
+msgid "Load number sequences"
+msgstr "Charger : Les suites de nombres"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_unit__intro_figure_spec
+msgid "Intro figure spec"
+msgstr "Spécification de la figure d'introduction"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_unit__intro_figure_spec
+msgid ""
+"A figure shown with the intro (e.g. « dots kind=squares n=4 »), drawn like "
+"the cards' figures."
+msgstr ""
+"Une figure montrée avec l'introduction (p. ex. « dots kind=squares n=4 »), "
+"dessinée comme les figures des cartes."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/deck.py:0
+msgid "This figure can't be drawn (%(unit)s): %(spec)s"
+msgstr "Impossible de dessiner cette figure (%(unit)s) : %(spec)s"

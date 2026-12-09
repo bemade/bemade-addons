@@ -23,7 +23,8 @@ from . import core
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 VARIETY = os.path.join(DATA, "variety")
-SETS = ("grammar_fr", "grammar_fr_56", "english_grammar", "math_conversions", "math_fractions", "math_geometry")
+SETS = ("grammar_fr", "grammar_fr_56", "english_grammar", "math_conversions", "math_fractions", "math_geometry",
+        "math_sequences")
 DRAWS = 400
 TARGET_GENERATED = 30
 TARGET_AUTHORED = 10

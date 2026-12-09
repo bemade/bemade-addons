@@ -38,6 +38,7 @@ from . import test_uc36_card_versions
 from . import test_uc37_generators
 from . import test_uc38_order_match
 from . import test_uc39_syntax_complex
+from . import test_uc40_sequences_deck
 from . import test_session_cap
 from . import test_sitting_reopen
 from . import test_progress_dates

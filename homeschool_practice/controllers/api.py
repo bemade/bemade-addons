@@ -94,6 +94,8 @@ class PracticeApi(http.Controller):
             else item._figure_data_uri(),
             "hint": version["hint"] or "", "unit": item.unit_id.name,
             "intro": (item.unit_id.intro or "") if first_time else "", "first_time": first_time,
+            # the intro's drawing (task 138: dots in a square, a triangle…), an SVG data URI
+            "intro_figure": item.unit_id._intro_figure_uri() if first_time else "",
             "index": session.position + 1, "total": len(session._queue()),
         }
         if item.answer_mode in TILE_MODES:  # the tile board (task 137): the layout drawn for this showing

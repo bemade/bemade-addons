@@ -18,4 +18,5 @@ from . import (  # noqa: E402,F401  (registers every generator)
     fr_conjugaison,
     fr_syntaxe,
     fr_syntaxe_complexe,
+    math_sequences,
 )

@@ -11,6 +11,16 @@ A spec is a shape name followed by ``key=value`` settings, separated by spaces::
     angle deg=35 rot=200
     lines kind=perpendicular rot=30
     solid kind=pyramid4 view=left s=.7
+    dots kind=squares n=4
+    dots kind=triangles n=4
+    dots kind=rects g=2x3/1x7
+    dots kind=both n=6
+
+The ``dots`` figures (task 138) draw numbers as dots: ``squares`` the first ``n`` square
+numbers (1, 2 × 2, 3 × 3…), ``triangles`` the first ``n`` triangular numbers (rows of 1, 2,
+3…), ``rects`` rectangles of rows × columns (« 6 = 2 × 3 » next to « 7 = 1 × 7 ») and
+``both`` the square ``n`` × ``n`` next to the triangle of the same number of dots (36: 6 × 6
+and 1 + 2 + … + 8). Each group is labelled with its number under it.
 
 ``render(spec)`` returns a standalone SVG document (light strokes on a transparent
 background, for the dark lesson screen) that the screen shows as an image; ``facts(spec)``
@@ -274,7 +284,78 @@ def facts(spec):
         if model:
             out["faces"], out["edges"], out["vertices"] = solid_counts(params["kind"])
         return out
+    if kind == "dots":
+        return {"dots": [count for _label, count, _pts in dot_groups(params)]}
     raise ValueError("unknown figure: %s" % kind)
+
+
+# ----------------------------------------------------------------------------- dot figures
+def _square_dots(k):
+    return [(c, r) for r in range(k) for c in range(k)]
+
+
+def _triangle_dots(k):
+    """Rows of 1, 2, … k dots, centred (row 0 at the top)."""
+    return [((k - 1 - r) / 2 + c, r) for r in range(k) for c in range(r + 1)]
+
+
+def _triangle_rows(count):
+    """The k with 1 + 2 + … + k = ``count`` (ValueError when ``count`` is not triangular)."""
+    k, total = 0, 0
+    while total < count:
+        k += 1
+        total += k
+    if total != count:
+        raise ValueError("%s is not a triangular number" % count)
+    return k
+
+
+def dot_groups(params):
+    """The groups of a ``dots`` figure: ``[(label, count, points)]``, points in dot units
+    (x right, y down)."""
+    kind = params["kind"]
+    n = int(params.get("n", 4))
+    if kind == "squares":
+        return [(str(k * k), k * k, _square_dots(k)) for k in range(1, n + 1)]
+    if kind == "triangles":
+        return [(str(k * (k + 1) // 2), k * (k + 1) // 2, _triangle_dots(k)) for k in range(1, n + 1)]
+    if kind == "rects":
+        out = []
+        for part in params["g"].split("/"):
+            rows, cols = (int(x) for x in part.split("x"))
+            out.append(("%s = %s × %s" % (rows * cols, rows, cols), rows * cols,
+                        [(c, r) for r in range(rows) for c in range(cols)]))
+        return out
+    if kind == "both":
+        rows = _triangle_rows(n * n)
+        return [("%s = %s × %s" % (n * n, n, n), n * n, _square_dots(n)),
+                ("%s = 1 + 2 + … + %s" % (n * n, rows), n * n, _triangle_dots(rows))]
+    raise ValueError("unknown dots figure: %s" % kind)
+
+
+def _dots(params):
+    groups = dot_groups(params)
+    if not groups or len(groups) > 6 or any(count > 64 or count < 1 for _lb, count, _pts in groups):
+        raise ValueError("dots: 1 to 6 groups of 1 to 64 dots")
+    widths = [max(x for x, _y in pts) + 1 for _lb, _c, pts in groups]
+    height = max(max(y for _x, y in pts) + 1 for _lb, _c, pts in groups)
+    gap = 1.2
+    total = sum(widths) + gap * (len(groups) - 1)
+    u = min((W - 30) / total, (H - 60) / height, 40)
+    r = min(u * 0.33, 9)
+    left = (W - total * u) / 2
+    top = (H - 34 - height * u) / 2  # the dots and their labels, centred together
+    body = []
+    for (label, _count, pts), w in zip(groups, widths):
+        gh = max(y for _x, y in pts) + 1
+        y0 = top + (height - gh) * u  # groups stand on the same line
+        for x, y in pts:
+            body.append('<circle cx="%s" cy="%s" r="%s" fill="%s" stroke="none"/>' % (
+                _n(left + (x + 0.5) * u), _n(y0 + (y + 0.5) * u), _n(r), INK))
+        size = 20 if len(label) < 8 else 16
+        body.append(_text((left + w * u / 2, top + height * u + 20), label, size=size, color=MARK))
+        left += (w + gap) * u
+    return body
 
 
 # ----------------------------------------------------------------------------- drawing
@@ -599,6 +680,8 @@ def render(spec):
         body = _lines(params)
     elif kind == "solid":
         body = _solid(params)
+    elif kind == "dots":
+        body = _dots(params)
     else:
         raise ValueError("unknown figure: %s" % kind)
     svg = ('<svg xmlns="%s" viewBox="0 0 %d %d" width="%d" height="%d" stroke-linecap="round" '

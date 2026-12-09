@@ -1,0 +1,7 @@
+key;reason
+seq:sq-next;4 squares then the next, all up to 144: only 8 sequences exist (1, 4, 9, 16 → 25 to 64, 81, 100, 121 → 144).
+seq:tri-next;4 triangular numbers then the next, all up to 78: only 8 sequences exist (1, 3, 6, 10 → 15 to 36, 45, 55, 66 → 78).
+seq:pr-next;4 primes then the next, all up to 50: only 11 sequences exist (2, 3, 5, 7 → 11 to 31, 37, 41, 43 → 47).
+seq:mix-next;The three families together give 8 + 8 + 11 = 27 sequences inside the ranges (owner decision: squares ≤ 144, triangular ≤ 78, primes ≤ 50).
+seq:sq-pick;The same 8 square sequences as seq:sq-next, as a choice (units 1–2 pick the next number, owner 2026-12-09); the wrong numbers vary.
+seq:tri-pick;The same 8 triangular sequences as seq:tri-next, as a choice (units 1–2 pick the next number, owner 2026-12-09); the wrong numbers vary.

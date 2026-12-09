@@ -1,0 +1,15 @@
+key;generator;params
+seq:sq-pick;math_sequences.pick;fam=sq
+seq:sq-next;math_sequences.next;fam=sq
+seq:sq-which;math_sequences.which;fam=sq
+seq:tri-pick;math_sequences.pick;fam=tri
+seq:tri-next;math_sequences.next;fam=tri
+seq:tri-which;math_sequences.which;fam=tri
+seq:pr-suite;math_sequences.suite;fam=pr
+seq:pr-next;math_sequences.next;fam=pr
+seq:pr-which;math_sequences.which;fam=pr
+seq:pr-nature;math_sequences.nature;fam=pr
+seq:mix-suite;math_sequences.suite;fam=mix
+seq:mix-next;math_sequences.next;fam=mix
+seq:mix-which;math_sequences.which;fam=mix
+seq:mix-nature;math_sequences.nature;fam=mix
