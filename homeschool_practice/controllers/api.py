@@ -12,10 +12,13 @@ from odoo import fields, http
 from odoo.exceptions import UserError
 from odoo.http import request
 
+from ..generators.core import TILE_MODES
+
 API = "/my/homeschool/practice/api"
 FORBIDDEN_KEYS = {"first_touch_ms", "submit_ms", "latency", "threshold", "timer", "time_limit", "state", "box",
                   "due_on", "became_automatic", "outlier", "elapsed", "duration", "seconds", "clock", "countdown",
-                  "practice_seconds", "practice_minutes"}
+                  "practice_seconds", "practice_minutes", "correction_ms"}
+GIVEN_MAX = {"order": 600, "match": 600}  # tile answers carry every label (task 137); else 64
 
 
 def learner_labels(env):
@@ -47,6 +50,14 @@ def learner_labels(env):
         "month_count": _("{n} sessions this month"),
         "long_perfect_week": _("Perfect week!"), "long_strong_week": _("Strong week!"),
         "long_month_sittings": _("Month challenge done!"), "long_mastery": _("Bonus!"),
+        # ordering and matching cards (task 137): the tile board
+        "verify": _("Verify"), "show_me": _("Show me"), "next": _("Next"), "how_to_play": _("How to play"),
+        "fix_red": _("Fix the tiles in red, then verify again."),
+        "turn_tablet": _("Turn your tablet to see it all"),
+        "tip_order": _("Drag each tile into a box, or tap a tile and then a box. Put them in the order asked, "
+                       "then tap Verify."),
+        "tip_match": _("Drag each tile next to its partner, or tap a tile and then the box beside its partner. "
+                       "To change a pair, put another tile on it. Then tap Verify."),
     }
 
 
@@ -75,7 +86,7 @@ class PracticeApi(http.Controller):
         if first_time:
             access.first_served = True
         version = session._shown_version()  # the card is a pattern: this showing's version (task 135)
-        return {
+        payload = {
             "item_id": item.id, "prompt": version["prompt"], "answer_mode": item.answer_mode,
             "answer": version["answer"],
             "choices": session._display_choices(version),
@@ -85,6 +96,14 @@ class PracticeApi(http.Controller):
             "intro": (item.unit_id.intro or "") if first_time else "", "first_time": first_time,
             "index": session.position + 1, "total": len(session._queue()),
         }
+        if item.answer_mode in TILE_MODES:  # the tile board (task 137): the layout drawn for this showing
+            if item.answer_mode == "order":
+                payload["tiles"] = list(version.get("tiles") or [])
+            else:
+                payload["left"], payload["right"] = list(version.get("left") or []), list(version.get("right") or [])
+            # « Comment jouer »: once per card type and learner
+            payload["tip"] = session.student_id._practice_tip_once(item.answer_mode)
+        return payload
 
     def _quest_payload(self, q):
         return {"id": q.id, "label": q.label, "kind": q.kind, "progress": q.progress, "target": q.target,
@@ -243,7 +262,8 @@ class PracticeApi(http.Controller):
             except ValueError:
                 ts = None
         try:
-            attempt, events = session._answer(item, str(given or "")[:64], hint_used=bool(hint_used),
+            attempt, events = session._answer(item, str(given or "")[:GIVEN_MAX.get(item.answer_mode, 64)],
+                                              hint_used=bool(hint_used),
                                               first_touch_ms=first_touch_ms, submit_ms=submit_ms,
                                               client_ts=ts, client_uuid=(client_uuid or None) and str(client_uuid)[:64])
         except UserError:
@@ -252,6 +272,8 @@ class PracticeApi(http.Controller):
         if not attempt.correct:
             hint = attempt.session_id.sudo()._shown_hint(attempt) or item.hint or ""
             out.update(expected=attempt.shown_answer or item.answer, hint=hint)
+            if item.answer_mode in TILE_MODES:
+                out["parts_right"] = [int(i) for i in (attempt.parts_right or "").split(",") if i]
         out.update(self._events_payload(events, student))
         nxt = self._item_payload(session)
         if nxt:
@@ -300,6 +322,24 @@ class PracticeApi(http.Controller):
                 "options": attempt.shown_options, "given": attempt.given,
             })
         return {"reported": True}
+
+    @http.route(API + "/session/correct", type="jsonrpc", auth="user")
+    def session_correct(self, session_id, item_id, given, correction_ms=0, shown=False):
+        """Ordering / matching (task 137): the learner corrected the card he has just missed and
+        checks it again. Not an answer: nothing is scored, the attempt is only flagged
+        ``corrected`` once it is all right (timing kept silently, never returned)."""
+        student = self._student()
+        session = self._session(student, session_id)
+        attempt = request.env["homeschool.practice.attempt"].sudo().search(
+            [("session_id", "=", session.id), ("item_id", "=", int(item_id or 0))], order="id desc", limit=1)
+        if not attempt:
+            raise NotFound()
+        try:
+            right, parts = session._correct(attempt, str(given or "")[:600], correction_ms=correction_ms,
+                                            shown=bool(shown))
+        except UserError:
+            return {"error": "not_correctable"}
+        return {"correct": right, "parts_right": parts}
 
     @http.route(API + "/session/quit", type="jsonrpc", auth="user")
     def session_quit(self, session_id):

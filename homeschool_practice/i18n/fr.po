@@ -3356,3 +3356,172 @@ msgstr "Quand une carte se lit bizarrement, l'élève touche « Bizarre ? » apr
 #: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_attempt__version_key
 msgid "Which version was shown (avoided for a while next time)."
 msgstr "La version montrée (évitée pendant un moment ensuite)."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/variant.py:0
+msgid ""
+"A version of an ordering or matching item has no options and an answer of "
+"the item's kind (%(key)s)."
+msgstr ""
+"Une version d’une carte à ordonner ou à associer n’a pas de choix, et sa "
+"réponse est du même genre que celle de la carte (%(key)s)."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/deck.py:0
+msgid ""
+"An ordering answer is 3 tiles or more in their right order (« a|b|c »); a "
+"matching answer is 3 pairs or more sorted by their left label (« a=1|b=2|c=3"
+" »), every label once (%(key)s)."
+msgstr ""
+"La réponse d’une carte à ordonner est 3 tuiles ou plus dans le bon ordre (« "
+"a|b|c ») ; celle d’une carte à associer est 3 paires ou plus triées par leur"
+" étiquette de gauche (« a=1|b=2|c=3 »), chaque étiquette une seule fois "
+"(%(key)s)."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_attempt__correction_shown
+msgid "Answer shown"
+msgstr "Réponse montrée"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_attempt__corrected
+msgid "Corrected"
+msgstr "Corrigée"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_attempt__correction_ms
+msgid "Correction (ms)"
+msgstr "Durée de la correction (ms)"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid ""
+"Drag each tile into a box, or tap a tile and then a box. Put them in the "
+"order asked, then tap Verify."
+msgstr ""
+"Glisse chaque tuile dans une case, ou touche une tuile puis une case. Place-"
+"les dans l’ordre demandé, puis touche « Vérifier »."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid ""
+"Drag each tile next to its partner, or tap a tile and then the box beside "
+"its partner. To change a pair, put another tile on it. Then tap Verify."
+msgstr ""
+"Glisse chaque tuile à côté de sa partenaire, ou touche une tuile puis la "
+"case à côté de sa partenaire. Pour changer une paire, dépose une autre tuile"
+" par-dessus. Puis touche « Vérifier »."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Fix the tiles in red, then verify again."
+msgstr "Corrige les tuiles en rouge, puis vérifie encore."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_attempt__correction_shown
+msgid "He tapped « Montre-moi » before correcting."
+msgstr "Il a touché « Montre-moi » avant de corriger."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "How to play"
+msgstr "Comment jouer"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Turn your tablet to see it all"
+msgstr "Tourne ta tablette pour tout voir"
+
+#. module: homeschool_practice
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_item__answer_mode__match
+msgid "Matching"
+msgstr "Associer"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Next"
+msgstr "Suivant"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/session.py:0
+msgid "Only a missed ordering or matching card can be corrected."
+msgstr "Seule une carte à ordonner ou à associer manquée peut être corrigée."
+
+#. module: homeschool_practice
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_item__answer_mode__order
+msgid "Ordering"
+msgstr "Ordonner"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_attempt__corrected
+msgid ""
+"Ordering / matching cards: after this miss the learner corrected the card on"
+" the spot (not scored)."
+msgstr ""
+"Cartes à ordonner ou à associer : après cette erreur, l’élève a corrigé la "
+"carte sur-le-champ (non comptabilisé)."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_attempt__parts_right
+msgid ""
+"Ordering / matching cards: the parts placed right (slots, or left labels), "
+"e.g. « 0,2 »."
+msgstr ""
+"Cartes à ordonner ou à associer : les parties bien placées (cases, ou "
+"étiquettes de gauche), p. ex. « 0,2 »."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_item__answer_mode
+msgid ""
+"Ordering: the learner puts the tiles in order (answer « a|b|c|d », the right"
+" order). Matching: he pairs each tile with its partner (answer « a=1|b=2|… "
+"»)."
+msgstr ""
+"Ordonner : l’élève met les tuiles en ordre (réponse « a|b|c|d », dans le bon"
+" ordre). Associer : il place chaque tuile avec sa partenaire (réponse « "
+"a=1|b=2|… »)."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_attempt__parts_right
+msgid "Parts Right"
+msgstr "Parties justes"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Show me"
+msgstr "Montre-moi"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_attempt__correction_ms
+msgid "Silent: from the miss to the corrected check."
+msgstr "Silencieux : de l’erreur à la vérification corrigée."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_student__practice_tips_seen
+msgid ""
+"The card types whose « Comment jouer » tip the learner was shown once (« "
+"order », « match »): it is not shown again."
+msgstr ""
+"Les types de cartes dont l’élève a déjà vu l’astuce « Comment jouer » (« "
+"order », « match ») : elle ne revient pas."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_student__practice_tips_seen
+msgid "Tips seen"
+msgstr "Astuces vues"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Verify"
+msgstr "Vérifier"

@@ -122,7 +122,7 @@
         <field name="name">homeschool.practice.attempt.list</field>
         <field name="model">homeschool.practice.attempt</field>
         <field name="arch" type="xml">
-            <list create="0" edit="0"><field name="client_ts"/><field name="student_id"/><field name="item_id"/><field name="shown_prompt" optional="show"/><field name="shown_answer" optional="hide"/><field name="given"/><field name="correct"/><field name="hint_used"/><field name="first_touch_ms"/><field name="submit_ms"/><field name="input_type"/><field name="outlier"/></list>
+            <list create="0" edit="0"><field name="client_ts"/><field name="student_id"/><field name="item_id"/><field name="shown_prompt" optional="show"/><field name="shown_answer" optional="hide"/><field name="given"/><field name="correct"/><field name="parts_right" optional="hide"/><field name="corrected" optional="hide"/><field name="correction_ms" optional="hide"/><field name="correction_shown" optional="hide"/><field name="hint_used"/><field name="first_touch_ms"/><field name="submit_ms"/><field name="input_type"/><field name="outlier"/></list>
         </field>
     </record>
     <record id="view_attempt_pivot" model="ir.ui.view">
@@ -282,6 +282,7 @@
                     <group>
                         <group string="Settings">
                             <field name="practice_handedness"/>
+                            <field name="practice_tips_seen" groups="base.group_no_one"/>
                             <field name="practice_weekdays"/>
                             <field name="practice_quests_per_day"/>
                             <label for="practice_sessions_min" string="Sessions a day"/>

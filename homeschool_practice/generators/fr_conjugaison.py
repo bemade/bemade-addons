@@ -950,3 +950,34 @@ def tc_pick(rng, p):
     rng.shuffle(others)
     wrongs = [tc_sentence(rng, t, person, v, g)[0] for t in others]
     return {"prompt": "Le verbe au %s :" % fr.TENSE_NAMES[tense], "options": opts(body, wrongs)}
+
+
+# ----------------------------------------------------------------------------- inf: matching (task 137)
+MATCH_REGULAR = ["manger", "chanter", "jouer", "ranger", "regarder", "marcher", "danser", "lancer", "acheter",
+                 "nettoyer", "appeler", "sauter", "nager", "chercher", "trouver", "finir", "choisir", "grandir",
+                 "remplir", "bâtir", "rougir", "réussir", "obéir"]
+MATCH_IRREGULAR = ["aller", "faire", "pouvoir", "vouloir", "prendre", "mettre", "venir", "voir", "boire", "lire",
+                   "écrire", "dire", "savoir", "devoir", "tenir", "courir", "dormir", "partir", "être", "avoir"]
+
+
+@register("fr_conjugaison.match_inf")
+def match_inf(rng, p):
+    """Matching card: four conjugated verbs (with their subject), each with its infinitive;
+    four different verbs, at least two of them irregular. Regular verbs come in the
+    present, the imparfait or the futur; irregular ones in the present."""
+    for _try in range(50):
+        infs = rng.sample(MATCH_IRREGULAR, rng.choice([2, 3]))
+        infs += rng.sample(MATCH_REGULAR, 4 - len(infs))
+        pairs = []
+        for inf in infs:
+            v = mk(inf, "ir") if inf in ("réussir", "obéir") else V(inf)
+            person = pick(rng, range(6))
+            tense = "present" if inf in MATCH_IRREGULAR else pick(rng, ["present", "present", "imparfait", "futur"])
+            form = fr.conjugate(v, tense, person)
+            pairs.append((fr.with_subject(fr.subject_pronoun(person, pick(rng, "mf")), form), inf))
+        if len({left for left, _inf in pairs}) == 4:
+            break
+    example = pairs[0][1]
+    return {"prompt": "Associe chaque verbe conjugué à son infinitif.", "pairs": pairs,
+            "hint": "Pour trouver l'infinitif, dis « il faut… » : il faut %s. L'infinitif ne change pas "
+                    "selon le sujet." % example}

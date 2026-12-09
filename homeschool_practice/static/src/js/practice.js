@@ -32,13 +32,22 @@
     function h(html) { state.onHome = false; app.innerHTML = html; fit(); }
     // A card never scrolls: when the page is taller than the screen, the figure, the prompt,
     // the choices and the intro text step down in size until everything fits (UC-24, UC-25).
-    var FIT = [[".hp-prompt", 84, 24], [".hp-choice", 40, 20], [".hp-intro-card p", 28, 17], [".hp-trick", 26, 17]];
+    var FIT = [[".hp-prompt", 84, 24], [".hp-choice", 40, 20], [".hp-intro-card p", 28, 17], [".hp-trick", 26, 17],
+        [".hp-tile", 34, 17], [".hp-left", 30, 17]];
     var FIGURE_MIN = 110;
+    // the tile board's boxes step down too (task 137): a 4-pair matching card on a sideways
+    // iPad is taller than the screen at full size; never under a finger-sized floor
+    var BOXES = [[".hp-slot", 52], [".hp-left", 48], [".hp-tile", 48], [".hp-tray", 64]];
     function overflows() { return document.documentElement.scrollHeight > window.innerHeight + 1; }
     function fit() {
-        FIT.forEach(function (f) { app.querySelectorAll(f[0]).forEach(function (el) { el.style.fontSize = ""; el.style.minHeight = ""; }); });
+        FIT.concat(BOXES).forEach(function (f) { app.querySelectorAll(f[0]).forEach(function (el) { el.style.fontSize = ""; el.style.minHeight = ""; }); });
         var figure = app.querySelector(".hp-figure");
         if (figure) { figure.style.height = ""; }
+        // the feedback bar is fixed at the bottom: it must never hide the card under it (the
+        // choices after a miss, « Vérifier » while he fixes red tiles), so the card fits above it
+        var lesson = app.querySelector(".hp-lesson"), bar = lesson && app.querySelector(".hp-feedback");
+        if (lesson) { lesson.style.paddingBottom = bar && bar.offsetHeight ? (bar.offsetHeight + 28) + "px" : ""; }
+        var board = app.querySelector(".hp-tiles-lesson");
         // An expression (« 65 + ___ = 100 », non-breaking spaces only) stays on one line: when it
         // is wider than the card, it gets smaller instead of breaking inside a number (UC-26).
         app.querySelectorAll(".hp-prompt").forEach(function (el) {
@@ -62,8 +71,20 @@
                     if (f[0] === ".hp-choice") { el.style.minHeight = Math.max(56, Math.round(el.offsetHeight * 0.9)) + "px"; }
                 });
             });
+            BOXES.forEach(function (b) {
+                app.querySelectorAll(b[0]).forEach(function (el) {
+                    var now = parseFloat(getComputedStyle(el).minHeight) || 0;
+                    if (now > b[1]) { el.style.minHeight = Math.max(b[1], Math.round(now * 0.9)) + "px"; shrunk = true; }
+                });
+            });
             if (!shrunk) { break; }
         }
+        // still too tall at the smallest size, tablet sideways: a quiet « turn your tablet »
+        var turn = document.getElementById("hp-turn");
+        var tooTall = !!board && overflows() && window.innerWidth > window.innerHeight;
+        if (tooTall && !turn) {
+            document.body.insertAdjacentHTML("beforeend", '<div class="hp-turn" id="hp-turn" role="status">📱 ' + esc(L.turn_tablet || "") + "</div>");
+        } else if (!tooTall && turn) { turn.remove(); }
     }
     window.addEventListener("resize", function () { fit(); });
     function uuid() {
@@ -324,6 +345,8 @@
             document.getElementById("hp-intro-ok").addEventListener("click", function () { item.first_time = false; showItem(item); });
             return;
         }
+        // ordering and matching cards (task 137): the tile board
+        if (item.answer_mode === "order" || item.answer_mode === "match") { tileBoard(item); return; }
         var dots = "";
         for (var i = 1; i <= item.total; i++) { dots += '<i class="' + (i < item.index ? "is-past" : i === item.index ? "is-now" : "") + '"></i>'; }
         // He will not go and ask for the hint while he is struggling: after a few misses in a
@@ -409,6 +432,9 @@
     }
     /** Same rule as the server (``homeschool.practice.item._is_correct``). */
     function judge(item, given) {
+        if (item.answer_mode === "order" || item.answer_mode === "match") {
+            return partsRight(item, given).length === tileParts(item.answer).length;
+        }
         if (item.answer_mode === "keypad") {
             var g = String(given).trim();
             return /^[0-9]+$/.test(g) && g.replace(/^0+/, "") === String(item.answer).replace(/^0+/, "");
@@ -460,6 +486,7 @@
                     fb.insertAdjacentHTML("beforeend", '<span class="hp-xp">+' + res.xp + " " + esc(L.xp) + "</span>");
                     var go = document.getElementById("hp-next");
                     if (go) { fb.appendChild(go); }
+                    fit();  // the bar grew: the card moves up above it again
                 }
             }
             return res;
@@ -487,6 +514,7 @@
                 (item.hint ? '<div class="hp-fb-hint">💡 ' + esc(item.hint) + "</div>" : "") + odd + "</div>" +
                 '<button class="hp-big" id="hp-next">' + esc(L.continue) + "</button>";
             document.getElementById("hp-next").addEventListener("click", next);
+            fit();  // the card stays readable above the bar: the right choice is never under it
         }
         var oddBtn = document.getElementById("hp-odd"), sessionId = state.session;
         oddBtn.addEventListener("pointerdown", function (e) {
@@ -544,6 +572,293 @@
         var home = function () { release().then(loadHome); };
         if (state.session) { rpc("/session/quit", { session_id: state.session }).then(home, home); } else { home(); }
     }
+
+    // ------------------------------------------------------------------ tile board (task 137)
+    // Ordering and matching cards share one board: slots (in order, or beside each left label)
+    // and a tray of tiles. A tile moves by dragging it (pointer events) or by tapping it, then
+    // tapping its place (tap-tap); dropping it on a taken slot swaps the two. « Vérifier »
+    // checks the full board (never by itself). A miss turns the right tiles green (they stay)
+    // and the others red: he corrects them and checks again; the correction is not scored.
+    // No clock, no count, no speed: the timings are silent, as for every card.
+    function tileParts(text) { return text ? String(text).split("|") : []; }
+    function tilePairs(text) {
+        return tileParts(text).map(function (p) { var at = p.indexOf("="); return [p.slice(0, at), p.slice(at + 1)]; });
+    }
+    /** The parts placed right (same rule as the server's ``parts_right``): slot indices of an
+     *  ordering card, left-label indices of a matching card. */
+    function partsRight(item, given) {
+        var out = [];
+        if (item.answer_mode === "order") {
+            var want = tileParts(item.answer), got = tileParts(given);
+            want.forEach(function (lb, i) { if (got[i] === lb) { out.push(i); } });
+        } else {
+            var mine = {};
+            tilePairs(given).forEach(function (p) { mine[p[0]] = p[1]; });
+            tilePairs(item.answer).forEach(function (p, i) { if (mine[p[0]] === p[1]) { out.push(i); } });
+        }
+        return out;
+    }
+    function tileClass(label) { return "hp-tile" + (String(label).length > 14 ? " is-long" : ""); }
+    /** « Comment jouer »: a small moving picture and two sentences, once per card type
+     *  (the server says when), and again from the board's ? button. */
+    function tileTip(item, done) {
+        var layer = document.createElement("div");
+        layer.className = "hp-tip";
+        layer.innerHTML = '<div class="hp-tip-card"><h2>' + esc(L.how_to_play) + "</h2>" +
+            '<div class="hp-tip-demo ' + (item.answer_mode === "order" ? "is-order" : "is-match") + '" aria-hidden="true">' +
+            '<span class="hp-tip-slot"></span><span class="hp-tip-slot"></span><span class="hp-tip-tile">1/2</span></div>' +
+            "<p>" + esc(item.answer_mode === "order" ? L.tip_order : L.tip_match) + "</p>" +
+            '<button class="hp-big" type="button">' + esc(L.got_it) + "</button></div>";
+        document.body.appendChild(layer);
+        layer.querySelector("button").addEventListener("click", function () { layer.remove(); if (done) { done(); } });
+    }
+    function tileBoard(item) {
+        var order = item.answer_mode === "order";
+        var labels = order ? (item.tiles || []).slice() : (item.right || []).slice();
+        var lefts = order ? [] : (item.left || []).slice();
+        var n = order ? labels.length : lefts.length;
+        var place = [], locked = [], marks = [];  // slot → tile index (-1: empty); right / wrong marks
+        for (var i = 0; i < n; i++) { place.push(-1); locked.push(false); marks.push(""); }
+        var sel = -1, phase = "answer", shown = false, missAt = 0, ready = null, drag = null;
+        var dots = "";
+        for (var d = 1; d <= item.total; d++) { dots += '<i class="' + (d < item.index ? "is-past" : d === item.index ? "is-now" : "") + '"></i>'; }
+        h('<div class="hp-lesson hp-tiles-lesson">' +
+            '<header class="hp-top"><button class="hp-close" id="hp-quit" aria-label="' + esc(L.home) + '">✕</button>' +
+            '<div class="hp-dots">' + dots + "</div>" +
+            '<button class="hp-howto" id="hp-howto" type="button" aria-label="' + esc(L.how_to_play) + '">?</button></header>' +
+            '<div class="hp-board-stage">' +
+                '<div class="hp-prompt hp-board-prompt">' + esc(item.prompt) + "</div>" +
+                '<div class="hp-board ' + (order ? "is-order" : "is-match") + '" id="hp-board"></div>' +
+                '<div class="hp-board-actions">' +
+                    (item.hint ? '<button class="hp-hint" id="hp-hint" type="button">💡 ' + esc(L.hint) + "</button>" : "") +
+                    '<button class="hp-big hp-verify" id="hp-verify" type="button" disabled>' + esc(L.verify) + "</button>" +
+                "</div>" +
+                '<div class="hp-hint-text" id="hp-hint-text"></div>' +
+            "</div>" + '<div class="hp-feedback" id="hp-feedback"></div></div>');
+        var board = document.getElementById("hp-board");
+        var verify = document.getElementById("hp-verify");
+        var fb = document.getElementById("hp-feedback");
+
+        function slotHtml(s) {
+            var t = place[s];
+            var cls = "hp-slot" + (marks[s] ? " is-" + marks[s] : "") + (locked[s] ? " is-locked" : "");
+            var tile = t >= 0 ? '<div class="' + tileClass(labels[t]) + (t === sel ? " is-selected" : "") + (locked[s] ? " is-locked" : "") +
+                '" data-tile="' + t + '">' + esc(labels[t]) + "</div>" : (order ? '<span class="hp-slot-n">' + (s + 1) + "</span>" : "");
+            return '<div class="' + cls + '" data-slot="' + s + '">' + tile + "</div>";
+        }
+        function draw() {
+            var slots = "";
+            for (var s = 0; s < n; s++) {
+                slots += order ? slotHtml(s) : '<div class="hp-pair"><div class="hp-left">' + esc(lefts[s]) + "</div>" + slotHtml(s) + "</div>";
+            }
+            var tray = labels.map(function (lb, t) {
+                return place.indexOf(t) >= 0 ? "" : '<div class="' + tileClass(lb) + (t === sel ? " is-selected" : "") + '" data-tile="' + t + '">' + esc(lb) + "</div>";
+            }).join("");
+            board.innerHTML = '<div class="' + (order ? "hp-slots" : "hp-pairs") + '">' + slots + "</div>" +
+                '<div class="hp-tray" data-tray="1">' + tray + "</div>";
+            verify.disabled = place.indexOf(-1) >= 0 || phase === "sent" || phase === "done";
+            fit();
+        }
+        function given() {
+            if (order) { return place.map(function (t) { return labels[t]; }).join("|"); }
+            return lefts.map(function (lb, s) { return lb + "=" + labels[place[s]]; }).join("|");
+        }
+        /** Put tile ``t`` in slot ``s``; a tile already there goes where ``t`` came from. */
+        function put(t, s) {
+            if (locked[s]) { return; }
+            var from = place.indexOf(t), other = place[s];
+            if (from === s) { return; }
+            place[s] = t;
+            if (from >= 0) { place[from] = other; marks[from] = ""; }
+            marks[s] = "";
+        }
+        function unput(t) {
+            var from = place.indexOf(t);
+            if (from >= 0 && !locked[from]) { place[from] = -1; marks[from] = ""; }
+        }
+        function isLocked(t) { var s = place.indexOf(t); return s >= 0 && locked[s]; }
+        function tapTile(t) {
+            if (isLocked(t)) { return; }
+            if (sel < 0 || sel === t) { sel = sel === t ? -1 : t; return; }
+            var ts = place.indexOf(t), ss = place.indexOf(sel);
+            if (ts >= 0) { put(sel, ts); sel = -1; }
+            else if (ss >= 0) { put(t, ss); sel = -1; }
+            else { sel = t; }
+        }
+        function tapSlot(s) {
+            if (sel >= 0 && !locked[s]) { put(sel, s); sel = -1; }
+        }
+        function target(x, y) {
+            var el = document.elementFromPoint(x, y);
+            if (!el) { return null; }
+            var slot = el.closest("[data-slot]");
+            if (slot) { return { slot: +slot.dataset.slot, el: slot }; }
+            var tray = el.closest("[data-tray]");
+            return tray ? { tray: true, el: tray } : null;
+        }
+        function highlight(tg) {
+            board.querySelectorAll(".is-target").forEach(function (el) { el.classList.remove("is-target"); });
+            if (tg && tg.el && !(tg.slot != null && locked[tg.slot])) { tg.el.classList.add("is-target"); }
+        }
+        function endDrag() {
+            if (drag && drag.ghost) { drag.ghost.remove(); }
+            drag = null;
+        }
+        board.addEventListener("pointerdown", function (e) {
+            if (e.button > 0 || phase === "sent" || phase === "done") { return; }
+            if (state.firstTouch === null && state.shownAt) { state.firstTouch = Math.round(performance.now() - state.shownAt); }
+            var tile = e.target.closest("[data-tile]");
+            e.preventDefault();
+            if (!tile) { drag = { tile: -1, x: e.clientX, y: e.clientY }; return; }
+            drag = { tile: +tile.dataset.tile, el: tile, x: e.clientX, y: e.clientY, moved: false, ghost: null };
+            try { tile.setPointerCapture(e.pointerId); } catch (err) { /* older Safari */ }
+        });
+        board.addEventListener("pointermove", function (e) {
+            if (!drag || drag.tile < 0 || isLocked(drag.tile)) { return; }
+            var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+            if (!drag.moved && dx * dx + dy * dy < 64) { return; }
+            if (!drag.moved) {
+                drag.moved = true;
+                var r = drag.el.getBoundingClientRect();
+                drag.ghost = drag.el.cloneNode(true);
+                drag.ghost.classList.add("hp-ghost");
+                drag.ghost.style.width = r.width + "px";
+                drag.ghost.style.height = r.height + "px";
+                drag.offX = drag.x - r.left; drag.offY = drag.y - r.top;
+                document.body.appendChild(drag.ghost);
+                drag.el.classList.add("is-lifted");
+            }
+            drag.ghost.style.left = (e.clientX - drag.offX) + "px";
+            drag.ghost.style.top = (e.clientY - drag.offY) + "px";
+            highlight(target(e.clientX, e.clientY));
+        });
+        board.addEventListener("pointerup", function (e) {
+            if (!drag) { return; }
+            var t = drag.tile, moved = drag.moved;
+            endDrag();
+            if (t >= 0 && moved) {
+                var tg = target(e.clientX, e.clientY);
+                if (tg && tg.slot != null) { put(t, tg.slot); sel = -1; }
+                else if (tg && tg.tray) { unput(t); sel = -1; }
+            } else if (t >= 0) {
+                tapTile(t);
+            } else {
+                var tg2 = target(e.clientX, e.clientY);
+                if (tg2 && tg2.slot != null) { tapSlot(tg2.slot); }
+                else if (tg2 && tg2.tray && sel >= 0) { unput(sel); sel = -1; }
+            }
+            draw();
+        });
+        board.addEventListener("pointercancel", function () { endDrag(); draw(); });
+
+        function mark() {
+            var right = partsRight(item, given());
+            for (var s = 0; s < n; s++) {
+                var ok = right.indexOf(s) >= 0;
+                marks[s] = ok ? "right" : "wrong";
+                locked[s] = ok;
+            }
+            return right;
+        }
+        function nextCard() {
+            ready.then(function (res) {
+                if (res.error === "stale") {
+                    if (res.done || !res.item) { finish(); } else { showItem(res.item); }
+                } else if (res.done) { summary(res.summary); } else { showItem(res.next); }
+            }, function () { /* the card is shown again */ });
+        }
+        function say(kind, html) {
+            fb.className = "hp-feedback " + kind;
+            fb.innerHTML = html;
+            fit();
+        }
+        verify.addEventListener("click", function () {
+            if (place.indexOf(-1) >= 0) { return; }
+            var g = given();
+            if (phase === "answer") {
+                phase = "sent";
+                state.busy = true;
+                var submitMs = state.shownAt ? Math.round(performance.now() - state.shownAt) : 0;
+                if (state.firstTouch === null) { state.firstTouch = submitMs; }
+                var correct = judge(item, g);
+                var reply = sendAnswer({
+                    session_id: state.session, item_id: item.item_id, given: g, hint_used: state.hintUsed,
+                    first_touch_ms: state.firstTouch, submit_ms: submitMs,
+                    client_ts: new Date().toISOString(), client_uuid: uuid(),
+                });
+                mark();
+                sel = -1;
+                if (correct) {  // the usual « Bravo ! », then the next card
+                    phase = "done";
+                    draw();
+                    feedback(item, true, null, reply);
+                    return;
+                }
+                ready = reply.then(function (res) {
+                    if (res.error !== "stale") {
+                        hold(eventsToCelebrations(res));  // celebrations wait for the end of the round
+                        if (res.xp && fb.isConnected) { fb.insertAdjacentHTML("beforeend", '<span class="hp-xp">+' + res.xp + " " + esc(L.xp) + "</span>"); fit(); }
+                    }
+                    return res;
+                }, function () { showItem(item); throw new Error("answer refused"); });
+                state.misses[item.unit] = (state.misses[item.unit] || 0) + 1;
+                phase = "fix";
+                missAt = performance.now();
+                draw();
+                say("is-miss", "<div><b>" + esc(L.almost) + "</b> " + esc(L.fix_red) + "</div>" +
+                    '<button class="hp-free hp-show" id="hp-show" type="button">' + esc(L.show_me) + "</button>");
+                document.getElementById("hp-show").addEventListener("click", function () {
+                    // « Montre-moi »: the tiles go to their right place; he still checks it himself
+                    shown = true;
+                    var want = order ? tileParts(item.answer) : tilePairs(item.answer).map(function (p) { return p[1]; });
+                    for (var s = 0; s < n; s++) { place[s] = labels.indexOf(want[s]); marks[s] = locked[s] ? "right" : "shown"; }
+                    sel = -1;
+                    draw();
+                });
+                return;
+            }
+            if (phase !== "fix") { return; }
+            var right = mark();
+            sel = -1;
+            if (right.length < n) { draw(); return; }
+            phase = "done";
+            draw();
+            var correctionMs = Math.round(performance.now() - missAt), sessionId = state.session;
+            ready.then(function (res) {
+                if (res.error !== "stale") {  // silent: the correction is recorded, never scored
+                    rpc("/session/correct", { session_id: sessionId, item_id: item.item_id, given: g,
+                        correction_ms: correctionMs, shown: shown }).then(null, function () {});
+                }
+            }, function () {});
+            say("is-good", "<div><b>" + esc(L.great) + "</b>" + '<button class="hp-odd" id="hp-odd" type="button">' + esc(L.odd || "?") + "</button></div>" +
+                '<button class="hp-big" id="hp-next" type="button">' + esc(L.next) + "</button>");
+            document.getElementById("hp-next").addEventListener("click", nextCard);
+            var oddBtn = document.getElementById("hp-odd");
+            oddBtn.addEventListener("click", function () {
+                oddBtn.outerHTML = '<span class="hp-odd is-sent">' + esc(L.thanks || "") + "</span>";
+                ready.then(function (res) {
+                    if (res.error !== "stale") { rpc("/session/report", { session_id: sessionId, item_id: item.item_id }).then(null, function () {}); }
+                }, function () {});
+            });
+        });
+        var hb = document.getElementById("hp-hint");
+        if (hb) {
+            hb.addEventListener("click", function () {
+                if (phase === "answer") { state.hintUsed = true; }
+                hb.disabled = true;
+                document.getElementById("hp-hint-text").textContent = item.hint; fit();
+            });
+        }
+        document.getElementById("hp-quit").addEventListener("click", quit);
+        document.getElementById("hp-howto").addEventListener("click", function () { tileTip(item); });
+        draw();
+        var go = function () {
+            state.shownAt = 0;
+            requestAnimationFrame(function () { requestAnimationFrame(function () { state.shownAt = performance.now(); }); });
+        };
+        if (item.tip) { item.tip = false; tileTip(item, go); } else { go(); }
+    }
+    // --- end of the tile board
 
     // ------------------------------------------------------------------ boot
     document.addEventListener("gesturestart", function (e) { e.preventDefault(); });

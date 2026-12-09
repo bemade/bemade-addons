@@ -12,9 +12,14 @@ A generator is a plain function ``fn(rng, params) -> dict`` registered under a k
         ...
         return {"prompt": "3 m = ___ cm", "answer": "300", "hint": "1 m = 100 cm : 3 × 100."}
 
-The returned dict holds ``prompt``, and either ``answer`` (digits: a keypad card) or
-``options`` (a list of ``(label, correct)``: a choices card, exactly one correct), plus
-optional ``hint`` (else the item's) and ``figure`` (a figure spec, ``figures.render``).
+The returned dict holds ``prompt``, and either ``answer`` (digits: a keypad card),
+``options`` (a list of ``(label, correct)``: a choices card, exactly one correct),
+``order`` (the labels in their right order: an ordering card, task 137) or ``pairs`` (a list
+of ``(left, right)``: a matching card, task 137), plus optional ``hint`` (else the item's)
+and ``figure`` (a figure spec, ``figures.render``).
+
+Ordering and matching cards keep their answer in one string (the shown tiles are drawn from
+it): ``a|b|c|d`` in the right order, ``l1=r1|l2=r2|…`` sorted by the left label.
 ``params`` is the item's settings parsed by ``parse_params`` (``key=value`` words). Plain
 Python, no Odoo import: the sample sheet (``tools/variant_sample.py``) runs without a
 server.
@@ -89,6 +94,102 @@ def options(rng, right, wrongs, k=None, order=None):
     return [(lb, lb == right) for lb in labels]
 
 
+TILE_MODES = ("order", "match")
+SEP, PAIR = "|", "="
+
+
+def mode_of(version):
+    """The answer mode a version is for: ``choices`` (it has options), ``match`` (an answer
+    of ``l=r`` pairs), ``order`` (an answer of ``|``-separated labels) or ``keypad``."""
+    if version.get("options"):
+        return "choices"
+    answer = str(version.get("answer") or "")
+    if SEP in answer and PAIR in answer:
+        return "match"
+    if SEP in answer:
+        return "order"
+    return "keypad"
+
+
+def order_answer(labels):
+    """The answer string of an ordering card: its labels in their right order."""
+    return SEP.join(labels)
+
+
+def match_answer(pairs):
+    """The answer string of a matching card: its pairs sorted by the left label."""
+    return SEP.join("%s%s%s" % (left, PAIR, right) for left, right in sorted(pairs, key=lambda p: p[0]))
+
+
+def parse_order(text):
+    return [part.strip() for part in (text or "").split(SEP)] if text else []
+
+
+def parse_pairs(text):
+    """``"a=1|b=2"`` → ``[("a", "1"), ("b", "2")]`` (in the written order); a part without
+    ``=`` gives ``(part, "")``."""
+    out = []
+    for part in (text or "").split(SEP) if text else []:
+        left, _sep, right = part.partition(PAIR)
+        out.append((left.strip(), right.strip()))
+    return out
+
+
+def canonical(mode, text):
+    """An ordering or matching answer as stored: French spacing in every label, the pairs
+    sorted by their left label. Other modes: ``text`` unchanged."""
+    if mode == "order":
+        return order_answer([nbsp(lb) for lb in parse_order(text)])
+    if mode == "match":
+        return match_answer([(nbsp(a), nbsp(b)) for a, b in parse_pairs(text)])
+    return text
+
+
+def parts_right(mode, answer, given):
+    """The indices of the parts placed right: the slots of an ordering card, the left labels
+    (in the answer's order) of a matching card. ``[]`` for other modes."""
+    if mode == "order":
+        want, got = parse_order(answer), parse_order(given)
+        return [i for i, lb in enumerate(want) if i < len(got) and got[i] == lb]
+    if mode == "match":
+        got = dict(parse_pairs(given))
+        return [i for i, (left, right) in enumerate(parse_pairs(answer)) if got.get(left) == right]
+    return []
+
+
+def tiles_correct(mode, answer, given):
+    """All or nothing: every part right (and nothing more)."""
+    if mode == "order":
+        return bool(given) and parse_order(given) == parse_order(answer)
+    if mode == "match":
+        return bool(given) and sorted(parse_pairs(given)) == sorted(parse_pairs(answer))
+    return False
+
+
+def tile_problems(mode, answer):
+    """What is wrong with an ordering or matching answer (empty: nothing)."""
+    problems = []
+    if mode == "order":
+        labels = parse_order(answer)
+        if len(labels) < 3:
+            problems.append("an ordering card has 3 tiles or more: %r" % answer)
+        if any(not lb or PAIR in lb for lb in labels):
+            problems.append("empty tile or « = » in a tile: %r" % answer)
+        if len(set(labels)) != len(labels):
+            problems.append("duplicate tile: %r" % answer)
+    else:
+        pairs = parse_pairs(answer)
+        if len(pairs) < 3:
+            problems.append("a matching card has 3 pairs or more: %r" % answer)
+        if any(not left or not right or PAIR in right for left, right in pairs):
+            problems.append("empty or broken pair: %r" % answer)
+        if len({p[0] for p in pairs}) != len(pairs) or len({p[1] for p in pairs}) != len(pairs):
+            problems.append("duplicate label in a pair: %r" % answer)
+        if [p[0] for p in pairs] != sorted(p[0] for p in pairs):
+            problems.append("pairs not sorted by their left label: %r" % answer)
+    return problems
+
+
 def check(version):
     """The problems of a version (empty list: the card can be shown)."""
     problems = []
@@ -98,7 +199,12 @@ def check(version):
     if re.search(r"\{\w*\}|None|  ", prompt):
         problems.append("unfilled slot in prompt: %r" % prompt)
     opts = version.get("options")
-    if opts:
+    mode = mode_of(version)
+    if mode in TILE_MODES:
+        problems += tile_problems(mode, version.get("answer"))
+        if re.search(r"\{\w*\}|None", str(version.get("answer"))):
+            problems.append("unfilled slot in a tile: %r" % version.get("answer"))
+    elif opts:
         labels = [lb for lb, _ok in opts]
         if len(labels) < 2:
             problems.append("fewer than two choices")
@@ -123,13 +229,18 @@ def realize(key, params, rng):
         raise GeneratorError("unknown generator %s" % key)
     p = parse_params(params) if isinstance(params, str) or params is None else dict(params)
     v = dict(fn(rng, p))
+    if v.get("order"):
+        v["answer"] = order_answer([nbsp(lb) for lb in v.pop("order")])
+    elif v.get("pairs"):
+        v["answer"] = match_answer([(nbsp(a), nbsp(b)) for a, b in v.pop("pairs")])
     problems = check(v)
     if problems:
         raise GeneratorError("%s %s: %s" % (key, params, "; ".join(problems)))
     opts = [(nbsp(lb), ok) for lb, ok in v.get("options") or []]
+    mode = mode_of(v)
     answer = next(lb for lb, ok in opts if ok) if opts else str(v["answer"])
     return {
-        "prompt": nbsp(v["prompt"]), "answer": answer, "options": opts,
+        "prompt": nbsp(v["prompt"]), "answer": answer, "options": opts, "mode": mode,
         "hint": nbsp(v["hint"]) if v.get("hint") else "", "figure": v.get("figure") or "",
     }
 

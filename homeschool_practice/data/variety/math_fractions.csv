@@ -107,3 +107,11 @@ fd-12;math_fractions.to_percent;dens=5,10,20,25
 fd-13;math_fractions.decimal_to_percent;
 fd-14;math_fractions.decimal_to_fraction;
 fd-15;math_fractions.percent_to_fraction;
+or-15;math_fractions.order_tiles;family=den
+or-16;math_fractions.order_tiles;family=num
+or-17;math_fractions.order_tiles;family=bench
+or-18;math_fractions.order_tiles;family=mixed
+fd-16;math_fractions.order_fdp;
+fd-17;math_fractions.match_fdp;to=decimal
+fd-18;math_fractions.match_fdp;to=percent
+eq-17;math_fractions.match_equivalent;

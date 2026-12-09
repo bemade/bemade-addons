@@ -9,6 +9,8 @@ from datetime import timedelta
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from ..generators import core as gen_core
+
 MAX_RETRIES = 2
 SECURE_BOX = 3
 COOLDOWN_DAYS = 2  # an item answered right this recently waits, unless due (task 135)  [C]
@@ -245,9 +247,31 @@ class PracticeSession(models.Model):
             rng = random.Random("homeschool_practice/version/%s/%s/%s" % (self.id, self.position, item.id))
             version = dict(item._draw_version(self.student_id, rng), item_id=item.id)
             version["options"] = [list(o) for o in version["options"]]
+            version.update(self._tile_layout(item.answer_mode, version["answer"], rng))
             shown[pos] = version
             self.sudo().shown = json.dumps(shown)
         return version
+
+    @staticmethod
+    def _tile_layout(mode, answer, rng):
+        """Ordering / matching cards (task 137): what the board shows, drawn once per position
+        with the position's seeded ``rng`` and kept in ``shown``. Ordering: ``tiles``, the
+        labels never in their right order. Matching: ``left`` (fixed, the answer's order) and
+        ``right``, the partners shuffled. Other modes: nothing."""
+        if mode == "order":
+            want = gen_core.parse_order(answer)
+            tiles = list(want)
+            for _try in range(10):
+                rng.shuffle(tiles)
+                if tiles != want:
+                    break
+            return {"tiles": tiles}
+        if mode == "match":
+            pairs = gen_core.parse_pairs(answer)
+            right = [r for _l, r in pairs]
+            rng.shuffle(right)
+            return {"left": [left for left, _r in pairs], "right": right}
+        return {}
 
     def _shown_hint(self, attempt):
         """The hint of the version this attempt answered (kept in ``shown``)."""
@@ -289,7 +313,10 @@ class PracticeSession(models.Model):
             "session_id": self.id, "item_id": item.id, "given": given, "hint_used": bool(hint_used),
             "variant_id": version.get("variant_id") or False, "version_key": version.get("key") or False,
             "shown_prompt": version.get("prompt"), "shown_answer": version.get("answer"),
-            "shown_options": "|".join(("*" if ok else "") + lb for lb, ok in version.get("options") or []) or False,
+            # choices: the options (right one starred); ordering / matching (task 137): the tiles
+            # as the board laid them out (the partners' column for a matching card)
+            "shown_options": "|".join(("*" if ok else "") + lb for lb, ok in version.get("options") or [])
+            or "|".join(version.get("tiles") or version.get("right") or []) or False,
             "first_touch_ms": max(int(first_touch_ms or 0), 0), "submit_ms": max(int(submit_ms or 0), 0),
             "client_ts": client_ts or fields.Datetime.now(), "client_uuid": client_uuid,
         })
@@ -331,7 +358,14 @@ class PracticeSession(models.Model):
         retries = json.loads(self.retries or "{}")
         pos = self.position + 1
         cap, ceiling = self._cap(), self._ceiling()
-        if not attempt.correct:
+        if not attempt.correct and item.answer_mode in gen_core.TILE_MODES and attempt.parts_right:
+            # a partly right ordering / matching card (task 137): the learner corrects it on the
+            # spot; it is not re-presented in this session (and is never a filler)
+            retries[str(item.id)] = MAX_RETRIES
+            q = q[:pos] + [i for i in q[pos:] if i != item.id]
+            if pos >= len(q) and len(q) < cap:
+                q += self._secure_filler(self._spent(retries))[:1].ids
+        elif not attempt.correct:
             count = retries.get(str(item.id), 0)
             if count < MAX_RETRIES:
                 retries[str(item.id)] = count + 1
@@ -353,6 +387,24 @@ class PracticeSession(models.Model):
                     q += filler.ids
         del q[ceiling:]
         self.write({"queue": json.dumps(q), "position": pos, "retries": json.dumps(retries)})
+
+    def _correct(self, attempt, given, correction_ms=0, shown=False):
+        """Ordering / matching (task 137): after a miss the learner corrects the card on the
+        spot and checks it again. The correction is not a new attempt: nothing is scored
+        (mastery, XP, quests unchanged); once it is all right the attempt is flagged
+        ``corrected`` with the correction's silent timing (backend only), and ``shown`` when
+        he had the answer shown (« Montre-moi »). Returns the parts right of ``given``."""
+        self.ensure_one()
+        attempt = attempt.sudo()
+        item = attempt.item_id
+        if attempt.session_id != self or attempt.correct or item.answer_mode not in gen_core.TILE_MODES:
+            raise UserError(self.env._("Only a missed ordering or matching card can be corrected."))
+        answer = attempt.shown_answer or item.answer
+        right = item._check_shown(answer, given)
+        if right and not attempt.corrected:
+            attempt.write({"corrected": True, "correction_ms": max(int(correction_ms or 0), 0),
+                           "correction_shown": bool(shown)})
+        return right, item._parts_right(answer, given)
 
     def _after_answer(self, attempt, events):
         """Gamification hook (XP, quests, goals, badges, rewards): extended below in the module."""
@@ -404,6 +456,14 @@ class PracticeAttempt(models.Model):
     shown_options = fields.Char("Shown choices")
     given = fields.Char()
     correct = fields.Boolean(compute="_compute_correct", store=True)
+    parts_right = fields.Char(
+        compute="_compute_parts_right", store=True,
+        help="Ordering / matching cards: the parts placed right (slots, or left labels), e.g. « 0,2 ».")
+    corrected = fields.Boolean(
+        help="Ordering / matching cards: after this miss the learner corrected the card on the spot "
+             "(not scored).")
+    correction_ms = fields.Integer("Correction (ms)", help="Silent: from the miss to the corrected check.")
+    correction_shown = fields.Boolean("Answer shown", help="He tapped « Montre-moi » before correcting.")
     hint_used = fields.Boolean()
     first_touch_ms = fields.Integer("First touch (ms)")
     submit_ms = fields.Integer("Submit (ms)")
@@ -415,6 +475,7 @@ class PracticeAttempt(models.Model):
     _client_uuid_unique = models.Constraint("unique(session_id, client_uuid)", "An attempt is stored once.")
     _timings_positive = models.Constraint(
         "check(first_touch_ms >= 0 and submit_ms >= 0)", "Timings are positive.")
+    _correction_positive = models.Constraint("check(correction_ms >= 0)", "Timings are positive.")
 
     @api.depends("item_id", "given", "shown_answer")
     def _compute_correct(self):
@@ -427,6 +488,15 @@ class PracticeAttempt(models.Model):
                 a.correct = a.item_id._check_shown(a.shown_answer, a.given)
             else:
                 a.correct = a.item_id._is_correct(a.given)
+
+    @api.depends("item_id", "given", "shown_answer")
+    def _compute_parts_right(self):
+        for a in self:
+            if a.item_id.answer_mode in gen_core.TILE_MODES:
+                parts = a.item_id._parts_right(a.shown_answer or a.item_id.answer, a.given)
+                a.parts_right = ",".join(str(i) for i in parts)
+            else:
+                a.parts_right = False
 
     @api.depends("first_touch_ms", "submit_ms", "session_id.company_id.practice_outlier_ms")
     def _compute_outlier(self):
