@@ -262,9 +262,23 @@ class Task(models.Model):
                 )
 
     def write(self, vals):
+        # A validated visit that is reopened gives back its deliveries.
+        before = {}
+        if "state" in vals or "stage_id" in vals:
+            before = {
+                t.id: (t.state, t.stage_id)
+                for t in self
+                if t.visit_id and t.is_fsm and t.fsm_done
+            }
         res = super().write(vals)
         if not self:  # End recursion on empty RecordSet
             return res
+        if before:
+            reopened = self.filtered(
+                lambda t: t.id in before and t._fsm_visit_is_reopened(*before[t.id])
+            )
+            if reopened:
+                reopened._fsm_reopen_visit_deliveries()
         if vals.get("parent_id"):
             # Attached under (or moved to) another task: fill the dateless
             # tasks of the moved subtrees, parents first.
@@ -320,6 +334,79 @@ class Task(models.Model):
                     all_children.write(date_vals)
         return res
 
+    def _fsm_visit_is_reopened(self, old_state, old_stage):
+        """True when this validated visit (``fsm_done``), which had
+        ``old_state`` / ``old_stage`` before the write, is now reopened:
+
+        - its status went from done / cancelled back to open; or
+        - it was kept open after « Mark as done » (Durpro keeps the visit open
+          in Work Executed) and moved to another open column (not a folded
+          Done column).
+
+        A visit sitting in Work Executed is never reopened: that column is
+        where validated work waits for the office.
+        """
+        self.ensure_one()
+        work_executed = self.env.ref(
+            "bemade_fsm.planning_project_stage_work_completed",
+            raise_if_not_found=False,
+        )
+        if self.state in CLOSED_STATES or (
+            work_executed and self.stage_id == work_executed
+        ):
+            return False
+        if old_state in CLOSED_STATES:
+            return True
+        return self.stage_id != old_stage and not self.stage_id.fold
+
+    def _fsm_reopen_visit_deliveries(self):
+        """Undo the delivery made when these visits were marked as done.
+
+        The visit and its subtasks validated with it get « Mark as done »
+        back (``fsm_done`` cleared). Their sale order lines that marking as
+        done delivered (the service lines, see
+        ``sale.order.line._fsm_delivered_on_validation``) go back to 0
+        delivered when nothing is invoiced on them yet; invoiced lines stay
+        delivered and a warning is posted on the visit. Lines delivered by
+        stock moves are not touched: materials already delivered must be
+        returned with a stock return."""
+        for visit_task in self:
+            subtasks = visit_task._get_all_subtasks().filtered("fsm_done")
+            tasks = visit_task | subtasks
+            lines = (
+                self.env["sale.order.line"]
+                .sudo()
+                .search(
+                    [
+                        ("task_id", "in", tasks.ids),
+                        ("display_type", "=", False),
+                        ("qty_delivered", "!=", 0),
+                    ]
+                )
+                .filtered(lambda l: l._fsm_delivered_on_validation())
+            )
+            invoiced = lines.filtered(lambda l: l.qty_invoiced)
+            (lines - invoiced).write({"qty_delivered": 0})
+            tasks.sudo().write({"fsm_done": False})
+            if invoiced:
+                items = Markup("").join(
+                    Markup("<li>%s (%s)</li>")
+                    % (line.task_id.name or line.name, line.order_id.name)
+                    for line in invoiced
+                )
+                body = Markup(
+                    "<p>Visite rouverte : ces lignes sont déjà facturées et restent"
+                    " livrées.</p><ul>%(items)s</ul>"
+                    "<p>Visit reopened: these lines are already invoiced and stay"
+                    " delivered.</p>"
+                ) % {"items": items}
+                visit_task.sudo().message_post(
+                    body=body,
+                    message_type="comment",
+                    subtype_xmlid="mail.mt_note",
+                    author_id=self.env.user.partner_id.id,
+                )
+
     @api.depends("sale_order_id")
     def _compute_relevant_order_lines(self):
         for rec in self:
@@ -364,12 +451,26 @@ class Task(models.Model):
             and self.partner_id
         ):
             return self._action_open_fsm_site_note_wizard()
-        # Override to close out the open subtasks as well. Subtasks already
-        # done or cancelled (and everything under them) are left alone.
-        all_tasks = (self | self._get_open_subtasks()).with_context(
-            fsm_site_note_prompt=False
-        )
+        # Override to close out the open subtasks as well, and to deliver the
+        # subtasks already done but not validated yet (done from the list or
+        # the column, or reopened with their visit). Cancelled subtasks (and
+        # everything under them) are left alone: their lines are never
+        # delivered.
+        all_tasks = (
+            self | self._get_open_subtasks() | self._get_done_subtasks_to_validate()
+        ).with_context(fsm_site_note_prompt=False)
         return super(Task, all_tasks).action_fsm_validate(stop_running_timers)
+
+    def _get_done_subtasks_to_validate(self):
+        """Done subtasks of ``self`` not validated yet (``fsm_done`` unset),
+        reached through subtasks that are not cancelled."""
+        reached = self.browse()
+        children = self.child_ids
+        while children:
+            children = children.filtered(lambda c: c.state != "1_canceled") - reached
+            reached |= children
+            children = children.child_ids
+        return reached.filtered(lambda t: t.state == "1_done" and not t.fsm_done)
 
     def _get_open_subtasks(self):
         """Subtasks of ``self`` reached through open subtasks only: a subtask
