@@ -12,7 +12,7 @@
 ########################################################################################
 {
     "name": "Improved Field Service Management",
-    "version": "19.0.0.11.1",
+    "version": "19.0.0.12.0",
     "summary": (
         "Adds functionality necessary for managing field service operations at Durpro."
     ),

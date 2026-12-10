@@ -296,11 +296,18 @@ class Task(models.Model):
                     )
                 if "partner_id" in vals:
                     child_vals.update(partner_id=vals["partner_id"])
-                if "state" in vals and rec.state in CLOSED_STATES:
-                    # Propagate task completion or cancelling to subtasks
-                    child_vals.update(state=rec.state)
                 if child_vals:
                     rec.child_ids.write(child_vals)
+                if "state" in vals and rec.is_fsm and rec.state in CLOSED_STATES:
+                    # A Field Service task closed as done or cancelled closes
+                    # its OPEN subtasks the same way; subtasks already done or
+                    # cancelled keep their state. The write recurses, so the
+                    # open subtasks of an open subtask follow too.
+                    open_children = rec.child_ids.filtered(
+                        lambda c: c.state not in CLOSED_STATES
+                    )
+                    if open_children:
+                        open_children.write({"state": rec.state})
         date_keys = ["planned_date_begin", "date_deadline"]
         keys_to_propagate = [k for k in date_keys if k in vals]
         if keys_to_propagate and not self.env.context.get(
@@ -357,11 +364,24 @@ class Task(models.Model):
             and self.partner_id
         ):
             return self._action_open_fsm_site_note_wizard()
-        # Override to close out subtasks as well
-        all_tasks = (self | self._get_all_subtasks()).with_context(
+        # Override to close out the open subtasks as well. Subtasks already
+        # done or cancelled (and everything under them) are left alone.
+        all_tasks = (self | self._get_open_subtasks()).with_context(
             fsm_site_note_prompt=False
         )
         return super(Task, all_tasks).action_fsm_validate(stop_running_timers)
+
+    def _get_open_subtasks(self):
+        """Subtasks of ``self`` reached through open subtasks only: a subtask
+        that is done or cancelled is skipped together with its own subtree."""
+        open_subtasks = self.browse()
+        children = self.child_ids
+        while children:
+            children = children.filtered(lambda c: c.state not in CLOSED_STATES)
+            children -= open_subtasks
+            open_subtasks |= children
+            children = children.child_ids
+        return open_subtasks
 
     def _action_open_fsm_site_note_wizard(self):
         self.ensure_one()
