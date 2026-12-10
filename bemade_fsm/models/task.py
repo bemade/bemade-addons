@@ -262,7 +262,8 @@ class Task(models.Model):
                 )
 
     def write(self, vals):
-        # A validated visit that is reopened gives back its deliveries.
+        # A validated visit that is reopened or cancelled gives back its
+        # deliveries.
         before = {}
         if "state" in vals or "stage_id" in vals:
             before = {
@@ -274,11 +275,15 @@ class Task(models.Model):
         if not self:  # End recursion on empty RecordSet
             return res
         if before:
-            reopened = self.filtered(
-                lambda t: t.id in before and t._fsm_visit_is_reopened(*before[t.id])
+            undone = self.filtered(
+                lambda t: t.id in before
+                and (
+                    t._fsm_visit_is_reopened(*before[t.id])
+                    or t._fsm_visit_is_cancelled(before[t.id][0])
+                )
             )
-            if reopened:
-                reopened._fsm_reopen_visit_deliveries()
+            if undone:
+                undone._fsm_reopen_visit_deliveries()
         if vals.get("parent_id"):
             # Attached under (or moved to) another task: fill the dateless
             # tasks of the moved subtrees, parents first.
@@ -359,8 +364,16 @@ class Task(models.Model):
             return True
         return self.stage_id != old_stage and not self.stage_id.fold
 
+    def _fsm_visit_is_cancelled(self, old_state):
+        """True when this validated visit (``fsm_done``), whose status was
+        ``old_state`` before the write, has just been cancelled (Done →
+        Cancelled, or cancelled while waiting in Work Executed)."""
+        self.ensure_one()
+        return self.state == "1_canceled" and old_state != "1_canceled"
+
     def _fsm_reopen_visit_deliveries(self):
-        """Undo the delivery made when these visits were marked as done.
+        """Undo the delivery made when these visits were marked as done,
+        because they were reopened or cancelled.
 
         The visit and its subtasks validated with it get « Mark as done »
         back (``fsm_done`` cleared). Their sale order lines that marking as
@@ -394,12 +407,16 @@ class Task(models.Model):
                     % (line.task_id.name or line.name, line.order_id.name)
                     for line in invoiced
                 )
+                if visit_task.state == "1_canceled":
+                    what_fr, what_en = "Visite annulée", "Visit cancelled"
+                else:
+                    what_fr, what_en = "Visite rouverte", "Visit reopened"
                 body = Markup(
-                    "<p>Visite rouverte : ces lignes sont déjà facturées et restent"
+                    "<p>%(what_fr)s : ces lignes sont déjà facturées et restent"
                     " livrées.</p><ul>%(items)s</ul>"
-                    "<p>Visit reopened: these lines are already invoiced and stay"
+                    "<p>%(what_en)s: these lines are already invoiced and stay"
                     " delivered.</p>"
-                ) % {"items": items}
+                ) % {"items": items, "what_fr": what_fr, "what_en": what_en}
                 visit_task.sudo().message_post(
                     body=body,
                     message_type="comment",

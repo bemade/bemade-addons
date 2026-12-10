@@ -16,8 +16,12 @@ Acceptance criteria:
   5. A validated visit moved to Work Executed keeps its deliveries (even with
      its status set back to open, as Durpro does); it is reopened when it
      leaves that column for another open one, not for a folded (Done) column.
-  6. Moving a visit from Done to another closed state, or reopening a visit
-     that was never validated, changes no delivered quantity.
+  6. Cancelling a validated visit (Done → Cancelled) undoes its delivery like
+     a reopen: uninvoiced lines go back to 0 delivered and « Mark as done » is
+     cleared; invoiced lines stay delivered and the bilingual warning (French
+     first) is posted on the visit.
+  7. Cancelling or reopening a visit that was never validated changes no
+     delivered quantity.
 """
 
 from odoo.tests import tagged
@@ -225,14 +229,53 @@ class TestVisitDelivery(BemadeFSMBaseTest):
         self.assertEqual(lines.qty_delivered, lines.product_uom_qty)
         self.assertTrue(visit_task.fsm_done)
 
-    # 6. No-ops -------------------------------------------------------------
+    # 6. Cancel a validated visit -----------------------------------------
 
-    def test_done_to_cancelled_changes_nothing(self):
-        so, visit, lines = self._order_with_visit(1)
+    def test_cancel_uninvoiced_visit_undelivers_lines(self):
+        so, visit, lines = self._order_with_visit(2)
         so.action_confirm()
-        visit.task_id.action_fsm_validate()
+        visit_task = visit.task_id
+        visit_task.action_fsm_validate()
+        self.assertEqual(visit_task.state, "1_done")
+        self.assertTrue(all(l.qty_delivered == l.product_uom_qty for l in lines))
+
+        visit_task.state = "1_canceled"
+
+        self.assertEqual(visit_task.state, "1_canceled")
+        self.assertEqual(lines.mapped("qty_delivered"), [0.0, 0.0])
+        self.assertFalse(visit_task.fsm_done)
+        self.assertFalse(any(lines.task_id.mapped("fsm_done")))
+        self.assertFalse(visit.is_completed)
+
+    def test_cancel_invoiced_visit_keeps_lines_and_warns(self):
+        so, visit, lines = self._order_with_visit(2)
+        so.action_confirm()
+        visit_task = visit.task_id
+        visit_task.action_fsm_validate()
+        self._invoice_sale_order(so)
+        messages_before = visit_task.message_ids
+
+        visit_task.state = "1_canceled"
+
+        self.assertTrue(all(l.qty_delivered == l.product_uom_qty for l in lines))
+        self.assertFalse(visit_task.fsm_done)
+        new_messages = visit_task.message_ids - messages_before
+        warning = new_messages.filtered(lambda m: "déjà facturée" in (m.body or ""))
+        self.assertEqual(len(warning), 1)
+        body = warning.body
+        self.assertIn("already invoiced", body)
+        self.assertLess(body.index("déjà facturée"), body.index("already invoiced"))
+        for line in lines:
+            self.assertIn(line.task_id.name, body)
+
+    # 7. No-ops -------------------------------------------------------------
+
+    def test_cancel_never_validated_visit_changes_nothing(self):
+        so, visit, (sol1,) = self._order_with_visit(1)
+        so.action_confirm()
+        sol1.qty_delivered = 1.0  # set by hand
         visit.task_id.state = "1_canceled"
-        self.assertEqual(lines.qty_delivered, lines.product_uom_qty)
+        self.assertEqual(sol1.qty_delivered, 1.0)
 
     def test_reopen_never_validated_visit_changes_nothing(self):
         so, visit, (sol1,) = self._order_with_visit(1)
