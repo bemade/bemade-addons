@@ -1,6 +1,12 @@
-"""Clone the external addons listed in repo_deps.yaml and symlink them into the
-workspace, then export EXCLUDE (the no_ci list) to the following steps."""
+"""Clone the external addons listed in repo_deps.yaml and copy them into the
+workspace, then export EXCLUDE (the no_ci list) to the following steps.
+
+The addons are copied, not symlinked: the self-hosted runners (ARC, k8s
+container hooks without a volume, since 2.339.0) copy the workspace back from
+the job pod after every step and reject any symlink that points outside the
+workspace, which fails the job before a test runs."""
 import os
+import shutil
 import subprocess
 
 import yaml
@@ -27,8 +33,8 @@ for repo_url, addons in config.get('repos', {}).items():
         src = os.path.join(clone_dir, addon)
         dst = os.path.join(workspace, addon)
         if os.path.isdir(src):
-            os.symlink(src, dst)
-            print(f'Symlinked {addon}')
+            shutil.copytree(src, dst)
+            print(f'Copied {addon}')
         else:
             print(f'WARNING: {addon} not found in {clone_dir}')
 
