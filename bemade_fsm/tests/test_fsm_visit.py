@@ -33,14 +33,17 @@ class FSMVisitTest(BemadeFSMBaseTest):
         self.assertEqual(line.name, "Second Label")
 
     def test_visit_completes_when_task_completes(self):
-        so = self._generate_sale_order()
-        visit = self._generate_visit(so)
-        self._generate_sale_order_line(so)
+        # Two service lines under the visit: Completed only once both are
+        # delivered (the old indicator was always True).
+        so, visit, sol1, sol2 = self._generate_so_with_one_visit_two_lines()
         so.action_confirm()
-        task = so.order_line.filtered(lambda line: line.task_id).task_id
+        self.assertFalse(visit.is_completed)
 
-        task.action_fsm_validate()
+        sol1.task_id.action_fsm_validate()
+        self.assertEqual(sol1.qty_delivered, sol1.product_uom_qty)
+        self.assertFalse(visit.is_completed)
 
+        visit.task_id.action_fsm_validate()
         self.assertTrue(visit.is_completed)
 
     def test_visit_shows_invoiced_when_invoiced(self):
@@ -53,8 +56,10 @@ class FSMVisitTest(BemadeFSMBaseTest):
         visit = self._generate_visit(so)
         self._generate_sale_order_line(so)
         so.action_confirm()
-        task = so.order_line.filtered(lambda line: line.task_id).task_id
-        task.action_fsm_validate()
+        self.assertFalse(visit.is_invoiced)
+        visit.task_id.action_fsm_validate()
+        self.assertTrue(visit.is_completed)
+        self.assertFalse(visit.is_invoiced)
 
         self._invoice_sale_order(so)
 

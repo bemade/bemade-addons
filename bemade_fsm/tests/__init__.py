@@ -22,3 +22,4 @@ from . import test_task_form_template
 from . import test_fsm_site_note_history
 from . import test_fsm_kanban_mark_delivered
 from . import test_subtask_state_cascade
+from . import test_visit_delivery

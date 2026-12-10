@@ -1,4 +1,5 @@
 from odoo import fields, models, api, _, Command
+from odoo.tools import float_compare
 
 
 class SaleOrderLine(models.Model):
@@ -294,27 +295,45 @@ class SaleOrderLine(models.Model):
         return task
 
     @api.depends(
-        "order_id.order_line",
         "display_type",
-        "qty_to_deliver",
-        "order_id.order_line.qty_to_deliver",
+        "product_uom_qty",
+        "qty_delivered",
+        "order_id.order_line.sequence",
         "order_id.order_line.display_type",
+        "order_id.order_line.product_uom_qty",
+        "order_id.order_line.qty_delivered",
     )
     def _compute_is_fully_delivered(self):
         for rec in self:
             rec.is_fully_delivered = rec._iterate_items_compute_bool(
-                lambda line: line.qty_to_deliver == 0
+                lambda line: line._qty_reached(line.qty_delivered)
             )
 
-    @api.depends("is_fully_delivered")
+    @api.depends(
+        "is_fully_delivered",
+        "qty_invoiced",
+        "order_id.order_line.qty_invoiced",
+    )
     def _compute_is_fully_invoiced(self):
         for rec in self:
-            if rec.is_fully_delivered:
-                rec.is_fully_delivered_and_invoiced = rec._iterate_items_compute_bool(
-                    lambda line: line.qty_to_invoice == 0
+            rec.is_fully_delivered_and_invoiced = (
+                rec.is_fully_delivered
+                and rec._iterate_items_compute_bool(
+                    lambda line: line._qty_reached(line.qty_invoiced)
                 )
-            else:
-                rec.is_fully_delivered_and_invoiced = False
+            )
+
+    def _qty_reached(self, qty):
+        """True when ``qty`` covers the ordered quantity of this product line."""
+        self.ensure_one()
+        return (
+            float_compare(
+                qty,
+                self.product_uom_qty,
+                precision_rounding=self.product_uom_id.rounding or 0.01,
+            )
+            >= 0
+        )
 
     def get_section_line_ids(self):
         """Return a recordset of sale.order.line records that are in this sale order section."""
@@ -344,24 +363,57 @@ class SaleOrderLine(models.Model):
             else:
                 rec.section_line_ids = False
 
+    def _fsm_delivered_on_validation(self):
+        """True for a line whose delivered quantity is set by « Mark as done »
+        on its field service task (industry_fsm_stock ``_validate_stock``):
+        any service policy but timesheets and milestones, and not a line
+        delivered through stock moves or re-invoiced expenses."""
+        self.ensure_one()
+        return self.qty_delivered_method not in (
+            "stock_move",
+            "analytic",
+            "milestones",
+        ) and self.product_id.service_policy not in (
+            "delivered_timesheet",
+            "delivered_milestones",
+        )
+
+    def _get_header_product_lines(self):
+        """Product lines under this section (or subsection) header: the lines
+        that follow it, in order, up to the next section (for a subsection,
+        up to the next section or subsection). Notes, subsection headers and
+        down payments are left out."""
+        self.ensure_one()
+        stop_types = (
+            ("line_section",)
+            if self.display_type == "line_section"
+            else ("line_section", "line_subsection")
+        )
+        lines = self.env["sale.order.line"]
+        found = False
+        for line in self.order_id.order_line.sorted(lambda l: (l.sequence, l.id)):
+            if line == self:
+                found = True
+                continue
+            if not found:
+                continue
+            if line.display_type in stop_types:
+                break
+            if not line.display_type and not line.is_downpayment:
+                lines |= line
+        return lines
+
     def _iterate_items_compute_bool(self, single_line_func):
+        """Apply ``single_line_func`` to a product line, or to every product
+        line of a section / subsection (True only if it holds for all of them,
+        False for a header with no product line). Notes are always True."""
+        self.ensure_one()
         if not self.display_type:
-            return single_line_func(self)
-        elif self.display_type == "line_note":
+            return bool(single_line_func(self))
+        if self.display_type == "line_note":
             return True
-        else:
-            for line in self.order_id.order_line:
-                found = False
-                if line == self:
-                    found = True
-                if not found:
-                    continue
-                if found and line.display_type == "line_section":
-                    return True
-                val = single_line_func(self)
-                if not val:
-                    return val
-            return True
+        lines = self._get_header_product_lines()
+        return bool(lines) and all(single_line_func(line) for line in lines)
 
     @api.depends("product_id.type", "product_id.service_tracking")
     def _compute_is_fsm(self):
