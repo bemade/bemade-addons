@@ -1,0 +1,47 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* product_cost_source_purchase_requisition
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 12:56+0000\n"
+"PO-Revision-Date: 2026-12-11 12:56+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: product_cost_source_purchase_requisition
+#. odoo-python
+#: code:addons/product_cost_source_purchase_requisition/models/product_product.py:0
+msgid " Covers %(qty)s of %(total)s."
+msgstr ""
+
+#. module: product_cost_source_purchase_requisition
+#. odoo-python
+#: code:addons/product_cost_source_purchase_requisition/models/product_product.py:0
+msgid ""
+"Pricing is firm based on purchase agreement %(agreement)s, valid until "
+"%(until)s."
+msgstr ""
+
+#. module: product_cost_source_purchase_requisition
+#. odoo-python
+#: code:addons/product_cost_source_purchase_requisition/models/product_product.py:0
+msgid ""
+"Pricing is firm based on purchase agreement %(agreement)s, with no end date."
+msgstr ""
+
+#. module: product_cost_source_purchase_requisition
+#: model:ir.model,name:product_cost_source_purchase_requisition.model_product_product
+msgid "Product Variant"
+msgstr ""
+
+#. module: product_cost_source_purchase_requisition
+#: model:ir.model,name:product_cost_source_purchase_requisition.model_product_supplierinfo
+msgid "Supplier Pricelist"
+msgstr ""

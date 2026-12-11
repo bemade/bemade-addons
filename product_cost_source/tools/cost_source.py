@@ -26,6 +26,9 @@ class CostSource:
         ``in_force``.
     :param in_force: whether an agreement covers the requested date. A price
         that is in force is firm regardless of its age.
+    :param reference: the document the price comes from, when there is one a
+        person would recognise (e.g. a purchase agreement's number). Shown to
+        users as is; None when the price has no such document.
     """
 
     key: str
@@ -34,6 +37,7 @@ class CostSource:
     priced_on: object = None
     in_force_until: object = None
     in_force: bool = False
+    reference: object = None
 
     @property
     def subtotal(self):
