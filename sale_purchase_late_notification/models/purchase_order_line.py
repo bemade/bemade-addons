@@ -55,12 +55,15 @@ class PurchaseOrderLine(models.Model):
             ("order_id.state", "=", "purchase"),
             ("date_planned", "<", fields.Datetime.now()),
             ("is_received", "=", False),
+            ("product_id.type", "!=", "service"),
         ]
         not_late_dom = [
             ("order_id.state", "=", "purchase"),
             "|",
+            "|",
             ("date_planned", ">=", fields.Datetime.now()),
             ("is_received", "=", True),
+            ("product_id.type", "=", "service"),
         ]
 
         if operator == "=":
@@ -83,7 +86,7 @@ class PurchaseOrderLine(models.Model):
                 return late_dom
         return []
 
-    @api.depends("is_received", "order_id.state", "date_planned")
+    @api.depends("is_received", "order_id.state", "date_planned", "product_id")
     def _compute_is_late(self):
         today = fields.Date.today()
         for line in self:
@@ -92,4 +95,5 @@ class PurchaseOrderLine(models.Model):
                 and line.order_id.state == "purchase"
                 and line.date_planned
                 and line.date_planned.date() < today
+                and line.product_id.type != "service"
             )
