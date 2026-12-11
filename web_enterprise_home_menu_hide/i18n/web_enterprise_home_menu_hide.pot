@@ -1,0 +1,140 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* web_enterprise_home_menu_hide
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 13:43+0000\n"
+"PO-Revision-Date: 2026-12-08 13:43+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: web_enterprise_home_menu_hide
+#: model:ir.model.constraint,message:web_enterprise_home_menu_hide.constraint_res_users_home_menu_app_user_menu_uniq
+msgid "An app is listed only once per user."
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model:ir.model.fields,field_description:web_enterprise_home_menu_hide.field_res_users_home_menu_app__menu_id
+msgid "App"
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model_terms:ir.ui.view,arch_db:web_enterprise_home_menu_hide.view_users_form
+msgid ""
+"Apps hidden from this user's home screen. Hiding an app doesn't\n"
+"                        change access rights."
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model:ir.model.fields,help:web_enterprise_home_menu_hide.field_res_users__home_menu_hidden_ids
+msgid "Apps this user has hidden from their home screen."
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model:ir.model.fields,field_description:web_enterprise_home_menu_hide.field_res_users_home_menu_app__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model:ir.model.fields,field_description:web_enterprise_home_menu_hide.field_res_users_home_menu_app__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model:ir.model.fields,field_description:web_enterprise_home_menu_hide.field_res_users_home_menu_app__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model:ir.model,name:web_enterprise_home_menu_hide.model_ir_http
+msgid "HTTP Routing"
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model:ir.model.fields,field_description:web_enterprise_home_menu_hide.field_res_users__home_menu_hidden_ids
+msgid "Hidden Apps"
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model_terms:ir.ui.view,arch_db:web_enterprise_home_menu_hide.view_users_form_simple_modif
+msgid ""
+"Hide the apps you don't use from your home screen. Hidden apps\n"
+"                        stay available: type their name on the home screen to open them.\n"
+"                        Your access rights don't change."
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model_terms:ir.ui.view,arch_db:web_enterprise_home_menu_hide.view_users_form
+#: model_terms:ir.ui.view,arch_db:web_enterprise_home_menu_hide.view_users_form_simple_modif
+msgid "Home Screen"
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model:ir.model,name:web_enterprise_home_menu_hide.model_res_users_home_menu_app
+msgid "Home Screen App"
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model:ir.model.fields,field_description:web_enterprise_home_menu_hide.field_res_users__home_menu_app_ids
+msgid "Home Screen Apps"
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model:ir.model.fields,field_description:web_enterprise_home_menu_hide.field_res_users_home_menu_app__id
+msgid "ID"
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model:ir.model.fields,field_description:web_enterprise_home_menu_hide.field_res_users_home_menu_app__web_icon_data
+msgid "Icon"
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model:ir.model.fields,field_description:web_enterprise_home_menu_hide.field_res_users_home_menu_app__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model:ir.model.fields,field_description:web_enterprise_home_menu_hide.field_res_users_home_menu_app__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model:ir.model.fields,field_description:web_enterprise_home_menu_hide.field_res_users_home_menu_app__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model_terms:ir.ui.view,arch_db:web_enterprise_home_menu_hide.view_users_form
+#: model_terms:ir.ui.view,arch_db:web_enterprise_home_menu_hide.view_users_form_simple_modif
+msgid "Show all"
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model:ir.model.fields,help:web_enterprise_home_menu_hide.field_res_users_home_menu_app__visible
+msgid "Show this app on the home screen."
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model:ir.model.fields,field_description:web_enterprise_home_menu_hide.field_res_users_home_menu_app__visible
+msgid "Shown"
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#: model:ir.model,name:web_enterprise_home_menu_hide.model_res_users
+#: model:ir.model.fields,field_description:web_enterprise_home_menu_hide.field_res_users_home_menu_app__user_id
+msgid "User"
+msgstr ""
+
+#. module: web_enterprise_home_menu_hide
+#. odoo-python
+#: code:addons/web_enterprise_home_menu_hide/models/res_users.py:0
+msgid "You can only show or hide your own apps."
+msgstr ""
