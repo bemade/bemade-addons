@@ -1,6 +1,6 @@
 {
     "name": "Sale & Purchase Late Order Notifications",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.1.1",
     "category": "Sales/Purchases",
     "summary": "Get notifications for late sale and purchase orders",
     "description": """

@@ -28,14 +28,20 @@ class SaleOrder(models.Model):
                 any(order.order_line.mapped("is_late")) and order.state == "sale"
             )
 
-    @api.depends("late_days_threshold")
+    @api.depends(
+        "late_days_threshold", "order_line.is_late", "order_line.expected_ship_date"
+    )
     def _compute_is_past_threshold(self):
-        """Check if sale order is past its late days threshold."""
+        """Check if any late line of the sale order is past the threshold.
+
+        Only lines that are themselves late count: an old line that is already
+        delivered, or a service line, must not make the order past threshold.
+        """
         for order in self:
             threshold_date = fields.Date.today() - timedelta(
                 days=order.late_days_threshold
             )
             order.is_past_threshold = any(
-                line.expected_ship_date and line.expected_ship_date < threshold_date
+                line.is_late and line.expected_ship_date < threshold_date
                 for line in order.order_line  # pyright: ignore[reportAttributeAccessIssue]
             )
