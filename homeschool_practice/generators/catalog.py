@@ -30,6 +30,8 @@ TARGET_GENERATED = 30
 TARGET_AUTHORED = 10
 # ordering / matching cards (task 137): at least 4 × a round's size (10) of distinct versions
 TARGET_TILES = 40
+# number line and shading cards (task 142): at least 10 distinct versions (a line has few ticks)
+TARGET_DRAW = 10
 
 
 def _rows(path):
@@ -143,7 +145,10 @@ def check_set(set_name, draws=DRAWS):
                 gkeys.add(core.version_key(v))
             generated = len(gkeys)
             keys |= gkeys
-        if c["mode"] in core.TILE_MODES:
+        if c["mode"] in core.DRAW_MODES:
+            problems += ["card: %s" % p for p in core.check(c)]
+            meets = len(keys) >= TARGET_DRAW
+        elif c["mode"] in core.TILE_MODES:
             problems += ["card: %s" % p for p in core.check(c)]
             meets = generated >= TARGET_TILES
         else:

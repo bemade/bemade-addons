@@ -3484,11 +3484,16 @@ msgstr ""
 msgid ""
 "Ordering: the learner puts the tiles in order (answer « a|b|c|d », the right"
 " order). Matching: he pairs each tile with its partner (answer « a=1|b=2|… "
-"»)."
+"»). Number line: he taps the tick where the number goes (answer « line n=8 "
+"at=3 0=0 8=1 »). Shading: he shades parts of a shape (answer « shade bar:8:3"
+" »; any parts, their number counts)."
 msgstr ""
 "Ordonner : l’élève met les tuiles en ordre (réponse « a|b|c|d », dans le bon"
 " ordre). Associer : il place chaque tuile avec sa partenaire (réponse « "
-"a=1|b=2|… »)."
+"a=1|b=2|… »). Droite numérique : il touche le trait où va le nombre "
+"(réponse « line n=8 at=3 0=0 8=1 »). Coloriage : il colorie des parts d’une "
+"figure (réponse « shade bar:8:3 » ; n’importe quelles parts, seul leur "
+"nombre compte)."
 
 #. module: homeschool_practice
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_attempt__parts_right
@@ -3698,3 +3703,83 @@ msgstr "Oui, on le revoit ensemble"
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_session__park_offer_unit_id
 msgid "« Go over together » offered for"
 msgstr "« Revoir ensemble » proposé pour"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/deck.py:0
+msgid ""
+"A number line answer is « line n=8 at=3 0=0 8=1 » (2 to 100 intervals, both "
+"ends labelled, the right tick not labelled); a shading answer is « shade "
+"bar:8:3 » (1 or 2 shapes: bar, circle or grid, 2 to 24 parts) (%(key)s)."
+msgstr ""
+"Une réponse de droite numérique s’écrit « line n=8 at=3 0=0 8=1 » (de 2 à "
+"100 intervalles, les deux bouts étiquetés, le bon trait sans étiquette) ; "
+"une réponse de coloriage s’écrit « shade bar:8:3 » (1 ou 2 figures : bande "
+"(bar), disque (circle) ou grille (grid), de 2 à 24 parts) (%(key)s)."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Fix the shapes in red, then verify again."
+msgstr "Corrige les figures en rouge, puis vérifie encore."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Move the marker, then verify again."
+msgstr "Déplace le repère, puis vérifie encore."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_item__answer_mode__line
+msgid "Number line"
+msgstr "Droite numérique"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "One tick to the left"
+msgstr "Un trait vers la gauche"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "One tick to the right"
+msgstr "Un trait vers la droite"
+
+#. module: homeschool_practice
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_item__answer_mode__shade
+msgid "Shading"
+msgstr "Coloriage"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Shape to colour"
+msgstr "Figure à colorier"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid ""
+"Tap the parts to colour them; tap a part again to erase it. Then tap Verify."
+msgstr ""
+"Touche les parts pour les colorier ; touche encore une part pour l’effacer. "
+"Puis touche « Vérifier »."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid ""
+"Tap the tick where the number goes. To change it, tap another tick. Then tap"
+" Verify."
+msgstr ""
+"Touche le trait où va le nombre. Pour changer, touche un autre trait. Puis "
+"touche « Vérifier »."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/session.py:0
+msgid "This answer does not fit the card."
+msgstr "Cette réponse ne correspond pas à la carte."

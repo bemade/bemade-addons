@@ -5,7 +5,8 @@ Acceptance criteria
 -------------------
 1. A parent loads two math decks from the deck list (``deck.action_load_math()``,
    « Load math practice decks »), in the current company, with subject Mathematics:
-   « Les fractions » (7 units) and « Les conversions » (7 units), units in teaching order.
+   « Les fractions » (8 units; the 8th, « Les décimaux sur la droite », task 142) and « Les
+   conversions » (7 units), units in teaching order.
    Each unit has an intro (the rule with an example), a hint and 8 to 16 cards, easier
    cards first (« Une fraction d'une unité », task 144: its 8 cards). A card is a keypad
    card (answer digits only) or a choices card (2 to 4
@@ -32,7 +33,7 @@ UNITS = {
     "Les fractions": [
         "Lire une fraction", "Comparer à 0, à 1/2 et à 1", "La fraction d'un entier",
         "Les fractions équivalentes", "Réduire une fraction", "Ordonner des fractions",
-        "Fraction, nombre décimal, pourcentage"],
+        "Fraction, nombre décimal, pourcentage", "Les décimaux sur la droite"],  # + task 142
     "Les conversions": [
         "m, cm et mm", "km et m", "Le dm, avec le m et le cm", "kg et g", "L et mL",
         "Le temps (h, min, s, jours)", "Une fraction d'une unité"],
@@ -98,9 +99,11 @@ class TestMathDecks(PracticeCase):
     def test_cards(self):
         for unit in self.load().unit_ids:
             self.assertTrue(unit.intro, unit.name)
-            # ordering / matching cards (task 137) are checked in UC-38
-            items = unit.item_ids.filtered(lambda i: i.answer_mode not in ("order", "match"))
-            self.assertTrue(8 <= len(items) <= 16, unit.name)
+            # board cards are checked in UC-38 (ordering / matching, task 137) and UC-48…52
+            # (number line / shading, task 142); « Les décimaux sur la droite » has only those
+            items = unit.item_ids.filtered(lambda i: i.answer_mode not in ("order", "match", "line", "shade"))
+            if unit.name != "Les décimaux sur la droite":
+                self.assertTrue(8 <= len(items) <= 17, unit.name)  # 17: « Quelle fraction est coloriée ? » (task 142)
             for item in items:
                 self.assertTrue(item.hint, item.key)
                 if item.answer_mode == "keypad":
@@ -117,7 +120,8 @@ class TestMathDecks(PracticeCase):
 
     def test_both_answer_modes(self):
         items = self.load().item_ids
-        self.assertEqual(set(items.mapped("answer_mode")), {"keypad", "choices", "order", "match"})  # task 137
+        self.assertEqual(set(items.mapped("answer_mode")),
+                         {"keypad", "choices", "order", "match", "line", "shade"})  # tasks 137, 142
         conversions = items.filtered(lambda i: i.deck_id.name == "Les conversions")
         self.assertEqual(set(conversions.mapped("answer_mode")), {"keypad"})
 

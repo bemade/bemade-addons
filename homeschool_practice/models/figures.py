@@ -15,6 +15,9 @@ A spec is a shape name followed by ``key=value`` settings, separated by spaces::
     dots kind=triangles n=4
     dots kind=rects g=2x3/1x7
     dots kind=both n=6
+    bar n=8 shade=3
+    circle parts=6 shade=2
+    grid r=2 c=4 shade=3
 
 The ``dots`` figures (task 138) draw numbers as dots: ``squares`` the first ``n`` square
 numbers (1, 2 × 2, 3 × 3…), ``triangles`` the first ``n`` triangular numbers (rows of 1, 2,
@@ -29,6 +32,11 @@ measured sides and angles, the solid's faces / edges / vertices…), so the card
 checked against the figure they carry. The marks are computed from the drawn geometry
 itself: equal sides get the same tick marks, right angles a small square, parallel sides the
 same arrows, so a figure never claims what it does not draw.
+
+The fraction figures (task 142) show a whole cut in equal parts, the first ``shade`` of them
+coloured: ``bar`` (a strip of ``n`` parts), ``circle`` with ``parts`` (equal sectors from the
+top, clockwise) and ``grid`` (``r`` rows × ``c`` columns, row by row). They carry the
+« Quelle fraction est coloriée ? » cards.
 
 Common settings: ``rot`` (degrees), ``s`` (size, 0.4–1), ``labels`` (vertex letters, e.g.
 ``ABC``), ``marks`` (``s`` equal sides, ``a`` right angles, ``p`` parallel sides, ``e`` equal
@@ -550,7 +558,53 @@ def _round_solid(kind, s):
     return base + [_line(top, (bottom[0] - r, bottom[1])), _line(top, (bottom[0] + r, bottom[1]))]  # cone
 
 
+def _shade_count(params, n):
+    k = int(params.get("shade", "0"))
+    if not 2 <= n <= 24 or not 0 <= k <= n:
+        raise ValueError("2 to 24 parts, 0 to all of them shaded")
+    return k
+
+
+def _part(shape, on):
+    fill = 'fill="%s" fill-opacity=".85"' % MARK if on else 'fill="none"'
+    return shape.replace("/>", ' stroke="%s" stroke-width="4" %s/>' % (INK, fill))
+
+
+def _bar(params):
+    """A strip cut in ``n`` equal parts, the first ``shade`` coloured (task 142)."""
+    n = int(params.get("n", "0"))
+    k = _shade_count(params, n)
+    x0, w, y0, h = 20, W - 40, 80, 80
+    return [_part('<rect x="%s" y="%s" width="%s" height="%s"/>' % (_n(x0 + w * i / n), y0, _n(w / n), h), i < k)
+            for i in range(n)]
+
+
+def _grid(params):
+    """``r`` × ``c`` equal cells, the first ``shade`` coloured row by row (task 142)."""
+    r, c = int(params.get("r", "0")), int(params.get("c", "0"))
+    if r < 1 or c < 1:
+        raise ValueError("grid: r and c")
+    k = _shade_count(params, r * c)
+    u = min((W - 40) / c, (H - 40) / r, 70)
+    x0, y0 = (W - c * u) / 2, (H - r * u) / 2
+    return [_part('<rect x="%s" y="%s" width="%s" height="%s"/>' % (_n(x0 + (i % c) * u), _n(y0 + (i // c) * u), _n(u), _n(u)),
+                  i < k) for i in range(r * c)]
+
+
+def _sectors(params):
+    """A disc cut in ``parts`` equal sectors from the top, clockwise, the first ``shade``
+    coloured (task 142)."""
+    n = int(params["parts"])
+    k = _shade_count(params, n)
+    c, r = (W / 2, H / 2), 100
+    at = lambda i: (c[0] + r * math.sin(2 * math.pi * i / n), c[1] - r * math.cos(2 * math.pi * i / n))
+    return [_part('<path d="M %s L %s A %s %s 0 0 1 %s Z"/>' % (_pt(c), _pt(at(i)), r, r, _pt(at(i + 1))),
+                  i < k) for i in range(n)]
+
+
 def _circle(params):
+    if "parts" in params:
+        return _sectors(params)
     s = max(0.35, min(1.0, _f(params, "s", 1)))
     r = 95 * s
     c = (W / 2, H / 2)
@@ -682,6 +736,10 @@ def render(spec):
         body = _solid(params)
     elif kind == "dots":
         body = _dots(params)
+    elif kind == "bar":
+        body = _bar(params)
+    elif kind == "grid":
+        body = _grid(params)
     else:
         raise ValueError("unknown figure: %s" % kind)
     svg = ('<svg xmlns="%s" viewBox="0 0 %d %d" width="%d" height="%d" stroke-linecap="round" '

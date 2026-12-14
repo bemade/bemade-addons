@@ -50,7 +50,7 @@ class PracticeItemVariant(models.Model):
         for v in self:
             opts = catalog.parse_options(v.options or "")
             mode = v.item_id.answer_mode
-            if mode in core.TILE_MODES:  # ordering / matching (task 137): the answer holds the tiles
+            if mode in core.BOARD_MODES:  # ordering / matching / line / shade (tasks 137, 142): the answer holds the board
                 if opts or core.mode_of({"answer": v.answer}) != mode or core.tile_problems(mode, v.answer):
                     raise ValidationError(self.env._(
                         "A version of an ordering or matching item has no options and an answer of the "
@@ -206,7 +206,7 @@ class PracticeItem(models.Model):
         given = (given or "").strip()
         if self.answer_mode == "keypad":
             return given.lstrip("0") == (answer or "").lstrip("0") if given.isdigit() else False
-        if self.answer_mode in core.TILE_MODES:
+        if self.answer_mode in core.BOARD_MODES:
             return core.tiles_correct(self.answer_mode, answer, given)
         return given == answer
 
@@ -214,7 +214,7 @@ class PracticeItem(models.Model):
         """Ordering / matching (task 137): the indices of the parts placed right (the slots,
         or the left labels in the answer's order). Empty for the other modes."""
         self.ensure_one()
-        if self.answer_mode not in core.TILE_MODES:
+        if self.answer_mode not in core.BOARD_MODES:
             return []
         return core.parts_right(self.answer_mode, answer, (given or "").strip())
 

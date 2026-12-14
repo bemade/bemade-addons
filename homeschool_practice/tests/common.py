@@ -177,3 +177,26 @@ class ParkHttpCase(PracticeHttpCase):
     def post(self, url, data=None, **kw):
         data = dict(data or {}, csrf_token=http.Request.csrf_token(self))
         return self.url_open(url, data=data, **kw)
+
+
+LINE = "line n=8 at=3 0=0 8=1"
+LINE_100 = "line n=100 at=25 0=0 50=0,5 100=1"
+SHADE = "shade bar:8:3"
+SHADE_TWO = "shade bar:4:2 bar:2:1"
+
+
+def draw_deck(env, name="Drawn (test)", unit_name="Drawn"):
+    """A deck with one unit of number line and shading cards (task 142), all synthetic."""
+    deck = env["homeschool.practice.deck"].create({"name": name, "session_size": 4, "max_new_per_session": 4})
+    unit = env["homeschool.practice.unit"].create({"deck_id": deck.id, "name": unit_name, "intro": "Intro."})
+    env["homeschool.practice.item"].create([
+        {"unit_id": unit.id, "key": "l1", "step": 0, "prompt": "Place 3/8 sur la droite.", "answer": LINE,
+         "answer_mode": "line", "hint": "Avance de 3 bonds."},
+        {"unit_id": unit.id, "key": "l2", "step": 1, "prompt": "Place 0,25 sur la droite.", "answer": LINE_100,
+         "answer_mode": "line", "hint": "2 grands bonds, 5 petits."},
+        {"unit_id": unit.id, "key": "s1", "step": 2, "prompt": "Colorie 3/8 de la bande.", "answer": SHADE,
+         "answer_mode": "shade", "hint": "3 parts sur 8."},
+        {"unit_id": unit.id, "key": "s2", "step": 3, "prompt": "Colorie 2/4 en haut et 1/2 en bas.",
+         "answer": SHADE_TWO, "answer_mode": "shade", "hint": "La même longueur."},
+    ])
+    return deck, unit

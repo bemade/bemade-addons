@@ -49,3 +49,10 @@ from . import test_uc44_park_security
 from . import test_uc45_park_reactivate
 from . import test_uc46_fraction_unit_split
 from . import test_uc47_park_i18n
+from . import test_uc48_number_line
+from . import test_uc49_shading
+from . import test_uc50_shaded_read
+from . import test_uc51_drawn_generators
+from . import test_uc52_drawn_units
+from . import test_uc53_drawn_cards_upgrade
+from . import test_uc54_drawn_i18n

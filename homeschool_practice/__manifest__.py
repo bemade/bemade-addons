@@ -4,7 +4,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     "name": "Homeschool Practice",
-    "version": "19.0.3.5.0",
+    "version": "19.0.3.6.0",
     "category": "Education",
     "summary": "Short, frequent retrieval practice with game mechanics and family-defined rewards, "
     "touch-first (iPad).",
@@ -85,6 +85,25 @@ generated (fresh tiles every showing) in « Ordonner des fractions », « Fracti
 nombre décimal, pourcentage », « Les fractions équivalentes », « Infinitif ou
 verbe conjugué » and the units of « La géométrie »; an upgrade adds them to every
 family's loaded decks.
+
+Two more board cards are drawn on the screen from the card's answer (an interactive
+picture, not an image): the **number line** (« Place 3/8 sur la droite. »: a line from 0 to
+1, or 0 to 2, cut in equal steps, both ends labelled; the learner taps the tick, taps again
+to move it, then « Vérifier »; past 20 steps the small ticks are drawn finer, a tap snaps to
+the nearest one and two arrow buttons move it by one) and **shading** (« Colorie 2/5 du
+disque. »: a strip, a disc or a grid cut in equal parts; the learner taps parts to colour or
+clear them; any parts count, only their number is judged; a card may ask for two strips,
+« 2/4 du haut et 1/2 du bas », and is right only when both are). The server judges the tick or
+the shaded parts and refuses a tick off the line or a part the shape does not have. A miss
+is corrected on the spot like a tile card (« Montre-moi » shows the tick or colours the
+parts); a two-strip card with one strip right counts as partly right and does not come back
+in the round. « Quelle fraction est coloriée ? » is a choices card under a drawn strip, disc
+or grid, its wrong choices the fraction upside down and the white parts. These cards are
+generated in « Lire une fraction », « Les fractions équivalentes » and « Ordonner des
+fractions », and in a new unit, « Les décimaux sur la droite » (0,3 on a line of tenths, 0,75
+on quarters, 0,25 on a line of 100 small steps; decimal comma), locked for every learner
+until a parent unlocks it. An upgrade adds them to every family's loaded deck and unlocks
+nothing.
 
 In « Syntaxe et ponctuation », the unit « Des phrases plus complexes » (after « Le
 complément de phrase ») asks for the sujet, the groupe verbe, the complément de phrase or

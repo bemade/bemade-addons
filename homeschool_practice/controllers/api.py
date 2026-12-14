@@ -12,13 +12,16 @@ from odoo import fields, http
 from odoo.exceptions import UserError
 from odoo.http import request
 
-from ..generators.core import TILE_MODES
+from ..generators import core as gen_core
+from ..generators.core import BOARD_MODES
+from ..models.session import InvalidAnswer
 
 API = "/my/homeschool/practice/api"
 FORBIDDEN_KEYS = {"first_touch_ms", "submit_ms", "latency", "threshold", "timer", "time_limit", "state", "box",
                   "due_on", "became_automatic", "outlier", "elapsed", "duration", "seconds", "clock", "countdown",
                   "practice_seconds", "practice_minutes", "correction_ms"}
-GIVEN_MAX = {"order": 600, "match": 600}  # tile answers carry every label (task 137); else 64
+# tile answers carry every label (task 137), shading answers every part shaded (task 142); else 64
+GIVEN_MAX = {"order": 600, "match": 600, "shade": 600}
 
 
 def learner_labels(env):
@@ -65,6 +68,13 @@ def learner_labels(env):
         "park_yes": _("Yes, let's go over it together"),
         "park_no": _("No, I'll keep going"),
         "parked": _("Got it! We'll go over it together."),
+        # number line and shading cards (task 142): drawn boards
+        "tip_line": _("Tap the tick where the number goes. To change it, tap another tick. Then tap Verify."),
+        "tip_shade": _("Tap the parts to colour them; tap a part again to erase it. Then tap Verify."),
+        "fix_line": _("Move the marker, then verify again."),
+        "fix_shade": _("Fix the shapes in red, then verify again."),
+        "tick_left": _("One tick to the left"), "tick_right": _("One tick to the right"),
+        "number_line": _("Number line"), "shape": _("Shape to colour"),
     }
 
 
@@ -107,11 +117,18 @@ class PracticeApi(http.Controller):
             "intro_figure": item.unit_id._intro_figure_uri() if first_time else "",
             "index": session.position + 1, "total": len(session._queue()),
         }
-        if item.answer_mode in TILE_MODES:  # the tile board (task 137): the layout drawn for this showing
+        if item.answer_mode in BOARD_MODES:  # the board (tasks 137, 142): the layout drawn for this showing
             if item.answer_mode == "order":
                 payload["tiles"] = list(version.get("tiles") or [])
-            else:
+            elif item.answer_mode == "match":
                 payload["left"], payload["right"] = list(version.get("left") or []), list(version.get("right") or [])
+            elif item.answer_mode == "line":  # the screen draws it: intervals, the labelled ticks, the right tick
+                line = gen_core.parse_line(version["answer"])
+                payload["line"] = {"n": line["n"], "at": line["at"],
+                                   "labels": [[t, lb] for t, lb in sorted(line["labels"].items())]}
+            else:  # shade: the shapes, and how many parts of each
+                payload["shapes"] = [{"kind": sh["kind"], "parts": sh["parts"], "rows": sh["rows"], "cols": sh["cols"],
+                                      "want": sh["want"]} for sh in gen_core.parse_shade(version["answer"])]
             # « Comment jouer »: once per card type and learner
             payload["tip"] = session.student_id._practice_tip_once(item.answer_mode)
         return payload
@@ -280,13 +297,15 @@ class PracticeApi(http.Controller):
                                               hint_used=bool(hint_used),
                                               first_touch_ms=first_touch_ms, submit_ms=submit_ms,
                                               client_ts=ts, client_uuid=(client_uuid or None) and str(client_uuid)[:64])
+        except InvalidAnswer:  # a tick off the line, a part the shape lacks (task 142): nothing recorded
+            return {"error": "invalid", "item": self._item_payload(session), "done": session.state != "open"}
         except UserError:
             return {"error": "stale", "item": self._item_payload(session), "done": session.state != "open"}
         out = {"correct": attempt.correct}
         if not attempt.correct:
             hint = attempt.session_id.sudo()._shown_hint(attempt) or item.hint or ""
             out.update(expected=attempt.shown_answer or item.answer, hint=hint)
-            if item.answer_mode in TILE_MODES:
+            if item.answer_mode in BOARD_MODES:
                 out["parts_right"] = [int(i) for i in (attempt.parts_right or "").split(",") if i]
         out.update(self._events_payload(events, student))
         nxt = self._item_payload(session)

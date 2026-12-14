@@ -13,6 +13,7 @@ from ..generators import core as gen_core
 from . import figures
 
 TILE_MODES = gen_core.TILE_MODES  # ordering and matching cards (task 137)
+BOARD_MODES = gen_core.BOARD_MODES  # + number line and shading cards (task 142)
 
 
 class PracticeDeck(models.Model):
@@ -743,10 +744,13 @@ class PracticeItem(models.Model):
     prompt = fields.Char(required=True, translate=True)
     answer = fields.Char(required=True)
     answer_mode = fields.Selection(
-        [("keypad", "Keypad"), ("choices", "Choices"), ("order", "Ordering"), ("match", "Matching")],
+        [("keypad", "Keypad"), ("choices", "Choices"), ("order", "Ordering"), ("match", "Matching"),
+         ("line", "Number line"), ("shade", "Shading")],
         required=True, default="keypad",
         help="Ordering: the learner puts the tiles in order (answer « a|b|c|d », the right order). "
-             "Matching: he pairs each tile with its partner (answer « a=1|b=2|… »).")
+             "Matching: he pairs each tile with its partner (answer « a=1|b=2|… »). "
+             "Number line: he taps the tick where the number goes (answer « line n=8 at=3 0=0 8=1 »). "
+             "Shading: he shades parts of a shape (answer « shade bar:8:3 »; any parts, their number counts).")
     choice_ids = fields.One2many("homeschool.practice.choice", "item_id", string="Choices")
     hint = fields.Char(translate=True, help="The strategy shown after a miss.")
     calibration = fields.Boolean(help="Needs no recall (× 0, × 1, × 10): used for the learner's timing baseline.")
@@ -771,6 +775,13 @@ class PracticeItem(models.Model):
                 if len(item.choice_ids) < 2 or len(item.choice_ids.filtered("correct")) != 1:
                     raise ValidationError(self.env._(
                         "A choices item needs at least two choices and exactly one correct (%(key)s).", key=item.key))
+            if item.answer_mode in gen_core.DRAW_MODES and (
+                    gen_core.mode_of({"answer": item.answer}) != item.answer_mode
+                    or gen_core.draw_problems(item.answer_mode, item.answer)):
+                raise ValidationError(self.env._(
+                    "A number line answer is « line n=8 at=3 0=0 8=1 » (2 to 100 intervals, both ends labelled, "
+                    "the right tick not labelled); a shading answer is « shade bar:8:3 » (1 or 2 shapes: bar, "
+                    "circle or grid, 2 to 24 parts) (%(key)s).", key=item.key))
             if item.answer_mode in TILE_MODES and (
                     gen_core.mode_of({"answer": item.answer}) != item.answer_mode
                     or gen_core.tile_problems(item.answer_mode, item.answer)):
@@ -822,7 +833,7 @@ class PracticeItem(models.Model):
         given = (given or "").strip()
         if self.answer_mode == "keypad":
             return given.lstrip("0") == self.answer.lstrip("0") if given.isdigit() else False
-        if self.answer_mode in TILE_MODES:  # all or nothing (task 137)
+        if self.answer_mode in BOARD_MODES:  # all or nothing (tasks 137, 142)
             return gen_core.tiles_correct(self.answer_mode, self.answer, given)
         return given == self.answer
 

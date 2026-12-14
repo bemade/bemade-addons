@@ -18,6 +18,11 @@ CAP_FACTOR = 2  # x session_size: past it, no new card and a miss comes back rig
 CEILING_FACTOR = 3  # x session_size: the session ends there (task 140)
 
 
+class InvalidAnswer(UserError):
+    """An answer the card's board cannot produce (a tick off the number line, a part the
+    shape does not have): refused before anything is recorded (task 142)."""
+
+
 class PracticeSession(models.Model):
     _name = "homeschool.practice.session"
     _description = "Practice session"
@@ -314,6 +319,9 @@ class PracticeSession(models.Model):
         if item != self._current_item():
             raise UserError(self.env._("This is not the item being served."))
         version = self._shown_version()
+        if not gen_core.valid_given(item.answer_mode, version.get("answer"), given):
+            # a tick off the line, a part the shape does not have (task 142): refused, not recorded
+            raise InvalidAnswer(self.env._("This answer does not fit the card."))
         attempt = Attempt.create({
             "session_id": self.id, "item_id": item.id, "given": given, "hint_used": bool(hint_used),
             "variant_id": version.get("variant_id") or False, "version_key": version.get("key") or False,
@@ -410,7 +418,7 @@ class PracticeSession(models.Model):
         lost = False
         pos = self.position + 1
         cap, ceiling = self._cap(), self._ceiling()
-        if not attempt.correct and item.answer_mode in gen_core.TILE_MODES and attempt.parts_right:
+        if not attempt.correct and item.answer_mode in gen_core.BOARD_MODES and attempt.parts_right:
             # a partly right ordering / matching card (task 137): the learner corrects it on the
             # spot; it is not re-presented in this session (and is never a filler)
             retries[str(item.id)] = MAX_RETRIES
@@ -456,7 +464,7 @@ class PracticeSession(models.Model):
         self.ensure_one()
         attempt = attempt.sudo()
         item = attempt.item_id
-        if attempt.session_id != self or attempt.correct or item.answer_mode not in gen_core.TILE_MODES:
+        if attempt.session_id != self or attempt.correct or item.answer_mode not in gen_core.BOARD_MODES:
             raise UserError(self.env._("Only a missed ordering or matching card can be corrected."))
         answer = attempt.shown_answer or item.answer
         right = item._check_shown(answer, given)
@@ -551,7 +559,7 @@ class PracticeAttempt(models.Model):
     @api.depends("item_id", "given", "shown_answer")
     def _compute_parts_right(self):
         for a in self:
-            if a.item_id.answer_mode in gen_core.TILE_MODES:
+            if a.item_id.answer_mode in gen_core.BOARD_MODES:
                 parts = a.item_id._parts_right(a.shown_answer or a.item_id.answer, a.given)
                 a.parts_right = ",".join(str(i) for i in parts)
             else:

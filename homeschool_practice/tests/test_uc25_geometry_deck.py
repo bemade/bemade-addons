@@ -159,7 +159,10 @@ class TestGeometryDeck(PracticeCase):
         self.Deck.action_load_grammar_fr()
         others = self.Deck.search([("name", "!=", DECK)]).item_ids
         self.assertTrue(others)
-        self.assertFalse(others.filtered("figure"))
+        # outside geometry, only the fraction drawings of « Quelle fraction est coloriée ? » (task 142)
+        drawn = others.filtered("figure")
+        self.assertEqual(set(drawn.mapped("key")), {"lf-19"} if drawn else set())
+        self.assertTrue(all(i.figure_spec.split()[0] in ("bar", "circle", "grid") for i in drawn))
 
     # 6 --------------------------------------------------------------------
     def test_facts_match_the_figures(self):

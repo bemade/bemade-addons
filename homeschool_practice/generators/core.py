@@ -14,12 +14,20 @@ A generator is a plain function ``fn(rng, params) -> dict`` registered under a k
 
 The returned dict holds ``prompt``, and either ``answer`` (digits: a keypad card),
 ``options`` (a list of ``(label, correct)``: a choices card, exactly one correct),
-``order`` (the labels in their right order: an ordering card, task 137) or ``pairs`` (a list
-of ``(left, right)``: a matching card, task 137), plus optional ``hint`` (else the item's)
-and ``figure`` (a figure spec, ``figures.render``).
+``order`` (the labels in their right order: an ordering card, task 137), ``pairs`` (a list
+of ``(left, right)``: a matching card, task 137), ``line`` (a number line: ``{"n": 8, "at": 3,
+"labels": {0: "0", 8: "1"}}``, task 142) or ``shade`` (shapes to shade: ``[("bar", 8, 3)]``,
+task 142), plus optional ``hint`` (else the item's) and ``figure`` (a figure spec,
+``figures.render``).
 
 Ordering and matching cards keep their answer in one string (the shown tiles are drawn from
 it): ``a|b|c|d`` in the right order, ``l1=r1|l2=r2|…`` sorted by the left label.
+Number line and shading cards (task 142) keep their drawing in the answer too, as words:
+``line n=8 at=3 0=0 8=1`` (``n`` equal intervals, the right tick ``at``, the labelled ticks
+``tick=label``) and ``shade bar:8:3 circle:4:2`` (one word per shape: ``bar`` and ``circle``
+cut in ``n`` equal parts, ``grid`` of ``rows``x``cols`` cells, and how many parts to shade).
+The learner sends the tick index (``3``), or the parts he shaded, shape by shape
+(``0,1,5|2``): any parts count, only their number is judged.
 ``params`` is the item's settings parsed by ``parse_params`` (``key=value`` words). Plain
 Python, no Odoo import: the sample sheet (``tools/variant_sample.py``) runs without a
 server.
@@ -95,7 +103,138 @@ def options(rng, right, wrongs, k=None, order=None):
 
 
 TILE_MODES = ("order", "match")
+# every card played on a board (« Vérifier », a miss corrected on the spot, task 137): the
+# tile cards and the drawn ones, number line and shading (task 142)
+DRAW_MODES = ("line", "shade")
+BOARD_MODES = TILE_MODES + DRAW_MODES
 SEP, PAIR = "|", "="
+SHAPES = ("bar", "circle", "grid")
+LINE_MAX = 100  # intervals; past 20 the screen shows minor ticks and a tap snaps to the nearest
+SHADE_MAX = 24  # parts in one shape: each part stays finger-sized
+
+
+def line_answer(n, at, labels):
+    """The answer of a number line card: ``line n=8 at=3 0=0 8=1`` (labels: tick → text)."""
+    words = ["line", "n=%d" % int(n), "at=%d" % int(at)]
+    words += ["%d=%s" % (int(t), str(labels[t]).replace(" ", "_").replace("\u00a0", "_")) for t in sorted(labels)]
+    return " ".join(words)
+
+
+def parse_line(text):
+    """``line n=8 at=3 0=0 8=1`` → ``{"n": 8, "at": 3, "labels": {0: "0", 8: "1"}}``; ``None``
+    when it is not a number line answer."""
+    words = (text or "").split()
+    if not words or words[0] != "line":
+        return None
+    out = {"n": 0, "at": -1, "labels": {}}
+    try:
+        for word in words[1:]:
+            key, sep, value = word.partition("=")
+            if not sep:
+                return None
+            if key in ("n", "at"):
+                out[key] = int(value)
+            elif key.isdigit():
+                out["labels"][int(key)] = value.replace("_", " ")
+            else:
+                return None
+    except ValueError:
+        return None
+    return out
+
+
+def shade_answer(shapes):
+    """The answer of a shading card: ``shade bar:8:3 grid:2x4:3`` from ``[(kind, size, want)]``
+    (``size``: the number of parts, or ``(rows, cols)`` for a grid)."""
+    words = ["shade"]
+    for kind, size, want in shapes:
+        if kind == "grid":
+            size = "%dx%d" % tuple(size)
+        words.append("%s:%s:%d" % (kind, size, int(want)))
+    return " ".join(words)
+
+
+def parse_shade(text):
+    """``shade bar:8:3 grid:2x4:3`` → ``[{"kind", "parts", "rows", "cols", "want"}]``; ``None``
+    when it is not a shading answer."""
+    words = (text or "").split()
+    if not words or words[0] != "shade":
+        return None
+    out = []
+    try:
+        for word in words[1:]:
+            kind, size, want = word.split(":")
+            if kind == "grid":
+                rows, cols = (int(x) for x in size.split("x"))
+            else:
+                rows, cols = 1, int(size)
+            out.append({"kind": kind, "parts": rows * cols, "rows": rows, "cols": cols, "want": int(want)})
+    except ValueError:
+        return None
+    return out
+
+
+def parse_shaded(given, count):
+    """The parts a learner shaded, ``0,1,5|2`` → ``[[0, 1, 5], [2]]``; ``None`` when it is
+    not ``count`` shapes of comma-separated part numbers."""
+    groups = (given or "").strip().split(SEP)
+    if len(groups) != count:
+        return None
+    out = []
+    for g in groups:
+        parts = [p.strip() for p in g.split(",") if p.strip()]
+        if not all(p.isdigit() for p in parts):
+            return None
+        out.append([int(p) for p in parts])
+    return out
+
+
+def valid_given(mode, answer, given):
+    """A number line / shading answer the board could have sent: a tick on the line, parts
+    of the shapes shown (each once). Other modes: always True (judged as they are)."""
+    given = (given or "").strip()
+    if mode == "line":
+        line = parse_line(answer)
+        return bool(line) and given.isdigit() and int(given) <= line["n"]
+    if mode == "shade":
+        shapes = parse_shade(answer) or []
+        got = parse_shaded(given, len(shapes))
+        return bool(shapes) and got is not None and all(
+            len(set(parts)) == len(parts) and all(p < s["parts"] for p in parts) for parts, s in zip(got, shapes))
+    return True
+
+
+def draw_problems(mode, answer):
+    """What is wrong with a number line or shading answer (empty: nothing)."""
+    if mode == "line":
+        line = parse_line(answer)
+        if not line:
+            return ["not a number line: %r" % answer]
+        n, at, labels = line["n"], line["at"], line["labels"]
+        problems = []
+        if not 2 <= n <= LINE_MAX:
+            problems.append("a number line has 2 to %d intervals: %r" % (LINE_MAX, answer))
+        if not 0 <= at <= n:
+            problems.append("the right tick is not on the line: %r" % answer)
+        if 0 not in labels or n not in labels or any(t > n for t in labels):
+            problems.append("both ends are labelled, and only ticks of the line: %r" % answer)
+        if at in labels:
+            problems.append("the right tick is labelled (a giveaway): %r" % answer)
+        if any(not lb.strip() for lb in labels.values()):
+            problems.append("empty label: %r" % answer)
+        return problems
+    shapes = parse_shade(answer)
+    if not shapes or len(shapes) > 2:
+        return ["a shading card has 1 or 2 shapes: %r" % answer]
+    problems = []
+    for s in shapes:
+        if s["kind"] not in SHAPES:
+            problems.append("unknown shape %s: %r" % (s["kind"], answer))
+        if not 2 <= s["parts"] <= SHADE_MAX or s["rows"] < 1 or (s["kind"] != "grid" and s["rows"] != 1):
+            problems.append("a shape has 2 to %d parts: %r" % (SHADE_MAX, answer))
+        if not 1 <= s["want"] <= s["parts"]:
+            problems.append("parts to shade out of the shape: %r" % answer)
+    return problems
 
 
 def mode_of(version):
@@ -104,6 +243,9 @@ def mode_of(version):
     if version.get("options"):
         return "choices"
     answer = str(version.get("answer") or "")
+    head = answer.split(" ", 1)[0]
+    if head in DRAW_MODES:  # « line n=… » / « shade bar:… » (task 142)
+        return head
     if SEP in answer and PAIR in answer:
         return "match"
     if SEP in answer:
@@ -142,6 +284,12 @@ def canonical(mode, text):
         return order_answer([nbsp(lb) for lb in parse_order(text)])
     if mode == "match":
         return match_answer([(nbsp(a), nbsp(b)) for a, b in parse_pairs(text)])
+    if mode == "line" and parse_line(text):  # never through nbsp: « 100=1 » is not a number to group
+        line = parse_line(text)
+        return line_answer(line["n"], line["at"], line["labels"])
+    if mode == "shade" and parse_shade(text):
+        return shade_answer([(s["kind"], (s["rows"], s["cols"]) if s["kind"] == "grid" else s["parts"], s["want"])
+                             for s in parse_shade(text)])
     return text
 
 
@@ -154,6 +302,14 @@ def parts_right(mode, answer, given):
     if mode == "match":
         got = dict(parse_pairs(given))
         return [i for i, (left, right) in enumerate(parse_pairs(answer)) if got.get(left) == right]
+    if mode in DRAW_MODES and not valid_given(mode, answer, given):
+        return []
+    if mode == "line":  # one part: the tick
+        return [0] if int(given.strip()) == parse_line(answer)["at"] else []
+    if mode == "shade":  # the shapes with the right NUMBER of parts shaded (any parts count)
+        shapes = parse_shade(answer)
+        got = parse_shaded(given, len(shapes))
+        return [i for i, (parts, s) in enumerate(zip(got, shapes)) if len(parts) == s["want"]]
     return []
 
 
@@ -163,11 +319,19 @@ def tiles_correct(mode, answer, given):
         return bool(given) and parse_order(given) == parse_order(answer)
     if mode == "match":
         return bool(given) and sorted(parse_pairs(given)) == sorted(parse_pairs(answer))
+    if mode == "line":
+        return len(parts_right(mode, answer, given)) == 1
+    if mode == "shade":
+        shapes = parse_shade(answer) or []
+        return bool(shapes) and len(parts_right(mode, answer, given)) == len(shapes)
     return False
 
 
 def tile_problems(mode, answer):
-    """What is wrong with an ordering or matching answer (empty: nothing)."""
+    """What is wrong with a board card's answer: ordering, matching, number line or shading
+    (empty: nothing)."""
+    if mode in DRAW_MODES:
+        return draw_problems(mode, answer)
     problems = []
     if mode == "order":
         labels = parse_order(answer)
@@ -200,7 +364,9 @@ def check(version):
         problems.append("unfilled slot in prompt: %r" % prompt)
     opts = version.get("options")
     mode = mode_of(version)
-    if mode in TILE_MODES:
+    if mode in DRAW_MODES:
+        problems += draw_problems(mode, version.get("answer"))
+    elif mode in TILE_MODES:
         problems += tile_problems(mode, version.get("answer"))
         if re.search(r"\{\w*\}|None", str(version.get("answer"))):
             problems.append("unfilled slot in a tile: %r" % version.get("answer"))
@@ -233,6 +399,11 @@ def realize(key, params, rng):
         v["answer"] = order_answer([nbsp(lb) for lb in v.pop("order")])
     elif v.get("pairs"):
         v["answer"] = match_answer([(nbsp(a), nbsp(b)) for a, b in v.pop("pairs")])
+    elif v.get("line"):
+        line = v.pop("line")
+        v["answer"] = line_answer(line["n"], line["at"], line["labels"])
+    elif v.get("shade"):
+        v["answer"] = shade_answer(v.pop("shade"))
     problems = check(v)
     if problems:
         raise GeneratorError("%s %s: %s" % (key, params, "; ".join(problems)))
