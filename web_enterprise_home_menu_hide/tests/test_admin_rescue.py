@@ -46,6 +46,13 @@ class TestAdminRescue(HomeMenuHideCase):
         self.assertEqual(self.colleague._home_menu_hidden_menu_ids(), [self.app.id])
 
     def test_admin_changes_from_user_form(self):
+        # hr's part of the user form reads employee_ids. A module that makes
+        # that field HR-only (employee_portal does) stops an admin without HR
+        # rights from opening any user's form, with or without this addon.
+        # That is not what this test is about, so the admin is an HR officer.
+        hr_officer = self.env.ref("hr.group_hr_user", raise_if_not_found=False)
+        if hr_officer:
+            self.manager.groups_id = [Command.link(hr_officer.id)]
         form = Form(self.user.with_user(self.manager), view="base.view_users_form")
         index = form.home_menu_app_ids.ids.index(self._line(self.user, self.app).id)
         with form.home_menu_app_ids.edit(index) as line:
