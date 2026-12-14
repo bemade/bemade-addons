@@ -5,9 +5,10 @@ Acceptance criteria
 -------------------
 1. A parent loads two math decks from the deck list (``deck.action_load_math()``,
    « Load math practice decks »), in the current company, with subject Mathematics:
-   « Les fractions » (7 units) and « Les conversions » (6 units), units in teaching order.
-   Each unit has an intro (the rule with an example), a hint and 12 to 16 cards, easier
-   cards first. A card is a keypad card (answer digits only) or a choices card (2 to 4
+   « Les fractions » (7 units) and « Les conversions » (7 units), units in teaching order.
+   Each unit has an intro (the rule with an example), a hint and 8 to 16 cards, easier
+   cards first (« Une fraction d'une unité », task 144: its 8 cards). A card is a keypad
+   card (answer digits only) or a choices card (2 to 4
    options, exactly one correct). French typography: prompts and options keep « », ? ! : %
    and the digits of a number on the same line (non-breaking spaces).
 2. The cards CSV may carry an ``answer`` column: an answer with no options makes a keypad
@@ -34,7 +35,7 @@ UNITS = {
         "Fraction, nombre décimal, pourcentage"],
     "Les conversions": [
         "m, cm et mm", "km et m", "Le dm, avec le m et le cm", "kg et g", "L et mL",
-        "Le temps (h, min, s, jours)"],
+        "Le temps (h, min, s, jours)", "Une fraction d'une unité"],
 }
 FACTORS = {"mm": 1, "cm": 10, "dm": 100, "m": 1000, "km": 1000000, "g": 1, "kg": 1000, "mL": 1, "L": 1000,
            "s": 1, "min": 60, "h": 3600, "jour": 86400, "jours": 86400, "semaine": 604800}
@@ -99,7 +100,7 @@ class TestMathDecks(PracticeCase):
             self.assertTrue(unit.intro, unit.name)
             # ordering / matching cards (task 137) are checked in UC-38
             items = unit.item_ids.filtered(lambda i: i.answer_mode not in ("order", "match"))
-            self.assertTrue(12 <= len(items) <= 16, unit.name)
+            self.assertTrue(8 <= len(items) <= 16, unit.name)
             for item in items:
                 self.assertTrue(item.hint, item.key)
                 if item.answer_mode == "keypad":

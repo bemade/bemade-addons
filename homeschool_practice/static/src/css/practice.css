@@ -203,3 +203,13 @@ body[data-handedness="left"] .hp-stage { direction: rtl; } body[data-handedness=
 .hp-tip-demo.is-order .hp-tip-tile { animation-name: tip-move-order; }
 @keyframes tip-move { 0%, 15% { transform: translate(0, 0); } 55%, 85% { transform: translate(64px, -84px); } 100% { transform: translate(0, 0); } }
 @keyframes tip-move-order { 0%, 15% { transform: translate(0, 0); } 55%, 85% { transform: translate(-64px, -84px); } 100% { transform: translate(0, 0); } }
+
+/* « Revoir ensemble » (task 144): the header button and its sheet */
+.hp-park { flex: 0 0 auto; min-height: 56px; padding: 0 18px; border-radius: 28px; background: var(--panel); color: var(--muted); font-size: 20px; font-weight: 700; white-space: nowrap; }
+.hp-park:disabled { opacity: .5; }
+@media (max-width: 760px) { .hp-park { padding: 0 14px; } .hp-park span { display: none; } }
+.hp-park-card .hp-cel-icon { margin-bottom: 4px; }
+.hp-park-card p { font-size: 26px; }
+.hp-park-actions { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+.hp-park-actions .hp-free { font-size: 22px; }
+.hp-parked h1 { max-width: 640px; text-align: center; }

@@ -311,9 +311,12 @@
                     </group>
                     <button name="%(action_unlock_wizard)d" type="action" string="Unlock units taught" class="btn-primary"/>
                     <field name="practice_unit_access_ids">
-                        <list create="0" decoration-muted="state == 'locked'">
+                        <list create="0" decoration-muted="state == 'locked'" decoration-warning="state == 'parked'">
                             <field name="deck_id"/><field name="unit_id"/><field name="state"/><field name="unlocked_on"/><field name="unlocked_by"/>
-                            <button name="action_unlock_row" type="object" string="Unlock" invisible="state == 'unlocked'"/>
+                            <field name="parked_on" optional="show"/><field name="parked_how" optional="show"/>
+                            <button name="action_unlock_row" type="object" string="Unlock" invisible="state != 'locked'"/>
+                            <button name="action_reactivate" type="object" string="Reactivate" icon="fa-undo" class="btn-primary"
+                                    invisible="state != 'parked'" groups="homeschool.group_homeschool_manager"/>
                             <button name="action_lock_row" type="object" string="Lock" invisible="state == 'locked'"/>
                         </list>
                     </field>
@@ -388,7 +391,47 @@
         <field name="help" type="html"><p>When a card reads strangely, the learner taps « Bizarre ? » after answering it. The card shown lands here.</p></field>
     </record>
 
+    <!-- « Revoir ensemble » (task 144): the units learners set aside to go over with an adult -->
+    <record id="view_unit_access_parked_list" model="ir.ui.view">
+        <field name="name">homeschool.practice.unit.access.parked.list</field>
+        <field name="model">homeschool.practice.unit.access</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-warning="state == 'parked'" default_order="parked_on desc">
+                <field name="student_id"/><field name="deck_id"/><field name="unit_id"/>
+                <field name="parked_on"/><field name="parked_how"/><field name="state" optional="hide"/>
+                <field name="unlocked_on" optional="hide"/>
+                <button name="action_reactivate" type="object" string="Reactivate" icon="fa-undo" class="btn-primary"
+                        invisible="state != 'parked'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_unit_access_search" model="ir.ui.view">
+        <field name="name">homeschool.practice.unit.access.search</field>
+        <field name="model">homeschool.practice.unit.access</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="student_id"/><field name="deck_id"/><field name="unit_id"/>
+                <filter name="parked" string="To go over together" domain="[('state', '=', 'parked')]"/>
+                <filter name="unlocked" string="Unlocked" domain="[('state', '=', 'unlocked')]"/>
+                <group>
+                    <filter name="by_student" string="Learner" context="{'group_by': 'student_id'}"/>
+                    <filter name="by_deck" string="Deck" context="{'group_by': 'deck_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_unit_access_parked" model="ir.actions.act_window">
+        <field name="name">To go over together</field>
+        <field name="res_model">homeschool.practice.unit.access</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_unit_access_parked_list"/>
+        <field name="search_view_id" ref="view_unit_access_search"/>
+        <field name="context">{'search_default_parked': 1}</field>
+        <field name="help" type="html"><p>When a unit is too hard, the learner can set it aside « to go over it together » (« Revoir ensemble »), or accept the app's offer when he loses two cards in a round. It leaves his practice until you reactivate it here.</p></field>
+    </record>
+
     <menuitem id="menu_practice" name="Practice" parent="homeschool.menu_root" sequence="25"/>
+    <menuitem id="menu_practice_parked" name="To go over together" parent="menu_practice" action="action_unit_access_parked" sequence="33"/>
     <menuitem id="menu_practice_reports" name="Reports" parent="menu_practice" action="action_report" sequence="35"/>
     <menuitem id="menu_practice_sessions" name="Sessions" parent="menu_practice" action="action_session" sequence="10"/>
     <menuitem id="menu_practice_sittings" name="Sittings" parent="menu_practice" action="action_sitting" sequence="15"/>

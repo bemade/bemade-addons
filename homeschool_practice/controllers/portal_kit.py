@@ -10,7 +10,7 @@ or a timing (UC-11 §5): the quests widget carries the quest's label, its
 progress and whether it is done, nothing else. The progress page (proficiency
 per unit) is for the adults who follow the learner (``tutor``): the learner's
 own login gets a 403 there, even on a student he also follows."""
-from werkzeug.exceptions import Forbidden
+from werkzeug.exceptions import Forbidden, NotFound
 
 from odoo import http
 from odoo.http import request
@@ -98,7 +98,38 @@ class HomeschoolPracticeShell(HomeschoolPortal):
                     "last_practised": pk_format_date(env, student._practice_local_date(last)) if last else "",
                 })
             decks.append({"deck": deck, "units": units})
+        # « À revoir ensemble » (task 144): the units the learner set aside, to go over with him
+        how = dict(Access._fields["parked_how"]._description_selection(env))
+        parked = [{
+            "row": row, "unit": row.unit_id, "deck": row.deck_id,
+            "parked_on": pk_format_date(env, student._practice_local_date(row.parked_on)) if row.parked_on else "",
+            "how": how.get(row.parked_how, ""),
+        } for row in Access.search([("student_id", "=", student.id), ("state", "=", "parked")]).sorted(
+            lambda r: (r.deck_id.sequence, r.unit_id.sequence, r.id))]
         values = self._homeschool_values(student, "homeschool_practice_progress")
-        values.update({"decks": decks})
+        values.update({"decks": decks, "parked": parked,
+                       "reactivate_url": "/my/homeschool/%d/practice/reactivate" % student.id})
         return self._hs_render("homeschool_practice.portal_practice_progress", values, "hs_practice_progress",
                                title=env._("Practice"), active_nav="hs_practice_progress")
+
+    @http.route(["/my/homeschool/<int:student_id>/practice/reactivate"], type="http", auth="user",
+                methods=["POST"], website=True)
+    def portal_practice_reactivate(self, student_id, access_id=None, **kw):
+        """« Remettre dans la pratique » (task 144): a tutor of the learner puts a unit the
+        learner set aside back into his practice. Resource users of that learner only (the
+        learner himself: 403); the row must be that learner's. The portal reads unit access
+        but never writes it: the write runs as superuser once checked."""
+        student = self._portal_student(student_id)
+        if self._portal_role(student) != "resource":
+            raise Forbidden()
+        try:
+            access_id = int(access_id or 0)
+        except ValueError:
+            raise NotFound()
+        row = request.env["homeschool.practice.unit.access"].sudo().browse(access_id).exists()
+        if not row:
+            raise NotFound()
+        if row.student_id != student:
+            raise Forbidden()
+        row._reactivate()
+        return request.redirect("/my/homeschool/%d/practice/progress" % student.id)

@@ -54,7 +54,41 @@
                 <p class="text-muted">
                     For the adults who follow the learner: the learner never sees this page.
                 </p>
-                <div t-if="not decks" class="alert alert-info" role="alert">
+                <!-- « Revoir ensemble » (task 144): the units the learner set aside,
+                     to go over with an adult; a tutor puts each back into practice. -->
+                <div t-if="parked" class="card mb-3 border-warning o_hs_practice_parked">
+                    <div class="card-body">
+                        <h5 class="card-title mb-1">To go over together</h5>
+                        <p class="text-muted small mb-2">
+                            The learner set these units aside to go over them with an adult. They are out of his practice until you put them back.
+                        </p>
+                        <table class="table table-sm mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Unit</th>
+                                    <th class="d-none d-md-table-cell">Set aside on</th>
+                                    <th class="d-none d-md-table-cell">How</th>
+                                    <th/>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="parked" t-as="p" t-att-data-hs-parked="p['row'].id">
+                                    <td><t t-out="p['unit'].name"/> <span class="text-muted small">· <t t-out="p['deck'].name"/></span></td>
+                                    <td class="d-none d-md-table-cell" t-out="p['parked_on']"/>
+                                    <td class="d-none d-md-table-cell" t-out="p['how']"/>
+                                    <td class="text-end">
+                                        <form t-att-action="reactivate_url" method="post" class="d-inline">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="access_id" t-att-value="p['row'].id"/>
+                                            <button type="submit" class="btn btn-sm btn-primary">Put back into practice</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div t-if="not decks and not parked" class="alert alert-info" role="alert">
                     No unit is unlocked yet.
                 </div>
                 <div t-foreach="decks" t-as="row" class="card mb-3" t-att-data-hs-deck="row['deck'].id">

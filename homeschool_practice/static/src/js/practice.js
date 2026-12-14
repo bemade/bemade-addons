@@ -377,7 +377,8 @@
             }).join("") + "</div>";
         }
         h('<div class="hp-lesson">' +
-            '<header class="hp-top"><button class="hp-close" id="hp-quit" aria-label="' + esc(L.home) + '">✕</button><div class="hp-dots">' + dots + "</div></header>" +
+            '<header class="hp-top"><button class="hp-close" id="hp-quit" aria-label="' + esc(L.home) + '">✕</button><div class="hp-dots">' + dots + "</div>" +
+            parkButton(item) + "</header>" +
             '<div class="hp-stage">' +
                 '<div class="hp-question' + (figure ? " has-figure" : "") + '">' + figure +
                     '<div class="hp-prompt">' + esc(item.prompt) + "</div>" +
@@ -426,8 +427,70 @@
             });
         }
         document.getElementById("hp-quit").addEventListener("click", quit);
+        bindPark(item);
         state.shownAt = 0;
         requestAnimationFrame(function () { requestAnimationFrame(function () { state.shownAt = performance.now(); }); });
+    }
+    // ------------------------------------------------------------------ « Revoir ensemble » (task 144)
+    // On every card of a unit that is not a times table: a small header button sets the whole unit
+    // aside « to go over it with an adult ». The server also offers it, once per round, when two
+    // cards have been lost (``offer_park`` in the answer's reply): the sheet comes up right after
+    // that card's feedback, before the next card. « Oui » ends the round as finished; « Non »
+    // changes nothing. An in-app sheet, never a browser dialog.
+    function parkButton(item) {
+        if (!item.can_park) { return ""; }
+        return '<button class="hp-park" id="hp-park" type="button" aria-label="' + esc(L.park) + '">🤝 <span>' +
+            esc(L.park) + "</span></button>";
+    }
+    function bindPark(item) {
+        var pb = document.getElementById("hp-park");
+        if (!pb) { return; }
+        pb.addEventListener("click", function () {
+            if (state.busy) { return; }  // an answer is on its way: the next card first
+            parkSheet(String(L.park_ask || "").replace("{unit}", item.unit), item.unit_id, "button", null);
+        });
+    }
+    function parkSheet(text, unitId, how, onNo) {
+        if (document.querySelector(".hp-park-sheet")) { return; }
+        var layer = document.createElement("div");
+        layer.className = "hp-tip hp-park-sheet";
+        layer.innerHTML = '<div class="hp-tip-card hp-park-card" role="dialog" aria-modal="true"><div class="hp-cel-icon">🤝</div>' +
+            "<p>" + esc(text) + '</p><div class="hp-park-actions">' +
+            '<button class="hp-big" type="button" data-park="yes">' + esc(L.park_yes) + "</button>" +
+            '<button class="hp-free" type="button" data-park="no">' + esc(L.park_no) + "</button></div></div>";
+        document.body.appendChild(layer);
+        var sent = false, sessionId = state.session;
+        var no = function () { layer.remove(); if (onNo) { onNo(); } };
+        layer.querySelector('[data-park="no"]').addEventListener("click", function () { if (!sent) { no(); } });
+        layer.querySelector('[data-park="yes"]').addEventListener("click", function () {
+            if (sent) { return; }
+            sent = true;
+            layer.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+            rpc("/session/park", { session_id: sessionId, unit_id: unitId, how: how }).then(function (res) {
+                layer.remove();
+                parked(res);
+            }, no);  // refused or offline: the round simply goes on
+        });
+    }
+    function parked(res) {
+        state.session = null;
+        state.busy = false;
+        h('<div class="hp-summary hp-parked"><div class="hp-cel-icon">🤝</div><h1>' + esc(L.parked) + "</h1>" +
+            '<button class="hp-big" id="hp-home">' + esc(L.home) + "</button></div>");
+        hold(eventsToCelebrations((res && res.summary) || {}));
+        release();
+        document.getElementById("hp-home").addEventListener("click", loadHome);
+    }
+    /** After a card's feedback: the next card, the round's summary, or first the offer to go over
+     *  the unit together (task 144). */
+    function advance(res) {
+        if (res.error === "stale") {
+            if (res.done || !res.item) { finish(); } else { showItem(res.item); }
+            return;
+        }
+        var on = function () { if (res.done) { summary(res.summary); } else { showItem(res.next); } };
+        if (res.offer_park && res.offer_park.unit_id) { parkSheet(L.park_offer, res.offer_park.unit_id, "offer", on); }
+        else { on(); }
     }
     function key(k) {
         if (state.busy) { return; }
@@ -501,11 +564,7 @@
         var next = function () {
             if (moved) { return; }
             moved = true;
-            ready.then(function (res) {
-                if (res.error === "stale") {
-                    if (res.done || !res.item) { finish(); } else { showItem(res.item); }
-                } else if (res.done) { summary(res.summary); } else { showItem(res.next); }
-            }, function () { /* the card is shown again */ });
+            ready.then(advance, function () { /* the card is shown again */ });
         };
         // « Bizarre ? » (task 135): only here, once the answer is given — never a way to skip a card
         var odd = '<button class="hp-odd" id="hp-odd" type="button">' + esc(L.odd || "?") + "</button>";
@@ -630,7 +689,7 @@
         for (var d = 1; d <= item.total; d++) { dots += '<i class="' + (d < item.index ? "is-past" : d === item.index ? "is-now" : "") + '"></i>'; }
         h('<div class="hp-lesson hp-tiles-lesson">' +
             '<header class="hp-top"><button class="hp-close" id="hp-quit" aria-label="' + esc(L.home) + '">✕</button>' +
-            '<div class="hp-dots">' + dots + "</div>" +
+            '<div class="hp-dots">' + dots + "</div>" + parkButton(item) +
             '<button class="hp-howto" id="hp-howto" type="button" aria-label="' + esc(L.how_to_play) + '">?</button></header>' +
             '<div class="hp-board-stage">' +
                 '<div class="hp-prompt hp-board-prompt">' + esc(item.prompt) + "</div>" +
@@ -767,11 +826,7 @@
             return right;
         }
         function nextCard() {
-            ready.then(function (res) {
-                if (res.error === "stale") {
-                    if (res.done || !res.item) { finish(); } else { showItem(res.item); }
-                } else if (res.done) { summary(res.summary); } else { showItem(res.next); }
-            }, function () { /* the card is shown again */ });
+            ready.then(advance, function () { /* the card is shown again */ });
         }
         function say(kind, html) {
             fb.className = "hp-feedback " + kind;
@@ -857,6 +912,7 @@
         }
         document.getElementById("hp-quit").addEventListener("click", quit);
         document.getElementById("hp-howto").addEventListener("click", function () { tileTip(item); });
+        bindPark(item);
         draw();
         var go = function () {
             state.shownAt = 0;

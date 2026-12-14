@@ -58,6 +58,13 @@ def learner_labels(env):
                        "then tap Verify."),
         "tip_match": _("Drag each tile next to its partner, or tap a tile and then the box beside its partner. "
                        "To change a pair, put another tile on it. Then tap Verify."),
+        # « Revoir ensemble » (task 144): set a unit aside to go over it with an adult
+        "park": _("Go over it together"),
+        "park_ask": _("Do you want to go over « {unit} » with an adult before you practise?"),
+        "park_offer": _("This one is hard. Shall we go over it together before going on?"),
+        "park_yes": _("Yes, let's go over it together"),
+        "park_no": _("No, I'll keep going"),
+        "parked": _("Got it! We'll go over it together."),
     }
 
 
@@ -92,7 +99,9 @@ class PracticeApi(http.Controller):
             "choices": session._display_choices(version),
             "figure": item._figure_uri(version["figure"]) if version["figure"] != item.figure_spec
             else item._figure_data_uri(),
-            "hint": version["hint"] or "", "unit": item.unit_id.name,
+            "hint": version["hint"] or "", "unit": item.unit_id.name, "unit_id": item.unit_id.id,
+            # « Revoir ensemble » (task 144): never on a daily deck (the times tables)
+            "can_park": not item.unit_id.deck_id.quest_daily,
             "intro": (item.unit_id.intro or "") if first_time else "", "first_time": first_time,
             # the intro's drawing (task 138: dots in a square, a triangle…), an SVG data URI
             "intro_figure": item.unit_id._intro_figure_uri() if first_time else "",
@@ -141,6 +150,9 @@ class PracticeApi(http.Controller):
             events.get("units_unlocked", [])).mapped("name")
         out["sittings_done"] = [int(n) for n in events.get("sittings_done", [])]
         out["long_goals"] = [str(k) for k in events.get("long_goals", [])]
+        if events.get("offer_park"):  # task 144: the screen offers « Revoir ensemble » before the next card
+            unit = request.env["homeschool.practice.unit"].sudo().browse(events["offer_park"])
+            out["offer_park"] = {"unit_id": unit.id, "unit": unit.name}
         return out
 
     # ------------------------------------------------------------------
@@ -342,6 +354,20 @@ class PracticeApi(http.Controller):
         except UserError:
             return {"error": "not_correctable"}
         return {"correct": right, "parts_right": parts}
+
+    @http.route(API + "/session/park", type="jsonrpc", auth="user")
+    def session_park(self, session_id, unit_id=None, how="button"):
+        """« Oui, on le revoit ensemble » (task 144): the learner sets a unit of HIS round aside
+        (``unit_id``, default: the card being served); the round ends as finished. Refused on
+        a daily deck (the times tables) and for a unit outside the round. Idempotent."""
+        student = self._student()
+        session = self._session(student, session_id)
+        Unit = request.env["homeschool.practice.unit"].sudo()
+        unit = Unit.browse(int(unit_id)).exists() if unit_id else session._current_item().unit_id
+        if not unit:
+            raise NotFound()
+        events = session._park(unit, how="offer" if how == "offer" else "button")
+        return {"parked": True, "summary": self._summary(session, events, student)}
 
     @http.route(API + "/session/quit", type="jsonrpc", auth="user")
     def session_quit(self, session_id):

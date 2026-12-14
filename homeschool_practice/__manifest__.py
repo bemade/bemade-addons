@@ -4,7 +4,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     "name": "Homeschool Practice",
-    "version": "19.0.3.4.0",
+    "version": "19.0.3.5.0",
     "category": "Education",
     "summary": "Short, frequent retrieval practice with game mechanics and family-defined rewards, "
     "touch-first (iPad).",
@@ -37,7 +37,7 @@ Starter decks a parent loads from the deck list: French grammar (homophones,
 grammar, word classes, agreement, conjugation, syntax), math (« Les
 fractions »: reading, comparing, fraction of a whole number, equivalent and
 reduced fractions, ordering, fraction / decimal / percentage; « Les
-conversions »: length, mass, capacity and time units; « La géométrie »: plane
+conversions »: length, mass, capacity and time units, a fraction of a unit; « La géométrie »: plane
 figures and polygons, triangles, quadrilaterals, the circle, angles and lines,
 solids) and English (« English
 grammar »: irregular plurals, the possessive 's, past tense spelling and
@@ -108,6 +108,22 @@ never asked to name a family not taught yet. From the primes on: name the sequen
 nature of a number. 1 and 36
 are square and triangular, 3 is prime and triangular: their cards take the combined option,
 which also shows as a wrong choice on about 3 other cards in 10, so it is never a giveaway.
+
+« Revoir ensemble »: a learner must not grind on what he has not been taught well
+enough. On every card of a unit that is not a times table, a small header button
+(« 🤝 Revoir ensemble ») asks « Tu veux revoir « … » avec un adulte avant de t'exercer ? »;
+the app also offers it, once per round, right after a second card is lost (missed
+even on its last retry). « Oui » sets the WHOLE unit aside (« À revoir ensemble »): it
+leaves the learner's practice (no picker, quest or session draws it), the round ends as
+finished (its quests move, the XP earned is kept, no penalty) and the learner is told
+« C'est noté ! On le reverra ensemble. ». « Non » changes nothing. Never on the times
+tables. A parent puts it back with « Réactiver » (Practice › À revoir ensemble, or the
+learner's practice units), a tutor with « Remettre dans la pratique » on the learner's
+progress page; the first unlock date is kept, and auto-unlock never reopens it by itself.
+No notification is sent. The fraction-of-a-unit cards of « Les conversions » (1/2 km,
+3/4 kg, 1/10 L…) have their own unit, « Une fraction d'une unité »; an upgrade moves them
+there in every family and unlocks it for every learner who had « kg et g » or « L et mL »
+unlocked.
 
 Response time is measured silently (first touch and submit latency, tagged by
 device and input type) and used only to assess automaticity against the

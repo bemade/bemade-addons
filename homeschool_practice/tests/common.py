@@ -3,7 +3,7 @@
 import json
 from datetime import timedelta
 
-from odoo import fields
+from odoo import fields, http
 from odoo.tests import HttpCase, new_test_user
 
 from odoo.addons.homeschool.tests.common import HomeschoolCase
@@ -97,3 +97,83 @@ class PracticeHttpCase(HttpCase):
         body = r.json()
         self.assertNotIn("error", body, body.get("error"))
         return body["result"]
+
+
+class ParkCase(PracticeCase):
+    """« Revoir ensemble » (task 144): a synthetic concept deck of two keypad units (not a
+    times-tables deck), the first unit unlocked for the learner, a deck quest for today."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.sums = cls.Deck.create({"name": "Synthetic sums", "session_size": 8, "intro_size": 8,
+                                    "max_new_per_session": 8, "subject_id": cls.math.id})
+        cls.small = cls.Unit.create({"deck_id": cls.sums.id, "name": "Small sums", "sequence": 1,
+                                     "intro": "2 + 3 = 5: count on from the bigger number."})
+        cls.big = cls.Unit.create({"deck_id": cls.sums.id, "name": "Bigger sums", "sequence": 2})
+        for unit, base in ((cls.small, 1), (cls.big, 20)):
+            for k in range(8):
+                cls.PItem.create({"unit_id": unit.id, "key": "sum-%s-%s" % (base, k), "step": k,
+                                  "prompt": "%s + %s" % (base, k), "answer": str(base + k), "answer_mode": "keypad",
+                                  "hint": "Count on."})
+        cls.small.action_unlock(cls.student)
+        Template = cls.env["homeschool.practice.quest.template"]
+        today = cls.Quest._today(cls.student)
+        cls.deck_quest = cls.Quest.create({
+            "student_id": cls.student.id, "day": today, "target": 5, "deck_id": cls.sums.id,
+            "template_id": Template.create({"name": "A round of sums", "kind": "deck_session", "target": 5}).id})
+
+    def access(self, unit, student=None):
+        return self.env["homeschool.practice.unit.access"].search(
+            [("student_id", "=", (student or self.student).id), ("unit_id", "=", unit.id)])
+
+    def start_sums(self, unit=None, student=None):
+        return self.Session._start(student or self.student, self.sums, kind="unit", unit=unit or self.small)
+
+    def play(self, session, wrong=(), stop=None):
+        """Answer the cards served: wrong for the items in ``wrong``, right otherwise. Returns
+        the events of each answer."""
+        out = []
+        while session._current_item() and (stop is None or len(out) < stop):
+            item = session._current_item()
+            given = "999" if item in wrong else item.answer
+            out.append(session._answer(item, given, first_touch_ms=900, submit_ms=1300)[1])
+        return out
+
+
+class ParkHttpCase(PracticeHttpCase):
+    """« Revoir ensemble » over HTTP (task 144): a synthetic concept deck of two keypad units,
+    the first unlocked for both learners; a second tutor who follows only the other learner."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        env = cls.env
+        cls.sums = env["homeschool.practice.deck"].create({"name": "Synthetic sums", "session_size": 8,
+                                                           "intro_size": 8, "max_new_per_session": 8})
+        Unit = env["homeschool.practice.unit"]
+        cls.small = Unit.create({"deck_id": cls.sums.id, "name": "Small sums", "sequence": 1})
+        cls.big = Unit.create({"deck_id": cls.sums.id, "name": "Bigger sums", "sequence": 2})
+        for unit, base in ((cls.small, 1), (cls.big, 20)):
+            for k in range(8):
+                env["homeschool.practice.item"].create({
+                    "unit_id": unit.id, "key": "sum-%s-%s" % (base, k), "step": k, "prompt": "%s + %s" % (base, k),
+                    "answer": str(base + k), "answer_mode": "keypad", "hint": "Count on."})
+        (cls.small | cls.big).action_unlock(cls.student)
+        cls.small.action_unlock(cls.other_student)
+        cls.other_teacher = new_test_user(env, login="hs_teacher_b", groups="base.group_portal")
+        cls.other_student.resource_user_ids = [fields.Command.link(cls.other_teacher.id)]
+
+    def access(self, unit, student=None):
+        return self.env["homeschool.practice.unit.access"].search(
+            [("student_id", "=", (student or self.student).id), ("unit_id", "=", unit.id)])
+
+    def raw(self, path, **params):
+        """The JSON-RPC body (``result`` or ``error``), never asserting."""
+        r = self.url_open(API + path, data=json.dumps({"jsonrpc": "2.0", "method": "call", "params": params}),
+                          headers={"Content-Type": "application/json"})
+        return r.json()
+
+    def post(self, url, data=None, **kw):
+        data = dict(data or {}, csrf_token=http.Request.csrf_token(self))
+        return self.url_open(url, data=data, **kw)

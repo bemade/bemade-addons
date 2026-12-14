@@ -3550,3 +3550,151 @@ msgstr ""
 #: code:addons/homeschool_practice/models/deck.py:0
 msgid "This figure can't be drawn (%(unit)s): %(spec)s"
 msgstr "Impossible de dessiner cette figure (%(unit)s) : %(spec)s"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Do you want to go over « {unit} » with an adult before you practise?"
+msgstr "Tu veux revoir « {unit} » avec un adulte avant de t’exercer ?"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_session__dropped
+msgid "Dropped"
+msgstr "Cartes perdues"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Go over it together"
+msgstr "Revoir ensemble"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Got it! We'll go over it together."
+msgstr "C’est noté ! On le reverra ensemble."
+
+#. module: homeschool_practice
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_unit_access__parked_how__button
+msgid "He chose it"
+msgstr "Il l’a choisi"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_unit_access__parked_how
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.portal_practice_progress
+msgid "How"
+msgstr "Comment"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_session__dropped
+msgid ""
+"Items missed even on their last retry, out of the round (engine state)."
+msgstr "Cartes manquées même à leur dernier essai, sorties de la ronde (état du moteur)."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "No, I'll keep going"
+msgstr "Non, je continue"
+
+#. module: homeschool_practice
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_unit_access__parked_how__offer
+msgid "Offered by the app"
+msgstr "Proposé par l’appli"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/progress.py:0
+msgid "Only an unlocked unit can be set aside."
+msgstr "Seule une unité déverrouillée peut être mise de côté."
+
+#. module: homeschool_practice
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.portal_practice_progress
+msgid "Put back into practice"
+msgstr "Remettre dans la pratique"
+
+#. module: homeschool_practice
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_student_form_practice
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_unit_access_parked_list
+msgid "Reactivate"
+msgstr "Réactiver"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_unit_access__parked_session_id
+msgid "Set aside during"
+msgstr "Mis de côté pendant"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_unit_access__parked_on
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.portal_practice_progress
+msgid "Set aside on"
+msgstr "Mis de côté le"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_session__park_offer_unit_id
+msgid ""
+"The app offered to set this unit aside once 2 cards of the round were lost "
+"(task 144): at most once per round."
+msgstr "L’appli a proposé de mettre cette unité de côté quand 2 cartes de la ronde ont été perdues (tâche 144) : au plus une fois par ronde."
+
+#. module: homeschool_practice
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.portal_practice_progress
+msgid ""
+"The learner set these units aside to go over them with an adult. They are "
+"out of his practice until you put them back."
+msgstr "L’élève a mis ces unités de côté pour les revoir avec un adulte. Elles sont hors de sa pratique jusqu’à ce que vous les remettiez."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/progress.py:0
+#: code:addons/homeschool_practice/models/session.py:0
+msgid "The times tables are never set aside."
+msgstr "Les tables de multiplication ne sont jamais mises de côté."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "This one is hard. Shall we go over it together before going on?"
+msgstr "Celui-là est difficile. On le revoit ensemble avant de continuer ?"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/session.py:0
+msgid "This unit is not in this round."
+msgstr "Cette unité ne fait pas partie de cette ronde."
+
+#. module: homeschool_practice
+#: model:ir.actions.act_window,name:homeschool_practice.action_unit_access_parked
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_unit_access__state__parked
+#: model:ir.ui.menu,name:homeschool_practice.menu_practice_parked
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.portal_practice_progress
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_unit_access_search
+msgid "To go over together"
+msgstr "À revoir ensemble"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_unit_access__state
+msgid ""
+"To go over together (task 144): the learner set the unit aside to go over it"
+" with an adult, or accepted the app's offer when it got too hard. It leaves "
+"his practice until a parent or tutor puts it back."
+msgstr "À revoir ensemble (tâche 144) : l’élève a mis l’unité de côté pour la revoir avec un adulte, ou a accepté l’offre de l’appli quand c’était trop difficile. Elle sort de sa pratique jusqu’à ce qu’un parent ou un tuteur la remette."
+
+#. module: homeschool_practice
+#: model_terms:ir.actions.act_window,help:homeschool_practice.action_unit_access_parked
+msgid ""
+"When a unit is too hard, the learner can set it aside « to go over it "
+"together » (« Revoir ensemble »), or accept the app's offer when he loses "
+"two cards in a round. It leaves his practice until you reactivate it here."
+msgstr "Quand une unité est trop difficile, l’élève peut la mettre de côté « pour la revoir ensemble » (« Revoir ensemble »), ou accepter l’offre de l’appli quand il perd deux cartes dans une ronde. Elle sort de sa pratique jusqu’à ce que vous la réactiviez ici."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Yes, let's go over it together"
+msgstr "Oui, on le revoit ensemble"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_session__park_offer_unit_id
+msgid "« Go over together » offered for"
+msgstr "« Revoir ensemble » proposé pour"

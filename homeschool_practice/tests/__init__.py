@@ -42,3 +42,10 @@ from . import test_uc40_sequences_deck
 from . import test_session_cap
 from . import test_sitting_reopen
 from . import test_progress_dates
+from . import test_uc41_park_button
+from . import test_uc42_park_offer
+from . import test_uc43_park_tables
+from . import test_uc44_park_security
+from . import test_uc45_park_reactivate
+from . import test_uc46_fraction_unit_split
+from . import test_uc47_park_i18n
