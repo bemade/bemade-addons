@@ -164,3 +164,8 @@ fct-13;fr_syntaxe.function;role=attrnom
 fct-14;fr_syntaxe.function;role=cdpro
 fct-15;fr_syntaxe.function;role=cipro
 fct-16;fr_syntaxe.function;role=ci order=attribut_du_sujet,complément_direct,complément_indirect
+spc-16;fr_syntaxe.words;"ask=sujet,gv,cp cp=none,debut,fin"
+spc-17;fr_syntaxe.words;"ask=gv cp=debut,fin,milieu"
+spc-18;fr_syntaxe.words;"ask=sujet subj=gnexp cp=none,fin"
+cp-17;fr_syntaxe.words;"ask=cp cp=debut,fin,milieu"
+cp-18;fr_syntaxe.words;"ask=cp what=sub,si"

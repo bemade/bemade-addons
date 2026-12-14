@@ -3486,14 +3486,18 @@ msgid ""
 " order). Matching: he pairs each tile with its partner (answer « a=1|b=2|… "
 "»). Number line: he taps the tick where the number goes (answer « line n=8 "
 "at=3 0=0 8=1 »). Shading: he shades parts of a shape (answer « shade bar:8:3"
-" »; any parts, their number counts)."
+" »; any parts, their number counts). Tap the words: he taps the words of a "
+"group in the sentence (answer « words [Le chien] dort. », the words to tap in"
+" brackets)."
 msgstr ""
 "Ordonner : l’élève met les tuiles en ordre (réponse « a|b|c|d », dans le bon"
 " ordre). Associer : il place chaque tuile avec sa partenaire (réponse « "
 "a=1|b=2|… »). Droite numérique : il touche le trait où va le nombre "
 "(réponse « line n=8 at=3 0=0 8=1 »). Coloriage : il colorie des parts d’une "
 "figure (réponse « shade bar:8:3 » ; n’importe quelles parts, seul leur "
-"nombre compte)."
+"nombre compte). Toucher les mots : il touche les mots d’un groupe dans la "
+"phrase (réponse « words [Le chien] dort. », les mots à toucher entre "
+"crochets)."
 
 #. module: homeschool_practice
 #: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_attempt__parts_right
@@ -3783,3 +3787,42 @@ msgstr ""
 #: code:addons/homeschool_practice/models/session.py:0
 msgid "This answer does not fit the card."
 msgstr "Cette réponse ne correspond pas à la carte."
+
+#. module: homeschool_practice
+#: model:ir.model.fields.selection,name:homeschool_practice.selection__homeschool_practice_item__answer_mode__words
+msgid "Tap the words"
+msgstr "Toucher les mots"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/deck.py:0
+msgid ""
+"A tap-the-words answer is the sentence with the words to tap in brackets: « "
+"words [Le petit chien] dort. » (3 to 24 words, some but not all of them to "
+"tap) (%(key)s)."
+msgstr ""
+"Une réponse « toucher les mots » est la phrase avec les mots à toucher entre "
+"crochets : « words [Le petit chien] dort. » (de 3 à 24 mots, certains à "
+"toucher, mais pas tous) (%(key)s)."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid ""
+"Tap every word the card asks for: it lights up. Tap it again to turn it off."
+" Then tap Verify."
+msgstr ""
+"Touche chaque mot que la carte demande : il s’allume. Touche-le encore pour "
+"l’éteindre. Puis touche Vérifier."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Fix the words, then verify again."
+msgstr "Corrige les mots, puis vérifie encore."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/api.py:0
+msgid "Sentence"
+msgstr "Phrase"

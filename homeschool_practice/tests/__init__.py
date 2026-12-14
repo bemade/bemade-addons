@@ -56,3 +56,10 @@ from . import test_uc51_drawn_generators
 from . import test_uc52_drawn_units
 from . import test_uc53_drawn_cards_upgrade
 from . import test_uc54_drawn_i18n
+from . import test_uc55_words_exact_set
+from . import test_uc56_words_tokens
+from . import test_uc57_words_spans
+from . import test_uc58_words_classes
+from . import test_uc59_words_variety
+from . import test_uc60_words_units
+from . import test_uc61_words_i18n

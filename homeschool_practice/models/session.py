@@ -320,7 +320,8 @@ class PracticeSession(models.Model):
             raise UserError(self.env._("This is not the item being served."))
         version = self._shown_version()
         if not gen_core.valid_given(item.answer_mode, version.get("answer"), given):
-            # a tick off the line, a part the shape does not have (task 142): refused, not recorded
+            # a tick off the line, a part the shape does not have (task 142), a tile the sentence
+            # does not have (task 143): refused, not recorded
             raise InvalidAnswer(self.env._("This answer does not fit the card."))
         attempt = Attempt.create({
             "session_id": self.id, "item_id": item.id, "given": given, "hint_used": bool(hint_used),

@@ -33,12 +33,13 @@
     // A card never scrolls: when the page is taller than the screen, the figure, the prompt,
     // the choices and the intro text step down in size until everything fits (UC-24, UC-25).
     var FIT = [[".hp-prompt", 84, 24], [".hp-choice", 40, 20], [".hp-intro-card p", 28, 17], [".hp-trick", 26, 17],
-        [".hp-tile", 34, 17], [".hp-left", 30, 17]];
+        [".hp-tile", 34, 17], [".hp-left", 30, 17], [".hp-word", 34, 20]];
     var FIGURE_MIN = 110;
     var DRAW_MIN = 96;  // a drawn board never gets smaller than this (its parts stay finger-sized)
     // the tile board's boxes step down too (task 137): a 4-pair matching card on a sideways
     // iPad is taller than the screen at full size; never under a finger-sized floor
-    var BOXES = [[".hp-slot", 52], [".hp-left", 48], [".hp-tile", 48], [".hp-tray", 64]];
+    // the word tiles (task 143) never under 48 px high: still an easy tap
+    var BOXES = [[".hp-slot", 52], [".hp-left", 48], [".hp-tile", 48], [".hp-tray", 64], [".hp-word", 48]];
     function overflows() { return document.documentElement.scrollHeight > window.innerHeight + 1; }
     function fit() {
         FIT.concat(BOXES).forEach(function (f) { app.querySelectorAll(f[0]).forEach(function (el) { el.style.fontSize = ""; el.style.minHeight = ""; }); });
@@ -363,6 +364,8 @@
         if (item.answer_mode === "order" || item.answer_mode === "match") { tileBoard(item); return; }
         // number line and shading cards (task 142): the drawn board
         if (item.answer_mode === "line" || item.answer_mode === "shade") { drawBoard(item); return; }
+        // « tap the words » cards (task 143): the sentence as word tiles
+        if (item.answer_mode === "words") { wordBoard(item); return; }
         var dots = "";
         for (var i = 1; i <= item.total; i++) { dots += '<i class="' + (i < item.index ? "is-past" : i === item.index ? "is-now" : "") + '"></i>'; }
         // He will not go and ask for the hint while he is struggling: after a few misses in a
@@ -517,6 +520,7 @@
         if (item.answer_mode === "line" || item.answer_mode === "shade") {
             return drawRight(item, given).length === (item.answer_mode === "line" ? 1 : item.shapes.length);
         }
+        if (item.answer_mode === "words") { return sameWords(tapped(given), item.want || []); }
         if (item.answer_mode === "keypad") {
             var g = String(given).trim();
             return /^[0-9]+$/.test(g) && g.replace(/^0+/, "") === String(item.answer).replace(/^0+/, "");
@@ -1207,6 +1211,169 @@
         if (item.tip) { item.tip = false; tileTip(item, go); } else { go(); }
     }
     // --- end of the drawn board
+
+    // ------------------------------------------------------------------ word board (task 143)
+    // « Touche tous les mots du sujet » : the sentence as word tiles. A tap lights a word, a
+    // second tap turns it off; « Vérifier » checks the exact set (a word missing or one too
+    // many is a miss). After a miss the words he got right turn green and stay, the extra
+    // ones turn red; he fixes it (or « Montre-moi ») and checks again, never scored.
+    function tapped(given) {
+        return String(given || "").split(",").filter(function (x) { return x !== ""; }).map(Number);
+    }
+    function sameWords(a, b) {
+        var x = a.slice().sort(function (p, q) { return p - q; }), y = b.slice().sort(function (p, q) { return p - q; });
+        return x.length === y.length && x.every(function (v, i) { return v === y[i]; });
+    }
+    function wordBoard(item) {
+        var words = item.words || [], want = item.want || [];
+        var on = words.map(function () { return false; }), marks = words.map(function () { return ""; });
+        var locked = words.map(function () { return false; });
+        var phase = "answer", shown = false, missAt = 0, ready = null;
+        var dots = "";
+        for (var d = 1; d <= item.total; d++) { dots += '<i class="' + (d < item.index ? "is-past" : d === item.index ? "is-now" : "") + '"></i>'; }
+        h('<div class="hp-lesson hp-tiles-lesson hp-words-lesson">' +
+            '<header class="hp-top"><button class="hp-close" id="hp-quit" aria-label="' + esc(L.home) + '">✕</button>' +
+            '<div class="hp-dots">' + dots + "</div>" + parkButton(item) +
+            '<button class="hp-howto" id="hp-howto" type="button" aria-label="' + esc(L.how_to_play) + '">?</button></header>' +
+            '<div class="hp-board-stage">' +
+                '<div class="hp-prompt hp-board-prompt">' + esc(item.prompt) + "</div>" +
+                '<div class="hp-board hp-sentence" id="hp-board" role="group" aria-label="' + esc(L.sentence || "") + '"></div>' +
+                '<div class="hp-board-actions">' +
+                    (item.hint ? '<button class="hp-hint" id="hp-hint" type="button">💡 ' + esc(L.hint) + "</button>" : "") +
+                    '<button class="hp-big hp-verify" id="hp-verify" type="button" disabled>' + esc(L.verify) + "</button>" +
+                "</div>" +
+                '<div class="hp-hint-text" id="hp-hint-text"></div>' +
+            "</div>" + '<div class="hp-feedback" id="hp-feedback"></div></div>');
+        var board = document.getElementById("hp-board");
+        var verify = document.getElementById("hp-verify");
+        var fb = document.getElementById("hp-feedback");
+        function given() {
+            return on.map(function (v, i) { return v ? i : -1; }).filter(function (i) { return i >= 0; }).join(",");
+        }
+        function draw() {
+            board.innerHTML = words.map(function (w, i) {
+                return '<button class="hp-word' + (on[i] ? " is-on" : "") + (marks[i] ? " is-" + marks[i] : "") +
+                    (locked[i] ? " is-locked" : "") + '" type="button" data-word="' + i + '" aria-pressed="' + (on[i] ? "true" : "false") + '">' +
+                    esc(w) + "</button>";
+            }).join("");
+            verify.disabled = on.indexOf(true) < 0 || phase === "sent" || phase === "done";
+            fit();
+        }
+        function canTouch() { return phase === "answer" || phase === "fix"; }
+        board.addEventListener("pointerdown", function (e) {
+            if (e.button > 0 || !canTouch()) { return; }
+            var tile = e.target.closest("[data-word]");
+            if (!tile) { return; }
+            e.preventDefault();
+            if (state.firstTouch === null && state.shownAt) { state.firstTouch = Math.round(performance.now() - state.shownAt); }
+            var i = +tile.dataset.word;
+            if (locked[i]) { return; }
+            on[i] = !on[i];
+            marks[i] = "";
+            draw();
+        });
+        /** After « Vérifier »: the words tapped that belong to the group stay green; the extra ones turn red. */
+        function mark() {
+            on.forEach(function (v, i) {
+                if (!v) { marks[i] = ""; return; }
+                var ok = want.indexOf(i) >= 0;
+                marks[i] = ok ? "right" : "wrong";
+                locked[i] = ok;
+            });
+        }
+        function say(kind, html) {
+            fb.className = "hp-feedback " + kind;
+            fb.innerHTML = html;
+            fit();
+        }
+        function nextCard() {
+            ready.then(advance, function () { /* the card is shown again */ });
+        }
+        verify.addEventListener("click", function () {
+            if (on.indexOf(true) < 0) { return; }
+            var g = given();
+            if (phase === "answer") {
+                phase = "sent";
+                state.busy = true;
+                var submitMs = state.shownAt ? Math.round(performance.now() - state.shownAt) : 0;
+                if (state.firstTouch === null) { state.firstTouch = submitMs; }
+                var correct = judge(item, g);
+                var reply = sendAnswer({
+                    session_id: state.session, item_id: item.item_id, given: g, hint_used: state.hintUsed,
+                    first_touch_ms: state.firstTouch, submit_ms: submitMs,
+                    client_ts: new Date().toISOString(), client_uuid: uuid(),
+                });
+                mark();
+                if (correct) {
+                    phase = "done";
+                    draw();
+                    feedback(item, true, null, reply);
+                    return;
+                }
+                ready = reply.then(function (res) {
+                    if (res.error !== "stale" && res.error !== "invalid") {
+                        hold(eventsToCelebrations(res));  // celebrations wait for the end of the round
+                        if (res.xp && fb.isConnected) { fb.insertAdjacentHTML("beforeend", '<span class="hp-xp">+' + res.xp + " " + esc(L.xp) + "</span>"); fit(); }
+                    }
+                    return res;
+                }, function () { showItem(item); throw new Error("answer refused"); });
+                state.misses[item.unit] = (state.misses[item.unit] || 0) + 1;
+                phase = "fix";
+                missAt = performance.now();
+                draw();
+                say("is-miss", "<div><b>" + esc(L.almost) + "</b> " + esc(L.fix_words) + "</div>" +
+                    '<button class="hp-free hp-show" id="hp-show" type="button">' + esc(L.show_me) + "</button>");
+                document.getElementById("hp-show").addEventListener("click", function () {
+                    // « Montre-moi »: the words of the group light up; he still checks it himself
+                    shown = true;
+                    on = words.map(function (w, i) { return want.indexOf(i) >= 0; });
+                    marks = words.map(function (w, i) { return want.indexOf(i) >= 0 && !locked[i] ? "shown" : ""; });
+                    draw();
+                });
+                return;
+            }
+            if (phase !== "fix") { return; }
+            mark();
+            if (!sameWords(tapped(g), want)) { draw(); return; }
+            phase = "done";
+            draw();
+            var correctionMs = Math.round(performance.now() - missAt), sessionId = state.session;
+            ready.then(function (res) {
+                if (res.error !== "stale" && res.error !== "invalid") {  // silent: the correction is recorded, never scored
+                    rpc("/session/correct", { session_id: sessionId, item_id: item.item_id, given: g,
+                        correction_ms: correctionMs, shown: shown }).then(null, function () {});
+                }
+            }, function () {});
+            say("is-good", "<div><b>" + esc(L.great) + "</b>" + '<button class="hp-odd" id="hp-odd" type="button">' + esc(L.odd || "?") + "</button></div>" +
+                '<button class="hp-big" id="hp-next" type="button">' + esc(L.next) + "</button>");
+            document.getElementById("hp-next").addEventListener("click", nextCard);
+            var oddBtn = document.getElementById("hp-odd");
+            oddBtn.addEventListener("click", function () {
+                oddBtn.outerHTML = '<span class="hp-odd is-sent">' + esc(L.thanks || "") + "</span>";
+                ready.then(function (res) {
+                    if (res.error !== "stale") { rpc("/session/report", { session_id: sessionId, item_id: item.item_id }).then(null, function () {}); }
+                }, function () {});
+            });
+        });
+        var hb = document.getElementById("hp-hint");
+        if (hb) {
+            hb.addEventListener("click", function () {
+                if (phase === "answer") { state.hintUsed = true; }
+                hb.disabled = true;
+                document.getElementById("hp-hint-text").textContent = item.hint; fit();
+            });
+        }
+        document.getElementById("hp-quit").addEventListener("click", quit);
+        document.getElementById("hp-howto").addEventListener("click", function () { tileTip(item); });
+        bindPark(item);
+        draw();
+        var go = function () {
+            state.shownAt = 0;
+            requestAnimationFrame(function () { requestAnimationFrame(function () { state.shownAt = performance.now(); }); });
+        };
+        if (item.tip) { item.tip = false; tileTip(item, go); } else { go(); }
+    }
+    // --- end of the word board
 
     // ------------------------------------------------------------------ boot
     document.addEventListener("gesturestart", function (e) { e.preventDefault(); });

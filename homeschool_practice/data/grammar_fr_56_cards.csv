@@ -338,6 +338,9 @@ Sujet, groupe verbe, complément de phrase;spc-12;Le sujet : « La voisine de mo
 Sujet, groupe verbe, complément de phrase;spc-13;Le groupe verbe : « Hier, mon père a réparé le vélo. »;Hier|mon père|*a réparé le vélo;
 Sujet, groupe verbe, complément de phrase;spc-14;Le sujet : « Pendant la tempête, les élèves restent en classe. »;Pendant la tempête|*les élèves|restent en classe;
 Sujet, groupe verbe, complément de phrase;spc-15;Dans une phrase, ce qu'on dit du sujet, c'est…;sujet|*groupe verbe|complément de phrase;
+"Sujet, groupe verbe, complément de phrase";spc-16;Touche tous les mots du complément de phrase.;;;"words [Le soir], Noah lit un roman."
+"Sujet, groupe verbe, complément de phrase";spc-17;Touche tous les mots du groupe verbe.;;"Le groupe verbe, c'est le verbe et ses compléments. Le complément de phrase n'en fait pas partie : on peut l'effacer ou le déplacer.";"words Pendant la récréation, Samuel [lance le ballon]."
+"Sujet, groupe verbe, complément de phrase";spc-18;Touche tous les mots du sujet.;;Encadre : C'est… qui range sa chambre ?;words [Le frère de Jasmine] range sa chambre.
 Le complément de phrase;cp-01;Le complément de phrase : « Demain, nous irons au chalet. »;*Demain|nous|irons au chalet;
 Le complément de phrase;cp-02;Le complément de phrase : « Léa lit une BD dans son lit. »;Léa|une BD|*dans son lit;
 Le complément de phrase;cp-03;Quel groupe peut-on effacer ? « Mon chien dort près du foyer. »;Mon chien|dort|*près du foyer;
@@ -354,6 +357,8 @@ Le complément de phrase;cp-13;Quel sens ? « Lorsque la cloche sonne, les élè
 Le complément de phrase;cp-14;Le complément de phrase : « Si tu veux, nous jouerons aux cartes. »;*Si tu veux|nous|jouerons aux cartes;
 Le complément de phrase;cp-15;Quel sens ? « Là-bas, les hivers sont très froids. »;temps|but|*lieu|cause;
 Le complément de phrase;cp-16;Un complément de phrase peut-il être remplacé par un pronom ?;Oui|*Non;
+Le complément de phrase;cp-17;Touche tous les mots du complément de phrase.;;;"words Léa, [ce matin], a mangé des crêpes."
+Le complément de phrase;cp-18;Touche tous les mots du complément de phrase.;;;"words [S'il neige], nous ferons un bonhomme de neige."
 Des phrases plus complexes;spx-01;Le sujet : « Mes cousines curieuses ont imprimé une figurine de dragon au sous-sol. »;Mes cousines|*Mes cousines curieuses|Mes cousines curieuses ont|au sous-sol;Encadre avec « C'est… qui » : « C'est… qui ont imprimé une figurine de dragon ? » Le sujet, c'est tout le groupe, avec ses expansions.
 Des phrases plus complexes;spx-02;Le sujet : « La sœur de mon meilleur ami a réparé la chaîne du vélo dans le garage. »;La sœur|*La sœur de mon meilleur ami|La sœur de mon meilleur ami a|mon meilleur ami;Encadre avec « C'est… qui » : « C'est… qui a réparé la chaîne du vélo ? » Le sujet, c'est tout le groupe, avec ses expansions.
 Des phrases plus complexes;spx-03;Quel pronom remplace le sujet ? « Les joueuses de l'équipe adverse sont rentrées après le match. »;il|elle|ils|*elles;Trouve le sujet avec « C'est… qui », puis regarde son noyau : masculin ou féminin ? singulier ou pluriel ?

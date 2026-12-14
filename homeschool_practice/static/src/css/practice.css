@@ -246,3 +246,22 @@ body[data-handedness="left"] .hp-stage { direction: rtl; } body[data-handedness=
     .hp-draw svg { max-height: 30vh; max-height: 30dvh; }
     .hp-shape.is-circle svg, .hp-shape.is-grid svg { height: 30vh; height: 30dvh; }
 }
+
+/* ---------- word board (task 143): the sentence as word tiles; a tap lights a word; ≥ 44 px targets ---------- */
+.hp-sentence { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; gap: 14px 12px; padding: 18px 8px; }
+.hp-word {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 72px; min-width: 56px; padding: 6px 18px;
+    border-radius: var(--r); border: 3px solid transparent; background: var(--panel2); color: var(--ink); font-size: 34px; font-weight: 700;
+    line-height: 1.15; white-space: nowrap; box-shadow: 0 4px 0 rgba(0,0,0,.35);
+    touch-action: manipulation; -webkit-user-select: none; user-select: none; cursor: pointer;
+}
+/* lit: orange, dark text (readable on the dark card); then green / red once checked, a white ring when shown */
+.hp-word.is-on { background: var(--accent); color: #14213d; transform: translateY(-3px); }
+.hp-word.is-right { background: var(--good); color: #14213d; }
+.hp-word.is-wrong { background: var(--miss); color: #14213d; border-color: var(--ink); }
+.hp-word.is-shown { border-color: var(--ink); }
+.hp-word.is-locked { cursor: default; }
+@media (orientation: landscape) and (max-height: 820px) {
+    .hp-sentence { padding: 8px 4px; gap: 10px 10px; }
+    .hp-word { min-height: 60px; }
+}

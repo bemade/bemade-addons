@@ -162,7 +162,11 @@ class TestMathDecks(PracticeCase):
         self.Deck.action_load_grammar_fr()
         grammar = self.Deck.search([("name", "in", ("Grammaire", "Homophones", "Accords"))])
         self.assertTrue(grammar.item_ids)
-        self.assertEqual(set(grammar.item_ids.mapped("answer_mode")), {"choices"})
+        # the rows without an ``answer`` (the old cards) still load as choices; the « Grammaire »
+        # file now has the column for its « tap the words » cards (task 143)
+        self.assertEqual(set(grammar.item_ids.mapped("answer_mode")), {"choices", "words"})
+        self.assertEqual(sorted(grammar.item_ids.filtered(lambda i: i.answer_mode == "words").mapped("key")),
+                         sorted(["vb-15", "vb-16", "sj-15", "sj-16", "sj-17", "sj-18", "cm-17", "cm-18", "cm-19"]))
 
     def test_curriculum_links_and_reload(self):
         b7 = self.env["homeschool.item"].create({"code": "MATH-SEN-B.7", "name": "comparer", "subject_id": self.math.id})

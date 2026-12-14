@@ -4,7 +4,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     "name": "Homeschool Practice",
-    "version": "19.0.3.6.0",
+    "version": "19.0.3.7.0",
     "category": "Education",
     "summary": "Short, frequent retrieval practice with game mechanics and family-defined rewards, "
     "touch-first (iPad).",
@@ -104,6 +104,23 @@ fractions », and in a new unit, « Les décimaux sur la droite » (0,3 on a lin
 on quarters, 0,25 on a line of 100 small steps; decimal comma), locked for every learner
 until a parent unlocks it. An upgrade adds them to every family's loaded deck and unlocks
 nothing.
+
+**Tap the words** cards show a sentence as word tiles under an instruction (« Touche tous
+les mots du sujet », « … du groupe verbe », « … du complément de phrase », « Touche le verbe
+conjugué », « Touche tous les noms / déterminants / adjectifs »). The learner taps each word
+(a second tap turns it off), then « Vérifier ». Right is exactly the group or the class
+asked: a word missing or one too many is a miss, corrected on the spot like a tile card
+(the words right stay green, the extra ones turn red, « Montre-moi » lights the group), and
+the card does not come back in the round. An elided word is its own tile (« l' » +
+« école »); punctuation sticks to the word before it. The server sends the tiles and refuses
+a tile the sentence does not have. The sentences are generated from their groups, so the
+words to tap are known: a moved complément de phrase (start, middle, end, « quand il
+pleut », « Si tu veux, »), a long subject (« Le petit chien de Léa »), coordinated subjects,
+the conjugated verb of « Léa aime patiner » (never the infinitive), the groupe verbe with its
+complements and without the complément de phrase, and 2 or 3 nouns, determiners or
+adjectives. They join « Le verbe », « Le sujet », « Nom, déterminant ou adjectif », « Sujet,
+groupe verbe, complément de phrase » and « Le complément de phrase », mixed with the
+existing cards; an upgrade adds them to every family's loaded decks and unlocks nothing.
 
 In « Syntaxe et ponctuation », the unit « Des phrases plus complexes » (after « Le
 complément de phrase ») asks for the sujet, the groupe verbe, the complément de phrase or

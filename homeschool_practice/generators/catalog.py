@@ -32,6 +32,8 @@ TARGET_AUTHORED = 10
 TARGET_TILES = 40
 # number line and shading cards (task 142): at least 10 distinct versions (a line has few ticks)
 TARGET_DRAW = 10
+# « tap the words » cards (task 143): at least 10 distinct sentences
+TARGET_WORDS = 10
 
 
 def _rows(path):
@@ -100,7 +102,8 @@ def same_set_units(card_list):
     offer that set too (the screen keeps its written order)."""
     sets = {}
     for c in card_list:
-        sets.setdefault(c["unit"], set()).add(frozenset(lb for lb, _ok in c["options"]))
+        if c["options"]:  # a board card (tiles, drawing, words) has no options: it does not count
+            sets.setdefault(c["unit"], set()).add(frozenset(lb for lb, _ok in c["options"]))
     return {u: next(iter(s)) for u, s in sets.items() if len(s) == 1 and next(iter(s))}
 
 
@@ -138,7 +141,7 @@ def check_set(set_name, draws=DRAWS):
                 if v["mode"] != c["mode"]:
                     problems.append("generator %s: answer mode differs from the card" % gen[0])
                     break
-                if c["unit"] in fixed and frozenset(lb for lb, _ok in v["options"]) != fixed[c["unit"]]:
+                if c["unit"] in fixed and c["mode"] == "choices" and frozenset(lb for lb, _ok in v["options"]) != fixed[c["unit"]]:
                     problems.append("generator %s: options %r, the unit's cards all offer %r"
                                     % (gen[0], [lb for lb, _ok in v["options"]], sorted(fixed[c["unit"]])))
                     break
@@ -148,6 +151,9 @@ def check_set(set_name, draws=DRAWS):
         if c["mode"] in core.DRAW_MODES:
             problems += ["card: %s" % p for p in core.check(c)]
             meets = len(keys) >= TARGET_DRAW
+        elif c["mode"] in core.WORD_MODES:
+            problems += ["card: %s" % p for p in core.check(c)]
+            meets = len(keys) >= TARGET_WORDS
         elif c["mode"] in core.TILE_MODES:
             problems += ["card: %s" % p for p in core.check(c)]
             meets = generated >= TARGET_TILES

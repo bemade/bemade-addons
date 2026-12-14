@@ -200,3 +200,23 @@ def draw_deck(env, name="Drawn (test)", unit_name="Drawn"):
          "answer": SHADE_TWO, "answer_mode": "shade", "hint": "La même longueur."},
     ])
     return deck, unit
+
+
+WORDS_SUBJ = "words [Le petit chien de Léa] dort sur le divan."
+WORDS_CP = "words Le soir, [Noah] lit [l']album."
+WORDS_VERB = "words Léa [aime] patiner."
+
+
+def words_deck(env, name="Words (test)", unit_name="Words"):
+    """A deck with one unit of « tap the words » cards (task 143), all synthetic."""
+    deck = env["homeschool.practice.deck"].create({"name": name, "session_size": 3, "max_new_per_session": 3})
+    unit = env["homeschool.practice.unit"].create({"deck_id": deck.id, "name": unit_name, "intro": "Intro."})
+    env["homeschool.practice.item"].create([
+        {"unit_id": unit.id, "key": "w1", "step": 0, "prompt": "Touche tous les mots du sujet.", "answer": WORDS_SUBJ,
+         "answer_mode": "words", "hint": "C'est… qui dort ?"},
+        {"unit_id": unit.id, "key": "w2", "step": 1, "prompt": "Touche les mots en gras.", "answer": WORDS_CP,
+         "answer_mode": "words", "hint": "Deux mots."},
+        {"unit_id": unit.id, "key": "w3", "step": 2, "prompt": "Touche le verbe conjugué.", "answer": WORDS_VERB,
+         "answer_mode": "words", "hint": "Il change avec le sujet."},
+    ])
+    return deck, unit
