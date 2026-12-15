@@ -312,6 +312,10 @@
                         </group>
                     </group>
                     <button name="%(action_unlock_wizard)d" type="action" string="Unlock units taught" class="btn-primary"/>
+                    <group>
+                        <field name="resource_user_ids" invisible="1"/>
+                        <field name="practice_manager_user_ids" widget="many2many_tags"/>
+                    </group>
                     <field name="practice_unit_access_ids">
                         <list create="0" decoration-muted="state == 'locked'" decoration-warning="state == 'parked'">
                             <field name="deck_id"/><field name="unit_id"/><field name="state"/><field name="unlocked_on"/><field name="unlocked_by"/>

@@ -4,7 +4,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     "name": "Homeschool Practice",
-    "version": "19.0.3.8.0",
+    "version": "19.0.3.9.0",
     "category": "Education",
     "summary": "Short, frequent retrieval practice with game mechanics and family-defined rewards, "
     "touch-first (iPad).",
@@ -242,6 +242,16 @@ never shown to the learner; its dates are in the reader's language (« 4 déc.
 2026 », the kit's ``pk_format_date``). Every practice entry belongs to the homeschool
 app of the kit (19.0.1.27.0 or later).
 
+Tutors who manage a learner's practice open and close his units from that page
+(task 147): on the learner's form, Practice tab, « Tutors who manage practice »
+ticks some of his tutors (resource users only; empty by default). For them the
+page lists every active deck of the family with all its units, « Close » on the
+open ones and « Open » on the others; each asks first in the app's own
+confirmation sheet (« Open “Table of 7” for Sam? », Yes / Cancel) and still
+posts without a script. Closing keeps the progress; reopening picks up where it
+was (the first unlock date is kept). Units set aside « to go over together »
+keep their own button. The other tutors read the page as before.
+
 Multi-learner
 -------------
 Every record belongs to a learner (``homeschool.student``) and to the
@@ -261,6 +271,12 @@ attached to the learner) only.
         "views/portal_templates.xml",
         "views/practice_app.xml",
     ],
+    "assets": {
+        # task 147: the confirmation of « Open » / « Close » on the tutor's progress page
+        "bemade_portal_kit.assets_shell": [
+            "homeschool_practice/static/src/js/unit_toggle.js",
+        ],
+    },
     "installable": True,
     "application": False,
 }

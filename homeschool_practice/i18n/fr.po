@@ -395,6 +395,8 @@ msgid "Calibration"
 msgstr "Calibration"
 
 #. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/portal_kit.py:0
 #: model_terms:ir.ui.view,arch_db:homeschool_practice.view_redeem_wizard_form
 #: model_terms:ir.ui.view,arch_db:homeschool_practice.view_unlock_wizard_form
 msgid "Cancel"
@@ -3837,3 +3839,80 @@ msgstr "Charger les tables de multiplication"
 #: code:addons/homeschool_practice/models/deck.py:0
 msgid "Times tables"
 msgstr "Tables de multiplication"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_student__practice_manager_user_ids
+msgid "Tutors who manage practice"
+msgstr "Tuteurs qui gèrent la pratique"
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_student__practice_manager_user_ids
+msgid ""
+"Among the learner's tutors (resource users), the ones who may open and close"
+" his practice units from the portal's progress page (« Open » / « Close »). "
+"The others only read the page."
+msgstr ""
+"Parmi les tuteurs de l’élève (utilisateurs ressources), ceux qui peuvent "
+"ouvrir et fermer ses unités de pratique depuis la page de progrès du portail "
+"(« Ouvrir » / « Fermer »). Les autres ne font que lire la page."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/student.py:0
+msgid ""
+"Only the learner's tutors (resource users) can manage his practice, not "
+"%(names)s. To remove a tutor, untick him in « Tutors who manage practice » "
+"first."
+msgstr ""
+"Seuls les tuteurs de l’élève (utilisateurs ressources) peuvent gérer sa "
+"pratique, pas %(names)s. Pour retirer un tuteur, décochez-le d’abord dans "
+"« Tuteurs qui gèrent la pratique »."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/portal_kit.py:0
+msgid "Open “%(unit)s” for %(name)s?"
+msgstr "Ouvrir « %(unit)s » pour %(name)s ?"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/portal_kit.py:0
+msgid "Close “%(unit)s” for %(name)s?"
+msgstr "Fermer « %(unit)s » pour %(name)s ?"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/portal_kit.py:0
+msgid "It joins the practice from the next round."
+msgstr "Elle entre dans la pratique dès la prochaine ronde."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/portal_kit.py:0
+msgid ""
+"It leaves the practice. The progress made is kept: reopening it picks up "
+"where it was."
+msgstr ""
+"Elle sort de la pratique. Les progrès sont gardés : en la rouvrant, on "
+"reprend là où on en était."
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/controllers/portal_kit.py:0
+msgid "Yes"
+msgstr "Oui"
+
+#. module: homeschool_practice
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.portal_practice_unit_toggle
+msgid "Open it"
+msgstr "Ouvrir"
+
+#. module: homeschool_practice
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.portal_practice_unit_toggle
+msgid "Close it"
+msgstr "Fermer"
+
+#. module: homeschool_practice
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.portal_practice_progress
+msgid "Not open yet"
+msgstr "Pas encore ouvertes"

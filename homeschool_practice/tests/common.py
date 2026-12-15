@@ -220,3 +220,33 @@ def words_deck(env, name="Words (test)", unit_name="Words"):
          "answer_mode": "words", "hint": "Il change avec le sujet."},
     ])
     return deck, unit
+
+
+class TutorManageHttpCase(ParkHttpCase):
+    """Tutors who open and close units from the portal (task 147), on the « Revoir ensemble »
+    fixture: « Small sums » and « Bigger sums » open for the learner, a third unit « Huge sums »
+    never opened. ``hs_teacher`` manages the learner's practice and also follows the other
+    learner (same family) WITHOUT managing it; ``hs_reader`` follows the learner read-only;
+    another family has a deck of its own. Everything is invented."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        env = cls.env
+        cls.huge = env["homeschool.practice.unit"].create({"deck_id": cls.sums.id, "name": "Huge sums", "sequence": 3})
+        env["homeschool.practice.item"].create([{
+            "unit_id": cls.huge.id, "key": "sum-300-%s" % k, "step": k, "prompt": "300 + %s" % k,
+            "answer": str(300 + k), "answer_mode": "keypad", "hint": "Count on."} for k in range(10)])
+        cls.reader = new_test_user(env, login="hs_reader", groups="base.group_portal")
+        cls.student.resource_user_ids = [fields.Command.link(cls.reader.id)]
+        cls.other_student.resource_user_ids = [fields.Command.link(cls.teacher.id)]
+        cls.student.practice_manager_user_ids = [fields.Command.link(cls.teacher.id)]
+        cls.family_b = env["res.company"].create({"name": "Family B (test)"})
+        cls.deck_b = env["homeschool.practice.deck"].create({"name": "Family B sums", "company_id": cls.family_b.id})
+        cls.unit_b = env["homeschool.practice.unit"].create({"deck_id": cls.deck_b.id, "name": "B sums"})
+
+    def unit_url(self, unit, action, student=None):
+        return "/my/homeschool/%d/practice/unit/%d/%s" % ((student or self.student).id, unit.id, action)
+
+    def progress_url(self, student=None):
+        return "/my/homeschool/%d/practice/progress" % (student or self.student).id

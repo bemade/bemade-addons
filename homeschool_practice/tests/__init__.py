@@ -64,3 +64,8 @@ from . import test_uc59_words_variety
 from . import test_uc60_words_units
 from . import test_uc61_words_i18n
 from . import test_uc62_load_buttons
+from . import test_uc63_practice_managers
+from . import test_uc64_tutor_open_close
+from . import test_uc65_tutor_open_close_refusals
+from . import test_uc66_tutor_progress_page
+from . import test_uc67_tutor_open_close_i18n
