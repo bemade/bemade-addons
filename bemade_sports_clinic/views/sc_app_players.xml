@@ -153,16 +153,12 @@
                          the viewer cannot open: « Ajouter à l'équipe » instead
                          of a dead link (same POST route as today). -->
                     <div t-else="" class="o_pk_row_group" t-att-data-sc-player-id="row['id']" data-sc-row-locked="1">
+                        <!-- Task 1673: identity only (name, jersey, teams) — no
+                             stage dot, status pills or injury count. -->
                         <div class="o_pk_entity_row o_pk_entity_row_static">
-                            <span t-attf-class="o_pk_dot o_pk_tone_#{row['dot']}" aria-hidden="true"/>
                             <span class="o_pk_row_text">
                                 <span class="o_pk_row_title" t-out="row['title']"/>
                                 <span class="o_pk_row_subtitle" t-out="row['subtitle']"/>
-                                <!-- Task 1634: static pills (no quick change on a locked row). -->
-                                <t t-call="bemade_sports_clinic.sc_player_status_line">
-                                    <t t-set="row_status" t-value="row['status']"/>
-                                    <t t-set="row_pills" t-value="False"/>
-                                </t>
                             </span>
                             <span class="o_pk_row_trailing">
                                 <t t-call="bemade_sports_clinic.sc_players_row_followed"/>

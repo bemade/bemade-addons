@@ -135,6 +135,11 @@
                     </t>
                 </t>
             </t>
+            <t t-elif="line['card'] == 'attach'">
+                <t t-foreach="sc_dw_cards" t-as="req">
+                    <t t-call="bemade_sports_clinic.sc_attach_request_card"/>
+                </t>
+            </t>
             <t t-else="">
                 <t t-foreach="sc_dw_cards" t-as="row">
                     <t t-call="bemade_sports_clinic.sc_player_row">
@@ -142,6 +147,36 @@
                     </t>
                 </t>
             </t>
+        </div>
+    </template>
+
+    <!-- Task 1673: a team addition request — who asks, which player (a
+         link: the approver may open them), which team, the reason; Approve,
+         or Refuse with an optional reason. Variable: req. -->
+    <template id="sc_attach_request_card" name="App dashboard: team addition request">
+        <div class="o_pk_row_group o_sc_attach_request" t-att-data-sc-attach-request="req['id']">
+            <div class="o_pk_entity_row o_pk_entity_row_static">
+                <span class="o_pk_row_text">
+                    <a class="o_pk_row_title" t-att-href="req['player_url']" t-out="req['player']"/>
+                    <span class="o_pk_row_subtitle"><span>Asked by</span> <t t-out="req['requester']"/> · <span>for</span> <t t-out="req['team']"/></span>
+                    <span t-if="req['teams']" class="o_pk_row_subtitle"><span>Current teams:</span> <t t-out="req['teams']"/></span>
+                    <span t-if="req['reason']" class="o_pk_row_subtitle" t-out="req['reason']"/>
+                </span>
+            </div>
+            <div class="o_sc_attach_request_actions">
+                <form t-att-action="req['approve_url']" method="post" class="d-inline">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" class="o_pk_btn o_pk_btn_primary o_pk_btn_sm" data-sc-action="attach.approve">Approve</button>
+                </form>
+                <details class="o_pk_disclosure d-inline-block">
+                    <summary class="o_pk_btn o_pk_btn_ghost o_pk_btn_sm">Refuse</summary>
+                    <form t-att-action="req['refuse_url']" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <textarea name="reason" class="o_pk_input" rows="2" aria-label="Reason (optional)" placeholder="Reason (optional)"/>
+                        <button type="submit" class="o_pk_btn o_pk_btn_ghost o_pk_btn_sm" data-sc-action="attach.refuse">Refuse the request</button>
+                    </form>
+                </details>
+            </div>
         </div>
     </template>
 

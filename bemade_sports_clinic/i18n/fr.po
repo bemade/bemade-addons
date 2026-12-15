@@ -13481,3 +13481,254 @@ msgstr "Événements (comme organisation)"
 #: model:ir.model,name:bemade_sports_clinic.model_sc_record_scope_mixin
 msgid "Sports clinic: team scope of a res_model / res_id row"
 msgstr "Clinique sportive : portée d’équipe d’une ligne res_model / res_id"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "%(player)s added to the team by %(user)s (%(how)s)."
+msgstr "%(player)s ajouté à l'équipe par %(user)s (%(how)s)."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "%(user)s asked to add %(player)s to the team (request #%(id)s)."
+msgstr "%(user)s a demandé d'ajouter %(player)s à l'équipe (demande n° %(id)s)."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "%(user)s asks to add this player to team %(team)s. Approve or refuse it from « To do » on the home page."
+msgstr "%(user)s demande d'ajouter ce joueur à l'équipe %(team)s. Approuvez ou refusez la demande dans « À faire » de l'accueil."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/team_management_portal.py:0
+msgid "%s has been added to the team."
+msgstr "%s a été ajouté à l'équipe."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_attach_request_card
+msgid "<span>Asked by</span>"
+msgstr "<span>Demandé par</span>"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_attach_request_card
+msgid "<span>Current teams:</span>"
+msgstr "<span>Équipes actuelles :</span>"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "A player can only be added to a team from the app's « Add a player » panel."
+msgstr "Un joueur ne peut être ajouté à une équipe que depuis le panneau « Ajouter un joueur » de l'application."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "Added to team %(team)s by %(user)s (%(how)s)."
+msgstr "Ajouté à l'équipe %(team)s par %(user)s (%(how)s)."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_attach_request_card
+msgid "Approve"
+msgstr "Approuver"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_team_attach_request__state__approved
+msgid "Approved"
+msgstr "Approuvée"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "Approved."
+msgstr "Approuvée."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_team_attach_request__approver_id
+msgid "Assigned to"
+msgstr "Assignée à"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "Closed: the player is already on the team."
+msgstr "Fermée : le joueur fait déjà partie de l'équipe."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_team_attach_request__decided_on
+msgid "Decided On"
+msgstr "Décidée le"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_team_attach_request__decided_by_id
+msgid "Decided by"
+msgstr "Décidée par"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
+#: code:addons/bemade_sports_clinic/controllers/player_management_portal.py:0
+#: code:addons/bemade_sports_clinic/controllers/team_management_portal.py:0
+msgid "Only the team's therapists can add players to this team."
+msgstr "Seuls les thérapeutes de l'équipe peuvent y ajouter des joueurs."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_team_attach_request__state__pending
+msgid "Pending"
+msgstr "En attente"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/team_management_portal.py:0
+msgid "Players with this name already exist. Pick the player in the « Add a player » list, or create a new player."
+msgstr "Des joueurs portent déjà ce nom. Choisissez le joueur dans la liste « Ajouter un joueur », ou créez un nouveau joueur."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_attach_request_card
+msgid "Reason (optional)"
+msgstr "Raison (facultative)"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "Reason: %s"
+msgstr "Raison : %s"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_team_attach_request__refusal_reason
+msgid "Refusal Reason"
+msgstr "Raison du refus"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_attach_request_card
+msgid "Refuse"
+msgstr "Refuser"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_attach_request_card
+msgid "Refuse the request"
+msgstr "Refuser la demande"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_team_attach_request__state__refused
+msgid "Refused"
+msgstr "Refusée"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "Refused."
+msgstr "Refusée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
+msgid "Request approved: the player is on the team."
+msgstr "Demande approuvée : le joueur fait partie de l'équipe."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
+msgid "Request refused. The requester is notified."
+msgstr "Demande refusée. Le demandeur en est avisé."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_check_results
+msgid "Request sent"
+msgstr "Demande envoyée"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/team_management_portal.py:0
+msgid "Request sent: a therapist of the player's team will approve it. You will be notified."
+msgstr "Demande envoyée : un thérapeute de l'équipe du joueur l'approuvera. Vous serez avisé."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_check_results
+msgid "Request to add"
+msgstr "Demander l'ajout"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_team_attach_request__requested_by_id
+msgid "Requested by"
+msgstr "Demandée par"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+#: model:ir.model,name:bemade_sports_clinic.model_sports_team_attach_request
+msgid "Team addition request"
+msgstr "Demande d'ajout à une équipe"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
+#: code:addons/bemade_sports_clinic/models/sc_dashboard.py:0
+msgid "Team addition requests"
+msgstr "Demandes d'ajout à une équipe"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "This request was already answered."
+msgstr "Cette demande a déjà reçu une réponse."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "You can't answer this request."
+msgstr "Vous ne pouvez pas répondre à cette demande."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "Your request to add %(player)s to %(team)s was approved. The player is now on the team."
+msgstr "Votre demande d'ajout de %(player)s à %(team)s a été approuvée. Le joueur fait maintenant partie de l'équipe."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "Your request to add %(player)s to %(team)s was refused."
+msgstr "Votre demande d'ajout de %(player)s à %(team)s a été refusée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "already on a team of the same organization"
+msgstr "déjà dans une équipe de la même organisation"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "already one of this user's players"
+msgstr "déjà un joueur de cet utilisateur"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "back office"
+msgstr "back-office"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "clinic administrator"
+msgstr "administrateur de la clinique"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "player created by this user"
+msgstr "joueur créé par cet utilisateur"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "request #%(id)s from %(user)s, approved"
+msgstr "demande n° %(id)s de %(user)s, approuvée"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_attach_request_card
+msgid "· <span>for</span>"
+msgstr "· <span>pour</span>"

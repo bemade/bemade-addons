@@ -299,6 +299,8 @@ class SportsClinicPortalKit(models.AbstractModel):
             'dashboard.todo.activities': {'include': STAFF},
             'dashboard.todo.verify': {'include': TP},
             'dashboard.todo.removals': {'include': TP, 'system': True},
+            # Task 1673: team addition requests (therapists / admins answer them).
+            'dashboard.todo.attach': {'include': TP, 'system': True},
             # Review round 1 (owner 2026-10-29): therapists update the « Retour
             # prévu » dates — the overdue ones are their to-do, not a coach's.
             'dashboard.todo.returns': {'include': TP},

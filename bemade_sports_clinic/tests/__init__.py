@@ -359,3 +359,6 @@ from . import test_injury_card_a11y_1798
 from . import test_events_calendar_first_view_1806
 from . import test_portal_scope_1813
 from . import test_rule_cache_1810
+from . import test_attach_gate_1673
+from . import test_attach_request_1673
+from . import test_locked_rows_1673

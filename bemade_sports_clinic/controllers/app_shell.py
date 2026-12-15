@@ -36,6 +36,8 @@ from odoo.exceptions import AccessError, MissingError, UserError, ValidationErro
 from odoo.http import request
 from odoo.tools import format_datetime, html2plaintext, plaintext2html
 
+from ..models.sc_team_attach import SC_ATTACH_TOKEN
+
 from odoo.addons.bemade_portal_kit.controllers.pk_app import PortalKitApp
 from odoo.addons.bemade_portal_kit.controllers.pk_shell import PortalKitShell
 from odoo.addons.bemade_portal_kit.tools import (
@@ -419,8 +421,16 @@ def _patient_write(ctrl, patient, field, value):
             raise ValidationError(_("Invalid value.")) from None
         allowed = _assignable_teams()
         current = patient.sudo().team_ids
-        patient.write({'team_ids': [Command.set(
-            ((current - allowed) | allowed.filtered(lambda t: t.id in selected)).ids)]})
+        target = (current - allowed) | allowed.filtered(lambda t: t.id in selected)
+        # Task 1673: the attach gate's role check on each ADDED team (the
+        # player is already openable: no request flow here).
+        writer = patient
+        for team in target - current:
+            verdict, how = patient._sc_attach_verdict_for_open(team)
+            if verdict == 'deny':
+                raise AccessError(_("Only the team's therapists can add players to this team."))
+            writer = patient.with_context(sc_attach_token=SC_ATTACH_TOKEN, sc_attach_how=how)
+        writer.write({'team_ids': [Command.set(target.ids)]})
         return extra
     if field == 'sc_status':
         # Match / practice are ONE save (the pair constraint): « no:no ».

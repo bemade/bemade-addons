@@ -142,3 +142,5 @@ access_sports_organization_staff_team_system,System Admin Access for Organizatio
 access_sc_help_article_admin,Clinic Admin Access for App Help Articles,bemade_portal_kit.model_portal_kit_help,group_sports_clinic_admin,1,1,1,1
 access_sports_patient_duplicate_admin,Clinic Admin Access for Possible Duplicates,model_sports_patient_duplicate,bemade_sports_clinic.group_sports_clinic_admin,1,1,1,1
 access_sports_patient_duplicate_system,System Access for Possible Duplicates,model_sports_patient_duplicate,base.group_system,1,1,1,1
+access_team_attach_request_user,Team addition requests (clinic user),model_sports_team_attach_request,group_sports_clinic_user,1,0,0,0
+access_team_attach_request_admin,Team addition requests (clinic admin),model_sports_team_attach_request,group_sports_clinic_admin,1,1,1,1

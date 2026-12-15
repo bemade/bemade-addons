@@ -424,6 +424,10 @@ class TeamStaffPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             filters.append(('id', 'in', sorted(followed_ids)))
 
         domain = ([] if broaden else list(base_players_domain)) + filters
+        if broaden and (match_status or practice_status):
+            # Task 1673: a status filter answers for the user's own players
+            # only — a locked row never tells a player's status.
+            domain = list(base_players_domain) + filters
 
         # Count and pagination
         total = Patients_search.search_count(domain)
@@ -450,6 +454,10 @@ class TeamStaffPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
         # 2026-10-10).
         sort_mode = self._sc_players_resolve_sort(kw.get('sort'))
         order = SC_PLAYERS_SORT_ORDERS[sort_mode]
+        if broaden and not self._is_clinic_admin():
+            # Task 1673: the broadened name search is in name order — a
+            # severity order would rank the locked rows by their status.
+            order = SC_PLAYERS_SORT_ORDERS['name']
         players = Patients_search.search(
             domain,
             order=order,
@@ -607,12 +615,14 @@ class TeamStaffPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
                 # Openable rows carry the teams as links (task 1593); a
                 # locked row keeps the plain names.
                 'subtitle': '' if accessible else ', '.join(teams.mapped('name')),
-                'dot': self.SC_STAGE_TONES.get(stage, 'green'),
-                'chip': stage_labels.get(stage, ''),
+                # Task 1673: a locked row tells the identity only (name,
+                # jersey, teams) — no stage, status pills or injury count.
+                'dot': self.SC_STAGE_TONES.get(stage, 'green') if accessible else False,
+                'chip': stage_labels.get(stage, '') if accessible else '',
                 'accessible': accessible,
-                'changed': player.id in (values.get('changed_player_ids') or ()),
+                'changed': accessible and player.id in (values.get('changed_player_ids') or ()),
                 'status': (extras[player.id]['status'] if player.id in extras
-                           else player._sc_row_status(labels)),
+                           else player._sc_row_status(labels) if accessible else False),
                 # Task 1738: the ★ of a followed player.
                 'followed': player.id in values['followed_ids'],
                 'url': '/my/player?player_id=%s' % player.id if accessible else False,

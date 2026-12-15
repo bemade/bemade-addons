@@ -18,6 +18,7 @@ from . import sc_activity_scope
 from . import res_users
 from . import res_groups
 from . import sports_team
+from . import sc_team_attach
 from . import sports_organization_staff
 from . import sports_staff_grant
 from . import team_org_staff_promote_wizard
