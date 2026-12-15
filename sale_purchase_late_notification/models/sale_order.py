@@ -96,8 +96,7 @@ class SaleOrder(models.Model):
         """Remove, without marking it done, the open reminder of orders not late."""
         for order in self:
             if not order.is_late:
-                # The reminder usually belongs to another user.
-                order.sudo()._get_open_late_activities().unlink()
+                order._get_open_late_activities().unlink()
 
     def _search_is_late(self, operator, value):
         return [("order_line.is_late", operator, value)]
