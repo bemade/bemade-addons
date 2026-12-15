@@ -75,11 +75,6 @@ note_history_scope_by_field = {
     "external_notes": "external",
 }
 
-# Task 1631 (owner decision 2026-10-20): a note cleared (« Effacer ») and
-# rewritten by the SAME user in the same scope within this many minutes
-# replaces the empty « Cleared » history row instead of stacking a new one.
-NOTE_CLEAR_OVERWRITE_MINUTES = 60
-
 # Task 1631: the stage order — a move to an earlier stage is a « backward »
 # move (a correction), which proposes to undo the dates that followed.
 STAGE_ORDER = {"unverified": 0, "active": 1, "resolved": 2}
@@ -127,6 +122,9 @@ class PatientInjury(models.Model):
         ondelete="cascade",
     )
     patient_name = fields.Char(related="patient_id.name")
+    # Task 1815: injuries are archived, never deleted (« Archive » hides
+    # them from the lists and dashboards; « Restore » brings them back).
+    active = fields.Boolean(default=True, tracking=True)
     diagnosis = fields.Char(tracking=True)
 
     injury_date = fields.Date(
@@ -595,34 +593,6 @@ class PatientInjury(models.Model):
                 })
         return history_vals
 
-    def _overwrite_recent_clears(self, history_vals):
-        """Task 1631 (owner decision 2026-10-20): for each NON-EMPTY history
-        row about to be created, when the newest row of that injury + scope
-        is an EMPTY one (« Cleared ») by the same author, less than
-        ``NOTE_CLEAR_OVERWRITE_MINUTES`` old, that row is rewritten (content
-        + time, through sudo: the model is read-only for every group) and
-        the dashboards bumped as for a new row. Returns the vals still to
-        create. A clear that stays empty is never touched."""
-        History = self.env['sports.injury.note.history'].sudo()
-        limit = fields.Datetime.now() - timedelta(minutes=NOTE_CLEAR_OVERWRITE_MINUTES)
-        remaining = []
-        for vals in history_vals:
-            if not (vals.get('content') or '').strip():
-                remaining.append(vals)
-                continue
-            last = History.search([
-                ('injury_id', '=', vals['injury_id']), ('scope', '=', vals['scope']),
-            ], order='note_datetime desc, id desc', limit=1)
-            if (last and last.author_id.id == vals['author_id']
-                    and not (last.content or '').strip()
-                    and last.note_datetime >= limit):
-                last.write({'content': vals['content'], 'note_datetime': vals['note_datetime']})
-                if not self.env.context.get('dashboard_bump'):
-                    last._bump_dashboards()
-                continue
-            remaining.append(vals)
-        return remaining
-
     def _sc_check_external_notes_writer(self, vals_list):
         """Owner decision 2026-10-25 (#1675): the external note is written by
         treatment professionals only. A share (portal) user who is not a
@@ -642,7 +612,10 @@ class PatientInjury(models.Model):
     def write(self, vals):
         """Override write to refresh follower subtypes when internal notes change."""
         # Adversarial review 2026-10-22: never moved onto another player.
-        sc_check_patient_unchanged(self, vals)
+        # Task 1815: except by a clinic admin's « Move to another player »
+        # (action_sc_move_to_patient).
+        if not self.env.context.get('sc_injury_move'):
+            sc_check_patient_unchanged(self, vals)
         self._sc_check_external_notes_writer([vals])
         # Detect suppression context (portal coach flows)
         suppress_followers = bool(
@@ -678,10 +651,9 @@ class PatientInjury(models.Model):
         if leaving_unverified:
             leaving_unverified._close_verify_activities()
 
-        if note_history_vals:
-            # Task 1631: a note written right after its clear (same user,
-            # same scope, within the hour) overwrites the empty row.
-            note_history_vals = self._overwrite_recent_clears(note_history_vals)
+        # Task 1815: the history is strictly append-only — a note written
+        # right after a clear is a NEW row (task 1631's overwrite of the
+        # « Cleared » row is gone).
         if note_history_vals:
             # sudo: history rows are only ever created by server code; no
             # group holds create rights on the model.
@@ -837,7 +809,23 @@ class PatientInjury(models.Model):
                     'subtype_ids': [(6, 0, [external_subtype.id])]
                 })
 
+    def _sc_has_content(self):
+        """Task 1815: notes, documents (archived ones too), note history or
+        activities — a clinical record that is archived, never deleted."""
+        self.ensure_one()
+        record = self.sudo().with_context(active_test=False)
+        return bool(record.treatment_note_ids or record.document_ids
+                    or record.note_history_ids or record.activity_ids)
+
     def unlink(self):
+        # Task 1815: an injury with content is never deleted — by anyone,
+        # superuser included (archive it). The 2-minute « Undo » of a
+        # just-created, still empty injury keeps working.
+        for rec in self:
+            if rec._sc_has_content():
+                raise UserError(_(
+                    "An injury with treatment notes, documents, note history or "
+                    "activities cannot be deleted. Archive it instead."))
         # Capture (patient, roles) before deletion so the dashboard rollups can
         # be refreshed afterwards from the remaining injuries (task 1272).
         to_bump = []
@@ -854,6 +842,72 @@ class PatientInjury(models.Model):
             for patient, roles in to_bump:
                 patient._bump_dashboard_activity(roles)
         return res
+
+    # ------------------------------------------------------------------
+    # Task 1815: archive / restore, the admin's wrong-player move
+    # ------------------------------------------------------------------
+    def _sc_refresh_patient(self, patients):
+        for patient in patients.sudo():
+            patient._compute_is_injured()
+            patient._compute_stage()
+            patient._bump_dashboard_activity({'coach', 'tp'})
+
+    def action_sc_archive(self):
+        """« Archive » (was « Delete »): hidden from lists and dashboards,
+        everything kept. Logged on the player."""
+        records = self.filtered('active')
+        records.write({'active': False})
+        for rec in records:
+            rec.sudo().patient_id.message_post(
+                body=_("Injury archived by %(name)s: %(diagnosis)s",
+                       name=self.env.user.name, diagnosis=rec.diagnosis or _("Injury")),
+                message_type="comment", subtype_xmlid="mail.mt_note")
+        self._sc_refresh_patient(records.patient_id)
+        return True
+
+    def action_sc_restore(self):
+        records = self.with_context(active_test=False).filtered(lambda r: not r.active)
+        records.write({'active': True})
+        for rec in records:
+            rec.sudo().patient_id.message_post(
+                body=_("Injury restored by %(name)s: %(diagnosis)s",
+                       name=self.env.user.name, diagnosis=rec.diagnosis or _("Injury")),
+                message_type="comment", subtype_xmlid="mail.mt_note")
+        self._sc_refresh_patient(records.patient_id)
+        return True
+
+    def action_sc_move_to_patient(self, patient, reason=None):
+        """A clinic admin moves a wrong-player injury to ``patient`` — its
+        treatment notes (signed ones included: the same clinical record) and
+        documents follow; a log on BOTH players. Never deleted, never by a
+        therapist."""
+        user = self.env.user
+        if not (user.has_group('bemade_sports_clinic.group_sports_clinic_admin')
+                or user.has_group('base.group_system')):
+            raise AccessError(_("Only a clinic administrator can move an injury to another player."))
+        patient = patient.sudo()
+        for rec in self.sudo():
+            source = rec.patient_id
+            if source == patient:
+                continue
+            ctx = dict(sc_injury_move=True, mail_notrack=True, tracking_disable=True)
+            rec.with_context(**ctx).write({'patient_id': patient.id})
+            notes = rec.with_context(active_test=False).treatment_note_ids
+            notes.with_context(**ctx).write({'patient_id': patient.id})
+            docs = rec.with_context(active_test=False).document_ids
+            docs.with_context(**ctx).write({'patient_id': patient.id})
+            label = rec.diagnosis or _("Injury")
+            why = (' — %s' % reason) if reason else ''
+            source.message_post(
+                body=_("Injury « %(diagnosis)s » moved to %(player)s by %(name)s%(why)s",
+                       diagnosis=label, player=patient.display_name, name=user.name, why=why),
+                message_type="comment", subtype_xmlid="mail.mt_note")
+            patient.message_post(
+                body=_("Injury « %(diagnosis)s » moved from %(player)s by %(name)s%(why)s",
+                       diagnosis=label, player=source.display_name, name=user.name, why=why),
+                message_type="comment", subtype_xmlid="mail.mt_note")
+            self._sc_refresh_patient(source + patient)
+        return True
 
     def action_view_injury_form(self):
         self.ensure_one()

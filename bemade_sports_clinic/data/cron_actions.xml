@@ -14,6 +14,21 @@
         <field name="priority">90</field>
     </record>
 
+    <!-- Task 1815: sign the treatment notes (and corrections) whose
+         2-minute grace is over. A page showing a note signs it too. -->
+    <record id="ir_cron_sign_treatment_notes" model="ir.cron">
+        <field name="name">Sign Treatment Notes After Their Grace</field>
+        <field name="model_id" ref="model_sports_treatment_note"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_sign_due()
+env['sports.treatment.note.correction']._cron_sign_due()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="priority">70</field>
+    </record>
+
     <!-- Scheduled action to create verification activities for unverified injuries -->
 
     <record id="ir_cron_create_injury_verification_tasks" model="ir.cron">

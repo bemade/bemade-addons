@@ -12,6 +12,8 @@
                 <field name="patient_id" width="160"/>
                 <field name="injury_id" width="160"/>
                 <field name="note"/>
+                <field name="state" widget="badge" decoration-success="state == 'signed'" optional="show"/>
+                <field name="struck" optional="show"/>
                 <field name="create_uid" string="Created By" optional="hide"/>
                 <field name="create_date" string="Created On" optional="hide"/>
             </list>
@@ -24,12 +26,28 @@
         <field name="model">sports.treatment.note</field>
         <field name="arch" type="xml">
             <form string="Treatment Note">
+                <!-- Task 1815: a draft for 2 minutes, then signed and
+                     permanent (the model refuses any change); corrections
+                     and the strike-out keep the original legible. -->
+                <header>
+                    <button name="action_sign_now" type="object" string="Sign now" class="oe_highlight"
+                            invisible="state != 'draft' or not id"/>
+                    <button name="%(action_treatment_note_amend_correct)d" type="action" string="Correct"
+                            invisible="state != 'signed' or struck"
+                            context="{'default_note_id': id, 'default_mode': 'correct'}"/>
+                    <button name="%(action_treatment_note_amend_strike)d" type="action" string="Strike out"
+                            invisible="state != 'signed' or struck"
+                            context="{'default_note_id': id, 'default_mode': 'strike'}"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
                 <sheet>
+                    <widget name="web_ribbon" title="Struck out" bg_color="text-bg-danger" invisible="not struck"/>
                     <group>
                         <group>
-                            <field name="date"/>
-                            <field name="patient_id" required="1"/>
-                            <field name="injury_id" domain="[('patient_id', '=', patient_id)]" options="{'no_create': True, 'no_open': False}"/>
+                            <field name="date" readonly="state == 'signed'"/>
+                            <field name="patient_id" required="1" readonly="state == 'signed'"/>
+                            <field name="injury_id" domain="[('patient_id', '=', patient_id)]" options="{'no_create': True, 'no_open': False}"
+                                   readonly="state == 'signed'"/>
                             <!-- Task 1398: where the note was captured (a clinic,
                                  when written from the portal worklist). -->
                             <field name="event_id" readonly="1"/>
@@ -37,11 +55,25 @@
                         <group>
                             <field name="create_uid" readonly="1" string="Created By"/>
                             <field name="create_date" readonly="1" string="Created On"/>
+                            <field name="signature_label" invisible="state != 'signed'"/>
+                            <field name="struck_label" invisible="not struck"/>
                         </group>
                     </group>
                     <notebook>
                         <page string="Treatment Note">
-                            <field name="note" placeholder="Enter treatment details here..." nolabel="1"/>
+                            <field name="note" placeholder="Enter treatment details here..." nolabel="1"
+                                   readonly="state == 'signed'"/>
+                        </page>
+                        <page string="Corrections" invisible="not correction_ids">
+                            <field name="correction_ids" readonly="1">
+                                <list>
+                                    <field name="create_date" string="Written on"/>
+                                    <field name="user_id"/>
+                                    <field name="text"/>
+                                    <field name="reason"/>
+                                    <field name="signature_label"/>
+                                </list>
+                            </field>
                         </page>
                     </notebook>
                 </sheet>

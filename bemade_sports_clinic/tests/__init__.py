@@ -362,3 +362,6 @@ from . import test_rule_cache_1810
 from . import test_attach_gate_1673
 from . import test_attach_request_1673
 from . import test_locked_rows_1673
+from . import test_record_integrity_1815_notes
+from . import test_record_integrity_1815_injuries
+from . import test_record_integrity_1815_portal

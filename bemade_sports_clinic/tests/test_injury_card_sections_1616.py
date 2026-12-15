@@ -134,7 +134,8 @@ class TestInjuryCard1616(InjuryCard1616Mixin, FragmentsMixin, AppShellCommon):
         # Task 1676: no bottom « Done ». Task 1736 (deliberate update):
         # « Delete injury » is the top bar's trash, the only delete action.
         self.assertFalse(card.xpath('.//div[contains(@class, "o_sc_injury_card_actions")]'))
-        actions = card.xpath('./div[contains(@class, "o_sc_injury_head")]//button[contains(@class, "o_pk_card_trash")]/@data-pk-action')
+        # Task 1815: the delete became « Archive injury » (the archive icon).
+        actions = card.xpath('./div[contains(@class, "o_sc_injury_head")]//button[contains(@class, "o_pk_card_archive")]/@data-pk-action')
         self.assertEqual(actions, ['injury.delete'])
         sheet = card.xpath('.//dialog[@id="sc_delete_injury_sheet_%s"]//form' % self.injury.id)[0]
         self.assertEqual(sheet.get('action'), '/my/injury/delete')
@@ -392,8 +393,9 @@ class TestInjuryCard1616(InjuryCard1616Mixin, FragmentsMixin, AppShellCommon):
             'csrf_token': self._csrf(), 'injury_id': self.injury.id,
             'return_url': self._player_url(), 'sc_card': '1'}, allow_redirects=False)
         path, query, _frag = self._location(resp)
-        self.assertEqual((path, query['tab'], query['success']), ('/my/player', ['injuries'], ['injury_deleted']))
-        self.assertFalse(self.injury.exists())
+        self.assertEqual((path, query['tab'], query['success']), ('/my/player', ['injuries'], ['injury_archived']))
+        # Task 1815: archived, never deleted.
+        self.assertFalse(self.injury.active)
 
     # -- AC-9 ------------------------------------------------------------
     def test_injury_page_redirects_to_the_card(self):
@@ -498,9 +500,9 @@ class TestInjuryCardDossier1616(InjuryCard1616Mixin, ClinicDossier1590Common):
             'csrf_token': self._csrf(), 'injury_id': self.injury.id, 'clinic_id': self.clinic.id,
             'return_url': self._dossier_url(), 'sc_card': '1'}, allow_redirects=False)
         path, query, _frag = self._location(resp)
-        self.assertEqual((path, query['success']), ('/my/clinic/%s' % self.clinic.id, ['injury_deleted']))
+        self.assertEqual((path, query['success']), ('/my/clinic/%s' % self.clinic.id, ['injury_archived']))
         text, _tree = self._get(resp.headers['Location'])
-        self.assertIn('Injury deleted.', text)
+        self.assertIn('Injury archived.', text)
 
 
 @tagged('post_install', '-at_install')

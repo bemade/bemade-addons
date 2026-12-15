@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class InjuryNoteHistory(models.Model):
@@ -54,6 +55,17 @@ class InjuryNoteHistory(models.Model):
         if not self.env.context.get("dashboard_bump"):
             records._bump_dashboards()
         return records
+
+    def write(self, vals):
+        """Task 1815: a history row is never rewritten (append-only). The
+        stored related ``patient_id`` follows its injury through the ORM's
+        recompute, which does not come through here."""
+        if set(vals) - {'patient_id'}:
+            raise UserError(self.env._("The note history is append-only: a row cannot be changed."))
+        return super().write(vals)
+
+    def unlink(self):
+        raise UserError(self.env._("The note history is append-only: a row cannot be deleted."))
 
     def _bump_dashboards(self):
         """Task 1272: a note change is the canonical source for note activity

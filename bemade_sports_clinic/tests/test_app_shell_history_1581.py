@@ -177,8 +177,13 @@ class TestAppShellHistory1581(History1581Common):
         # an injury without note history.
         self.env['sports.team.staff'].create({
             'team_id': self.team_b.id, 'partner_id': self.tp.partner_id.id, 'role': 'therapist'})
-        self.env['sports.injury.note.history'].sudo().search(
-            [('injury_id', '=', self.hidden_injury.id)]).unlink()
+        # Task 1815: the history is append-only (no ORM unlink) — the
+        # fixture empties it in SQL.
+        self.env.flush_all()
+        self.env.cr.execute(
+            "DELETE FROM sports_injury_note_history WHERE injury_id = %s", [self.hidden_injury.id])
+        self.hidden_injury.invalidate_recordset()
+        self.env['sports.injury.note.history'].invalidate_model()
         self._login_tp()
         for url, message in (
                 ('/my/team/%s/announcement/history' % self.team_b.id, 'No announcement history yet.'),

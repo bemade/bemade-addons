@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Task 1815: « My account » — a therapist's professional title,
+         printed after their initials on every treatment note they sign
+         (saved as they leave the field: the clinic's res.users save spec,
+         their own user only), and a reminder while it is empty (it never
+         blocks anything). Outside the core address form. -->
+    <template id="sc_account_professional_title" inherit_id="bemade_portal_kit.pk_app_account"
+              name="Sports Clinic: professional title on My account">
+        <xpath expr="//div[@data-pk-section='account']" position="before">
+            <t t-set="sc_title_user" t-value="request.env.user"/>
+            <t t-set="sc_title_tp" t-value="sc_title_user.has_group('bemade_sports_clinic.group_portal_treatment_professional') or sc_title_user.has_group('bemade_sports_clinic.group_sports_clinic_treatment_professional')"/>
+            <section t-if="sc_title_tp" class="o_pk_card o_pk_section" data-pk-section="account.professional_title">
+                <t t-if="not sc_title_user.sudo().partner_id.sc_professional_title">
+                    <div data-sc-title-reminder="1">
+                        <t t-call="bemade_portal_kit.pk_banner">
+                            <t t-set="tone" t-value="'warn'"/>
+                            Add your professional title: it is printed after your initials on the treatment notes you sign.
+                        </t>
+                    </div>
+                </t>
+                <t t-set="sc_title_label">Professional title (e.g. T.S., pht, T.R.P.)</t>
+                <t t-call="bemade_portal_kit.pk_field_autosave">
+                    <t t-set="props" t-value="pk_field_props(sc_title_user.sudo(), 'sc_professional_title', sc_title_label, 'text', clearable=True)"/>
+                </t>
+            </section>
+        </xpath>
+    </template>
+</odoo>

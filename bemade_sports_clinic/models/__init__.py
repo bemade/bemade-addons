@@ -26,6 +26,7 @@ from . import sports_team_user_rank
 from . import sports_team_note_history
 from . import sports_team_digest
 from . import treatment_note
+from . import record_integrity_wizards
 from . import sports_quick_note
 from . import injury_document
 from . import sports_event

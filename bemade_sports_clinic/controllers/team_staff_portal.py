@@ -10,7 +10,7 @@ from odoo.exceptions import UserError, AccessError, MissingError
 
 from .access_control_mixin import AccessControlMixin, sc_past_deadline_message
 from ..models.sc_name_match import NEAR, NameIndex, words as sc_words_of
-from .app_shell import AppShellMixin, sc_app_page, sc_country_options, sc_state_options
+from .app_shell import AppShellMixin, sc_app_page, sc_country_options, sc_note_flash, sc_state_options
 
 # /my/teams sort modes (task 1401). Keys are what the page posts and what
 # res.users.teams_sort_mode stores; labels live in the template (translated).
@@ -841,6 +841,8 @@ class TeamStaffPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             treatment_notes = treatment_notes.search([
                 ('patient_id', '=', player.id)
             ], order='date desc, id desc')
+            # Task 1815: what the page shows past its grace is signed now.
+            treatment_notes._sc_sign_due()
 
         # Activities tab (task 1222): the player's own activities. Since task
         # 1409 activities live on the patient only (the former injury-level
@@ -1153,7 +1155,27 @@ class TeamStaffPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
         # re-opens with the message and the typed values.
         contact_error, contact_data = self._portal_pop_flash(('contact_add', player.id))
 
+        # Task 1815: the archived injuries (therapists): a link on the
+        # Injuries tab, their list with « Restore » on ?archived=1.
+        archived_rows = None
+        if is_tp:
+            stages = dict(env['sports.patient.injury']._fields['stage']._description_selection(env))
+            archived = env['sports.patient.injury'].sudo().with_context(active_test=False).search(
+                [('patient_id', '=', player.id), ('active', '=', False)],
+                order='injury_date desc, id desc')
+            archived_rows = [{
+                'id': injury.id,
+                'title': injury.diagnosis or env._("Injury"),
+                'subtitle': ' · '.join(part for part in (
+                    pk_format_date(env, injury.injury_date) if injury.injury_date else '',
+                    stages.get(injury.stage, '')) if part),
+            } for injury in archived]
+
         return dict(self._sc_injury_card_options(), **{
+            'sc_archived_injuries': archived_rows,
+            'sc_show_archived': kw.get('archived') == '1',
+            'sc_archived_url': '%s&tab=injuries&archived=1' % base_url,
+            'sc_injuries_tab_url': '%s&tab=injuries' % base_url,
             'sc_created_player': sc_created_player,
             'sc_created_player_back': ('/my/team?team_id=%s&tab=players' % values['team'].id
                                        if values.get('team') else '/my/players'),
@@ -1217,7 +1239,7 @@ class TeamStaffPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             'activity_reassigned': env._("To-do reassigned."),
             'activity_done': env._("To-do marked as done."),
             'activity_cancelled': env._("To-do deleted."),
-            'injury_deleted': env._("Injury deleted."),
+            'injury_deleted': env._("Injury archived."),
             'injury_undone': env._("Injury creation undone."),
             'player_updated': env._("Player updated."),
         }.get(kw.get('success'))
@@ -1234,7 +1256,7 @@ class TeamStaffPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             'past_deadline': sc_past_deadline_message(env),  # task 1744
             'injury_visibility': env._("Please choose whether coaches can see this injury."),
             'injury_diagnosis': env._("Please enter a diagnosis."),
-            'undo_expired': env._("This injury can no longer be undone; delete it from its card."),
+            'undo_expired': env._("This injury can no longer be undone; archive it from its card."),
             # Task 1663: the player undo-create has its own message.
             'player_undo_expired': env._(
                 "This player can no longer be undone; remove or archive them from their page."),
@@ -1246,4 +1268,7 @@ class TeamStaffPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             success = card['success']
         if kw.get('error') in ('file_too_large', 'invalid_category'):
             error = card['error']
-        return {'success': success, 'error': error}
+        # Task 1815: the note cards' sign / discard / correct / strike and
+        # the injuries' archive / restore.
+        note_success, note_error = sc_note_flash(env, kw)
+        return {'success': success or note_success, 'error': error or note_error}

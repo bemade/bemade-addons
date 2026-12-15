@@ -60,7 +60,7 @@ from odoo.addons.portal.controllers.portal import CustomerPortal, pager
 from odoo.addons.bemade_portal_kit.tools import pk_format_date
 
 from .access_control_mixin import AccessControlMixin
-from .app_shell import AppShellMixin, sc_app_page
+from .app_shell import AppShellMixin, sc_app_page, sc_note_flash
 from .team_management_portal import SC_STAGE_TONES
 
 _logger = logging.getLogger(__name__)
@@ -489,6 +489,8 @@ class ClinicPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             notes = request.env['sports.treatment.note'].sudo().search(
                 [('patient_id', '=', selected.id)], order='date desc, id desc',
                 limit=20)
+            # Task 1815: what the pane shows past its grace is signed now.
+            notes._sc_sign_due()
 
         on_clinic_teams, other_patients = self._addable_patients(event)
         already = set(attendances.patient_id.ids)
@@ -922,11 +924,14 @@ class ClinicPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             'invalid_date': env._("Please enter a valid date."),
             'injury_visibility': env._("Please choose whether coaches can see this injury."),
             'injury_diagnosis': env._("Please enter a diagnosis."),
-            'undo_expired': env._("This injury can no longer be undone; delete it from its card."),
+            'undo_expired': env._("This injury can no longer be undone; archive it from its card."),
         }.get(kw.get('error'))
         # Task 1616: the dossier's injury cards (documents, deletion).
         card = AppShellMixin._sc_injury_card_flash(kw)
-        return {'success': success or card['success'], 'error': error or card['error']}
+        # Task 1815: the note cards' sign / discard / correct / strike.
+        note_success, note_error = sc_note_flash(env, kw)
+        return {'success': success or card['success'] or note_success,
+                'error': error or card['error'] or note_error}
 
     def _sc_clinic_values(self, event, values, kw):
         """/my/clinic/<id> in the shell: phone = two tabs (waiting list ·

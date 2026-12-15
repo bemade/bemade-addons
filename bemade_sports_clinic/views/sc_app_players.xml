@@ -478,6 +478,36 @@
                 <t t-else="" t-call="bemade_portal_kit.pk_empty_state">
                     <t t-set="message">No injuries recorded</t>
                 </t>
+                <!-- Task 1815: the archived injuries (therapists) — a link,
+                     then (?archived=1) their list with « Restore ». -->
+                <t t-if="sc_archived_injuries is not None">
+                    <section class="o_pk_section o_sc_archived_injuries" data-pk-section="player.injuries.archived">
+                        <t t-if="sc_show_archived">
+                            <t t-call="bemade_portal_kit.pk_section_header">
+                                <t t-set="title">Archived injuries</t>
+                            </t>
+                            <div t-if="sc_archived_injuries" class="o_pk_list">
+                                <div t-foreach="sc_archived_injuries" t-as="archived" class="o_pk_card o_pk_entity_row"
+                                     t-att-data-sc-archived-injury="archived['id']">
+                                    <span class="o_pk_row_text">
+                                        <span class="o_pk_row_title" t-out="archived['title']"/>
+                                        <span class="o_pk_row_subtitle" t-out="archived['subtitle']"/>
+                                    </span>
+                                    <form t-attf-action="/my/injury/#{archived['id']}/restore" method="post" class="o_pk_inline_form">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input type="hidden" name="return_url" t-att-value="sc_injuries_tab_url"/>
+                                        <button type="submit" class="o_pk_btn o_pk_btn_ghost" data-sc-injury-restore="1">Restore</button>
+                                    </form>
+                                </div>
+                            </div>
+                            <p t-else="" class="o_pk_empty">No archived injuries</p>
+                        </t>
+                        <a t-elif="sc_archived_injuries" t-att-href="sc_archived_url" class="o_pk_link o_sc_archived_link"
+                           data-sc-archived-link="1">
+                            <span>Archived injuries</span> (<t t-out="len(sc_archived_injuries)"/>)
+                        </a>
+                    </section>
+                </t>
             </section>
 
             <!-- ================================ Info ================================= -->
@@ -839,6 +869,7 @@
                         <t t-call="bemade_sports_clinic.sc_note_card">
                             <t t-set="injury_url" t-value="note.injury_id and '%s&amp;tab=injuries&amp;injury=%s#injury-%s' % (sc_player_url, note.injury_id.id, note.injury_id.id)"/>
                             <t t-set="edit_props" t-value="sc_note_props.get(note.id)"/>
+                        <t t-set="note_card_return" t-value="notes_tab_return"/>
                         </t>
                     </t>
                 </div>
@@ -1197,8 +1228,10 @@
                         <!-- Task 1592: the activity clock (a link: it opens the
                              player's activities, it never toggles the card). -->
                         <t t-set="ci_clock" t-value="row.get('clock')"/>
-                        <t t-set="sc_delete_injury_label">Delete injury</t>
-                        <t t-set="ci_trash" t-value="sc_card_delete and {'sheet': 'sc_delete_injury_sheet_%s' % injury.id, 'key': 'injury.delete', 'label': sc_delete_injury_label}"/>
+                        <!-- Task 1815: « Delete » became « Archive » (nothing is
+                             deleted; « Restore » from the archived injuries). -->
+                        <t t-set="sc_delete_injury_label">Archive injury</t>
+                        <t t-set="ci_archive" t-value="sc_card_delete and {'sheet': 'sc_delete_injury_sheet_%s' % injury.id, 'key': 'injury.delete', 'label': sc_delete_injury_label}"/>
                         <t t-set="ci_editable" t-value="True"/>
                         <t t-set="ci_edit_for" t-value="'injury-details'"/>
                         <t t-set="ci_edit_open" t-value="row['created']"/>
@@ -1470,12 +1503,12 @@
              injury » is the top bar's red trash (therapists only). -->
         <t t-if="sc_card_delete" t-call="bemade_portal_kit.pk_confirm_sheet">
             <t t-set="sheet_id" t-value="'sc_delete_injury_sheet_%s' % injury.id"/>
-            <t t-set="title">Delete Injury</t>
-            <t t-set="message">This will also delete its treatment notes, documents and activity history. This action cannot be undone.</t>
+            <t t-set="title">Archive Injury</t>
+            <t t-set="message">The injury leaves the lists and dashboards. Its treatment notes, documents and history are kept; you can restore it from the player's archived injuries.</t>
             <t t-set="action" t-value="'/my/injury/delete'"/>
             <t t-set="hidden" t-value="dict([('injury_id', injury.id), ('return_url', row['list_url']), ('sc_card', '1')] + ([('team_id', team_context_id)] if team_context_id else []) + ([('clinic_id', clinic_event.id)] if clinic_event else []))"/>
-            <t t-set="confirm_label">Yes, Delete Injury</t>
-            <t t-set="danger" t-value="True"/>
+            <t t-set="confirm_label">Archive</t>
+            <t t-set="danger" t-value="False"/>
         </t>
         <t t-if="row['created']">
             <t t-set="sc_created_label">Injury created</t>

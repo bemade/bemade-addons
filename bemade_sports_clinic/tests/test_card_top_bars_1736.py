@@ -131,15 +131,15 @@ class TestCardTopBars1736(TopBars1736Common):
         self.assertTrue(summary.xpath('./*[@data-pk-fragment="sports.patient.injury:%s:summary"]'
                                       % self.injury.id))
         # act_injury is the therapist's: clock with 1.
-        self._assert_order(summary, ('o_pk_card_clock', 'o_pk_card_trash', 'o_pk_card_edit'))
+        # Task 1815: « Delete injury » became « Archive injury » — the
+        # neutral archive icon, always shown, opening its confirmation.
+        self._assert_order(summary, ('o_pk_card_clock', 'o_pk_card_archive', 'o_pk_card_edit'))
         clock = self._one(summary, './/a[contains(@class, "o_pk_card_clock")]')
         self.assertEqual(clock.get('data-pk-activity-clock'), '1')
-        trash = self._one(summary, './/button[contains(@class, "o_pk_card_trash")]')
-        self.assertEqual(trash.get('hidden'), 'hidden')
-        self.assertEqual(trash.get('data-pk-edit-only'), '1')
-        self.assertEqual(trash.get('data-pk-edit-for'), 'injury-details')
-        self.assertEqual(trash.get('data-pk-sheet-open'), 'sc_delete_injury_sheet_%s' % self.injury.id)
-        self.assertIn('o_pk_icon_btn_danger', trash.get('class'))
+        archive = self._one(summary, './/button[contains(@class, "o_pk_card_archive")]')
+        self.assertIsNone(archive.get('hidden'))
+        self.assertEqual(archive.get('data-pk-sheet-open'), 'sc_delete_injury_sheet_%s' % self.injury.id)
+        self.assertFalse(summary.xpath('.//button[contains(@class, "o_pk_card_trash")]'))
         self.assertTrue(tree.xpath('//dialog[@id="sc_delete_injury_sheet_%s"]' % self.injury.id))
         pencil = self._one(summary, './/button[@data-pk-edit-toggle]')
         self.assertEqual(pencil.get('data-pk-edit-for'), 'injury-details')
@@ -160,6 +160,7 @@ class TestCardTopBars1736(TopBars1736Common):
         _text, tree = self._get(self._player_url('injuries'))
         card = self._one(tree, '//div[@id="injury-%s"]' % self.injury.id)
         self.assertNotIn('o_pk_card_trash', self._icons(card.xpath('./div[contains(@class, "o_sc_injury_head")]')[0]))
+        self.assertNotIn('o_pk_card_archive', self._icons(card.xpath('./div[contains(@class, "o_sc_injury_head")]')[0]))
 
     # -- AC-2: emergency contact ----------------------------------------------
     def test_contact_trash_edit_only(self):
@@ -431,8 +432,8 @@ class TestCardTopBarsI18n1736(TopBars1736Common):
         hero = self._one(tree, '//*[@data-pk-section="player.hero"]')
         self.assertEqual(self._one(hero, './/button[@data-sc-follow]').get('aria-label'), 'Suivre')
         card = self._one(tree, '//div[@id="injury-%s"]' % self.injury.id)
-        self.assertEqual(self._one(card, './/button[contains(@class, "o_pk_card_trash")]').get('aria-label'),
-                         'Supprimer la blessure')
+        self.assertEqual(self._one(card, './div[contains(@class, "o_sc_injury_head")]//button[contains(@class, "o_pk_card_archive")]').get('aria-label'),
+                         'Archiver la blessure')
         self.assertEqual(self._one(card, './/button[@data-sc-injury-toggle]').get('aria-label'),
                          'Afficher ou masquer la blessure')
         _text, tree = self._fr('/my/app/dashboard/configure')

@@ -680,8 +680,45 @@ def _note_check(ctrl, note):
 
 
 def _note_permission(ctrl, note):
-    """Task 1413: the author or a clinic admin — nobody else."""
+    """Task 1413: the author or a clinic admin — nobody else. Task 1815:
+    a signed note (or one past its 2-minute grace) is refused with the
+    message the app shows (« use Correct »), nothing written."""
+    if note.sudo()._sc_is_locked():
+        raise UserError(_("Signed note — use « Correct » to add a correction."))
     return note._can_portal_edit(request.env.user)
+
+
+def _own_user_check(ctrl, user):
+    if user.id != request.env.user.id:
+        raise AccessError(_("You can only change your own details."))
+
+
+def _own_user_write(ctrl, user, field, value):
+    user.sudo().write({field: (value or '').strip() or False})
+    return {}
+
+
+def sc_note_flash(env, kw):
+    """Task 1815: the round-trip messages of the note cards' actions
+    (« Sign now », « Discard », « Correct », « Strike out ») — merged into
+    every page listing note cards. ``(success, error)``, None when the
+    query names none of them."""
+    success = {
+        'note_signed': env._("Treatment note signed."),
+        'note_discarded': env._("Treatment note discarded."),
+        'note_corrected': env._("Correction added."),
+        'note_struck': env._("Treatment note struck out."),
+        'injury_archived': env._("Injury archived."),
+        'injury_restored': env._("Injury restored."),
+    }.get(kw.get('success'))
+    error = {
+        'note_signed': env._("This note is signed: it can no longer be changed. Use « Correct » or « Strike out »."),
+        'note_denied': env._("Only the author of the note (or an administrator) can do this."),
+        'correction_empty': env._("Please enter the correction."),
+        'strike_reason': env._("Please say why the note is struck out."),
+        'injury_has_content': env._("An injury with notes, documents or history cannot be deleted. Archive it instead."),
+    }.get(kw.get('error'))
+    return success, error
 
 
 def _note_write(ctrl, note, field, value):
@@ -916,6 +953,16 @@ def sc_save_specs():
         'sudo_write': True,
         'permission': _note_permission,
         # The note's meta line (date, linked injury) and « modified » stamp.
+        'refresh': {'*': ['*']},
+    },
+    # Task 1815: a therapist's professional title (« My account »), their
+    # own user only.
+    'res.users': {
+        'fields': {'sc_professional_title': _TP_ROLES},
+        'check': _own_user_check,
+        'write': _own_user_write,
+        'sudo_write': True,
+        'permission': lambda ctrl, user: user.id == request.env.user.id,
         'refresh': {'*': ['*']},
     },
     'sports.quick.note': {
@@ -1444,7 +1491,7 @@ class AppShellMixin:
             'document_uploaded': env._("Document uploaded."),
             'documents_uploaded': env._("%(count)s documents uploaded.", count=count),
             'document_deleted': env._("Document deleted."),
-            'injury_deleted': env._("Injury deleted."),
+            'injury_deleted': env._("Injury archived."),
             'injury_updated': env._("Injury updated."),
         }.get(kw.get('success'))
         files = (kw.get('error_files') or '')[:300]

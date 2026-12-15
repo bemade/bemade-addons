@@ -2304,6 +2304,8 @@ msgstr "Appliquer les filtres"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_team_view_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_patient_injury_view_form
 msgid "Archive"
 msgstr "Archiver"
 
@@ -2321,6 +2323,7 @@ msgstr "Archiver cette annonce du tableau de bord ?"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_injury_document_form
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_injury_document_search
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_sports_clinic_kiosk_device_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_patient_injury_view_form
 msgid "Archived"
 msgstr "Archivée"
 
@@ -2635,6 +2638,8 @@ msgstr "Les entraîneurs peuvent-ils voir cette blessure ?"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_team_org_staff_promote_wizard_form
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_team_player_removal_wizard_form
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_team_role_mass_assign_wizard_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_injury_move_wizard_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_treatment_note_amend_wizard_form
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -3045,6 +3050,7 @@ msgstr "Configurer le tableau de bord"
 #. module: bemade_sports_clinic
 #. odoo-javascript
 #: code:addons/bemade_sports_clinic/static/src/js/sc_clinic_worklist.xml:0
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_treatment_note_amend_wizard_form
 msgid "Confirm"
 msgstr "Confirmer"
 
@@ -8745,6 +8751,7 @@ msgstr "Prêt à facturer (client)"
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_event_cancel_wizard__reason
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
 msgid "Reason"
 msgstr "Raison"
 
@@ -9262,6 +9269,8 @@ msgstr ""
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_quick_note_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_patient_injury_view_form
 msgid "Restore"
 msgstr "Restaurer"
 
@@ -13565,6 +13574,71 @@ msgstr "Décidée le"
 msgid "Decided by"
 msgstr "Décidée par"
 
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
+msgid "<span>Archived injuries</span> ("
+msgstr "<span>Blessures archivées</span> ("
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
+msgid ""
+"<span>Correction</span>\n"
+"                            <span>·</span>"
+msgstr ""
+"<span>Correction</span>\n"
+"                            <span>·</span>"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
+msgid "<span>Reason:</span>"
+msgstr "<span>Raison :</span>"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "A correction stays on its note."
+msgstr "Une correction reste sur sa note."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,help:bemade_sports_clinic.field_sports_signed_record_mixin__state
+#: model:ir.model.fields,help:bemade_sports_clinic.field_sports_treatment_note__state
+#: model:ir.model.fields,help:bemade_sports_clinic.field_sports_treatment_note_correction__state
+msgid ""
+"A draft can be changed by its author for 2 minutes; then it is signed and "
+"can never be changed or deleted."
+msgstr "Un brouillon peut être modifié par son auteur pendant 2 minutes ; il est ensuite signé et ne peut plus jamais être modifié ni supprimé."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/patient.py:0
+msgid ""
+"A player with injuries or treatment notes cannot be deleted. Archive the "
+"player instead."
+msgstr "Un joueur qui a des blessures ou des notes de traitement ne peut pas être supprimé. Archivez plutôt le joueur."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "A signed correction cannot be deleted."
+msgstr "Une correction signée ne peut pas être supprimée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "A signed treatment note cannot be deleted."
+msgstr "Une note de traitement signée ne peut pas être supprimée."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
+msgid "Add the correction"
+msgstr "Ajouter la correction"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_account_professional_title
+msgid ""
+"Add your professional title: it is printed after your initials on the "
+"treatment notes you sign."
+msgstr "Ajoutez votre titre professionnel : il est imprimé après vos initiales sur les notes de traitement que vous signez."
+
 #. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
@@ -13586,6 +13660,276 @@ msgstr "Des joueurs portent déjà ce nom. Choisissez le joueur dans la liste «
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_attach_request_card
+
+msgid ""
+"An injury with notes, documents or history cannot be deleted. Archive it "
+"instead."
+msgstr "Une blessure qui a des notes, des documents ou un historique ne peut pas être supprimée. Archivez-la plutôt."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/patient_injury.py:0
+msgid ""
+"An injury with treatment notes, documents, note history or activities cannot"
+" be deleted. Archive it instead."
+msgstr "Une blessure qui a des notes de traitement, des documents, un historique de notes ou des activités ne peut pas être supprimée. Archivez-la plutôt."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
+msgid "Archive Injury"
+msgstr "Archiver la blessure"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
+msgid "Archive injury"
+msgstr "Archiver la blessure"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
+msgid "Archived injuries"
+msgstr "Blessures archivées"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_treatment_note_amend_wizard__mode__correct
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_treatment_note_form
+msgid "Correct"
+msgstr "Corriger"
+
+#. module: bemade_sports_clinic
+#: model:ir.model,name:bemade_sports_clinic.model_sports_treatment_note_amend_wizard
+msgid "Correct or strike out a treatment note"
+msgstr "Corriger ou biffer une note de traitement"
+
+#. module: bemade_sports_clinic
+#: model:ir.actions.act_window,name:bemade_sports_clinic.action_treatment_note_amend_correct
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
+msgid "Correct the note"
+msgstr "Corriger la note"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note__correction_label
+msgid "Corrected"
+msgstr "Corrigée"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "Corrected on %(when)s by %(name)s"
+msgstr "Corrigée le %(when)s par %(name)s"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note_amend_wizard__text
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note_correction__text
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
+msgid "Correction"
+msgstr "Correction"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "Correction added by %s."
+msgstr "Correction ajoutée par %s."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
+msgid "Correction added."
+msgstr "Correction ajoutée."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note__correction_ids
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_treatment_note_form
+msgid "Corrections"
+msgstr "Corrections"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_injury_move_wizard__current_patient_id
+msgid "Current player"
+msgstr "Joueur actuel"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
+msgid "Discard"
+msgstr "Abandonner"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_signed_record_mixin__state__draft
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_treatment_note__state__draft
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_treatment_note_correction__state__draft
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/patient_injury_portal.py:0
+msgid "Follow-up note (struck out)"
+msgstr "Note de suivi (biffée)"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_signed_record_mixin__signed_initials
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note__signed_initials
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note_correction__signed_initials
+msgid "Initials"
+msgstr "Initiales"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/patient_injury.py:0
+msgid "Injury archived by %(name)s: %(diagnosis)s"
+msgstr "Blessure archivée par %(name)s : %(diagnosis)s"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
+#: code:addons/bemade_sports_clinic/controllers/team_staff_portal.py:0
+msgid "Injury archived."
+msgstr "Blessure archivée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/patient_injury.py:0
+msgid "Injury restored by %(name)s: %(diagnosis)s"
+msgstr "Blessure restaurée par %(name)s : %(diagnosis)s"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
+msgid "Injury restored."
+msgstr "Blessure restaurée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/patient_injury.py:0
+msgid "Injury « %(diagnosis)s » moved from %(player)s by %(name)s%(why)s"
+msgstr "Blessure « %(diagnosis)s » déplacée depuis %(player)s par %(name)s%(why)s"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/patient_injury.py:0
+msgid "Injury « %(diagnosis)s » moved to %(player)s by %(name)s%(why)s"
+msgstr "Blessure « %(diagnosis)s » déplacée vers %(player)s par %(name)s%(why)s"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note_amend_wizard__mode
+msgid "Mode"
+msgstr "Mode"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_injury_move_wizard_form
+msgid "Move"
+msgstr "Déplacer"
+
+#. module: bemade_sports_clinic
+#: model:ir.model,name:bemade_sports_clinic.model_sports_injury_move_wizard
+msgid "Move an injury to another player"
+msgstr "Déplacer une blessure vers un autre joueur"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_injury_move_wizard__patient_id
+msgid "Move to"
+msgstr "Déplacer vers"
+
+#. module: bemade_sports_clinic
+#: model:ir.actions.act_window,name:bemade_sports_clinic.action_sports_injury_move_wizard
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_patient_injury_view_form
+msgid "Move to another player"
+msgstr "Déplacer vers un autre joueur"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
+msgid "No archived injuries"
+msgstr "Aucune blessure archivée"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/patient_injury.py:0
+msgid "Only a clinic administrator can move an injury to another player."
+msgstr "Seul un administrateur de la clinique peut déplacer une blessure vers un autre joueur."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "Only a signed note can be corrected."
+msgstr "Seule une note signée peut être corrigée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "Only the author can change this correction."
+msgstr "Seul l'auteur peut modifier cette correction."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "Only the author can discard this note."
+msgstr "Seul l'auteur peut abandonner cette note."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "Only the author can sign this note."
+msgstr "Seul l'auteur peut signer cette note."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "Only the author of the note (or an administrator) can do this."
+msgstr "Seul l'auteur de la note (ou un administrateur) peut faire cela."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/patient_injury_portal.py:0
+msgid "Only treatment professionals can change treatment notes."
+msgstr "Seuls les professionnels de la santé peuvent modifier les notes de traitement."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note_amend_wizard__original
+msgid "Original note"
+msgstr "Note originale"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
+#: code:addons/bemade_sports_clinic/controllers/patient_injury_portal.py:0
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "Please enter the correction."
+msgstr "Veuillez saisir la correction."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
+#: code:addons/bemade_sports_clinic/controllers/patient_injury_portal.py:0
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "Please say why the note is struck out."
+msgstr "Veuillez indiquer pourquoi la note est biffée."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,help:bemade_sports_clinic.field_res_partner__sc_professional_title
+#: model:ir.model.fields,help:bemade_sports_clinic.field_res_users__sc_professional_title
+msgid ""
+"Printed after your initials on the treatment notes you sign (e.g. T.S., pht,"
+" T.R.P.)."
+msgstr "Imprimé après vos initiales sur les notes de traitement que vous signez (p. ex. T.S., pht, T.R.P.)."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_res_partner__sc_professional_title
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_res_users__sc_professional_title
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_signed_record_mixin__signed_title
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note__signed_title
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note_correction__signed_title
+msgid "Professional title"
+msgstr "Titre professionnel"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_account_professional_title
+msgid "Professional title (e.g. T.S., pht, T.R.P.)"
+msgstr "Titre professionnel (p. ex. T.S., pht, T.R.P.)"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
 msgid "Reason (optional)"
 msgstr "Raison (facultative)"
 
@@ -13732,3 +14076,233 @@ msgstr "demande n° %(id)s de %(user)s, approuvée"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_attach_request_card
 msgid "· <span>for</span>"
 msgstr "· <span>pour</span>"
+
+#: model:ir.actions.server,name:bemade_sports_clinic.ir_cron_sign_treatment_notes_ir_actions_server
+msgid "Sign Treatment Notes After Their Grace"
+msgstr "Signer les notes de traitement après leur délai de grâce"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_treatment_note_form
+msgid "Sign now"
+msgstr "Signer maintenant"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_signed_record_mixin__signature_label
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_signed_record_mixin__state
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note__signature_label
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note__state
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note_correction__signature_label
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note_correction__state
+msgid "Signature"
+msgstr "Signature"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_signed_record_mixin__state__signed
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_treatment_note__state__signed
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_treatment_note_correction__state__signed
+msgid "Signed"
+msgstr "Signée"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "Signed %(who)s · %(when)s"
+msgstr "Signée %(who)s · %(when)s"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_signed_record_mixin__signed_by_id
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note__signed_by_id
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note_correction__signed_by_id
+msgid "Signed by"
+msgstr "Signée par"
+
+#. module: bemade_sports_clinic
+#: model:ir.model,name:bemade_sports_clinic.model_sports_signed_record_mixin
+msgid "Signed clinical record (draft, then permanent)"
+msgstr "Dossier clinique signé (brouillon, puis permanent)"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
+msgid "Signed note — use « Correct » to add a correction."
+msgstr "Note signée — utilisez « Corriger » pour ajouter une correction."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_signed_record_mixin__signed_on
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note__signed_on
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note_correction__signed_on
+msgid "Signed on"
+msgstr "Signée le"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_treatment_note_amend_wizard__mode__strike
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_treatment_note_form
+msgid "Strike out"
+msgstr "Biffer"
+
+#. module: bemade_sports_clinic
+#: model:ir.actions.act_window,name:bemade_sports_clinic.action_treatment_note_amend_strike
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
+msgid "Strike out the note"
+msgstr "Biffer la note"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note__struck_label
+msgid "Strike-out"
+msgstr "Biffure"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note__struck_reason
+msgid "Strike-out reason"
+msgstr "Raison de la biffure"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note__struck
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_treatment_note_form
+msgid "Struck out"
+msgstr "Biffée"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note__struck_by_id
+msgid "Struck out by"
+msgstr "Biffée par"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "Struck out by %s."
+msgstr "Biffée par %s."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note__struck_on
+msgid "Struck out on"
+msgstr "Biffée le"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "Struck out on %(when)s by %(name)s: %(reason)s"
+msgstr "Biffée le %(when)s par %(name)s : %(reason)s"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
+msgid ""
+"The injury leaves the lists and dashboards. Its treatment notes, documents "
+"and history are kept; you can restore it from the player's archived "
+"injuries."
+msgstr "La blessure quitte les listes et les tableaux de bord. Ses notes de traitement, ses documents et son historique sont conservés ; vous pouvez la restaurer depuis les blessures archivées du joueur."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/injury_note_history.py:0
+msgid "The note history is append-only: a row cannot be changed."
+msgstr "L'historique des notes est en ajout seulement : une ligne ne peut pas être modifiée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/injury_note_history.py:0
+msgid "The note history is append-only: a row cannot be deleted."
+msgstr "L'historique des notes est en ajout seulement : une ligne ne peut pas être supprimée."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
+msgid ""
+"The original note stays as it is; your correction is added under it, dated "
+"and signed."
+msgstr "La note originale reste telle quelle ; votre correction est ajoutée en dessous, datée et signée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "This correction is signed and can no longer be changed."
+msgstr "Cette correction est signée et ne peut plus être modifiée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/clinic_portal.py:0
+#: code:addons/bemade_sports_clinic/controllers/team_staff_portal.py:0
+msgid "This injury can no longer be undone; archive it from its card."
+msgstr "Cette blessure ne peut plus être annulée ; archivez-la depuis sa fiche."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
+msgid ""
+"This note is signed: it can no longer be changed. Use « Correct » or « "
+"Strike out »."
+msgstr "Cette note est signée : elle ne peut plus être modifiée. Utilisez « Corriger » ou « Biffer »."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "This note is signed: it can no longer be discarded."
+msgstr "Cette note est signée : elle ne peut plus être abandonnée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "This note is still a draft: edit it instead."
+msgstr "Cette note est encore un brouillon : modifiez-la plutôt."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid "This note is struck out."
+msgstr "Cette note est biffée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/treatment_note.py:0
+msgid ""
+"This treatment note is signed and can no longer be changed. Use « Correct » "
+"to add a correction, or « Strike out » if it was entered in error."
+msgstr "Cette note de traitement est signée et ne peut plus être modifiée. Utilisez « Corriger » pour ajouter une correction, ou « Biffer » si elle a été saisie par erreur."
+
+#. module: bemade_sports_clinic
+#: model:ir.model,name:bemade_sports_clinic.model_sports_treatment_note_correction
+msgid "Treatment Note Correction"
+msgstr "Correction de note de traitement"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note_correction__note_id
+msgid "Treatment note"
+msgstr "Note de traitement"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
+msgid "Treatment note discarded."
+msgstr "Note de traitement abandonnée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
+msgid "Treatment note signed."
+msgstr "Note de traitement signée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
+msgid "Treatment note struck out."
+msgstr "Note de traitement biffée."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
+msgid ""
+"Use this when the note was entered in error (wrong player, wrong visit). It "
+"stays legible, struck through, with your name, the date and the reason."
+msgstr "À utiliser quand la note a été saisie par erreur (mauvais joueur, mauvaise visite). Elle reste lisible, biffée, avec votre nom, la date et la raison."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note_correction__when_label
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_treatment_note_form
+msgid "Written on"
+msgstr "Rédigée le"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
+msgid "You can only change your own details."
+msgstr "Vous ne pouvez modifier que vos propres renseignements."

@@ -65,6 +65,16 @@ class Partner(models.Model):
         help='Check this box if this contact represents a venue/location'
     )
 
+    # Task 1815: the professional title printed after a therapist's initials
+    # on every signed treatment note and correction (« T.S. », « pht »,
+    # « T.R.P. »…). Free text; stamped on the note when it is signed, so a
+    # later change never rewrites a signed note.
+    sc_professional_title = fields.Char(
+        string='Professional title',
+        help="Printed after your initials on the treatment notes you sign "
+             "(e.g. T.S., pht, T.R.P.).",
+    )
+
     def _sc_patient_company_message(self):
         return _("A player's contact must be a person, not a company.")
 

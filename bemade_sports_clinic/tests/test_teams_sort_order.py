@@ -182,9 +182,12 @@ class TestTeamsSortOrder(HttpCase):
             'scope': 'internal', 'content': 'clinical note'})
         self.assertTrue(team.last_player_activity_tp_at)
         self.assertFalse(team.last_player_activity_coach_at)
-        # injury unlink -> both (visible injury)
+        # injury unlink -> both (visible injury). Task 1815: only an empty
+        # injury can still be deleted (the 2-minute undo).
+        empty = self.env['sports.patient.injury'].create({
+            'patient_id': player.id, 'diagnosis': 'Typo'})
         _clear()
-        injury.unlink()
+        empty.unlink()
         self.assertTrue(team.last_player_activity_tp_at)
         self.assertTrue(team.last_player_activity_coach_at)
 

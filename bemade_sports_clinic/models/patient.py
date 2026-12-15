@@ -389,6 +389,9 @@ class Patient(models.Model):
     # Therapists only, never coaches (the Infos tab).
     medical_history_other = fields.Text(
         string="Other medical history",
+        # Task 1815: a clinical text without its own history — every change
+        # keeps who / when / the old value.
+        tracking=True,
         groups="bemade_sports_clinic.group_sports_clinic_treatment_professional,bemade_sports_clinic.group_portal_treatment_professional",
     )
     # Pre-filled from the legacy text by the migration: the clinic validates
@@ -2237,6 +2240,19 @@ class Patient(models.Model):
             followers = record.sudo().message_follower_ids
             if followers:
                 followers.unlink()
+
+    def unlink(self):
+        """Task 1815: a player's clinical record is never deleted — a
+        player with injuries (archived ones too) or treatment notes is
+        archived instead. Everyone, superuser included."""
+        Injury = self.env['sports.patient.injury'].sudo().with_context(active_test=False)
+        Note = self.env['sports.treatment.note'].sudo()
+        if self and (Injury.search_count([('patient_id', 'in', self.ids)], limit=1)
+                     or Note.search_count([('patient_id', 'in', self.ids)], limit=1)):
+            raise UserError(_(
+                "A player with injuries or treatment notes cannot be deleted. "
+                "Archive the player instead."))
+        return super().unlink()
 
     @api.model_create_multi
     def create(self, vals_list):

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Task 1815: correct / strike out a signed note (back end). -->
+    <record id="view_treatment_note_amend_wizard_form" model="ir.ui.view">
+        <field name="name">sports.treatment.note.amend.wizard.form</field>
+        <field name="model">sports.treatment.note.amend.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="mode" invisible="1"/>
+                <field name="note_id" invisible="1"/>
+                <group>
+                    <field name="original" readonly="1"/>
+                    <field name="text" invisible="mode != 'correct'" required="mode == 'correct'"/>
+                    <field name="reason" required="mode == 'strike'"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_treatment_note_amend_correct" model="ir.actions.act_window">
+        <field name="name">Correct the note</field>
+        <field name="res_model">sports.treatment.note.amend.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <record id="action_treatment_note_amend_strike" model="ir.actions.act_window">
+        <field name="name">Strike out the note</field>
+        <field name="res_model">sports.treatment.note.amend.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Task 1815: a clinic admin moves a wrong-player injury. -->
+    <record id="view_injury_move_wizard_form" model="ir.ui.view">
+        <field name="name">sports.injury.move.wizard.form</field>
+        <field name="model">sports.injury.move.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="injury_id" invisible="1"/>
+                <group>
+                    <field name="current_patient_id" readonly="1"/>
+                    <field name="patient_id"/>
+                    <field name="reason"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Move" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_sports_injury_move_wizard" model="ir.actions.act_window">
+        <field name="name">Move to another player</field>
+        <field name="res_model">sports.injury.move.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

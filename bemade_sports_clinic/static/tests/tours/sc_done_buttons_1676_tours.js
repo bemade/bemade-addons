@@ -80,9 +80,10 @@ tours.add("sc_1676_injury_check", {
                 const card = this.anchor.closest(".o_sc_injury_item");
                 assert(!card.querySelector(".o_sc_injury_card_actions"), "the foot is back");
                 assert(!card.querySelector("[data-sc-injury-done]"), "the bottom « Done » is back");
-                const trash = card.querySelector(":scope > .o_sc_injury_head button.o_pk_card_trash[data-pk-action='injury.delete']");
-                assert(trash, "no « Delete injury » in the top bar");
-                assert(!visible(trash), "the trash shows in read mode");
+                // Task 1815: « Archive injury », a neutral icon, always shown.
+                const archive = card.querySelector(":scope > .o_sc_injury_head button.o_pk_card_archive[data-pk-action='injury.delete']");
+                assert(archive, "no « Archive injury » in the top bar");
+                assert(visible(archive), "the archive icon is hidden in read mode");
             },
         },
         {
@@ -105,8 +106,8 @@ tours.add("sc_1676_injury_check", {
             run: "click",
         },
         {
-            content: "« Delete injury » (the trash, now shown) opens its confirm",
-            trigger: "div.o_sc_injury_item[data-sc-open] > .o_sc_injury_head button.o_pk_card_trash[data-pk-action='injury.delete']:visible",
+            content: "« Archive injury » opens its confirm",
+            trigger: "div.o_sc_injury_item[data-sc-open] > .o_sc_injury_head button.o_pk_card_archive[data-pk-action='injury.delete']:visible",
             run: "click",
         },
         {

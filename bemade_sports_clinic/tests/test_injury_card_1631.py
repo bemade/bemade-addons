@@ -484,5 +484,8 @@ class TestInjuryCardTours1631(InjuryCard1631Mixin, FragmentsCommon):
         self.assertEqual(self.injury.external_notes, 'Synthetic rewritten 1631')
         rows = self.env['sports.injury.note.history'].search(
             [('injury_id', '=', self.injury.id), ('scope', '=', 'external')], order='id asc')
-        self.assertEqual(len(rows), before + 1, 'the clear was overwritten by the new note')
+        # Task 1815: the history is append-only — the clear stays a row of
+        # its own, the new note is another one.
+        self.assertEqual(len(rows), before + 2, 'the clear and the new note are two rows')
+        self.assertFalse(rows[-2].content)
         self.assertEqual(rows[-1].content, 'Synthetic rewritten 1631')

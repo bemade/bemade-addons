@@ -207,7 +207,7 @@ class TestClinicDossierInline1590(ClinicDossier1590Common):
         self.assertTrue(location.startswith('/my/clinic/%s?' % self.clinic.id), location)
         self.assertIn('error=undo_expired', location)
         text, _tree = self._follow(location)
-        self.assertIn('This injury can no longer be undone; delete it from its card.', text)
+        self.assertIn('This injury can no longer be undone; archive it from its card.', text)
 
     # -- UC-CD4 ----------------------------------------------------------
     def test_player_page_origin_unchanged(self):
