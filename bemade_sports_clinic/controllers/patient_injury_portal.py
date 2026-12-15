@@ -951,6 +951,12 @@ class PatientInjuryPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             self._check_access_to_patient(document.patient_id.id)
         except UserError:
             raise request.not_found()
+        # Task 1813: a document of an injury hidden from coaches is for the
+        # therapists (and clinic administrators) only — the same 404 as the
+        # sibling injury route, whose record rule hides the injury.
+        if (document.injury_id.hidden_from_coaches
+                and not (self._is_treatment_professional() or self._is_clinic_admin())):
+            raise request.not_found()
         safe_name = self._sanitize_filename(document.file_name)
         return request.make_response(
             base64.b64decode(document.file_content),

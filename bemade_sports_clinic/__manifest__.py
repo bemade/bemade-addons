@@ -10,7 +10,7 @@
 #
 {
     'name': 'Sports Clinic Management',
-    'version': "19.0.2.6.1",
+    'version': "19.0.2.7.0",
     'summary': 'Comprehensive sports medicine clinic management with portal access and activity tracking.',
     'description': """
 Sports Clinic Management System
@@ -208,7 +208,6 @@ nothing; PDF reports never carry it.
         "security/critical_item_rules.xml",
         "security/mail_activity_portal_rules.xml",
         "security/sports_event_rules.xml",
-        "security/partner_access.xml",
         "security/sports_event_timesheet_rules.xml",
         "security/team_digest_rules.xml",
         "security/sports_quick_note_rules.xml",

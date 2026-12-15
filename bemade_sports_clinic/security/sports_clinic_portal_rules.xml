@@ -93,7 +93,9 @@
             <field name="domain_force">[('staff_ids.user_ids', 'in', user.id)]</field>
         </record>
         
-        <!-- Portal team coaches can read teams that share patients with their accessible teams -->
+        <!-- Portal team coaches can read teams that share patients with their accessible teams.
+             Task 1810: joined on user.id (a user.….mapped() list is cached per
+             worker by ir.rule); re-applied by migrations/19.0.2.7.0. -->
         <record id="portal_team_coach_team_read_shared_patients" model="ir.rule">
             <field name="name">Portal Team Coach Read Teams via Shared Patients</field>
             <field name="model_id" ref="model_sports_team"/>
@@ -102,7 +104,7 @@
             <field name="perm_write" eval="False"/>
             <field name="perm_read" eval="True"/>
             <field name="perm_unlink" eval="False"/>
-            <field name="domain_force">[('patient_ids', 'in', user.partner_id.team_staff_rel_ids.mapped('team_id.patient_ids.id') or [0])]</field>
+            <field name="domain_force">[('patient_ids.team_ids.staff_ids.user_ids', 'in', user.id)]</field>
         </record>
         
         <!-- Portal users can access injury documents for their team's players,
@@ -127,19 +129,46 @@
             <field name="domain_force">[('patient_id.team_ids.staff_ids.user_ids', 'in', user.id), '|', ('injury_id', '=', False), ('injury_id.hidden_from_coaches', '=', False)]</field>
         </record>
         
-        <!-- Portal therapists access partners broadly (kept permissive for
-             chatter follower lookups, contact rendering, etc. — matches the
-             portal_team_coach_partner_access rule). Tightening this further
-             needs careful coverage of all partner-name display paths. -->
+        <!-- Task 1813: portal therapists READ the partners of their teams
+             (own partner, the players, the staff and the organization of every
+             team they staff), every venue, and the organizations of the events
+             they cover; they WRITE only their own partner and their teams'
+             players' partners (contact fields), and never create one (the ACL
+             has no create bit; players are created through sudo helpers).
+             Out-of-scope names a page legitimately shows are read with sudo()
+             after the page's own access check. The base portal rule (own
+             commercial partner) is ORed with these. Every condition joins on
+             user.id in SQL — never a user.….mapped() list, which ir.rule caches
+             per worker (#1810). noupdate: existing databases get these domains
+             from migrations/19.0.2.7.0/post-migrate.py (keep them identical). -->
         <record id="portal_treatment_professional_partner_access" model="ir.rule">
-            <field name="name">Portal Treatment Professional Access to Partners</field>
+            <field name="name">Portal Treatment Professional Read Access to Team Partners</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="groups" eval="[(6, 0, [ref('bemade_sports_clinic.group_portal_treatment_professional')])]"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="domain_force">['|', '|', '|', '|', '|',
+                ('id', '=', user.partner_id.id),
+                ('patient_ids.team_ids.staff_ids.user_ids', 'in', user.id),
+                ('team_staff_rel_ids.team_id.staff_ids.user_ids', 'in', user.id),
+                ('owned_team_ids.staff_ids.user_ids', 'in', user.id),
+                ('is_venue', '=', True),
+                ('sc_organization_event_ids.assigned_staff_ids', 'in', user.id)]</field>
+        </record>
+
+        <record id="portal_treatment_professional_partner_write" model="ir.rule">
+            <field name="name">Portal Treatment Professional Write Access to Team Players' Partners</field>
             <field name="model_id" ref="base.model_res_partner"/>
             <field name="groups" eval="[(6, 0, [ref('bemade_sports_clinic.group_portal_treatment_professional')])]"/>
             <field name="perm_create" eval="False"/>
             <field name="perm_write" eval="True"/>
-            <field name="perm_read" eval="True"/>
+            <field name="perm_read" eval="False"/>
             <field name="perm_unlink" eval="False"/>
-            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="domain_force">['|',
+                ('id', '=', user.partner_id.id),
+                ('patient_ids.team_ids.staff_ids.user_ids', 'in', user.id)]</field>
         </record>
 
         <!-- Injury note history (task 1241): portal TPs read internal +
@@ -172,16 +201,35 @@
                                        ('scope', '=', 'external')]</field>
         </record>
 
-        <!-- Portal team coaches can access partners linked to their team's patients -->
+        <!-- Task 1813: portal coaches, same scope as the therapists above. -->
         <record id="portal_team_coach_partner_access" model="ir.rule">
-            <field name="name">Portal Team Coach Access to Partners</field>
+            <field name="name">Portal Team Coach Read Access to Team Partners</field>
             <field name="model_id" ref="base.model_res_partner"/>
             <field name="groups" eval="[(6, 0, [ref('bemade_sports_clinic.group_portal_team_coach')])]"/>
-            <field name="perm_create" eval="True"/>
-            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_write" eval="False"/>
             <field name="perm_read" eval="True"/>
             <field name="perm_unlink" eval="False"/>
-            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="domain_force">['|', '|', '|', '|', '|',
+                ('id', '=', user.partner_id.id),
+                ('patient_ids.team_ids.staff_ids.user_ids', 'in', user.id),
+                ('team_staff_rel_ids.team_id.staff_ids.user_ids', 'in', user.id),
+                ('owned_team_ids.staff_ids.user_ids', 'in', user.id),
+                ('is_venue', '=', True),
+                ('sc_organization_event_ids.assigned_staff_ids', 'in', user.id)]</field>
+        </record>
+
+        <record id="portal_team_coach_partner_write" model="ir.rule">
+            <field name="name">Portal Team Coach Write Access to Team Players' Partners</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="groups" eval="[(6, 0, [ref('bemade_sports_clinic.group_portal_team_coach')])]"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="domain_force">['|',
+                ('id', '=', user.partner_id.id),
+                ('patient_ids.team_ids.staff_ids.user_ids', 'in', user.id)]</field>
         </record>
     </data>
 </odoo>

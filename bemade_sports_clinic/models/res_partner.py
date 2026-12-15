@@ -47,6 +47,17 @@ class Partner(models.Model):
         string="Temporary Access",
     )
     
+    # Task 1813: the events this partner is the organization of
+    # (sports.event.partner_id). Exists so the portal partner read rule can
+    # join « organization of an event the user covers » on user.id in SQL.
+    sc_organization_event_ids = fields.One2many(
+        comodel_name="sports.event",
+        inverse_name="partner_id",
+        string="Events (as organization)",
+        context={"active_test": False},
+        groups="base.group_user",
+    )
+
     # Boolean field to identify venues
     is_venue = fields.Boolean(
         string='Is Venue',

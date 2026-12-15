@@ -2252,8 +2252,11 @@ class Patient(models.Model):
             for name in self._SC_MEDICAL_LEVEL_FIELDS:
                 row.pop(name, None)
             if "partner_id" not in row:
+                # Task 1813: sudo — portal coaches and therapists hold no
+                # create right on res.partner; the player's own record rules
+                # already decided whether this caller may create the player.
                 row["partner_id"] = (
-                    self.env["res.partner"].with_context(
+                    self.env["res.partner"].sudo().with_context(
                         tracking_disable=True,
                         mail_create_nosubscribe=True,
                     )

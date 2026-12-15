@@ -357,3 +357,5 @@ from . import test_kit_activities_1804
 from . import test_lazy_bodies_1806
 from . import test_injury_card_a11y_1798
 from . import test_events_calendar_first_view_1806
+from . import test_portal_scope_1813
+from . import test_rule_cache_1810

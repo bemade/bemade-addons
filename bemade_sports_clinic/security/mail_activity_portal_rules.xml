@@ -24,13 +24,14 @@
     - Historical analysis: notes/archived/MAIL_ACTIVITY_PORTAL_ACCESS.md
     - Known limitations: notes/archived/PORTAL_ACCESS_LIMITATIONS.md
     
-    🔒 SECURITY PATTERN:
-    All record rules use team-based access control:
-    '&amp;',
-    '&amp;',
-    ('res_model', '=', 'sports.patient'),
-    ('res_id', '!=', False),
-    ('res_id', 'in', user.partner_id.team_staff_rel_ids.mapped('team_id.patient_ids.id') or [0])
+    🔒 SECURITY PATTERN (tasks 1810 / 1813):
+    Every condition joins on user.id in SQL, e.g.
+    ('sc_team_ids.staff_ids.user_ids', 'in', user.id)
+    NEVER a user.….mapped(...) / user.….ids list: ir.rule caches the
+    evaluated domain per user and worker, so such a list freezes until a
+    restart. sc_team_ids / sc_direct_user_ids are the searchable scope fields
+    of models/sc_record_scope.py (res_id is a plain integer and cannot be
+    followed). migrations/19.0.2.7.0/post-migrate.py re-applies these domains.
     
     ⚠️ KNOWN LIMITATIONS:
     Some portal access tests fail due to Odoo's complex mail system access control:
@@ -66,35 +67,10 @@
             <field name="name">Portal Treatment Professional: Mail Activity Access</field>
             <field name="model_id" ref="mail.model_mail_activity"/>
             <field name="domain_force">[
-                '|', '|', '|', '|', '|', '|',
-                '&amp;', '&amp;',
-                ('res_model', '=', 'sports.event'),
-                ('res_id', '!=', False),
-                ('res_id', 'in', user.sc_assigned_event_ids.ids or [0]),
-                '&amp;', '&amp;',
-                ('res_model', '=', 'sports.event'),
-                ('res_id', '!=', False),
-                ('user_id', '=', user.id),
-                '&amp;', '&amp;',
-                ('res_model', '=', 'sports.patient'),
-                ('res_id', '!=', False),
-                ('res_id', 'in', user.partner_id.team_staff_rel_ids.mapped('team_id.patient_ids.id') or [0]),
-                '&amp;', '&amp;',
-                ('res_model', '=', 'sports.patient.injury'),
-                ('res_id', '!=', False),
-                ('res_id', 'in', user.partner_id.team_staff_rel_ids.mapped('team_id.patient_ids.injury_ids.id') or [0]),
-                '&amp;', '&amp;',
-                ('res_model', '=', 'sports.team'),
-                ('res_id', '!=', False),
-                ('res_id', 'in', user.partner_id.team_staff_rel_ids.mapped('team_id.id') or [0]),
-                '&amp;', '&amp;',
-                ('res_model', '=', 'sports.event'),
-                ('res_id', '!=', False),
-                ('res_id', 'in', user.partner_id.team_staff_rel_ids.mapped('team_id.event_ids.id') or [0]),
-                '&amp;', '&amp;',
-                ('res_model', '=', 'sports.quick.note'),
-                ('res_id', '!=', False),
-                ('res_id', 'in', user.quick_note_ids.ids or [0])
+                '|', '|',
+                ('sc_direct_user_ids', 'in', user.id),
+                '&amp;', ('res_model', '=', 'sports.event'), ('user_id', '=', user.id),
+                ('sc_team_ids.staff_ids.user_ids', 'in', user.id)
             ]</field>
             <field name="groups" eval="[(4, ref('bemade_sports_clinic.group_portal_treatment_professional'))]"/>
             <field name="perm_read" eval="True"/>
@@ -117,23 +93,7 @@
             <field name="domain_force">[
                 '&amp;',
                 '|', ('user_id', '=', user.id), ('create_uid', '=', user.id),
-                '|', '|', '|',
-                '&amp;', '&amp;',
-                ('res_model', '=', 'sports.patient'),
-                ('res_id', '!=', False),
-                ('res_id', 'in', user.partner_id.team_staff_rel_ids.mapped('team_id.patient_ids.id') or [0]),
-                '&amp;', '&amp;',
-                ('res_model', '=', 'sports.patient.injury'),
-                ('res_id', '!=', False),
-                ('res_id', 'in', user.partner_id.team_staff_rel_ids.mapped('team_id.patient_ids.injury_ids.id') or [0]),
-                '&amp;', '&amp;',
-                ('res_model', '=', 'sports.team'),
-                ('res_id', '!=', False),
-                ('res_id', 'in', user.partner_id.team_staff_rel_ids.mapped('team_id.id') or [0]),
-                '&amp;', '&amp;',
-                ('res_model', '=', 'sports.event'),
-                ('res_id', '!=', False),
-                ('res_id', 'in', user.partner_id.team_staff_rel_ids.mapped('team_id.event_ids.id') or [0])
+                ('sc_team_ids.staff_ids.user_ids', 'in', user.id)
             ]</field>
             <field name="groups" eval="[(4, ref('bemade_sports_clinic.group_portal_team_coach'))]"/>
             <field name="perm_read" eval="True"/>
@@ -181,17 +141,20 @@
             <field name="perm_unlink" eval="False"/>
         </record>
 
-        <!-- Record rule for portal treatment professionals to access mail.message records -->
-        <!-- BROAD ACL ACCESS: Full CRUD on sports-related messages - controller enforces team filtering -->
+        <!-- Portal treatment professionals: messages on the players, injuries,
+             teams and events of the teams they staff, and on the events they
+             cover (task 1813; was every message of those four models). Core
+             mail.message access ANDs this rule with its own document checks:
+             kept as the team boundary (defense in depth). -->
         <record id="mail_message_portal_treatment_professional_rule" model="ir.rule">
             <field name="name">Portal Treatment Professional: Mail Message Access</field>
             <field name="model_id" ref="mail.model_mail_message"/>
             <field name="domain_force">[
-                '|', '|', '|',
-                ('model', '=', 'sports.patient'),
-                ('model', '=', 'sports.patient.injury'),
-                ('model', '=', 'sports.team'),
-                ('model', '=', 'sports.event')
+                '&amp;',
+                ('model', 'in', ['sports.patient', 'sports.patient.injury', 'sports.team', 'sports.event']),
+                '|',
+                ('sc_team_ids.staff_ids.user_ids', 'in', user.id),
+                ('sc_direct_user_ids', 'in', user.id)
             ]</field>
             <field name="groups" eval="[(4, ref('bemade_sports_clinic.group_portal_treatment_professional'))]"/>
             <field name="perm_read" eval="True"/>
@@ -200,17 +163,19 @@
             <field name="perm_unlink" eval="False"/>
         </record>
 
-        <!-- Record rule for portal treatment professionals to access ir.attachment records -->
-        <!-- BROAD ACL ACCESS: Full CRUD on sports-related attachments - controller enforces team filtering -->
+        <!-- Portal treatment professionals: attachments of the players,
+             injuries and teams they staff, and of the to-dos on those records
+             or on the events they cover (task 1813; was every attachment of
+             those models). -->
         <record id="ir_attachment_portal_treatment_professional_rule" model="ir.rule">
             <field name="name">Portal Treatment Professional: Attachment Access</field>
             <field name="model_id" ref="base.model_ir_attachment"/>
-            <field name="domain_force">[  
-                '|', '|', '|',
-                ('res_model', '=', 'sports.patient'),
-                ('res_model', '=', 'sports.patient.injury'),
-                ('res_model', '=', 'sports.team'),
-                ('res_model', '=', 'mail.activity')
+            <field name="domain_force">[
+                '&amp;',
+                ('res_model', 'in', ['sports.patient', 'sports.patient.injury', 'sports.team', 'mail.activity']),
+                '|',
+                ('sc_team_ids.staff_ids.user_ids', 'in', user.id),
+                ('sc_direct_user_ids', 'in', user.id)
             ]</field>
             <field name="groups" eval="[(4, ref('bemade_sports_clinic.group_portal_treatment_professional'))]"/>
             <field name="perm_read" eval="True"/>
@@ -224,22 +189,9 @@
             <field name="name">Portal Treatment Professional: Mail Followers Access</field>
             <field name="model_id" ref="mail.model_mail_followers"/>
             <field name="domain_force">[
-                '|', '|',
                 '&amp;',
-                '&amp;',
-                ('res_model', '=', 'sports.patient'),
-                ('res_id', '!=', False),
-                ('res_id', 'in', user.partner_id.team_staff_rel_ids.mapped('team_id.patient_ids.id') or [0]),
-                '&amp;',
-                '&amp;',
-                ('res_model', '=', 'sports.patient.injury'),
-                ('res_id', '!=', False),
-                ('res_id', 'in', user.partner_id.team_staff_rel_ids.mapped('team_id.patient_ids.injury_ids.id') or [0]),
-                '&amp;',
-                '&amp;',
-                ('res_model', '=', 'sports.team'),
-                ('res_id', '!=', False),
-                ('res_id', 'in', user.partner_id.team_staff_rel_ids.mapped('team_id.id') or [0])
+                ('res_model', 'in', ['sports.patient', 'sports.patient.injury', 'sports.team']),
+                ('sc_team_ids.staff_ids.user_ids', 'in', user.id)
             ]</field>
             <field name="groups" eval="[(4, ref('bemade_sports_clinic.group_portal_treatment_professional'))]"/>
             <field name="perm_read" eval="True"/>
@@ -253,7 +205,7 @@
             <field name="name">Portal Treatment Professional: Patient Access</field>
             <field name="model_id" ref="bemade_sports_clinic.model_sports_patient"/>
             <field name="domain_force">[
-                ('id', 'in', user.partner_id.team_staff_rel_ids.mapped('team_id.patient_ids.id') or [0])
+                ('team_ids.staff_ids.user_ids', 'in', user.id)
             ]</field>
             <field name="groups" eval="[(4, ref('bemade_sports_clinic.group_portal_treatment_professional'))]"/>
             <field name="perm_read" eval="True"/>
@@ -267,7 +219,7 @@
             <field name="name">Portal Treatment Professional: Patient Injury Access</field>
             <field name="model_id" ref="bemade_sports_clinic.model_sports_patient_injury"/>
             <field name="domain_force">[
-                ('patient_id', 'in', user.partner_id.team_staff_rel_ids.mapped('team_id.patient_ids.id') or [0])
+                ('patient_id.team_ids.staff_ids.user_ids', 'in', user.id)
             ]</field>
             <field name="groups" eval="[(4, ref('bemade_sports_clinic.group_portal_treatment_professional'))]"/>
             <field name="perm_read" eval="True"/>

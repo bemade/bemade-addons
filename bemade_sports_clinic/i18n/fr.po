@@ -13448,3 +13448,36 @@ msgstr "Nouvelle tâche"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_layout
 msgid "Overdue or due today"
 msgstr "En retard ou dues aujourd'hui"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_ir_attachment__sc_team_ids
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_mail_activity__sc_team_ids
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_mail_followers__sc_team_ids
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_mail_mail__sc_team_ids
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_mail_message__sc_team_ids
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_product_document__sc_team_ids
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sc_record_scope_mixin__sc_team_ids
+msgid "Clinic Teams (scope)"
+msgstr "Équipes de la clinique (portée)"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_ir_attachment__sc_direct_user_ids
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_mail_activity__sc_direct_user_ids
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_mail_followers__sc_direct_user_ids
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_mail_mail__sc_direct_user_ids
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_mail_message__sc_direct_user_ids
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_product_document__sc_direct_user_ids
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sc_record_scope_mixin__sc_direct_user_ids
+msgid "Clinic Users (scope)"
+msgstr "Utilisateurs de la clinique (portée)"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_res_partner__sc_organization_event_ids
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_res_users__sc_organization_event_ids
+msgid "Events (as organization)"
+msgstr "Événements (comme organisation)"
+
+#. module: bemade_sports_clinic
+#: model:ir.model,name:bemade_sports_clinic.model_sc_record_scope_mixin
+msgid "Sports clinic: team scope of a res_model / res_id row"
+msgstr "Clinique sportive : portée d’équipe d’une ligne res_model / res_id"
