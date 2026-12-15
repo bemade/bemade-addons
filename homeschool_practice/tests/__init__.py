@@ -63,3 +63,4 @@ from . import test_uc58_words_classes
 from . import test_uc59_words_variety
 from . import test_uc60_words_units
 from . import test_uc61_words_i18n
+from . import test_uc62_load_buttons

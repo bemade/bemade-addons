@@ -171,10 +171,10 @@ class PracticeDeck(models.Model):
         if missing:
             record.curriculum_item_ids = [fields.Command.link(i.id) for i in missing]
 
-    @api.model
     def action_load_add_sub(self):
         """Load « Additions et soustractions » (generated keypad cards, UC-26) in the current
         company, and nothing else. Idempotent: the deck is found again by its cards' keys."""
+        self = self.browse()  # a list-header button passes the selection: ignored (task 146)
         if not self.env.su and not self.env.user.has_group("homeschool.group_homeschool_manager"):
             raise AccessError(self.env._("Only a parent (homeschool manager) loads practice decks."))
         deck = self.env["homeschool.practice.item"].with_context(active_test=False).search(
@@ -220,10 +220,10 @@ class PracticeDeck(models.Model):
             created |= Item.create(vals)
         return created
 
-    @api.model
     def action_load_grammar_fr(self):
         """Load the French grammar starter decks (choice cards) in the current company.
         Idempotent: decks and units are matched by name, cards by key; what exists is kept."""
+        self = self.browse()  # a list-header button passes the selection: ignored (task 146)
         if not self.env.su and not self.env.user.has_group("homeschool.group_homeschool_manager"):
             raise AccessError(self.env._("Only a parent (homeschool manager) loads practice decks."))
         self._load_choice_csv("homeschool_practice/data/grammar_fr_units.csv",
@@ -232,10 +232,10 @@ class PracticeDeck(models.Model):
                               "homeschool_practice/data/grammar_fr_56_cards.csv")
         return True
 
-    @api.model
     def action_load_math(self):
         """Load the math practice decks (« Les fractions », « Les conversions », « La géométrie »)
         in the current company. Idempotent, like the grammar decks: what exists is kept."""
+        self = self.browse()  # a list-header button passes the selection: ignored (task 146)
         if not self.env.su and not self.env.user.has_group("homeschool.group_homeschool_manager"):
             raise AccessError(self.env._("Only a parent (homeschool manager) loads practice decks."))
         self._load_choice_csv("homeschool_practice/data/math_fractions_units.csv",
@@ -246,22 +246,22 @@ class PracticeDeck(models.Model):
                               "homeschool_practice/data/math_geometry_cards.csv")
         return True
 
-    @api.model
     def action_load_english(self):
         """Load the English grammar practice set (« English grammar », subject ANG) in the
         current company. Idempotent, like the other decks: what exists is kept."""
+        self = self.browse()  # a list-header button passes the selection: ignored (task 146)
         if not self.env.su and not self.env.user.has_group("homeschool.group_homeschool_manager"):
             raise AccessError(self.env._("Only a parent (homeschool manager) loads practice decks."))
         self._load_choice_csv("homeschool_practice/data/english_grammar_units.csv",
                               "homeschool_practice/data/english_grammar_cards.csv")
         return True
 
-    @api.model
     def action_load_sequences(self):
         """Load « Les suites de nombres » (task 138: square, triangular and prime numbers and
         their sequences, generated cards) in the current company, and nothing else. A family
         loads it when it wants it: it is never seeded into every family. Idempotent: the deck
         is found again by its cards' keys (« seq: »), so a renamed deck is not loaded twice."""
+        self = self.browse()  # a list-header button passes the selection: ignored (task 146)
         if not self.env.su and not self.env.user.has_group("homeschool.group_homeschool_manager"):
             raise AccessError(self.env._("Only a parent (homeschool manager) loads practice decks."))
         deck = self.env["homeschool.practice.item"].with_context(active_test=False).search(
@@ -271,6 +271,27 @@ class PracticeDeck(models.Model):
         deck = self.env["homeschool.practice.item"].with_context(active_test=False).search(
             [("key", "=like", "seq:%"), ("company_id", "=", self.env.company.id)], limit=1).deck_id
         self._link_curriculum(deck, SEQUENCE_CODES)
+        return True
+
+    def action_load_tables(self):
+        """Load « Tables de multiplication » (tables 2 to 12, × 0 to × 12) in the current
+        company (task 146): a quest every day, the next table opening on its own at 80 %.
+        Nothing is unlocked: the parent opens the first tables. Idempotent: the deck is found
+        again by its cards' keys (« 7x8 »); an existing deck only gets its missing facts and
+        keeps its settings."""
+        self = self.browse()  # a list-header button passes the selection: ignored
+        if not self.env.su and not self.env.user.has_group("homeschool.group_homeschool_manager"):
+            raise AccessError(self.env._("Only a parent (homeschool manager) loads practice decks."))
+        items = self.env["homeschool.practice.item"].with_context(active_test=False).search(
+            [("key", "=like", "%x%"), ("company_id", "=", self.env.company.id)])
+        deck = items.filtered(lambda i: re.fullmatch(r"\d+x\d+", i.key or ""))[:1].deck_id
+        if not deck:
+            subject = self.env.ref("homeschool.subject_math", raise_if_not_found=False)
+            deck = self.create({"name": "Times tables", "quest_daily": True, "auto_unlock_at": 80,
+                                "subject_id": subject.id if subject else False,
+                                "company_id": self.env.company.id})
+            self._translate_all(deck, lambda env: {"name": env._("Times tables")})
+        deck._generate_multiplication(tables=range(2, 13), upto=12)
         return True
 
     @api.model

@@ -3826,3 +3826,14 @@ msgstr "Corrige les mots, puis vérifie encore."
 #: code:addons/homeschool_practice/controllers/api.py:0
 msgid "Sentence"
 msgstr "Phrase"
+
+#. module: homeschool_practice
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_deck_list
+msgid "Load times tables"
+msgstr "Charger les tables de multiplication"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/deck.py:0
+msgid "Times tables"
+msgstr "Tables de multiplication"
