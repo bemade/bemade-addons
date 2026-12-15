@@ -454,16 +454,23 @@ class TeamStaffPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
         # 2026-10-10).
         sort_mode = self._sc_players_resolve_sort(kw.get('sort'))
         order = SC_PLAYERS_SORT_ORDERS[sort_mode]
-        if broaden and not self._is_clinic_admin():
-            # Task 1673: the broadened name search is in name order — a
-            # severity order would rank the locked rows by their status.
-            order = SC_PLAYERS_SORT_ORDERS['name']
-        players = Patients_search.search(
-            domain,
-            order=order,
-            limit=self._items_per_page,
-            offset=pgr['offset'],
-        )
+        if broaden and sort_mode == 'status' and not self._is_clinic_admin():
+            # Task 1673: « By status » orders the user's OWN players only;
+            # the locked rows follow in name order (a severity order would
+            # rank them by their status). A name search is small: sorted
+            # here, then paged.
+            found = Patients_search.search(domain, order=SC_PLAYERS_SORT_ORDERS['name'])
+            own = found.filtered(lambda p: staff_team_ids.intersection(p.team_ids.ids))
+            own = own.sorted(key=lambda p: (p.sort_order, p.last_name or '', p.first_name or '', p.id))
+            ordered = own | (found - own)
+            players = ordered[pgr['offset']:pgr['offset'] + self._items_per_page]
+        else:
+            players = Patients_search.search(
+                domain,
+                order=order,
+                limit=self._items_per_page,
+                offset=pgr['offset'],
+            )
 
         # Per-row accessibility (task 1225): a player is openable only if the
         # user is a system admin or staffs one of the player's teams - exactly
