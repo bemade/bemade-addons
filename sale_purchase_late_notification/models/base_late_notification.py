@@ -184,6 +184,22 @@ class BaseLateNotificationMixin(models.AbstractModel):
             and act.summary == summary
         )
 
+    def _get_activity_done_messages(self):
+        """Return the "activity done" messages of this order's To-Do activities."""
+        self.ensure_one()
+        activity_type = self._get_activity_type()
+        done_subtype = self.env.ref("mail.mt_activities", raise_if_not_found=False)
+        return cast("MailActivityMixin", self).message_ids.filtered(
+            lambda msg: msg.mail_activity_type_id == activity_type
+            and (not done_subtype or msg.subtype_id == done_subtype)
+        )
+
+    def _get_late_activity_done_messages(self):
+        """Return the "activity done" messages that count as a late notification
+        being marked Done. Subclasses that schedule other To-Do activities must
+        leave those out."""
+        return self._get_activity_done_messages()
+
     def _get_last_late_activity_done_date(self):
         """Return when the most recent late-notification activity for this order
         was marked Done, or ``False`` if none ever was.
@@ -194,12 +210,7 @@ class BaseLateNotificationMixin(models.AbstractModel):
         activity type and the ``mail.mt_activities`` subtype.
         """
         self.ensure_one()
-        activity_type = self._get_activity_type()
-        done_subtype = self.env.ref("mail.mt_activities", raise_if_not_found=False)
-        done_messages = cast("MailActivityMixin", self).message_ids.filtered(
-            lambda msg: msg.mail_activity_type_id == activity_type
-            and (not done_subtype or msg.subtype_id == done_subtype)
-        )
+        done_messages = self._get_late_activity_done_messages()
         if not done_messages:
             return False
         return max(done_messages.mapped("date"))

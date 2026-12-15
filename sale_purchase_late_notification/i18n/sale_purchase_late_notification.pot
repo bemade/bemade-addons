@@ -1,0 +1,450 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* sale_purchase_late_notification
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-15 12:34+0000\n"
+"PO-Revision-Date: 2026-12-15 12:34+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: sale_purchase_late_notification
+#: model:mail.template,body_html:sale_purchase_late_notification.email_template_purchase_date_request
+msgid ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Hello <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,\n"
+"        <br/><br/>\n"
+"        We don't have an expected arrival date yet for our purchase order\n"
+"        <span style=\"font-weight:bold;\" t-out=\"object.name or ''\">P00015</span><t t-if=\"object.partner_ref\"> (your reference: <t t-out=\"object.partner_ref or ''\">REF_XXX</t>)</t>.\n"
+"        <br/><br/>\n"
+"        Could you please tell us when we can expect to receive it? You can enter the date of each line directly online:\n"
+"    </p>\n"
+"    <p style=\"margin: 16px 0px; padding: 0px; font-size: 13px;\">\n"
+"        <a t-attf-href=\"{{ object.get_base_url() }}{{ object.get_update_url() }}\" target=\"_blank\" style=\"padding: 8px 12px; color: #FFFFFF; text-decoration: none; background-color: #875A7B; border: 1px solid #875A7B; border-radius: 3px;\">Enter the expected arrival date</a>\n"
+"    </p>\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        You can also simply reply to this email. Thank you!\n"
+"    </p>\n"
+"</div>\n"
+"        "
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.purchase_order_form_inherit_late_notification
+msgid ""
+"<span class=\"text-muted\" invisible=\"not no_date_promised\">(estimated, no"
+" date promised)</span>"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_res_config_settings__purchase_late_activity_summary
+msgid "Activity Summary (Purchases)"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_res_config_settings__sale_late_activity_summary
+msgid "Activity Summary (Sales)"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields.selection,name:sale_purchase_late_notification.selection__res_config_settings__purchase_date_request_mode__activity
+msgid "Activity for the responsible user"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.res_config_settings_view_form_purchase
+msgid "Automatically create activities for late purchase orders"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.res_config_settings_view_form_sale
+msgid "Automatically create activities for late sale orders"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model,name:sale_purchase_late_notification.model_base_late_notification_mixin
+msgid "Base Late Notification Mixin"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.actions.server,name:sale_purchase_late_notification.ir_cron_check_late_purchase_orders_ir_actions_server
+msgid "Check for Late Purchase Orders"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.actions.server,name:sale_purchase_late_notification.ir_cron_check_late_sale_orders_ir_actions_server
+msgid "Check for Late Sale Orders"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model,name:sale_purchase_late_notification.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model,name:sale_purchase_late_notification.model_res_partner
+msgid "Contact"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_sale_order__partner_id
+msgid "Customer"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.res_config_settings_view_form_purchase
+msgid "Date Requests"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_res_config_settings__purchase_date_request_mode
+msgid "Date request for POs with no date promised"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_base_late_notification_mixin__late_notification_date
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_purchase_order__late_notification_date
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_sale_order__late_notification_date
+msgid "Date when a late notification was last sent for this order."
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_res_config_settings__purchase_late_notification_days
+msgid "Days Before Notification (Purchases)"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_res_config_settings__sale_late_notification_days
+msgid "Days Before Notification (Sales)"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_res_config_settings__purchase_late_activity_summary
+msgid "Default summary for late purchase order activities"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_res_config_settings__sale_late_activity_summary
+msgid "Default summary for late sale order activities"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_res_config_settings__purchase_late_activity_user_id
+msgid "Default user responsible for handling late purchase orders"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_res_config_settings__sale_late_activity_user_id
+msgid "Default user responsible for handling late sale orders"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_sale_order_line__is_delivered
+msgid "Delivered"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields.selection,name:sale_purchase_late_notification.selection__res_config_settings__purchase_date_request_mode__none
+msgid "Don't request a date"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields.selection,name:sale_purchase_late_notification.selection__res_config_settings__purchase_date_request_mode__email
+msgid "Email to the vendor"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.res_config_settings_view_form_purchase
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.res_config_settings_view_form_sale
+msgid "Enable Late Order Notifications"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_res_config_settings__purchase_late_notification_enabled
+msgid "Enable Late Purchase Order Notifications"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_res_config_settings__sale_late_notification_enabled
+msgid "Enable Late Sale Order Notifications"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_res_config_settings__purchase_late_notification_enabled
+msgid "Enable automatic notifications for late purchase orders"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_res_config_settings__sale_late_notification_enabled
+msgid "Enable automatic notifications for late sale orders"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_sale_order_line__expected_ship_date
+msgid "Expected Ship Date"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_sale_order_line__expected_ship_date
+msgid "Expected date when this order line will be shipped."
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_res_config_settings__purchase_date_request_mode
+msgid ""
+"How to request an arrival date for confirmed purchase orders marked as "
+"having no date promised by the vendor"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_purchase_order__date_request_sent
+msgid "Last Date Request"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_purchase_order__is_late
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_purchase_order_line__is_late
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_sale_order__is_late
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_sale_order_line__is_late
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.purchase_order_line_search_inherit_late_notification
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.purchase_order_search_inherit_late_notification
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.view_order_search_inherit_late_notification
+msgid "Late"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_base_late_notification_mixin__late_days_threshold
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_purchase_order__late_days_threshold
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_sale_order__late_days_threshold
+msgid "Late Days Threshold"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.res_partner_view_form_inherit
+msgid "Late Notification"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_base_late_notification_mixin__late_notification_date
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_purchase_order__late_notification_date
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_sale_order__late_notification_date
+msgid "Late Notification Date"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.res_config_settings_view_form_purchase
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.res_config_settings_view_form_sale
+msgid "Late Order Notifications"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_purchase_order__no_date_promised
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.purchase_order_search_inherit_late_notification
+msgid "No Date Promised"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_res_config_settings__sale_late_notification_days
+msgid ""
+"Number of days after the expected date before a sale order is considered "
+"late enough to notify"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_res_config_settings__purchase_late_notification_days
+msgid ""
+"Number of days after the planned date before a purchase order is considered "
+"late enough to notify"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_base_late_notification_mixin__late_days_threshold
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_purchase_order__late_days_threshold
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_sale_order__late_days_threshold
+msgid "Number of days an order must be late before notification."
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_res_config_settings__purchase_late_renotify_cooldown_days
+msgid ""
+"Number of days to wait after a late purchase order reminder is marked Done "
+"before a new reminder is created while the order is still late"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_res_config_settings__sale_late_renotify_cooldown_days
+msgid ""
+"Number of days to wait after a late sale order reminder is marked Done "
+"before a new reminder is created while the order is still late"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_res_partner__purchase_late_notification_delay
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_res_users__purchase_late_notification_delay
+msgid ""
+"Number of days to wait before creating follow-up tasks for late purchase "
+"orders for this client. This setting overrides the global setting."
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_res_partner__sale_late_notification_delay
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_res_users__sale_late_notification_delay
+msgid ""
+"Number of days to wait before creating follow-up tasks for late sales orders"
+" for this client. This setting overrides the global setting."
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_base_late_notification_mixin__partner_id
+msgid "Partner"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_base_late_notification_mixin__is_past_threshold
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_purchase_order__is_past_threshold
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_sale_order__is_past_threshold
+msgid "Past Threshold"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_res_partner__purchase_late_notification_delay
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_res_users__purchase_late_notification_delay
+msgid "Purchase Late Notification Delay"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model,name:sale_purchase_late_notification.model_purchase_order
+msgid "Purchase Order"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model,name:sale_purchase_late_notification.model_purchase_order_line
+msgid "Purchase Order Line"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.purchase_order_line_search_inherit_late_notification
+msgid "Purchase Order Lines that are late"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.purchase_order_search_inherit_late_notification
+msgid "Purchase Orders that are late"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.purchase_order_search_inherit_late_notification
+msgid "Purchase Orders whose vendor hasn't promised an arrival date"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:mail.template,name:sale_purchase_late_notification.email_template_purchase_date_request
+msgid "Purchase: Arrival Date Request"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_res_config_settings__purchase_late_renotify_cooldown_days
+msgid "Re-notification Cooldown (Purchases)"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_res_config_settings__sale_late_renotify_cooldown_days
+msgid "Re-notification Cooldown (Sales)"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_purchase_order_line__is_received
+msgid "Received"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.res_config_settings_view_form_purchase
+msgid ""
+"Request an arrival date for confirmed orders marked \"No Date Promised\", "
+"until the box is unticked. Vendors without an email address get an activity "
+"instead of the email."
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_res_config_settings__purchase_late_activity_user_id
+msgid "Responsible User (Purchases)"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_res_config_settings__sale_late_activity_user_id
+msgid "Responsible User (Sales)"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_res_partner__sale_late_notification_delay
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_res_users__sale_late_notification_delay
+msgid "Sale Late Notification Delay"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.view_order_search_inherit_late_notification
+msgid "Sale Orders that are late"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model,name:sale_purchase_late_notification.model_sale_order
+msgid "Sales Order"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model,name:sale_purchase_late_notification.model_sale_order_line
+msgid "Sales Order Line"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:mail.template,description:sale_purchase_late_notification.email_template_purchase_date_request
+msgid ""
+"Sent to vendors who haven't promised an arrival date, based on the Purchase "
+"settings"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#. odoo-python
+#: code:addons/sale_purchase_late_notification/models/purchase_order.py:0
+msgid ""
+"The vendor hasn't promised an arrival date for this order. Ask for one, then"
+" correct the expected arrival and untick \"No Date Promised\"."
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_purchase_order__no_date_promised
+msgid ""
+"The vendor hasn't promised an arrival date. The expected arrival is only an "
+"estimate, so this order is never considered late. Depending on the Purchase "
+"settings, a date is requested until this box is unticked."
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_purchase_order__partner_id
+msgid "Vendor"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_purchase_order__date_request_sent
+msgid "When an arrival date was last requested for this order."
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_purchase_order__partner_id
+msgid "You can find a vendor by its Name, TIN, Email or Internal Reference."
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:mail.template,subject:sale_purchase_late_notification.email_template_purchase_date_request
+msgid ""
+"{{ object.company_id.name }}: expected arrival date of order {{ object.name "
+"or 'n/a' }}"
+msgstr ""

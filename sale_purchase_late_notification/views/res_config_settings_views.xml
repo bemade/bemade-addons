@@ -63,6 +63,20 @@
                             </div>
                         </div>
                     </setting>
+                    <setting id="purchase_date_request" string="Date Requests" help="Request an arrival date for confirmed orders marked &quot;No Date Promised&quot;, until the box is unticked. Vendors without an email address get an activity instead of the email.">
+                        <field name="purchase_date_request_mode" widget="radio"/>
+                        <!-- Shared with the late notifications: shown here when those are off -->
+                        <div class="content-group" invisible="purchase_date_request_mode == 'none' or purchase_late_notification_enabled">
+                            <div class="row mt8">
+                                <label for="purchase_late_activity_user_id" class="col-3 o_light_label"/>
+                                <field name="purchase_late_activity_user_id" class="col-3"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="purchase_late_renotify_cooldown_days" class="col-3 o_light_label"/>
+                                <field name="purchase_late_renotify_cooldown_days" class="col-3"/>
+                            </div>
+                        </div>
+                    </setting>
                 </block>
             </xpath>
         </field>
