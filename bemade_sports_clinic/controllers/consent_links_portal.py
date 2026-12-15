@@ -230,7 +230,7 @@ class ConsentLinksPortal(ConsentPortal):
         link = request.env['sports.consent.team.link']._sc_current_for(team.sudo())
         if not link or link.valid_until < fields.Date.context_today(link):
             return request.redirect(self._sc_team_consent_url(team))
-        return request.render('bemade_sports_clinic.sc_consent_team_poster', {
+        return request.render('bemade_sports_clinic.consent_team_poster', {
             'team_name': team.sudo().name,
             'link_url': link._sc_url(),
             'link_qr': link._sc_qr_data_uri(480),

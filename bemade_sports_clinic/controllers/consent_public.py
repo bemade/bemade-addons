@@ -79,7 +79,7 @@ class ConsentPublic(http.Controller):
     def _invalid(self, kw):
         """ONE page for every refused link (unknown, expired, used, revoked,
         locked, disabled)."""
-        return self._render('bemade_sports_clinic.sc_consent_public_invalid', {
+        return self._render('bemade_sports_clinic.consent_public_invalid', {
             'lang_en': kw.get('lang') == 'en'}, status=404)
 
     @staticmethod
@@ -142,7 +142,7 @@ class ConsentPublic(http.Controller):
         base = '/consent/t/%s' % token
         toggle = base if kw.get('lang') == 'en' else base + '?lang=en'
         if kw.get('done') in ('1', 'locked'):
-            return self._render('bemade_sports_clinic.sc_consent_public_done', {
+            return self._render('bemade_sports_clinic.consent_public_done', {
                 'locked': kw.get('done') == 'locked', 'again_url': base + self._lang_suffix(kw),
                 'claim_url': False, 'lang_en': kw.get('lang') == 'en', 'lang_toggle_url': toggle,
                 'team_name': link.team_id.name,
@@ -153,7 +153,7 @@ class ConsentPublic(http.Controller):
         values = self._form_values(version, kw, base)
         values.update({'mode': 'team', 'team_name': link.team_id.name, 'lang_toggle_url': toggle,
                        'holder_type': False, 'holder_name': '', 'holder_relationship': ''})
-        return self._render('bemade_sports_clinic.sc_consent_public_form', values)
+        return self._render('bemade_sports_clinic.consent_public_form', values)
 
     @http.route(['/consent/t/<string:token>'], type='http', auth='public', website=True,
                 sitemap=False, methods=['POST'], multilang=False)
@@ -227,7 +227,7 @@ class ConsentPublic(http.Controller):
         toggle = base if kw.get('lang') == 'en' else base + '?lang=en'
         if link and kw.get('done') == '1' and request.session.get(SESSION_DONE) == link.id:
             claim = request.session.get(SESSION_CLAIM)
-            return self._render('bemade_sports_clinic.sc_consent_public_done', {
+            return self._render('bemade_sports_clinic.consent_public_done', {
                 'locked': False, 'again_url': False, 'lang_en': kw.get('lang') == 'en',
                 'lang_toggle_url': toggle, 'team_name': False,
                 'claim_url': ('%s?claim=%s' % (CLAIM_URL, claim)) if claim else False,
@@ -236,7 +236,7 @@ class ConsentPublic(http.Controller):
             return self._invalid(kw)
         link._sc_log('open', self._ip())
         if not self._verified(link):
-            return self._render('bemade_sports_clinic.sc_consent_public_check', {
+            return self._render('bemade_sports_clinic.consent_public_check', {
                 'action': base + '/verify', 'lang_en': kw.get('lang') == 'en',
                 'lang_toggle_url': toggle, 'error': kw.get('error') == 'dob',
             })
@@ -250,7 +250,7 @@ class ConsentPublic(http.Controller):
                        'holder_relationship': holder['holder_relationship']})
         age = holder['age']
         values['purposes'] = values['purposes'].filtered(lambda p: p._sc_applies_at(age))
-        return self._render('bemade_sports_clinic.sc_consent_public_form', values)
+        return self._render('bemade_sports_clinic.consent_public_form', values)
 
     @http.route(['/consent/p/<string:token>/verify'], type='http', auth='public', website=True,
                 sitemap=False, methods=['POST'], multilang=False)

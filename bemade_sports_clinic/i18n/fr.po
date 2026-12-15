@@ -1559,18 +1559,18 @@ msgid "<strong>Team announcement</strong>"
 msgstr "<strong>Annonce d'équipe</strong>"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_done
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_done
 msgid "<strong>Thank you, it is received.</strong>"
 msgstr "<strong>Merci, c'est reçu.</strong>"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_invalid
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_invalid
 msgid "<strong>This link is not valid.</strong>"
 msgstr "<strong>Ce lien n'est pas valide.</strong>"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.clinic_kiosk_result
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_done
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_done
 msgid "<strong>Too many attempts.</strong>"
 msgstr "<strong>Trop de tentatives.</strong>"
 
@@ -2335,7 +2335,7 @@ msgstr ""
 "Un joueur archivé a été trouvé et réactivé, et a été ajouté à cette équipe."
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
 msgid ""
 "An athlete 14 or over consents themselves. Under 14, a parent or guardian "
 "consents."
@@ -2715,18 +2715,18 @@ msgid "Athlete"
 msgstr "Athlète"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_check
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_check
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
 msgid "Athlete's date of birth"
 msgstr "Date de naissance de l'athlète"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
 msgid "Athlete's first name"
 msgstr "Prénom de l'athlète"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
 msgid "Athlete's last name"
 msgstr "Nom de famille de l'athlète"
 
@@ -3124,7 +3124,7 @@ msgstr "Nettoyer les notes de blessure (retirer le HTML)"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_handover
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
 msgid "Clear"
 msgstr "Effacer"
 
@@ -3343,10 +3343,10 @@ msgid "Consent State"
 msgstr "État du consentement"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_check
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_form
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_layout
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_team_poster
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_check
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_layout
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_team_poster
 msgid "Consent form"
 msgstr "Formulaire de consentement"
 
@@ -3366,7 +3366,7 @@ msgid "Consent form versions"
 msgstr "Versions du formulaire de consentement"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_team_poster
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_team_poster
 msgid "Consent form — season"
 msgstr "Formulaire de consentement — saison"
 
@@ -3501,7 +3501,7 @@ msgstr ""
 "Consentements : supprimer les formulaires non rapprochés après 60 jours"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_check
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_check
 msgid "Continue"
 msgstr "Continuer"
 
@@ -3521,7 +3521,7 @@ msgid "Copy this link and send it to"
 msgstr "Copiez ce lien et envoyez-le vous-même à"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_done
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_done
 msgid "Create my account"
 msgstr "Créer mon compte"
 
@@ -3612,7 +3612,7 @@ msgstr "English"
 #. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
 msgid "Enter the name of the person who consents (and their relationship)."
 msgstr ""
 "Entrez le nom de la personne qui consent (et son lien avec l'athlète)."
@@ -3660,7 +3660,7 @@ msgid "File-opening consent"
 msgstr "Consentement à l'ouverture du dossier"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_done
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_done
 msgid "Fill in a form for another athlete"
 msgstr "Remplir un formulaire pour un autre athlète"
 
@@ -3670,13 +3670,13 @@ msgid "First name (typed)"
 msgstr "Prénom (saisi)"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_done
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_done
 msgid "Follow your athlete's care in the Fit Crew app."
 msgstr "Suivez les soins de votre athlète dans l'application Fit Crew."
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_form_fields
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
 msgid "For each use, check if you agree"
 msgstr "Pour chaque usage, cochez si vous êtes d'accord"
 
@@ -3811,7 +3811,7 @@ msgstr "Moyen"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_handover
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
 msgid "I consent and sign"
 msgstr "Je consens et je signe"
 
@@ -3849,7 +3849,7 @@ msgstr ""
 "Il s'applique immédiatement ; ce qui a déjà été communiqué n'est pas annulé."
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_invalid
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_invalid
 msgid ""
 "It may have expired or already been used. Please contact your team's "
 "therapist."
@@ -3952,7 +3952,7 @@ msgid "My to-dos: %(count)s (%(overdue)s overdue)"
 msgstr "Mes tâches : %(count)s (%(overdue)s en retard)"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
 msgid "Name of the parent or guardian (athlete under 14)"
 msgstr "Nom du parent ou tuteur (athlète de moins de 14 ans)"
 
@@ -3962,7 +3962,7 @@ msgstr "Nom du parent ou tuteur (athlète de moins de 14 ans)"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_form_fields
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__holder_name
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
 msgid "Name of the person who consents"
 msgstr "Nom de la personne qui consent"
 
@@ -4042,7 +4042,7 @@ msgid "Not collected"
 msgstr "Non recueilli"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
 msgid ""
 "Nothing you type is shown back on this page. The form goes to the athlete's "
 "therapy team only."
@@ -4108,7 +4108,7 @@ msgid "Parents"
 msgstr "Parents"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_team_poster
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_team_poster
 msgid ""
 "Parents and athletes: scan the code with your phone's camera and fill in the"
 " form for your athlete. No account needed."
@@ -4163,12 +4163,12 @@ msgstr "Veuillez rendre l'appareil au thérapeute."
 #. odoo-python
 #: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_handover
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
 msgid "Please sign in the box."
 msgstr "Veuillez signer dans le cadre."
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_done
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_done
 msgid "Please try again in a few minutes, or contact your team's therapist."
 msgstr ""
 "Réessayez dans quelques minutes ou communiquez avec le thérapeute de votre "
@@ -4182,7 +4182,7 @@ msgid "Portal"
 msgstr "Portail"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_team_poster
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_team_poster
 msgid "Print"
 msgstr "Imprimer"
 
@@ -4223,7 +4223,7 @@ msgstr "Usages consentis"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_team_poster
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_team_poster
 msgid "QR code"
 msgstr "Code QR"
 
@@ -4293,7 +4293,7 @@ msgstr "Rejeté"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_form_fields
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__holder_relationship
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
 msgid "Relationship to the athlete"
 msgstr "Lien avec l'athlète"
 
@@ -7281,8 +7281,8 @@ msgstr ""
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.clinic_kiosk_layout
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_more_footnote
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_layout
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_team_poster
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_layout
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_team_poster
 msgid "Le Fit Crew"
 msgstr "Le Fit Crew"
 
@@ -9625,7 +9625,7 @@ msgstr "Veuillez remplir tous les champs obligatoires."
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.clinic_kiosk_form
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
 msgid "Please fill in every field."
 msgstr "Veuillez remplir tous les champs."
 
@@ -12300,7 +12300,7 @@ msgstr ""
 "Le degré de sévérité de la blessure (gardé pour une utilisation future)"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
 msgid "The athlete"
 msgstr "L'athlète"
 
@@ -12370,7 +12370,7 @@ msgid "The current user follows this player (their own dashboard)."
 msgstr "L'utilisateur courant suit ce joueur (son propre tableau de bord)."
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_check
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_check
 msgid "The date does not match. After three tries, the link is locked."
 msgstr ""
 "La date ne correspond pas. Après trois essais, le lien est verrouillé."
@@ -12446,7 +12446,7 @@ msgid "The following information is missing from this player's file:"
 msgstr "Il manque les renseignements suivants à la fiche du joueur :"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
 msgid "The form"
 msgstr "Le formulaire"
 
@@ -12670,7 +12670,7 @@ msgid "The therapist's attestation of a verbal consent."
 msgstr "L'attestation du thérapeute pour un consentement verbal."
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_done
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_done
 msgid "The therapy team will add it to the athlete's file."
 msgstr "L'équipe de thérapie l'ajoutera au dossier de l'athlète."
 
@@ -13431,7 +13431,7 @@ msgid "To match"
 msgstr "À rapprocher"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_public_check
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_check
 msgid "To protect the athlete's information, first enter their date of birth."
 msgstr ""
 "Pour protéger les renseignements de l'athlète, entrez d'abord sa date de "
@@ -14101,7 +14101,7 @@ msgstr "Valide jusqu'au"
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_team_link__valid_until
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_team_poster
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_team_poster
 msgid "Valid until"
 msgstr "Valide jusqu'au"
 

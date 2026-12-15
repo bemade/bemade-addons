@@ -42,7 +42,8 @@
         touch-action: none;
     }
     .o_sc_cp_qr {
-        width: min(80vw, 22rem);
+        width: 22rem;
+        max-width: 80vw;
         height: auto;
         image-rendering: pixelated;
     }

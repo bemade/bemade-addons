@@ -54,13 +54,14 @@ class TestConsentQueue1836(ConsentLinks1836Common):
         page = self.url_open('/my/team/%s/consent' % self.team_a.id).text
         self.assertIn('data-sc-consent-submission="%s"' % sub.id, page)
         self.assertIn('Onne', page)
-        home = self.url_open('/my/home').text
-        self.assertIn('data-sc-consent-match-count="1"', home)
+        # The home « To do » line (data level: /my/home differs with website).
+        Dash = self.env['portal.kit.dashboard']
+        data = Dash.with_user(self.tp)._sc_data_todo(self.team_a, ['consent_match'])
+        self.assertEqual(data['consent_match'], [(self.team_a, 1)])
+        self.assertNotIn('consent_match', Dash.with_user(self.coach)._sc_data_todo(self.team_a, ['consent_match']))
         self._login_coach()
         page = self.url_open('/my/team/%s/consent' % self.team_a.id).text
         self.assertNotIn('data-sc-consent-submission', page)
-        home = self.url_open('/my/home').text
-        self.assertNotIn('data-sc-consent-match-count', home)
 
     # -- UC-Q2 ----------------------------------------------------------------
     def test_match(self):

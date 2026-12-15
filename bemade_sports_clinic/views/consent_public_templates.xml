@@ -12,7 +12,7 @@
 <odoo>
     <data>
 
-        <template id="sc_consent_public_layout" name="Consent: public layout">
+        <template id="consent_public_layout" name="Consent: public layout">
             <t t-call="web.layout">
                 <t t-set="title">Consent form</t>
                 <t t-set="html_data" t-value="{'lang': (request.env.lang or 'fr_CA').replace('_', '-'), 'class': 'o_sc_kiosk_html'}"/>
@@ -43,8 +43,8 @@
         </template>
 
         <!-- One page for every refused link. -->
-        <template id="sc_consent_public_invalid" name="Consent: link not valid">
-            <t t-call="bemade_sports_clinic.sc_consent_public_layout">
+        <template id="consent_public_invalid" name="Consent: link not valid">
+            <t t-call="bemade_sports_clinic.consent_public_layout">
                 <div class="text-center o_sc_kiosk_result py-5" data-sc-consent-invalid="1">
                     <div class="o_sc_kiosk_icon text-muted mb-3"><i class="fa fa-unlink" aria-hidden="true"/></div>
                     <p class="mb-2"><strong>This link is not valid.</strong></p>
@@ -54,8 +54,8 @@
         </template>
 
         <!-- Personal link: the athlete's date of birth first. -->
-        <template id="sc_consent_public_check" name="Consent: date-of-birth check">
-            <t t-call="bemade_sports_clinic.sc_consent_public_layout">
+        <template id="consent_public_check" name="Consent: date-of-birth check">
+            <t t-call="bemade_sports_clinic.consent_public_layout">
                 <h1 class="h3 text-center mb-3">Consent form</h1>
                 <p class="text-center mb-4">To protect the athlete's information, first enter their date of birth.</p>
                 <div t-if="error" class="alert alert-warning" role="alert">
@@ -75,8 +75,8 @@
         </template>
 
         <!-- The form (team link and personal link). -->
-        <template id="sc_consent_public_form" name="Consent: public form">
-            <t t-call="bemade_sports_clinic.sc_consent_public_layout">
+        <template id="consent_public_form" name="Consent: public form">
+            <t t-call="bemade_sports_clinic.consent_public_layout">
                 <div class="text-center mb-3">
                     <h1 class="h2 mb-1">Consent form</h1>
                     <div t-if="team_name" class="text-muted fs-5" t-out="team_name"/>
@@ -238,8 +238,8 @@
         </template>
 
         <!-- The ONE answer (matched or not), or « too many attempts ». -->
-        <template id="sc_consent_public_done" name="Consent: thank you">
-            <t t-call="bemade_sports_clinic.sc_consent_public_layout">
+        <template id="consent_public_done" name="Consent: thank you">
+            <t t-call="bemade_sports_clinic.consent_public_layout">
                 <div class="text-center o_sc_kiosk_result py-4" data-sc-consent-done="1">
                     <t t-if="locked">
                         <div class="o_sc_kiosk_icon text-warning mb-3"><i class="fa fa-hourglass-half" aria-hidden="true"/></div>
@@ -263,7 +263,7 @@
         </template>
 
         <!-- The printable poster (team name and QR code only). -->
-        <template id="sc_consent_team_poster" name="Consent: team poster">
+        <template id="consent_team_poster" name="Consent: team poster">
             <t t-call="web.layout">
                 <t t-set="title">Consent form</t>
                 <t t-set="html_data" t-value="{'lang': (request.env.lang or 'fr_CA').replace('_', '-')}"/>
@@ -289,7 +289,7 @@
         </template>
 
         <!-- E-mails (bilingual bodies, generic: no clinical content, no tracking pixel). -->
-        <template id="sc_consent_link_email" name="Consent: personal link e-mail">
+        <template id="consent_link_email" name="Consent: personal link e-mail">
             <div t-translation="off" style="font-family: Arial, sans-serif; font-size: 15px; color: #222;">
                 <p>Bonjour,</p>
                 <p>L'équipe de thérapie du Fit Crew vous invite à remplir le formulaire de consentement de votre athlète pour la saison.</p>
@@ -305,7 +305,7 @@
             </div>
         </template>
 
-        <template id="sc_consent_reminder_email" name="Consent: head therapist reminder">
+        <template id="consent_reminder_email" name="Consent: head therapist reminder">
             <div t-translation="off" style="font-family: Arial, sans-serif; font-size: 15px; color: #222;">
                 <p>Bonjour,</p>
                 <p t-if="kind == 'renewal'">Les consentements de l'équipe <strong t-out="team.name"/> se renouvellent le <t t-out="target"/>.</p>

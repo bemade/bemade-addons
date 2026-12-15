@@ -434,7 +434,7 @@ class SportsConsentLink(models.Model):
         """A generic e-mail (no clinical content, no tracking pixel)."""
         self.ensure_one()
         link = self.sudo()
-        body = self.env['ir.qweb']._render('bemade_sports_clinic.sc_consent_link_email', {
+        body = self.env['ir.qweb']._render('bemade_sports_clinic.consent_link_email', {
             'url': link._sc_url(token),
             'days': self._sc_expiry_days(),
             'company': link.env.company,
@@ -667,7 +667,7 @@ class SportsTeam(models.Model):
         missing, to_renew = team._sc_consent_reminder_counts(target)
         if not (missing or to_renew):
             return False
-        body = self.env['ir.qweb']._render('bemade_sports_clinic.sc_consent_reminder_email', {
+        body = self.env['ir.qweb']._render('bemade_sports_clinic.consent_reminder_email', {
             'team': team, 'kind': kind, 'target': target,
             'missing': missing, 'to_renew': to_renew,
             'url': '%s/my/team/%s/consent' % (team.get_base_url(), team.id),
