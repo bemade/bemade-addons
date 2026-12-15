@@ -42,7 +42,27 @@
                     domain="[('is_late', '=', True)]"
                     help="Purchase Orders that are late"
                 />
+                <filter string="No Date Promised"
+                    name="no_date_promised"
+                    domain="[('no_date_promised', '=', True)]"
+                    help="Purchase Orders whose vendor hasn't promised an arrival date"
+                />
             </filter>
+        </field>
+    </record>
+
+    <!-- Purchase Order Form: no date promised by the vendor -->
+    <record id="purchase_order_form_inherit_late_notification" model="ir.ui.view">
+        <field name="name">purchase.order.form.inherit.late.notification</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='date_planned_div']" position="inside">
+                <span class="text-muted" invisible="not no_date_promised">(estimated, no date promised)</span>
+            </xpath>
+            <xpath expr="//div[@name='date_planned_div']" position="after">
+                <field name="no_date_promised" readonly="state in ('done', 'cancel')"/>
+            </xpath>
         </field>
     </record>
 

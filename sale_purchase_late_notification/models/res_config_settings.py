@@ -69,3 +69,15 @@ class ResConfigSettings(models.TransientModel):
         help="Number of days to wait after a late purchase order reminder is "
         "marked Done before a new reminder is created while the order is still late",
     )
+    purchase_date_request_mode = fields.Selection(
+        selection=[
+            ("none", "Don't request a date"),
+            ("activity", "Activity for the responsible user"),
+            ("email", "Email to the vendor"),
+        ],
+        string="Date request for POs with no date promised",
+        default="none",
+        config_parameter="sale_purchase_late_notification.purchase_date_request_mode",
+        help="How to request an arrival date for confirmed purchase orders marked "
+        "as having no date promised by the vendor",
+    )

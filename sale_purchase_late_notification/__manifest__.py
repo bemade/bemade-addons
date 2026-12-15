@@ -1,6 +1,6 @@
 {
     "name": "Sale & Purchase Late Order Notifications",
-    "version": "18.0.1.1.1",
+    "version": "18.0.1.2.0",
     "category": "Sales/Purchases",
     "summary": "Get notifications for late sale and purchase orders",
     "description": """
@@ -10,6 +10,10 @@
         marked Done, a new one is scheduled after a configurable cooldown if the order
         is still late, so a persistently-late order keeps reminding the user instead of
         firing only once.
+
+        A purchase order can be marked as having no arrival date promised by the vendor.
+        Its expected arrival is then only an estimate: the order is never late, and a date
+        can be requested instead, through an activity or an email to the vendor.
     """,
     "author": "Bemade",
     "website": "https://www.bemade.org",
@@ -19,6 +23,7 @@
         "mail",
     ],
     "data": [
+        "data/mail_template_data.xml",
         "views/sale_views.xml",
         "views/purchase_views.xml",
         "views/res_config_settings_views.xml",
