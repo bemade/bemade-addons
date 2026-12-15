@@ -1,0 +1,85 @@
+// Task 1816: the consent tab, the hand-over view and the fallbacks.
+.o_pk_app {
+    .o_sc_consent_head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    .o_sc_consent_purposes {
+        list-style: none;
+        padding: 0;
+        margin: 0.5rem 0;
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0;
+            border-bottom: 1px solid var(--pk-border, rgba(0, 0, 0, 0.1));
+        }
+    }
+    .o_sc_consent_actions {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .o_sc_consent_box {
+        display: flex;
+        gap: 0.75rem;
+        align-items: flex-start;
+        padding: 0.6rem 0;
+        input[type="checkbox"] {
+            width: 1.5rem;
+            height: 1.5rem;
+            flex: none;
+            margin-top: 0.1rem;
+        }
+    }
+    .o_sc_consent_boxes {
+        border: 0;
+        padding: 0;
+        margin: 0 0 1rem;
+    }
+}
+
+.o_sc_consent_handover {
+    min-height: 100vh;
+    .o_sc_consent_handover_main {
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: 1rem;
+    }
+    .o_sc_consent_handover_head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    .o_sc_consent_lang {
+        display: flex;
+        gap: 0.25rem;
+    }
+    .o_sc_consent_text {
+        margin: 0.75rem 0;
+    }
+    .o_sc_signature_pad {
+        display: block;
+        width: 100%;
+        height: 12rem;
+        background: #fff;
+        border: 2px dashed var(--pk-border, #999);
+        border-radius: 0.5rem;
+        touch-action: none;
+        margin-bottom: 0.5rem;
+    }
+    .o_sc_consent_done_text {
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+    .o_sc_consent_cancel {
+        text-align: center;
+        margin-top: 1rem;
+    }
+}

@@ -338,6 +338,11 @@ class SportsClinicPortalKit(models.AbstractModel):
             # (their ACL / record rules already allowed it; deleting stays TP).
             'patient.contacts.tab': {'include': STAFF},
             'patient.notes.tab': {'include': TP},
+            # Task 1816: the player's consent (tab, hand-over, fallbacks) and
+            # the « consents to collect » counters (team page, home).
+            'patient.consent.tab': {'include': TP},
+            'team.consent_count': {'include': TP},
+            'dashboard.todo.consent': {'include': TP},
             'patient.activities.tab': {'include': STAFF},
             'patient.remove': {'include': TP, 'system': True},
             'patient.request_removal': {'include': STAFF},

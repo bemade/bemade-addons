@@ -742,7 +742,7 @@ class Patient(models.Model):
         self.ensure_one()
         injuries = self.injury_ids
         if role == "coach":
-            injuries = injuries.filtered(lambda i: not i.hidden_from_coaches)
+            injuries = injuries.filtered(lambda i: not i._sc_coach_hidden())
         new_injuries = injuries.filtered(
             lambda i: i.create_date and i.create_date >= cutoff
         )
@@ -754,6 +754,8 @@ class Patient(models.Model):
             note_domain += [
                 ("scope", "=", "external"),
                 ("injury_id.hidden_from_coaches", "=", False),
+                # Task 1816: and the player not restricted for coaches.
+                ("patient_id.sc_coach_restricted", "=", False),
             ]
         note_count = (
             self.env["sports.injury.note.history"].sudo().search_count(note_domain)
@@ -933,7 +935,7 @@ class Patient(models.Model):
                     team.id, {"all": {}, "coach_visible": {}}
                 )
                 bucket["all"].setdefault(inj.id, set()).update(authors)
-                if not inj.hidden_from_coaches:
+                if not inj._sc_coach_hidden():
                     bucket["coach_visible"].setdefault(inj.id, set()).update(
                         authors
                     )
@@ -1477,6 +1479,10 @@ class Patient(models.Model):
         self.ensure_one()
         if role not in ("coach", "tp"):
             return []
+        # Task 1816: a player restricted for coaches has no change feed for
+        # them (availability only).
+        if role == "coach" and self.sudo().sc_coach_restricted:
+            return []
         if cutoff is None:
             cutoff = self._dashboard_window_cutoff()
         patient = self.sudo()
@@ -1498,7 +1504,7 @@ class Patient(models.Model):
         # 2. Injuries. Coach never sees a hidden-from-coaches injury at all.
         injuries = patient.injury_ids
         if role == "coach":
-            injuries = injuries.filtered(lambda i: not i.hidden_from_coaches)
+            injuries = injuries.filtered(lambda i: not i._sc_coach_hidden())
         new_injuries = injuries.filtered(
             lambda i: i.create_date and i.create_date >= cutoff
         )
@@ -1535,6 +1541,8 @@ class Patient(models.Model):
             note_domain += [
                 ("scope", "=", "external"),
                 ("injury_id.hidden_from_coaches", "=", False),
+                # Task 1816: and the player not restricted for coaches.
+                ("patient_id.sc_coach_restricted", "=", False),
             ]
         histories = self.env["sports.injury.note.history"].sudo().search(note_domain)
         seen_notes = set()
@@ -1542,7 +1550,7 @@ class Patient(models.Model):
             injury = hist.injury_id
             if not injury:
                 continue
-            if role == "coach" and injury.hidden_from_coaches:
+            if role == "coach" and injury._sc_coach_hidden():
                 continue
             # Task 1385 (CR-A #5): new injuries no longer emit a bundled unit,
             # so their note history is surfaced here like any other note update.
@@ -1593,7 +1601,7 @@ class Patient(models.Model):
         """
         injuries = patients.sudo().injury_ids
         if role == "coach":
-            injuries = injuries.filtered(lambda i: not i.hidden_from_coaches)
+            injuries = injuries.filtered(lambda i: not i._sc_coach_hidden())
         return injuries
 
     @api.model
@@ -1744,6 +1752,8 @@ class Patient(models.Model):
             note_domain += [
                 ("scope", "=", "external"),
                 ("injury_id.hidden_from_coaches", "=", False),
+                # Task 1816: and the player not restricted for coaches.
+                ("patient_id.sc_coach_restricted", "=", False),
             ]
         histories = self.env["sports.injury.note.history"].sudo().search(
             note_domain)
@@ -1752,7 +1762,7 @@ class Patient(models.Model):
             injury = hist.injury_id
             if not injury:
                 continue
-            if role == "coach" and injury.hidden_from_coaches:
+            if role == "coach" and injury._sc_coach_hidden():
                 continue
             note_field = (
                 "external_notes" if hist.scope == "external" else "internal_notes"
@@ -1783,6 +1793,10 @@ class Patient(models.Model):
                 changed_players.add(patient.id)
                 break
 
+        if role == "coach":
+            # Task 1816: no « recent changes » for a player restricted for
+            # coaches (they see the availability only).
+            changed_players -= self._sc_coach_restricted_ids(patients.ids)
         return {
             "players": changed_players,
             "injuries": changed_injuries,
@@ -1919,7 +1933,7 @@ class Patient(models.Model):
                 general.append(item)
         visible = self.injury_ids
         if role == "coach":
-            visible = visible.filtered(lambda i: not i.hidden_from_coaches)
+            visible = visible.filtered(lambda i: not i._sc_coach_hidden())
         last_change = self._sc_injury_last_change(visible, cutoff)
 
         def detail(injury):
@@ -2734,6 +2748,9 @@ class Patient(models.Model):
         whole list)."""
         self.ensure_one()
         env = self.env
+        if self._sc_coach_limited():
+            # Task 1816: availability only (no Match / Practice detail).
+            return {"pills": [self._sc_availability_pill()], "injuries": 0}
         labels_of = labels or self._sc_status_labels()
 
         def pill(field_name, label, tones):
@@ -2756,6 +2773,15 @@ class Patient(models.Model):
             "injuries": self.active_injury_count,
         }
 
+    def _sc_availability_pill(self):
+        """Task 1816: the one pill a viewer limited by the consent sees:
+        « Available » / « Unavailable », no reason."""
+        self.ensure_one()
+        available = self.sudo().match_status == "yes"
+        label = self._sc_availability_label()
+        tone, icon = self._SC_MATCH_PILLS["yes" if available else "no"]
+        return {"label": label, "tone": tone, "icon": icon, "title": label}
+
     # Task 1627: the match / practice pairs the constraint allows.
     _SC_VALID_STATUS_PAIRS = frozenset(
         {("yes", "yes"), ("no", "yes"), ("no", "no_contact"), ("no", "no")})
@@ -2777,6 +2803,16 @@ class Patient(models.Model):
         whole list of player cards)."""
         self.ensure_one()
         env = self.env
+        if self._sc_coach_limited():
+            # Task 1816: availability only, read-only.
+            pill = self._sc_availability_pill()
+            pill.update({
+                "key": "availability", "menu_label": pill["label"], "value": "",
+                "text": pill["label"], "options": [],
+                "target": {"model": self._name, "id": self.id, "field": "sc_status",
+                           "write_date": "", "old_value": ""},
+            })
+            return [pill]
         labels_of = labels or self._sc_status_labels()
         match, practice = self.match_status, self.practice_status
         pair = "%s:%s" % (match, practice)

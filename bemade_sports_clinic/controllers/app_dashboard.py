@@ -315,6 +315,18 @@ class AppDashboardPortal(TeamManagementPortal, TaskManagementPortal):
                 'kind': 'returns', 'tone': 'orange', 'label': env._("Overdue returns"),
                 'card': 'player', 'url': False, 'cards': cards,
             })
+        if data.get('consent'):
+            # Task 1816: one row per team (the count links to the team's
+            # players); never a to-do per player.
+            lines.append({
+                'kind': 'consent', 'tone': 'yellow', 'label': env._("Consents to collect"),
+                'card': 'consent', 'url': False,
+                'cards': [{
+                    'team': team.name, 'count': count,
+                    'url': '/my/team?team_id=%s&tab=players' % team.id,
+                    'label': env._("%(count)s player(s) without a valid consent", count=count),
+                } for team, count in data['consent']],
+            })
         for line in lines:
             line['count'] = len(line['cards'])
             line['row_scope'] = '%s-%s' % (scope, line['kind'])

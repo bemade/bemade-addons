@@ -51,10 +51,11 @@ from .sc_app_nav import SC_APP
 _lt = LazyTranslate(__name__)
 
 # À faire: the kinds of lines, each behind its own visibility key.
-TODO_KINDS = ('activities', 'verify', 'removals', 'attach', 'returns')
+TODO_KINDS = ('activities', 'verify', 'removals', 'attach', 'returns', 'consent')
 TODO_KIND_KEYS = MappingProxyType({kind: 'dashboard.todo.%s' % kind for kind in TODO_KINDS})
 _TODO_KIND_TERMS = (_lt('My to-dos (overdue and today)'), _lt('Injuries to verify'),
-                    _lt('Removal requests'), _lt('Team addition requests'), _lt('Overdue returns'))
+                    _lt('Removal requests'), _lt('Team addition requests'), _lt('Overdue returns'),
+                    _lt('Consents to collect'))
 
 # Joueurs à surveiller: red only / red + yellow.
 WATCH_LEVELS = ('red_yellow', 'red')
@@ -429,6 +430,12 @@ class ScDashboard(models.AbstractModel):
                 ('match_status', '=', 'no'), ('predicted_return_overdue', '=', True)])
             data['returns'] = players.sorted(
                 key=lambda p: (p.predicted_return_date, p.last_name or '', p.id))
+        if 'consent' in kinds and 'consent' in allowed:
+            # Task 1816: per team, the players whose consent is to collect.
+            data['consent'] = [
+                (team, count) for team, count in
+                ((team, team._sc_consent_to_collect_count()) for team in teams.sorted('name'))
+                if count]
         return data
 
     @api.model

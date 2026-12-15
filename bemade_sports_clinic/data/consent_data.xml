@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Task 1816: the purposes of the file-opening consent and the first
+    version of its text. Version 1 is a DRAFT: its wording must be reviewed
+    (clinic, then a lawyer) before launch, and is edited from the back
+    office (Configuration › Consent form versions). noupdate: an upgrade
+    never overwrites the edited text.
+-->
+<odoo>
+    <data noupdate="1">
+        <record id="consent_purpose_care" model="sports.consent.purpose">
+            <field name="code">care</field>
+            <field name="sequence">10</field>
+            <field name="name">Care and clinical file</field>
+            <field name="description">Assess and treat the athlete, and keep the clinical file (the therapists of the team and the Fit Crew office).</field>
+        </record>
+        <record id="consent_purpose_coaches" model="sports.consent.purpose">
+            <field name="code">coaches</field>
+            <field name="sequence">20</field>
+            <field name="name">Coaches and team staff</field>
+            <field name="description">Share with the coaches and team staff the availability, the functional restrictions and the « in concussion protocol » status, without clinical details. Without it, coaches see only « Available » or « Unavailable ».</field>
+        </record>
+        <record id="consent_purpose_parents" model="sports.consent.purpose">
+            <field name="code">parents</field>
+            <field name="sequence">30</field>
+            <field name="age_min">14</field>
+            <field name="age_max">17</field>
+            <field name="name">Parents</field>
+            <field name="description">Inform the parents or guardian of injuries and their follow-up (athletes aged 14 to 17; ends at 18).</field>
+        </record>
+        <record id="consent_purpose_school" model="sports.consent.purpose">
+            <field name="code">school</field>
+            <field name="sequence">40</field>
+            <field name="name">School</field>
+            <field name="description">Share with the school's named contact what is needed for school accommodations (return to learning).</field>
+        </record>
+
+        <record id="consent_form_v1" model="sports.consent.form.version">
+            <field name="name">1 (draft)</field>
+            <field name="effective_date">2026-12-01</field>
+            <field name="purpose_ids" eval="[Command.set([ref('consent_purpose_care'), ref('consent_purpose_coaches'), ref('consent_purpose_parents'), ref('consent_purpose_school')])]"/>
+            <field name="text_fr"><![CDATA[
+<p><strong>Consentement à l'ouverture du dossier — Le Fit Crew</strong></p>
+<p>Les thérapeutes du Fit Crew recueillent des renseignements de santé pour évaluer et soigner l'athlète. Ces renseignements sont confidentiels. Nous vous demandons votre accord <strong>séparément pour chaque usage</strong> ci-dessous ; vous pouvez refuser un usage sans que les soins soient refusés.</p>
+<p>Ce consentement vaut pour la saison en cours. Vous pouvez le retirer en tout temps, pour un usage ou pour tous, en le disant à un thérapeute du Fit Crew : le retrait prend effet immédiatement, sans annuler ce qui a déjà été communiqué.</p>
+<p>Toute communication à une autre personne (médecin, psychologue ou autre professionnel) fera l'objet d'un consentement distinct, au moment requis.</p>
+<p><em>Version préliminaire : texte à faire valider avant le lancement.</em></p>
+]]></field>
+            <field name="text_en"><![CDATA[
+<p><strong>File-opening consent — Le Fit Crew</strong></p>
+<p>Fit Crew therapists collect health information to assess and treat the athlete. This information is confidential. We ask for your agreement <strong>separately for each use</strong> below; you may refuse a use and still receive care.</p>
+<p>This consent is valid for the current season. You may withdraw it at any time, for one use or for all, by telling a Fit Crew therapist: the withdrawal takes effect immediately, without undoing what was already shared.</p>
+<p>Any disclosure to another person (doctor, psychologist or other professional) will be the subject of a separate consent, when needed.</p>
+<p><em>Draft version: text to be validated before launch.</em></p>
+]]></field>
+        </record>
+    </data>
+</odoo>

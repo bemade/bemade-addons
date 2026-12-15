@@ -180,9 +180,8 @@ class PatientInjuryPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             vals['injury_date'] = parse_portal_date(post.get('injury_date'))  # task 1640
             vals['injury_date_na'] = False
         
-        # Handle optional fields
-        if post.get('parental_consent'):
-            vals['parental_consent'] = post.get('parental_consent')
+        # Task 1816: the per-injury parental consent is retired (read-only
+        # history); the player-level consent replaces it.
         
         if post.get('predicted_resolution_date'):
             vals['predicted_resolution_date'] = parse_portal_date(post.get('predicted_resolution_date'))  # task 1640
@@ -440,9 +439,6 @@ class PatientInjuryPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
 
             if post.get('stage'):
                 vals['stage'] = post.get('stage')
-
-            if post.get('parental_consent'):
-                vals['parental_consent'] = post.get('parental_consent')
 
             # Checkbox: present in form ⇒ True, absent ⇒ False
             vals['hidden_from_coaches'] = bool(post.get('hidden_from_coaches'))

@@ -365,3 +365,6 @@ from . import test_locked_rows_1673
 from . import test_record_integrity_1815_notes
 from . import test_record_integrity_1815_injuries
 from . import test_record_integrity_1815_portal
+from . import test_consent_rules_1816
+from . import test_consent_coach_1816
+from . import test_consent_capture_1816

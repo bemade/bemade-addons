@@ -10,7 +10,7 @@
 #
 {
     'name': 'Sports Clinic Management',
-    'version': "19.0.2.13.0",
+    'version': "19.0.2.14.0",
     'summary': 'Comprehensive sports medicine clinic management with portal access and activity tracking.',
     'description': """
 Sports Clinic Management System
@@ -230,12 +230,16 @@ nothing; PDF reports never carry it.
         "security/training_history_rules.xml",
         # Task 1401: personal /my/teams order, own-rows-only rule.
         "security/sports_team_user_rank_rules.xml",
+        # Task 1816: the consent records (therapists) and the coaches' gate.
+        "security/consent_rules.xml",
         "data/sports_clinic_data.xml",
         "data/material_report_data.xml",
         "data/admin_access_data.xml",
         # "data/project_portal_demo_data.xml",  # Temporarily disabled for clean upgrade
         "data/cron_actions.xml",
         "data/sc_activity_todo_data.xml",
+        # Task 1816: the consent purposes and form version 1 (draft text).
+        "data/consent_data.xml",
         "data/data_recycle_model.xml",
         # Must precede sports_team_views.xml: its header button resolves
         # %(action_team_player_removal)d at parse time.
@@ -312,6 +316,9 @@ nothing; PDF reports never carry it.
         # Task 1539: P2 — players, injuries, notes, documents, activities.
         "views/sc_app_activities.xml",
         "views/sc_app_players.xml",
+        # Task 1816: the consent tab, hand-over view and fallbacks.
+        "views/sc_app_consent.xml",
+        "views/consent_views.xml",
         "views/sc_app_injury.xml",
         # Task 1540: P3 — clinic (list, page, live waiting list).
         "views/sc_app_clinic.xml",
@@ -426,6 +433,9 @@ nothing; PDF reports never carry it.
             # is the kit's pk_calendar; task 1541: its one-release alias of
             # the old OWL key is gone).
             "bemade_sports_clinic/static/src/js/sc_events.js",
+            # Task 1816: the consent hand-over view (signature, offline queue).
+            "bemade_sports_clinic/static/src/scss/sc_consent.scss",
+            "bemade_sports_clinic/static/src/js/sc_consent.js",
         ],
         # Task 1540: the sign-in kiosk's OWN stylesheet bundle, included
         # CSS-ONLY by clinic_kiosk_layout (t-js="false"). Not

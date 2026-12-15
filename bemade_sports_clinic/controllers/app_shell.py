@@ -929,7 +929,7 @@ def sc_save_specs():
             'predicted_resolution_date': _TP_ROLES,
             'resolution_date': _TP_ROLES,
             'hidden_from_coaches': _TP_ROLES,
-            'parental_consent': _TP_ROLES,
+            # Task 1816: parental_consent is read-only history (no longer saved).
         },
         'check': _injury_check,
         'write': _injury_write,
@@ -1563,7 +1563,8 @@ class AppShellMixin:
             'injury': injury,
             'open': injury.id in (opened_id, created_id),
             'created': injury.id == created_id and injury.create_uid == env.user,
-            'consent_todo': tp_view and not injury.parental_consent,
+            # Task 1816: the per-injury consent is retired (player-level consent).
+            'consent_todo': False,
             'diagnosis_editable': bool(is_tp or injury.stage == 'unverified'),
             'clock': (clocks or {}).get(injury.id),
         }

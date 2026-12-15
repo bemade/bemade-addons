@@ -175,8 +175,11 @@ class PatientInjury(models.Model):
              "or anywhere else. Treatment professionals and clinic admins "
              "still see it normally.",
     )
+    # Task 1816: retired — read-only history (the player-level consent,
+    # sports.consent.record, replaces it); never converted.
     parental_consent = fields.Selection(
-        string="Consent for Disclosure to Parent",
+        string="Former parent consent",
+        readonly=True,
         selection=[("yes", "Yes"), ("no", "No"), ("na", "Not Applicable")],
         help="Whether the patient has given their consent to share injury details with their parents.",
         tracking=True,
@@ -473,8 +476,8 @@ class PatientInjury(models.Model):
         return [
             self._sc_pill(
                 'consent',
-                env._("Parental consent: %(value)s", value=consent_labels[consent]),
-                env._("Parental consent"), consent, self._SC_CONSENT_TONES[consent],
+                env._("Former parent consent: %(value)s", value=consent_labels[consent]),
+                env._("Former parent consent"), consent, self._SC_CONSENT_TONES[consent],
                 consent_options, self._pk_pill_target('parental_consent', consent)),
             self._sc_pill(
                 'visibility',

@@ -274,6 +274,12 @@
             <!-- ============================= Players ============================= -->
             <section class="o_pk_tab_panel" data-pk-tab-panel="players" role="tabpanel"
                      t-att-hidden="None if sc_active_tab == 'players' else 'hidden'">
+                <!-- Task 1816: the players whose consent is to collect (therapists;
+                     never blocks care). -->
+                <t t-if="sc_team_consent_count and sc_can('team.consent_count')" t-call="bemade_portal_kit.pk_banner">
+                    <t t-set="title">Consents to collect</t>
+                    <span data-sc-team-consent-count="1" t-out="sc_team_consent_count"/> <span>player(s) without a valid consent this season. Open a player › Consent tab.</span>
+                </t>
                 <t t-if="sc_pending_count and can_remove_on_team and sc_can('team.pending_removals')"
                    t-call="bemade_portal_kit.pk_banner">
                     <t t-set="tone" t-value="'warn'"/>

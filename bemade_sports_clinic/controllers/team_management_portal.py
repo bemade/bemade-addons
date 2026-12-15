@@ -394,6 +394,10 @@ class TeamManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             # for byte (switch off). The shell-only values are computed only
             # when the shell renders.
             values.update(self._sc_team_values(team, values))
+            # Task 1816: the therapists' « consents to collect » counter.
+            values['sc_team_consent_count'] = (
+                team._sc_consent_to_collect_count()
+                if self._is_treatment_professional() or self._is_clinic_admin() else 0)
             return self._sc_render('bemade_sports_clinic.sc_app_team', values)
             
         except (AccessError, MissingError) as e:

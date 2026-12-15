@@ -343,6 +343,9 @@ def sc_pages(kit):
         # injury is its open card (/my/injury/edit and /my/injury/documents
         # redirect there).
         Page('sc_app_treatment_notes', parent=_player_parent, context=_heading),
+        # Task 1816: the consent fallbacks and the third-party consent.
+        Page('sc_app_consent_capture', parent=_player_parent, context=_heading),
+        Page('sc_app_consent_third_party', parent=_player_parent, context=_heading),
         # -- clinics -------------------------------------------------------
         Page('sc_app_clinic', path=r'/my/clinic/(\d+)', from_url=_clinic_from_path,
              url=lambda v: '/my/clinic/%s' % v['event'].id,

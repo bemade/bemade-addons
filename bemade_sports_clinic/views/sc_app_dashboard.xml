@@ -140,6 +140,17 @@
                     <t t-call="bemade_sports_clinic.sc_attach_request_card"/>
                 </t>
             </t>
+            <!-- Task 1816: a team's count of consents to collect. -->
+            <t t-elif="line['card'] == 'consent'">
+                <a t-foreach="sc_dw_cards" t-as="row" t-att-href="row['url']"
+                   class="o_pk_entity_row o_sc_consent_team_row" data-sc-consent-team-count="1">
+                    <span class="o_pk_row_text">
+                        <span class="o_pk_row_title" t-out="row['team']"/>
+                        <span class="o_pk_row_subtitle" t-out="row['label']"/>
+                    </span>
+                    <span class="o_pk_row_trailing"><span class="o_pk_chip o_pk_chip_yellow" t-out="row['count']"/></span>
+                </a>
+            </t>
             <t t-else="">
                 <t t-foreach="sc_dw_cards" t-as="row">
                     <t t-call="bemade_sports_clinic.sc_player_row">
