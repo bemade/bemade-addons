@@ -74,6 +74,51 @@ class SaleOrderLine(models.Model):
         store=True,
     )
 
+    no_date_promised = fields.Boolean(
+        copy=False,
+        help="No delivery date was promised to the customer for this line. Its expected "
+        "ship date is only an estimate, so the line is never considered late.",
+    )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Lines added to an order with no promised date have none either."""
+        orders = self.env["sale.order"].browse(
+            {
+                vals["order_id"]
+                for vals in vals_list
+                if vals.get("order_id") and "no_date_promised" not in vals
+            }
+        )
+        flagged_ids = set(orders.filtered("no_date_promised").ids)
+        vals_list = [
+            {"no_date_promised": True, **vals}
+            if vals.get("order_id") in flagged_ids and not vals.get("display_type")
+            else vals
+            for vals in vals_list
+        ]
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if "no_date_promised" not in vals or self.env.context.get(
+            "no_date_promised_change_handled"
+        ):
+            return super().write(vals)
+        changed = self.filtered(
+            lambda line: not line.display_type
+            and line.no_date_promised != bool(vals["no_date_promised"])
+        )
+        res = super().write(vals)
+        changed._on_no_date_promised_changed()
+        return res
+
+    def _on_no_date_promised_changed(self):
+        """Log the change on each order, and drop the reminders it makes pointless."""
+        for order, lines in self.grouped("order_id").items():
+            for changed in lines.grouped("no_date_promised").values():
+                order._log_no_date_promised(changed)
+        self.filtered("no_date_promised").order_id._remove_late_activities()
+
     @api.depends("qty_delivered", "product_uom_qty")
     def _compute_is_delivered(self):
         for line in self:
@@ -115,14 +160,17 @@ class SaleOrderLine(models.Model):
             ("expected_ship_date", "<", fields.Date.today()),
             ("is_delivered", "=", False),
             ("product_id.type", "!=", "service"),
+            ("no_date_promised", "=", False),
         ]
         not_late_dom = [
             ("order_id.state", "=", "sale"),
             "|",
             "|",
+            "|",
             ("expected_ship_date", ">=", fields.Date.today()),
             ("is_delivered", "=", True),
             ("product_id.type", "=", "service"),
+            ("no_date_promised", "=", True),
         ]
 
         if operator == "=":
@@ -145,7 +193,13 @@ class SaleOrderLine(models.Model):
                 return late_dom
         return []
 
-    @api.depends("is_delivered", "order_id.state", "expected_ship_date", "product_id")
+    @api.depends(
+        "is_delivered",
+        "order_id.state",
+        "expected_ship_date",
+        "product_id",
+        "no_date_promised",
+    )
     def _compute_is_late(self):
         today = fields.Date.today()
         for line in self:
@@ -155,4 +209,5 @@ class SaleOrderLine(models.Model):
                 and line.expected_ship_date
                 and line.expected_ship_date < today
                 and line.product_id.type != "service"
+                and not line.no_date_promised
             )
