@@ -83,3 +83,14 @@
         margin-top: 1rem;
     }
 }
+
+// Task 1836: the team consent page's QR code.
+.o_pk_app .o_sc_consent_qr_wrap {
+    text-align: center;
+    margin: 0.75rem 0;
+    img {
+        max-width: 220px;
+        height: auto;
+        image-rendering: pixelated;
+    }
+}

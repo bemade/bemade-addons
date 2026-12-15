@@ -10,7 +10,7 @@
 #
 {
     'name': 'Sports Clinic Management',
-    'version': "19.0.2.14.0",
+    'version': "19.0.2.15.0",
     'summary': 'Comprehensive sports medicine clinic management with portal access and activity tracking.',
     'description': """
 Sports Clinic Management System
@@ -240,6 +240,8 @@ nothing; PDF reports never carry it.
         "data/sc_activity_todo_data.xml",
         # Task 1816: the consent purposes and form version 1 (draft text).
         "data/consent_data.xml",
+        # Task 1836: the reminders and the purge of the forms to match.
+        "data/consent_link_data.xml",
         "data/data_recycle_model.xml",
         # Must precede sports_team_views.xml: its header button resolves
         # %(action_team_player_removal)d at parse time.
@@ -319,6 +321,10 @@ nothing; PDF reports never carry it.
         # Task 1816: the consent tab, hand-over view and fallbacks.
         "views/sc_app_consent.xml",
         "views/consent_views.xml",
+        # Task 1836: the team link, the personal links, the forms to match
+        # (app) and the public pages / e-mails.
+        "views/sc_app_consent_links.xml",
+        "views/consent_public_templates.xml",
         "views/sc_app_injury.xml",
         # Task 1540: P3 — clinic (list, page, live waiting list).
         "views/sc_app_clinic.xml",
@@ -458,6 +464,8 @@ nothing; PDF reports never carry it.
             "bemade_portal_kit/static/src/scss/pk_tokens.scss",
             "bemade_sports_clinic/static/src/scss/sc_tokens.scss",
             "bemade_sports_clinic/static/src/scss/sc_kiosk.scss",
+            # Task 1836: the public consent pages and the team poster.
+            "bemade_sports_clinic/static/src/scss/sc_consent_public.scss",
         ],
         # Task 1542: the addon's first browser tours.
         "web.assets_tests": [

@@ -368,3 +368,6 @@ from . import test_record_integrity_1815_portal
 from . import test_consent_rules_1816
 from . import test_consent_coach_1816
 from . import test_consent_capture_1816
+from . import test_consent_links_1836_team
+from . import test_consent_links_1836_personal
+from . import test_consent_links_1836_queue

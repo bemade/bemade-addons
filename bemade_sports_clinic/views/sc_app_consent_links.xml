@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Task 1836: the remote consent channels in the app (therapists).
+
+    * sc_app_team_consent — the team's consent page: the team link (URL, QR
+      code, poster, renew, disable), « Send the form » to the players to
+      collect, the forms to match.
+    * sc_app_consent_link_created — a copied personal link, shown once.
+    * sc_player_consent_links — the « Send the form » card of the player's
+      consent card (ConsentLinksPortal._sc_consent_values).
+-->
+<odoo>
+
+    <template id="sc_app_team_consent" name="Sports Clinic App: team consent">
+        <t t-call="bemade_sports_clinic.sc_app_layout">
+            <t t-set="pk_title">Consent link</t>
+            <t t-set="pk_active_nav" t-value="'teams'"/>
+            <t t-call="bemade_portal_kit.pk_flash_banners"/>
+
+            <!-- The team link (QR code). -->
+            <div class="o_pk_card o_sc_team_consent_link_card" data-pk-section="team.consent.link">
+                <h3 class="o_pk_edit_card_title">Team consent link</h3>
+                <p class="o_pk_muted">The coach shares it with the families (poster, team group, text). Each family enters the athlete's name and date of birth, checks and signs. The page never shows any player.</p>
+                <t t-if="link">
+                    <div class="o_pk_field">
+                        <label for="sc_team_consent_url" class="o_pk_field_label">Link</label>
+                        <input id="sc_team_consent_url" class="o_pk_input" readonly="readonly" t-att-value="link_url"
+                               data-sc-consent-team-url="1"/>
+                    </div>
+                    <div class="o_sc_consent_qr_wrap">
+                        <img class="o_sc_consent_qr" t-att-src="link_qr" alt="QR code" data-sc-consent-qr="1" width="220" height="220"/>
+                    </div>
+                    <p class="o_pk_muted"><span>Valid until</span> <t t-out="link_valid_until"/></p>
+                    <div class="o_pk_actions_row o_sc_consent_actions">
+                        <a t-att-href="poster_url" target="_blank" class="o_pk_btn o_pk_btn_primary o_pk_btn_sm"
+                           data-sc-action="consent.team_link.poster">Print the poster</a>
+                        <form t-att-action="link_action_url" method="post" class="d-inline">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="action" value="rotate"/>
+                            <button type="submit" class="o_pk_btn o_pk_btn_ghost o_pk_btn_sm"
+                                    data-sc-action="consent.team_link.rotate">Renew the link</button>
+                        </form>
+                        <form t-att-action="link_action_url" method="post" class="d-inline">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="action" value="disable"/>
+                            <button type="submit" class="o_pk_btn o_pk_btn_ghost o_pk_btn_sm"
+                                    data-sc-action="consent.team_link.disable">Disable</button>
+                        </form>
+                    </div>
+                    <p class="o_pk_muted">Renew it if it was shared where it should not be: the previous link stops working.</p>
+                </t>
+                <form t-else="" t-att-action="link_action_url" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="action" value="create"/>
+                    <button type="submit" class="o_pk_btn o_pk_btn_primary"
+                            data-sc-action="consent.team_link.create">Create the team link</button>
+                </form>
+            </div>
+
+            <!-- Personal links in bulk. -->
+            <div class="o_pk_card" data-pk-section="team.consent.bulk">
+                <h3 class="o_pk_edit_card_title">Send the form by e-mail</h3>
+                <p class="o_pk_muted">
+                    <span data-sc-consent-to-collect="1" t-out="to_collect"/> <span>player(s) without a valid consent.</span>
+                    <span data-sc-consent-bulk-count="1" t-out="bulk_count"/> <span>of them can receive a personal link (an e-mail on file, no link already active).</span>
+                </p>
+                <form t-if="bulk_count" t-att-action="bulk_url" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" class="o_pk_btn o_pk_btn_primary o_pk_btn_sm"
+                            data-sc-action="consent.links.bulk">Send the form</button>
+                </form>
+            </div>
+
+            <!-- The matching queue. -->
+            <div class="o_pk_card" data-pk-section="team.consent.queue">
+                <h3 class="o_pk_edit_card_title">Consents to match</h3>
+                <p class="o_pk_muted">Forms received through the team link that matched no player exactly (name and date of birth). Forms not handled within 60 days are deleted.</p>
+                <div t-if="submissions" class="o_pk_list">
+                    <div t-foreach="submissions" t-as="sub" class="o_pk_entity_row o_pk_entity_row_static o_sc_consent_submission"
+                         t-att-data-sc-consent-submission="sub['id']">
+                        <span class="o_pk_row_text">
+                            <span class="o_pk_row_title"><t t-out="sub['name']"/> · <t t-out="sub['dob']"/></span>
+                            <span class="o_pk_row_subtitle"><t t-out="sub['when']"/> · <t t-out="sub['holder']"/><t t-if="sub['relationship']"> (<t t-out="sub['relationship']"/>)</t></span>
+                            <span t-if="sub['given']" class="o_pk_row_subtitle"><span>Given:</span> <t t-out="sub['given']"/></span>
+                            <form t-att-action="sub['match_url']" method="post" class="o_pk_form o_sc_consent_match_form">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <label t-attf-for="sc_match_#{sub['id']}" class="o_pk_field_label">Match with</label>
+                                <select t-attf-id="sc_match_#{sub['id']}" name="player_id" class="o_pk_input o_pk_select" required="required">
+                                    <option value="">Choose a player</option>
+                                    <option t-foreach="players" t-as="p" t-att-value="p[0]"><t t-out="p[1]"/><t t-if="p[2]"> · <t t-out="p[2]"/></t></option>
+                                </select>
+                                <button type="submit" class="o_pk_btn o_pk_btn_primary o_pk_btn_sm"
+                                        data-sc-action="consent.submission.match">Match</button>
+                            </form>
+                            <details class="o_pk_disclosure">
+                                <summary class="o_pk_disclosure_summary" data-sc-action="consent.submission.reject.open">Reject</summary>
+                                <form t-att-action="sub['reject_url']" method="post" class="o_pk_form">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <label t-attf-for="sc_reject_#{sub['id']}" class="o_pk_field_label">Reason</label>
+                                    <input t-attf-id="sc_reject_#{sub['id']}" name="reason" class="o_pk_input" maxlength="80"/>
+                                    <button type="submit" class="o_pk_btn o_pk_btn_danger o_pk_btn_sm"
+                                            data-sc-action="consent.submission.reject">Reject the form</button>
+                                </form>
+                            </details>
+                        </span>
+                    </div>
+                </div>
+                <t t-else="" t-call="bemade_portal_kit.pk_empty_state">
+                    <t t-set="message">No form to match</t>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- A copied personal link, shown once. -->
+    <template id="sc_app_consent_link_created" name="Sports Clinic App: consent link created">
+        <t t-call="bemade_sports_clinic.sc_app_layout">
+            <t t-set="pk_title">Personal consent link</t>
+            <t t-set="pk_active_nav" t-value="'players'"/>
+            <div class="o_pk_card">
+                <t t-if="link_url">
+                    <p>Copy this link and send it to <strong t-out="recipient"/> yourself (text message). It is shown only once.</p>
+                    <div class="o_pk_field">
+                        <label for="sc_consent_link_url" class="o_pk_field_label">Link</label>
+                        <input id="sc_consent_link_url" class="o_pk_input" readonly="readonly" t-att-value="link_url"
+                               data-sc-consent-link-url="1"/>
+                    </div>
+                    <p class="o_pk_muted"><span>Valid until</span> <t t-out="expires"/>. <span>The athlete's date of birth is asked first; the link works once.</span></p>
+                </t>
+                <p t-else="" class="o_pk_muted">This link is no longer shown. If it was not sent, revoke it and create a new one.</p>
+                <div class="o_pk_form_actions">
+                    <a t-att-href="back_url" class="o_pk_btn o_pk_btn_primary">Back to the player</a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- The « Send the form » card on the player's consent card. -->
+    <template id="sc_player_consent_links" name="Sports Clinic App: player consent links">
+        <div class="o_pk_card" data-pk-section="player.consent.links">
+            <h3 class="o_pk_edit_card_title">Send the form</h3>
+            <t t-if="sc_consent['link_recipients']">
+                <form t-att-action="sc_consent['link_url']" method="post" class="o_pk_form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="o_pk_field">
+                        <label for="sc_consent_link_recipient" class="o_pk_field_label">To</label>
+                        <select id="sc_consent_link_recipient" name="recipient" class="o_pk_input o_pk_select">
+                            <option t-foreach="sc_consent['link_recipients']" t-as="r" t-att-value="r['key']"><t t-out="r['label']"/><t t-if="r['email']"> · <t t-out="r['email']"/></t></option>
+                        </select>
+                    </div>
+                    <p class="o_pk_muted">A personal link, single use, valid <t t-out="sc_consent['link_days']"/> days; the athlete's date of birth is asked first. The e-mail has no clinical content.</p>
+                    <div class="o_pk_actions_row o_sc_consent_actions">
+                        <button type="submit" name="channel" value="email" class="o_pk_btn o_pk_btn_primary o_pk_btn_sm"
+                                data-sc-action="consent.link.email">Send by e-mail</button>
+                        <button type="submit" name="channel" value="copy" class="o_pk_btn o_pk_btn_ghost o_pk_btn_sm"
+                                data-sc-action="consent.link.copy">Copy the link</button>
+                    </div>
+                </form>
+            </t>
+            <p t-else="" class="o_pk_muted">No one can receive the form: under 14, add a parent contact (mother or father); 14 and over, the athlete.</p>
+            <div t-if="sc_consent['links']" class="o_pk_list">
+                <div t-foreach="sc_consent['links']" t-as="ln" class="o_pk_entity_row o_pk_entity_row_static"
+                     t-att-data-sc-consent-link="ln['id']">
+                    <span class="o_pk_row_text">
+                        <span class="o_pk_row_title"><t t-out="ln['recipient']"/> · <t t-out="ln['channel']"/></span>
+                        <span class="o_pk_row_subtitle"><t t-out="ln['when']"/> · <span>expires</span> <t t-out="ln['expires']"/></span>
+                        <span t-if="ln['revoke_url']" class="o_pk_actions_row">
+                            <form t-if="ln['state'] == 'active'" t-att-action="ln['revoke_url']" method="post" class="d-inline">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="reason" value="revoked"/>
+                                <button type="submit" class="o_pk_btn o_pk_btn_ghost o_pk_btn_sm" data-sc-action="consent.link.revoke">Revoke</button>
+                            </form>
+                            <form t-att-action="ln['revoke_url']" method="post" class="d-inline">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="reason" value="misdirected"/>
+                                <button type="submit" class="o_pk_btn o_pk_btn_ghost o_pk_btn_sm" data-sc-action="consent.link.misdirected">Report a link sent by mistake</button>
+                            </form>
+                        </span>
+                    </span>
+                    <span class="o_pk_row_trailing">
+                        <span t-attf-class="o_pk_chip o_pk_chip_#{ln['tone']}" t-out="ln['state_label']"/>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </template>
+
+</odoo>

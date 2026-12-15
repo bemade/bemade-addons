@@ -54,3 +54,4 @@ from . import sc_dashboard
 from . import sc_follow
 from . import sc_app_chat
 from . import consent
+from . import consent_link

@@ -168,3 +168,10 @@ access_consent_withdrawal_portal_tp,Consent withdrawals (portal therapist),model
 access_consent_third_party_tp,Third-party consents (therapist),model_sports_consent_third_party,group_sports_clinic_treatment_professional,1,1,1,0
 access_consent_third_party_admin,Third-party consents (clinic admin),model_sports_consent_third_party,group_sports_clinic_admin,1,1,1,0
 access_consent_third_party_portal_tp,Third-party consents (portal therapist),model_sports_consent_third_party,bemade_sports_clinic.group_portal_treatment_professional,1,1,1,0
+access_consent_team_link_tp,Team consent links (therapist),model_sports_consent_team_link,group_sports_clinic_treatment_professional,1,0,0,0
+access_consent_team_link_admin,Team consent links (clinic admin),model_sports_consent_team_link,group_sports_clinic_admin,1,0,0,0
+access_consent_link_tp,Personal consent links (therapist),model_sports_consent_link,group_sports_clinic_treatment_professional,1,0,0,0
+access_consent_link_admin,Personal consent links (clinic admin),model_sports_consent_link,group_sports_clinic_admin,1,0,0,0
+access_consent_link_access_admin,Consent link access log (clinic admin),model_sports_consent_link_access,group_sports_clinic_admin,1,0,0,0
+access_consent_submission_tp,Consent forms to match (therapist),model_sports_consent_submission,group_sports_clinic_treatment_professional,1,0,0,0
+access_consent_submission_admin,Consent forms to match (clinic admin),model_sports_consent_submission,group_sports_clinic_admin,1,0,0,0

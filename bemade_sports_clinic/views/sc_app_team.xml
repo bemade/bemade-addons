@@ -280,6 +280,22 @@
                     <t t-set="title">Consents to collect</t>
                     <span data-sc-team-consent-count="1" t-out="sc_team_consent_count"/> <span>player(s) without a valid consent this season. Open a player › Consent tab.</span>
                 </t>
+                <!-- Task 1836: the team's consent link (QR code), the bulk
+                     « Send the form » and the forms to match. -->
+                <t t-if="sc_can('team.consent_links')">
+                    <t t-set="sc_consent_to_match" t-value="request.env['sports.consent.submission']._sc_pending_counts(team).get(team.id, 0)"/>
+                    <a t-attf-href="/my/team/#{team.id}/consent" class="o_pk_entity_row o_sc_team_consent_link"
+                       data-sc-action="team.consent_links">
+                        <span class="o_pk_row_text">
+                            <span class="o_pk_row_title">Consent link and forms to match</span>
+                            <span class="o_pk_row_subtitle">QR code for the families, send the form by e-mail</span>
+                        </span>
+                        <span class="o_pk_row_trailing">
+                            <span t-if="sc_consent_to_match" class="o_pk_chip o_pk_chip_yellow"
+                                  data-sc-consent-to-match="1" t-out="sc_consent_to_match"/>
+                        </span>
+                    </a>
+                </t>
                 <t t-if="sc_pending_count and can_remove_on_team and sc_can('team.pending_removals')"
                    t-call="bemade_portal_kit.pk_banner">
                     <t t-set="tone" t-value="'warn'"/>

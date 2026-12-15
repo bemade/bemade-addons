@@ -327,6 +327,17 @@ class AppDashboardPortal(TeamManagementPortal, TaskManagementPortal):
                     'label': env._("%(count)s player(s) without a valid consent", count=count),
                 } for team, count in data['consent']],
             })
+        if data.get('consent_match'):
+            # Task 1836: the forms to match, one row per team.
+            lines.append({
+                'kind': 'consent_match', 'tone': 'yellow', 'label': env._("Consents to match"),
+                'card': 'consent_match', 'url': False,
+                'cards': [{
+                    'team': team.name, 'count': count,
+                    'url': '/my/team/%s/consent' % team.id,
+                    'label': env._("%(count)s form(s) to match with a player", count=count),
+                } for team, count in data['consent_match']],
+            })
         for line in lines:
             line['count'] = len(line['cards'])
             line['row_scope'] = '%s-%s' % (scope, line['kind'])

@@ -343,6 +343,10 @@ class SportsClinicPortalKit(models.AbstractModel):
             'patient.consent.tab': {'include': TP},
             'team.consent_count': {'include': TP},
             'dashboard.todo.consent': {'include': TP},
+            # Task 1836: the team's consent link page (QR code, bulk links,
+            # forms to match) and the home « Consents to match » line.
+            'team.consent_links': {'include': TP},
+            'dashboard.todo.consent_match': {'include': TP},
             'patient.activities.tab': {'include': STAFF},
             'patient.remove': {'include': TP, 'system': True},
             'patient.request_removal': {'include': STAFF},

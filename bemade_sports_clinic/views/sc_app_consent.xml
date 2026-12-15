@@ -53,6 +53,9 @@
             </div>
 
             <t t-if="sc_part != 'head'">
+            <!-- Task 1836: send the form (personal link), the links sent. -->
+            <t t-if="sc_consent.get('link_url') and sc_consent['has_dob']" t-call="bemade_sports_clinic.sc_player_consent_links"/>
+
             <!-- Withdrawal (the newest consent). -->
             <details t-if="sc_consent['withdraw_options']" class="o_pk_card o_pk_disclosure o_sc_consent_withdraw">
                 <summary class="o_pk_disclosure_summary" data-sc-action="consent.withdraw.open">Consent withdrawal</summary>
