@@ -134,12 +134,38 @@ export class WordPictureLines extends Component {
         return `text-bg-${level.color || "secondary"}`;
     }
 
-    async select(rec, value) {
-        const field = this.gradeField(rec);
-        if (!field) {
+    select(rec, value) {
+        if (!this.gradeField(rec)) {
             return;
         }
-        await rec.update({ [field]: value });
+        return this.updateAndSave(rec, (line) => {
+            const field = this.gradeField(line);
+            return field ? { [field]: value } : null;
+        });
+    }
+
+    /** Each change is saved at once, so the results (totals, percentages) are
+     * recomputed as the user grades, without a separate « Save ». Changes are
+     * queued: a click made while the previous save is in flight would otherwise
+     * be overwritten when that save reloads the evaluation. */
+    updateAndSave(rec, valuesFor) {
+        const lineId = rec.resId;
+        const run = (this.queue || Promise.resolve()).then(async () => {
+            // the save reloads the lines: work on the current record of this line
+            const line = this.records.find((r) => r.resId === lineId) || rec;
+            const values = valuesFor(line);
+            if (!values) {
+                return;
+            }
+            await line.update(values);
+            const record = this.props.record;
+            if (record.resId && record.isDirty) {
+                await record.save();
+            }
+        });
+        // a failed change still reaches the user (error dialog) but doesn't block the next ones
+        this.queue = run.catch(() => {});
+        return run;
     }
 
     onKeydown(ev, rec, value) {
@@ -149,8 +175,9 @@ export class WordPictureLines extends Component {
         }
     }
 
-    async onCommentChange(rec, field, ev) {
-        await rec.update({ [field]: ev.target.value });
+    onCommentChange(rec, field, ev) {
+        const value = ev.target.value;
+        return this.updateAndSave(rec, () => ({ [field]: value }));
     }
 }
 

@@ -58,6 +58,8 @@
                 <attribute name="invisible" add="campaign_id" separator=" or "/>
             </xpath>
             <xpath expr="//div[@name='appraisal_info']" position="after">
+                <field name="campaign_deadline_html" nolabel="1" readonly="1" class="w-100"
+                       invisible="not campaign_id"/>
                 <div class="alert alert-info p-2" role="alert" invisible="not campaign_id or campaign_step != 'self_eval' or not campaign_is_employee">
                         For each criterion, click the description that best matches your work this year, and give
                         concrete examples. Your job profile is one click away (« Job Profile » button). When every

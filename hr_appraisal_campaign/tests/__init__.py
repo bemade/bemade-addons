@@ -8,3 +8,4 @@ from . import test_employee_visibility
 from . import test_calibration_pivot
 from . import test_report
 from . import test_ui
+from . import test_deadline_panel

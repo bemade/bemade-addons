@@ -1,6 +1,6 @@
 {
     "name": "Appraisal Campaigns",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Human Resources/Appraisals",
     "license": "LGPL-3",
     "author": "Bemade Inc.",

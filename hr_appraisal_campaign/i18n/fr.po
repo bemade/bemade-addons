@@ -1732,3 +1732,93 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_appraisal_campaign.campaign_line_view_pivot_calibration
 msgid "Δ (calibrated − manager)"
 msgstr "Δ (calibrée − gestionnaire)"
+
+#. module: hr_appraisal_campaign
+#: model_terms:ir.ui.view,arch_db:hr_appraisal_campaign.campaign_deadline_panel
+msgid "<strong>Period evaluated:</strong>"
+msgstr "<strong>Période évaluée :</strong>"
+
+#. module: hr_appraisal_campaign
+#: model_terms:ir.ui.view,arch_db:hr_appraisal_campaign.campaign_deadline_panel
+msgid "Due today"
+msgstr "Échéance aujourd'hui"
+
+#. module: hr_appraisal_campaign
+#: model_terms:ir.ui.view,arch_db:hr_appraisal_campaign.campaign_deadline_panel
+msgid "Due tomorrow"
+msgstr "Échéance demain"
+
+#. module: hr_appraisal_campaign
+#: model_terms:ir.ui.view,arch_db:hr_appraisal_campaign.campaign_deadline_panel
+msgid "In"
+msgstr "Dans"
+
+#. module: hr_appraisal_campaign
+#: model_terms:ir.ui.view,arch_db:hr_appraisal_campaign.campaign_deadline_panel
+msgid "days"
+msgstr "jours"
+
+#. module: hr_appraisal_campaign
+#: model_terms:ir.ui.view,arch_db:hr_appraisal_campaign.campaign_deadline_panel
+msgid "Overdue by"
+msgstr "En retard de"
+
+#. module: hr_appraisal_campaign
+#: model_terms:ir.ui.view,arch_db:hr_appraisal_campaign.campaign_deadline_panel
+msgid "day(s)"
+msgstr "jour(s)"
+
+#. module: hr_appraisal_campaign
+#: model_terms:ir.ui.view,arch_db:hr_appraisal_campaign.campaign_deadline_panel
+msgid "In the hands of"
+msgstr "À traiter par"
+
+#. module: hr_appraisal_campaign
+#: model_terms:ir.ui.view,arch_db:hr_appraisal_campaign.campaign_deadline_panel
+msgid "In the hands of HR"
+msgstr "À traiter par les RH"
+
+#. module: hr_appraisal_campaign
+#: model_terms:ir.ui.view,arch_db:hr_appraisal_campaign.campaign_deadline_panel
+msgid "In the hands of the calibration committee"
+msgstr "À traiter par le comité de calibration"
+
+#. module: hr_appraisal_campaign
+#: model_terms:ir.ui.view,arch_db:hr_appraisal_campaign.campaign_deadline_panel
+msgid "Next deadline:"
+msgstr "Prochaine échéance :"
+
+#. module: hr_appraisal_campaign
+#: model_terms:ir.ui.view,arch_db:hr_appraisal_campaign.campaign_deadline_panel
+msgid "Your deadline: acknowledge your evaluation by"
+msgstr "Votre échéance : confirmer votre évaluation au plus tard le"
+
+#. module: hr_appraisal_campaign
+#: model_terms:ir.ui.view,arch_db:hr_appraisal_campaign.campaign_deadline_panel
+msgid "Your deadline: close the evaluation by"
+msgstr "Votre échéance : clôturer l'évaluation au plus tard le"
+
+#. module: hr_appraisal_campaign
+#: model_terms:ir.ui.view,arch_db:hr_appraisal_campaign.campaign_deadline_panel
+msgid "Your deadline: finish the calibration by"
+msgstr "Votre échéance : terminer la calibration au plus tard le"
+
+#. module: hr_appraisal_campaign
+#: model_terms:ir.ui.view,arch_db:hr_appraisal_campaign.campaign_deadline_panel
+msgid "Your deadline: hold the meeting by"
+msgstr "Votre échéance : tenir la rencontre au plus tard le"
+
+#. module: hr_appraisal_campaign
+#: model_terms:ir.ui.view,arch_db:hr_appraisal_campaign.campaign_deadline_panel
+msgid "Your deadline: submit your evaluation by"
+msgstr "Votre échéance : soumettre votre évaluation au plus tard le"
+
+#. module: hr_appraisal_campaign
+#: model_terms:ir.ui.view,arch_db:hr_appraisal_campaign.campaign_deadline_panel
+msgid "Your deadline: submit your self-evaluation by"
+msgstr "Votre échéance : soumettre votre autoévaluation au plus tard le"
+
+#. module: hr_appraisal_campaign
+#: model:ir.model.fields,field_description:hr_appraisal_campaign.field_hr_appraisal__campaign_deadline_html
+msgid "Period and Deadlines"
+msgstr "Période et échéances"

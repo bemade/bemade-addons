@@ -12,6 +12,15 @@ registry.category("web_tour.tours").add("hr_appraisal_campaign_self_evaluation_t
             trigger: ".o_campaign_wp_criterion:eq(0) textarea.o_campaign_wp_examples",
             run: "edit Helped the night shift",
         },
+        {
+            content: "Grade the first criterion: level 3",
+            trigger: ".o_campaign_wp .o_campaign_wp_criterion:eq(0) .o_campaign_wp_level[data-level='3']",
+            run: "click",
+        },
+        {
+            content: "The results follow the click, without « Save »",
+            trigger: ".o_campaign_results_self td:contains('3 / 25')",
+        },
         ...Array.from({ length: 5 }, (_, i) => ({
             content: `Grade criterion ${i + 1}: click the level 3 word picture`,
             trigger: `.o_campaign_wp .o_campaign_wp_criterion:eq(${i}) .o_campaign_wp_level[data-level='3']`,
