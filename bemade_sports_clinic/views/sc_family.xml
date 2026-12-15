@@ -9,7 +9,6 @@
     * sc_player_family_portal — the therapist's « Accès au portail » card on
       the player's Infos tab (controllers/family_invite_portal.py).
     * sc_family_invite_link — the copied sign-up link (shown once).
-    * sc_family_invite_email — the invitation e-mail (bilingual, generic).
     * consent_public_account — « Créer mon compte » after a consent link.
     No inline script / style in the sc_* views (the #1542 shell lint).
 -->
@@ -229,20 +228,6 @@
                 </div>
             </div>
         </t>
-    </template>
-
-    <!-- The invitation e-mail: bilingual (the standard), generic, no
-         clinical content, no image. -->
-    <template id="sc_family_invite_email" name="Sports Clinic: portal invitation e-mail">
-        <div t-translation="off" style="font-family: Arial, sans-serif; font-size: 14px; color: #222;">
-            <p>Bonjour <t t-out="name"/>,</p>
-            <p>Votre thérapeute Le Fit Crew vous invite à créer votre compte dans l'application Fit Crew. Choisissez votre mot de passe avec le bouton ci-dessous.</p>
-            <p>Hello <t t-out="name"/>,</p>
-            <p>Your Le Fit Crew therapist invites you to create your account in the Fit Crew app. Choose your password with the button below.</p>
-            <p><a t-att-href="url" style="display: inline-block; padding: 10px 18px; background: #1f4d3a; color: #ffffff; text-decoration: none; border-radius: 6px;">Créer mon compte / Create my account</a></p>
-            <p style="color: #666;">Si vous n'attendiez pas ce courriel, ignorez-le. / If you did not expect this e-mail, ignore it.</p>
-            <p t-out="company.name"/>
-        </div>
     </template>
 
     <!-- « Créer mon compte » after a personal consent link (#1836 hook). -->

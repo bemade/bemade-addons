@@ -420,7 +420,7 @@ class SportsPatientFamily(models.AbstractModel):
     def _sc_send_invite(self, user, url):
         """A generic, bilingual e-mail: no clinical content, no image."""
         user = user.sudo()
-        body = self.env['ir.qweb']._render('bemade_sports_clinic.sc_family_invite_email', {
+        body = self.env['ir.qweb']._render('bemade_sports_clinic.family_invite_email', {
             'url': url, 'company': user.env.company, 'name': user.partner_id.name or '',
         })
         self.env['mail.mail'].sudo().create({

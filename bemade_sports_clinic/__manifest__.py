@@ -327,6 +327,7 @@ nothing; PDF reports never carry it.
         "views/sc_app_consent_links.xml",
         "views/consent_public_templates.xml",
         "views/sc_family.xml",
+        "views/family_mail_templates.xml",
         "views/sc_app_injury.xml",
         # Task 1540: P3 — clinic (list, page, live waiting list).
         "views/sc_app_clinic.xml",
