@@ -795,6 +795,10 @@
                 <t t-if="sc_consent" t-call="bemade_sports_clinic.sc_player_consent_panel">
                     <t t-set="sc_consent_part" t-value="'rest' if sc_consent['to_collect'] else 'all'"/>
                 </t>
+                <!-- Task 1231: player / parent accounts (therapists,
+                     FamilyInvitePortal._sc_player_values), at the bottom of Info
+                     (owner review 2026-12-19). -->
+                <t t-if="sc_family_portal" t-call="bemade_sports_clinic.sc_player_family_portal"/>
             </section>
 
             <!-- ============================= Documents =============================== -->

@@ -25,4 +25,17 @@
         <field name="user_id" ref="base.user_root"/>
         <field name="priority">90</field>
     </record>
+    <!-- Task 1231: parents' access follows birthdays (14, 18). -->
+    <record id="ir_cron_family_access" model="ir.cron">
+        <field name="name">Family accounts: parent access by age (daily)</field>
+        <field name="model_id" ref="model_sports_patient_contact"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_sc_family_access()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall">2026-12-16 05:00:00</field>
+        <field name="active" eval="True"/>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="priority">90</field>
+    </record>
 </odoo>

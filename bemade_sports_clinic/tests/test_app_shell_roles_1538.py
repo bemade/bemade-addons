@@ -10,7 +10,8 @@ Acceptance criteria covered here:
   ``exclude`` — a coach who is also a therapist sees both roles' entries, and
   an entry excluded for ``coach`` stays hidden for that same user (exclude
   wins).
-* UC-R3 The reserved roles (teacher, parent, player, secretary) resolve to
+* UC-R3 The reserved roles (teacher, secretary; task 1231: parent and player
+  are the client app's) resolve to
   nothing today; mapping ``parent`` to a group (test-only) is enough for its
   entries to show / hide as declared — no template edit (AC6).
 * UC-R4 ``sc_can(key)`` answers from the visibility registry, raises on an
@@ -114,9 +115,17 @@ class TestAppShellRoles1538(TransactionCase):
 
     # -- UC-R3 -----------------------------------------------------------
     def test_reserved_roles_resolve_to_nothing_today(self):
-        for reserved in ('teacher', 'parent', 'player', 'secretary'):
+        for reserved in ('teacher', 'secretary'):
             self.assertIn(reserved, registry.RESERVED_ROLES)
             self.assertEqual(self.env['portal.kit'].pk_roles()[reserved]['groups'], ())
+        # Task 1231 (deliberate update): « parent » / « player » are the
+        # client app's family roles, mapped to their groups.
+        roles = self.env['portal.kit'].pk_roles()
+        for family, xmlid in (('parent', 'bemade_sports_clinic.group_portal_parent'),
+                              ('player', 'bemade_sports_clinic.group_portal_player')):
+            self.assertIn(family, registry.FAMILY_ROLES)
+            self.assertEqual(roles[family]['groups'], (xmlid,))
+            self.assertEqual(roles[family]['app'], 'fitcrew_client')
         # Task 1795 (deliberate update): without a parent group, the user is
         # a plain portal user — the client app's catch-all role.
         self.assertEqual(self.parent._sc_app_roles(), frozenset({'client'}))
@@ -132,14 +141,19 @@ class TestAppShellRoles1538(TransactionCase):
             'include': frozenset({'coach'}), 'exclude': frozenset({'parent'}),
             'requires': None, 'placement': ('tab',), 'sequence': 26,
         }
-        mapping = {'parent': {'groups': ('bemade_sports_clinic.test_group_parent_1538',)}}
+        # Task 1231 (deliberate update): the real « parent » role is the
+        # client app's; this test keeps a hypothetical STAFF-app parent to
+        # prove a mapping is data only.
+        mapping = {'parent': {'groups': ('bemade_sports_clinic.test_group_parent_1538',), 'app': SC_APP}}
         with pk_hooks(self.env,
                       _pk_roles=lambda roles: dict(roles, **mapping),
                       _pk_nav=lambda nav: list(nav) + [parent_entry, no_parent_entry]):
             self.assertEqual(self.parent._sc_app_roles(), frozenset({'parent'}))
             parent_tabs = self._keys(self.parent._sc_app_roles(), 'tab')
-            # The parent sees its own entry + « Plus » (declared for every app role).
-            self.assertEqual(parent_tabs, ['test_parent_kids', 'more'])
+            # Task 1231 (deliberate update): the staff app's « Plus » is no
+            # longer declared for « parent » (EVERYONE excludes the family
+            # roles); the parent sees its own entry.
+            self.assertEqual(parent_tabs, ['test_parent_kids'])
             coach_parent_tabs = self._keys(self.coach_parent._sc_app_roles(), 'tab')
             self.assertIn('test_parent_kids', coach_parent_tabs)
             self.assertIn('teams', coach_parent_tabs)

@@ -87,6 +87,8 @@ THERAPIST_ROLES = ('therapist', 'head_therapist')
 CHANNEL_ROLES = COACH_ROLES + THERAPIST_ROLES
 PERMANENT_SOURCES = ('manual', 'org')
 OFFICE_GROUP = 'bemade_sports_clinic.group_sports_clinic_admin'
+FAMILY_PLAYER_GROUP = 'bemade_sports_clinic.group_portal_player'
+FAMILY_PARENT_GROUP = 'bemade_sports_clinic.group_portal_parent'
 COACH_GROUP = 'bemade_sports_clinic.group_portal_team_coach'
 # Context key: the team ids whose channel spec is wanted (a targeted sync).
 CTX_TEAM_IDS = 'sc_chat_team_ids'
@@ -174,7 +176,8 @@ class SportsClinicChat(models.AbstractModel):
         rows = self._sc_chat_staff_rows(user.partner_id, THERAPIST_ROLES)
         coaches = self._sc_chat_team_staff(rows.team_id, COACH_ROLES)
         therapists = self._sc_chat_group_users(_TP_GROUPS).partner_id
-        return coaches | therapists
+        # Task 1231: the player / parent accounts of their teams' players.
+        return coaches | therapists | self._sc_chat_family_partners(rows.team_id)
 
     @api.model
     def _sc_chat_client_contacts(self, user):
@@ -185,9 +188,28 @@ class SportsClinicChat(models.AbstractModel):
 
     @api.model
     def _sc_chat_family_contacts(self, user):
-        """#1231: parents -> their child's team staff, adult players -> their
-        team staff. Those roles have no group yet: nobody."""
-        return self.env['res.partner']
+        """Task 1231: a player / parent account -> the therapists (therapist
+        or head therapist, permanent rows) of the teams of the players it
+        sees today (``res.users._sc_family_player_ids``: the age / consent
+        rule). Never a coach."""
+        if not user.share or not (user.has_group(FAMILY_PLAYER_GROUP) or user.has_group(FAMILY_PARENT_GROUP)):
+            return self.env['res.partner']
+        players = user._sc_family_player_ids()
+        return self._sc_chat_team_staff(players.team_ids.filtered(self._sc_chat_team_active), THERAPIST_ROLES)
+
+    @api.model
+    def _sc_chat_family_partners(self, teams):
+        """Task 1231: the family accounts (player / parent, today's rule) of
+        the active players of ``teams`` — a therapist's contacts."""
+        players = self.env['sports.patient'].sudo().search([('team_ids', 'in', teams.ids)]) if teams else None
+        if not players:
+            return self.env['res.partner']
+        partners = players.partner_id.filtered(
+            lambda p: any(u.active and u.share and u.has_group(FAMILY_PLAYER_GROUP) for u in p.user_ids))
+        contacts = players.contact_ids.filtered(lambda c: c.partner_id and c.sc_parent_access)
+        partners |= contacts.partner_id.filtered(
+            lambda p: any(u.active and u.share and u.has_group(FAMILY_PARENT_GROUP) for u in p.user_ids))
+        return partners
 
     @api.model
     def _pk_chat_contacts(self, user):

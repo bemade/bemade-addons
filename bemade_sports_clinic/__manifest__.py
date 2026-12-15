@@ -10,7 +10,7 @@
 #
 {
     'name': 'Sports Clinic Management',
-    'version': "19.0.2.15.0",
+    'version': "19.0.2.16.0",
     'summary': 'Comprehensive sports medicine clinic management with portal access and activity tracking.',
     'description': """
 Sports Clinic Management System
@@ -215,6 +215,7 @@ nothing; PDF reports never carry it.
     "data": [
         "security/sports_clinic_groups.xml",
         "security/sports_clinic_portal_groups.xml",
+        "security/family_portal_groups.xml",
         "security/ir.model.access.csv",
         "security/sports_clinic_rules.xml",
         "security/sports_clinic_portal_rules.xml",
@@ -325,6 +326,7 @@ nothing; PDF reports never carry it.
         # (app) and the public pages / e-mails.
         "views/sc_app_consent_links.xml",
         "views/consent_public_templates.xml",
+        "views/sc_family.xml",
         "views/sc_app_injury.xml",
         # Task 1540: P3 — clinic (list, page, live waiting list).
         "views/sc_app_clinic.xml",

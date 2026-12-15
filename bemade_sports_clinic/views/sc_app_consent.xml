@@ -168,7 +168,7 @@
         <div t-if="holder_type == 'parent_guardian'" class="o_pk_field">
             <label for="sc_consent_holder_rel" class="o_pk_field_label">Relationship to the athlete</label>
             <input id="sc_consent_holder_rel" name="holder_relationship" class="o_pk_input" required="required"
-                   autocomplete="off"/>
+                   autocomplete="off" t-att-value="holder_relationship or None"/>
         </div>
     </template>
 
@@ -213,8 +213,13 @@
                     </form>
                     <div class="o_pk_card o_sc_consent_done" data-sc-consent-done="1" hidden="hidden">
                         <p class="o_sc_consent_done_text">Thank you. The consent is recorded.</p>
-                        <p class="o_pk_muted">Please hand the device back to the therapist.</p>
-                        <a t-att-href="back_url" class="o_pk_btn o_pk_btn_primary" data-sc-action="consent.hand_back">Hand back to the therapist</a>
+                        <t t-if="sc_self_served">
+                            <a t-att-href="back_url" class="o_pk_btn o_pk_btn_primary" data-sc-action="consent.back">Back to my consents</a>
+                        </t>
+                        <t t-else="">
+                            <p class="o_pk_muted">Please hand the device back to the therapist.</p>
+                            <a t-att-href="back_url" class="o_pk_btn o_pk_btn_primary" data-sc-action="consent.hand_back">Hand back to the therapist</a>
+                        </t>
                     </div>
                     <p class="o_sc_consent_cancel"><a t-att-href="back_url" class="o_pk_muted" data-sc-action="consent.cancel">Cancel</a></p>
                 </main>
