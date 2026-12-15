@@ -22,18 +22,21 @@ Acceptance criteria:
 9. Email mode, vendor without an email address: the activity is scheduled instead.
 10. Dates submitted by the vendor on the portal clear the flag; a manual change of
     the planned date doesn't.
+11. A vendor who isn't logged in can submit dates with the link from the email, and
+    can't without its access token.
 """
 
+import json
 from datetime import timedelta
+from urllib.parse import parse_qs, urlsplit
 
 from odoo import fields
-from odoo.tests import Form, TransactionCase, tagged
+from odoo.tests import Form, HttpCase, TransactionCase, tagged
 
 PARAM = "sale_purchase_late_notification.purchase_%s"
 
 
-@tagged("post_install", "-at_install")
-class TestNoDatePromised(TransactionCase):
+class NoDatePromisedCommon(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -99,6 +102,9 @@ class TestNoDatePromised(TransactionCase):
             order.button_confirm()
         return order
 
+
+@tagged("post_install", "-at_install")
+class TestNoDatePromised(NoDatePromisedCommon):
     def _run_cron(self):
         self.PurchaseOrder._cron_create_late_activities()
 
@@ -336,3 +342,33 @@ class TestNoDatePromised(TransactionCase):
         order = self._create_po()
         order.date_planned = fields.Datetime.now() + timedelta(days=3)
         self.assertTrue(order.no_date_promised)
+
+
+@tagged("post_install", "-at_install")
+class TestVendorPortalDates(NoDatePromisedCommon, HttpCase):
+    def _submit_date(self, order, query):
+        """Send the request of the portal's date picker, without logging in."""
+        response = self.url_open(
+            f"/my/purchase/{order.id}/update{query}",
+            data=json.dumps({"params": {str(order.order_line.id): "2040-05-17"}}),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(response.status_code, 200)
+        order.invalidate_recordset()
+
+    def test_public_vendor_submits_date(self):
+        """Criterion 11."""
+        order = self._create_po()
+        planned = order.order_line.date_planned
+        token = parse_qs(urlsplit(order.get_update_url()).query)["access_token"][0]
+
+        for query in ("", "?access_token=wrong"):
+            self._submit_date(order, query)
+            self.assertTrue(order.no_date_promised)
+            self.assertEqual(order.order_line.date_planned, planned)
+
+        self._submit_date(order, f"?access_token={token}")
+        self.assertFalse(order.no_date_promised)
+        self.assertEqual(
+            order.order_line.date_planned.date(), fields.Date.to_date("2040-05-17")
+        )
