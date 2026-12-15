@@ -7,7 +7,8 @@
         </xpath>
         <xpath expr="//t[@name='product_line_row']" position="inside">
             <td class="text-end" t-if="sale_order.state in ['sale', 'done']">
-                <span t-field="line.expected_ship_date" t-options="{'widget': 'date'}"/>
+                <span t-if="line.no_date_promised">To be confirmed</span>
+                <span t-else="" t-field="line.expected_ship_date" t-options="{'widget': 'date'}"/>
             </td>
         </xpath>
     </template>
