@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="eos_goal_view_form" model="ir.ui.view">
+        <field name="name">eos.goal.form</field>
+        <field name="model">eos.goal</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field
+            name="status"
+            widget="statusbar"
+            options="{'clickable': '1'}"
+            readonly="not can_manage"
+          />
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button
+              class="oe_stat_button"
+              name="action_open_rocks"
+              type="object"
+              icon="fa-flag"
+            >
+                            <field name="rock_count" widget="statinfo" string="Rocks" />
+                        </button>
+                    </div>
+                    <widget
+            name="web_ribbon"
+            title="Archived"
+            bg_color="text-bg-secondary"
+            invisible="active"
+          />
+                    <field name="active" invisible="1" />
+                    <field name="can_manage" invisible="1" />
+                    <div class="oe_title">
+                        <label for="name" />
+                        <h1><field
+                name="name"
+                placeholder="e.g. Grow recurring service revenue by 15 %"
+              /></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="year" options="{'format': false}" />
+                            <field name="owner_id" options="{'no_create': True}" />
+                            <field
+                name="department_id"
+                options="{'no_create': True}"
+                placeholder="Company goal"
+              />
+                        </group>
+                        <group>
+                            <field
+                name="measurable"
+                placeholder="The number or fact that tells, at year end, that the goal is reached"
+              />
+                            <field
+                name="company_id"
+                groups="base.group_multi_company"
+                options="{'no_create': True}"
+              />
+                        </group>
+                    </group>
+                    <field
+            name="description"
+            placeholder="Context, why this goal matters…"
+          />
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <record id="eos_goal_view_list" model="ir.ui.view">
+        <field name="name">eos.goal.list</field>
+        <field name="model">eos.goal</field>
+        <field name="arch" type="xml">
+            <list
+        decoration-success="status == 'achieved'"
+        decoration-danger="status in ('off_track', 'missed')"
+      >
+                <field name="sequence" widget="handle" />
+                <field name="year" options="{'format': false}" />
+                <field name="name" />
+                <field name="measurable" optional="show" />
+                <field name="owner_id" widget="many2one_avatar_user" />
+                <field name="department_id" optional="show" />
+                <field name="rock_count" string="Rocks" optional="show" />
+                <field
+          name="status"
+          widget="badge"
+          decoration-success="status in ('on_track', 'achieved')"
+          decoration-danger="status in ('off_track', 'missed')"
+        />
+            </list>
+        </field>
+    </record>
+
+    <record id="eos_goal_view_search" model="ir.ui.view">
+        <field name="name">eos.goal.search</field>
+        <field name="model">eos.goal</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="owner_id" />
+                <field name="department_id" />
+                <filter
+          name="this_year"
+          string="This Year"
+          domain="[('year', '=', context_today().year)]"
+        />
+                <filter
+          name="company_goals"
+          string="Company Goals"
+          domain="[('department_id', '=', False)]"
+        />
+                <filter
+          name="my_goals"
+          string="My Goals"
+          domain="[('owner_id', '=', uid)]"
+        />
+                <separator />
+                <filter
+          name="archived"
+          string="Archived"
+          domain="[('active', '=', False)]"
+        />
+                <group>
+                    <filter
+            name="group_year"
+            string="Year"
+            context="{'group_by': 'year'}"
+          />
+                    <filter
+            name="group_owner"
+            string="Owner"
+            context="{'group_by': 'owner_id'}"
+          />
+                    <filter
+            name="group_department"
+            string="Department"
+            context="{'group_by': 'department_id'}"
+          />
+                    <filter
+            name="group_status"
+            string="Status"
+            context="{'group_by': 'status'}"
+          />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_eos_goal" model="ir.actions.act_window">
+        <field name="name">1-Year Plan</field>
+        <field name="res_model">eos.goal</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_this_year': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No goal for this year yet</p>
+            <p
+      >The leadership team sets 3 to 7 goals for the year, each with a measurable. Rocks, each quarter, move them forward.</p>
+        </field>
+    </record>
+</odoo>

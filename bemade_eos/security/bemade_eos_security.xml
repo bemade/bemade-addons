@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_groups_privilege_eos" model="res.groups.privilege">
+        <field name="name">EOS</field>
+        <field name="category_id" ref="base.module_category_human_resources" />
+    </record>
+
+    <!-- No members shipped: each company adds its leadership team. -->
+    <record id="group_eos_leadership" model="res.groups">
+        <field name="name">EOS leadership</field>
+        <field name="privilege_id" ref="res_groups_privilege_eos" />
+        <field
+      name="comment"
+    >The leadership team: writes the 1-Year Plan goals and sets the
+company and team rocks. Every employee reads them; a rock's owner updates its status and
+notes.</field>
+    </record>
+
+    <!-- Rock owners write their own rocks only (the fields are limited in write()).
+         Read is open to every employee: no read rule. -->
+    <record id="rule_rock_owner_write" model="ir.rule">
+        <field name="name">Rock: owner updates their own rocks</field>
+        <field name="model_id" ref="model_eos_rock" />
+        <field name="domain_force">[('owner_id', '=', user.id)]</field>
+        <field name="groups" eval="[Command.link(ref('base.group_user'))]" />
+        <field name="perm_read" eval="False" />
+        <field name="perm_write" eval="True" />
+        <field name="perm_create" eval="False" />
+        <field name="perm_unlink" eval="False" />
+    </record>
+    <record id="rule_rock_leadership" model="ir.rule">
+        <field name="name">Rock: leadership manages all rocks</field>
+        <field name="model_id" ref="model_eos_rock" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.link(ref('group_eos_leadership'))]" />
+    </record>
+    <record id="rule_goal_company" model="ir.rule">
+        <field name="name">1-Year Plan goal: allowed companies</field>
+        <field name="model_id" ref="model_eos_goal" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_rock_company" model="ir.rule">
+        <field name="name">Rock: allowed companies</field>
+        <field name="model_id" ref="model_eos_rock" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

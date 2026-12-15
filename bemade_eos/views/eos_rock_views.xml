@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="eos_rock_view_form" model="ir.ui.view">
+        <field name="name">eos.rock.form</field>
+        <field name="model">eos.rock</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field
+            name="status"
+            widget="statusbar"
+            options="{'clickable': '1'}"
+          />
+                </header>
+                <sheet>
+                    <widget
+            name="web_ribbon"
+            title="Archived"
+            bg_color="text-bg-secondary"
+            invisible="active"
+          />
+                    <field name="active" invisible="1" />
+                    <field name="can_manage" invisible="1" />
+                    <div class="oe_title">
+                        <label for="name" />
+                        <h1><field
+                name="name"
+                readonly="not can_manage"
+                placeholder="e.g. Roll out the new service checklist to every technician"
+              /></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field
+                name="year"
+                options="{'format': false}"
+                readonly="not can_manage"
+              />
+                            <field name="quarter" readonly="not can_manage" />
+                            <field name="date_end" />
+                            <field
+                name="owner_id"
+                readonly="not can_manage"
+                options="{'no_create': True}"
+              />
+                            <field
+                name="department_id"
+                readonly="not can_manage"
+                options="{'no_create': True}"
+                placeholder="Company rock"
+              />
+                        </group>
+                        <group>
+                            <field
+                name="goal_id"
+                readonly="not can_manage"
+                options="{'no_create': True}"
+              />
+                            <field
+                name="measurable"
+                readonly="not can_manage"
+                placeholder="What proves, at the end of the quarter, that it is done"
+              />
+                            <field
+                name="company_id"
+                groups="base.group_multi_company"
+                readonly="not can_manage"
+                options="{'no_create': True}"
+              />
+                        </group>
+                    </group>
+                    <field
+            name="notes"
+            placeholder="Progress notes, obstacles, next steps…"
+          />
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <record id="eos_rock_view_list" model="ir.ui.view">
+        <field name="name">eos.rock.list</field>
+        <field name="model">eos.rock</field>
+        <field name="arch" type="xml">
+            <list
+        decoration-success="status == 'done'"
+        decoration-danger="status in ('off_track', 'not_done')"
+      >
+                <field name="year" options="{'format': false}" />
+                <field name="quarter" />
+                <field name="name" />
+                <field name="owner_id" widget="many2one_avatar_user" />
+                <field name="department_id" optional="show" />
+                <field name="goal_id" optional="show" />
+                <field name="date_end" optional="hide" />
+                <field
+          name="status"
+          widget="badge"
+          decoration-success="status in ('on_track', 'done')"
+          decoration-danger="status in ('off_track', 'not_done')"
+        />
+            </list>
+        </field>
+    </record>
+
+    <record id="eos_rock_view_kanban" model="ir.ui.view">
+        <field name="name">eos.rock.kanban</field>
+        <field name="model">eos.rock</field>
+        <field name="arch" type="xml">
+            <kanban
+        default_group_by="status"
+        quick_create="false"
+        group_create="false"
+        group_delete="false"
+        group_edit="false"
+        highlight_color="color"
+      >
+                <field name="color" />
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold fs-5" />
+                        <field name="goal_id" class="text-muted" />
+                        <field name="department_id" class="small" />
+                        <footer>
+                            <span class="small">Q<field name="quarter" /> <field
+                  name="year"
+                  options="{'format': false}"
+                /></span>
+                            <field
+                name="owner_id"
+                widget="many2one_avatar_user"
+                class="ms-auto"
+              />
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="eos_rock_view_search" model="ir.ui.view">
+        <field name="name">eos.rock.search</field>
+        <field name="model">eos.rock</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="owner_id" />
+                <field name="department_id" />
+                <field name="goal_id" />
+                <filter
+          name="current_quarter"
+          string="Current Quarter"
+          domain="[('date_start', '&lt;=', context_today().strftime('%Y-%m-%d')), ('date_end', '&gt;=', context_today().strftime('%Y-%m-%d'))]"
+        />
+                <separator />
+                <filter
+          name="company_rocks"
+          string="Company Rocks"
+          domain="[('department_id', '=', False)]"
+        />
+                <filter
+          name="team_rocks"
+          string="Team Rocks"
+          domain="[('department_id', '!=', False)]"
+        />
+                <filter
+          name="my_rocks"
+          string="My Rocks"
+          domain="[('owner_id', '=', uid)]"
+        />
+                <separator />
+                <filter
+          name="archived"
+          string="Archived"
+          domain="[('active', '=', False)]"
+        />
+                <group>
+                    <filter
+            name="group_owner"
+            string="Owner"
+            context="{'group_by': 'owner_id'}"
+          />
+                    <filter
+            name="group_department"
+            string="Department"
+            context="{'group_by': 'department_id'}"
+          />
+                    <filter
+            name="group_goal"
+            string="Goal"
+            context="{'group_by': 'goal_id'}"
+          />
+                    <filter
+            name="group_status"
+            string="Status"
+            context="{'group_by': 'status'}"
+          />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_eos_rock" model="ir.actions.act_window">
+        <field name="name">Rocks</field>
+        <field name="res_model">eos.rock</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_current_quarter': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No rock this quarter yet</p>
+            <p
+      >A rock is one priority for the next 90 days, with one owner and a clear « done when ». Three to seven for the company, one to three per person.</p>
+        </field>
+    </record>
+</odoo>
