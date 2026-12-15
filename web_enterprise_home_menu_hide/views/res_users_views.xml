@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- One list of toggles, used in the user's preferences and on the user
+         form. Only the toggle is editable; lines follow the apps the user can
+         open. -->
+    <record id="view_home_menu_app_list" model="ir.ui.view">
+        <field name="name">res.users.home.menu.app.list</field>
+        <field name="model">res.users.home.menu.app</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="false" delete="false">
+                <field name="sequence" column_invisible="1" />
+                <field
+          name="web_icon_data"
+          widget="image"
+          options="{'size': [24, 24]}"
+          nolabel="1"
+          width="40px"
+        />
+                <field name="menu_id" readonly="1" options="{'no_open': True}" />
+                <field name="visible" widget="boolean_toggle" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_users_form_simple_modif" model="ir.ui.view">
+        <field name="name">res.users.preferences.form.home.menu.hide</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form_simple_modif" />
+        <field name="arch" type="xml">
+            <page name="preferences_page" position="after">
+                <page string="Home Screen" name="home_menu_page">
+                    <p class="text-muted">
+                        Hide the apps you don't use from your home screen. Hidden apps
+                        stay available: type their name on the home screen to open them.
+                        Your access rights don't change.
+                    </p>
+                    <button
+            name="action_home_menu_show_all"
+            type="object"
+            string="Show all"
+            class="btn btn-secondary mb-2"
+          />
+                    <field
+            name="home_menu_app_ids"
+            nolabel="1"
+            context="{'list_view_ref': 'web_enterprise_home_menu_hide.view_home_menu_app_list'}"
+          />
+                </page>
+            </page>
+        </field>
+    </record>
+
+    <record id="view_users_form" model="ir.ui.view">
+        <field name="name">res.users.form.home.menu.hide</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form" />
+        <field name="arch" type="xml">
+            <page name="preferences" position="after">
+                <page string="Home Screen" name="home_menu_page" invisible="share">
+                    <p class="text-muted">
+                        Apps hidden from this user's home screen. Hiding an app doesn't
+                        change access rights.
+                    </p>
+                    <button
+            name="action_home_menu_show_all"
+            type="object"
+            string="Show all"
+            class="btn btn-secondary mb-2"
+          />
+                    <field
+            name="home_menu_app_ids"
+            nolabel="1"
+            context="{'list_view_ref': 'web_enterprise_home_menu_hide.view_home_menu_app_list'}"
+          />
+                </page>
+            </page>
+        </field>
+    </record>
+
+    <record id="view_users_tree" model="ir.ui.view">
+        <field name="name">res.users.list.home.menu.hide</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_tree" />
+        <field name="arch" type="xml">
+            <field name="login_date" position="after">
+                <field
+          name="home_menu_hidden_ids"
+          widget="many2many_tags"
+          optional="show"
+        />
+            </field>
+        </field>
+    </record>
+</odoo>

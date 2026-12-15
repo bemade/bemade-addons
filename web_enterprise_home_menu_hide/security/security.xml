@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="rule_home_menu_app_own" model="ir.rule">
+        <field name="name">Home screen apps: own</field>
+        <field name="model_id" ref="model_res_users_home_menu_app" />
+        <field name="groups" eval="[Command.link(ref('base.group_user'))]" />
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_home_menu_app_manager" model="ir.rule">
+        <field name="name">Home screen apps: all users (access rights managers)</field>
+        <field name="model_id" ref="model_res_users_home_menu_app" />
+        <field name="groups" eval="[Command.link(ref('base.group_erp_manager'))]" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>
