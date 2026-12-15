@@ -277,11 +277,12 @@ class TestAppShellInjuryInline(PlayerInlineCommon):
         for name in ('"sc_injury_date"', '"predicted_resolution_date"',
                      '"external_notes"', '"internal_notes"'):
             self.assertIn(name, fields_)
-        # Task 1631: status / consent / visibility are pill dropdowns.
+        # Task 1631: status / visibility are pill dropdowns (task 1816: the
+        # per-injury consent pill and its « to complete » chip are retired).
         self.assertEqual(sorted(item.xpath('.//*[@data-pk-pill-select]/@data-pk-field')),
-                         ['hidden_from_coaches', 'parental_consent', 'stage'])
+                         ['hidden_from_coaches', 'stage'])
         self.assertFalse(item.xpath('.//a[contains(@href, "/my/injury/edit")]'))
-        self.assertTrue(item.xpath('.//div[contains(@class, "o_sc_injury_head")]//*[contains(@class, "o_sc_consent_todo")]'))
+        self.assertFalse(item.xpath('.//div[contains(@class, "o_sc_injury_head")]//*[contains(@class, "o_sc_consent_todo")]'))
         self._login_coach()
         _text, tree = self._get(self._tab())
         item = tree.xpath('//div[@id="injury-%s"]' % self.injury.id)[0]
@@ -332,7 +333,7 @@ class TestAppShellInjuryInlineFr(TestAppShellI18n1538):
         self._login_tp()
         text = self._fr('/my/player?player_id=%s&tab=injuries' % self.player.id).replace('&#39;', "'")
         for term in ('Les entraîneurs peuvent-ils voir cette blessure ?', 'Non, la masquer',
-                     'Consentement à compléter', 'Détails', 'Ajouter des documents',
+                     'Détails', 'Ajouter des documents',
                      'Date de la blessure'):
             self.assertIn(term, text, term)
 

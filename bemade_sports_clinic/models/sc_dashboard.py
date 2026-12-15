@@ -432,10 +432,11 @@ class ScDashboard(models.AbstractModel):
                 key=lambda p: (p.predicted_return_date, p.last_name or '', p.id))
         if 'consent' in kinds and 'consent' in allowed:
             # Task 1816: per team, the players whose consent is to collect.
-            data['consent'] = [
-                (team, count) for team, count in
-                ((team, team._sc_consent_to_collect_count()) for team in teams.sorted('name'))
-                if count]
+            # Batched: one membership read, one consent query (the page must
+            # not grow with the number of teams, #1624).
+            counts = teams._sc_consent_to_collect_counts()
+            data['consent'] = [(team, counts[team.id]) for team in teams.sorted('name')
+                               if counts.get(team.id)]
         return data
 
     @api.model

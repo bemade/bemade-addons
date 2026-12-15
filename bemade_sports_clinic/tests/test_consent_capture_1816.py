@@ -2,7 +2,7 @@
 
 Acceptance criteria:
 
-* UC-1 The player page has a « Consent » tab for the therapist (state per
+* UC-1 The player page's Info tab has a « Consent » card for the therapist (state per
   purpose, « Collect the consent », paper / verbal fallbacks), and the hero
   shows « Consent to collect » while none is valid; coaches get neither.
 * UC-2 The hand-over view renders full screen: the form text in French and
@@ -43,13 +43,13 @@ class TestConsentCapture1816(Consent1816Common):
     def test_tab_and_badge(self):
         self._login_tp()
         page = self.url_open('/my/player?player_id=%s&tab=consent' % self.player.id).text
-        self.assertIn('data-pk-tab-panel="consent"', page)
+        self.assertIn('data-pk-section="player.consent"', page)
         self.assertIn('data-sc-consent-badge="1"', page)
         self.assertIn('/my/player/%s/consent/collect' % self.player.id, page)
         self.assertIn('data-sc-action="consent.paper"', page)
         self._login_coach()
         page = self.url_open('/my/player?player_id=%s' % self.player.id).text
-        self.assertNotIn('data-pk-tab-panel="consent"', page)
+        self.assertNotIn('data-pk-section="player.consent"', page)
         self.assertNotIn('data-sc-consent-badge', page)
 
     # -- UC-2 ---------------------------------------------------------------

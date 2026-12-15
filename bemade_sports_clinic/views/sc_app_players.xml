@@ -432,7 +432,7 @@
                 <div class="o_pk_chips" t-att-data-pk-fragment="pk_fragment_key(player, 'hero-chips')">
                     <span t-if="player.pending_removal" class="o_pk_chip o_pk_chip_ghost">Removal pending</span>
                     <!-- Task 1816: the consent badge (therapists; never blocks care). -->
-                    <a t-if="sc_consent_badge" t-att-href="'%s&amp;tab=consent' % sc_player_url"
+                    <a t-if="sc_consent_badge" t-att-href="'%s&amp;tab=info#consent' % sc_player_url"
                        class="o_pk_chip o_pk_chip_yellow o_sc_consent_badge" data-sc-consent-badge="1">Consent to collect</a>
                     <!-- Review fixes 2026-10-18: the actual return date moved to
                          the read view's one return date (above). -->
@@ -519,6 +519,9 @@
             <!-- ================================ Info ================================= -->
             <section class="o_pk_tab_panel" data-pk-tab-panel="info" role="tabpanel"
                      t-att-hidden="None if sc_player_active_tab == 'info' else 'hidden'">
+                <!-- Task 1816: the consent card (therapists,
+                     ConsentPortal._sc_player_values), first on Info. -->
+                <t t-if="sc_consent" t-call="bemade_sports_clinic.sc_player_consent_panel"/>
                 <div class="o_pk_grid2">
                     <!-- Owner review 2026-10-10: the « Edit Player » page is retired —
                          every field is edited here, one pencil per card. -->
@@ -903,13 +906,6 @@
                 <t t-call="bemade_sports_clinic.sc_activity_sheets">
                     <t t-set="return_url" t-value="sc_activities_return"/>
                 </t>
-            </section>
-
-            <!-- ============================== Consent =============================== -->
-            <!-- Task 1816: therapists (ConsentPortal._sc_player_values). -->
-            <section t-if="sc_consent" class="o_pk_tab_panel" data-pk-tab-panel="consent" role="tabpanel"
-                     t-att-hidden="None if sc_player_active_tab == 'consent' else 'hidden'">
-                <t t-call="bemade_sports_clinic.sc_player_consent_panel"/>
             </section>
 
             <!-- Removal sheets (same routes as today's modals); a read fragment

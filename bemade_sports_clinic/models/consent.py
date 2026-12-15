@@ -698,8 +698,27 @@ class SportsTeam(models.Model):
         """Task 1816: the team's active players whose consent is to collect
         (the therapists' counter; never blocks care)."""
         self.ensure_one()
-        players = self.sudo().patient_ids.filtered('active')
-        return len(self.env['sports.patient']._sc_consent_to_collect_ids(players.ids))
+        return self._sc_consent_to_collect_counts().get(self.id, 0)
+
+    def _sc_consent_to_collect_counts(self):
+        """``{team_id: count}`` for every team of ``self``, in two
+        queries whatever the number of teams."""
+        if not self:
+            return {}
+        self.env['sports.patient'].flush_model(['team_ids', 'active'])
+        self.env.cr.execute("""
+            SELECT rel.team_id, rel.patient_id
+              FROM sports_team_patient_rel rel
+              JOIN sports_patient patient ON patient.id = rel.patient_id
+             WHERE rel.team_id = ANY(%s) AND patient.active
+        """, [self.ids])
+        rows = self.env.cr.fetchall()
+        to_collect = self.env['sports.patient']._sc_consent_to_collect_ids({pid for _t, pid in rows})
+        counts = dict.fromkeys(self.ids, 0)
+        for team_id, patient_id in rows:
+            if patient_id in to_collect:
+                counts[team_id] += 1
+        return counts
 
 
 def _sc_bool_positive(operator, value):

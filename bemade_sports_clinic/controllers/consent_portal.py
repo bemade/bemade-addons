@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 """Task 1816: the player's consent in the app (therapists).
 
-* The player page gets a « Consent » tab (therapists): state per purpose,
+* The player page's « Info » tab gets a « Consent » card (therapists): state per purpose,
   the history, the withdrawals and the third-party consents, with the
   actions below. Every viewer gets ``sc_coach_limited`` (a coach of a player
   restricted for coaches sees the availability only).
@@ -65,7 +65,7 @@ class ConsentPortal(TeamStaffPortal):
         return self._check_access_to_patient(player_id)
 
     def _sc_consent_tab_url(self, player):
-        return '/my/player?player_id=%s&tab=consent#consent' % player.id
+        return '/my/player?player_id=%s&tab=info#consent' % player.id
 
     def _sc_consent_back(self, player, message, kind='success'):
         request.session['notification'] = {
@@ -90,14 +90,16 @@ class ConsentPortal(TeamStaffPortal):
         consent = self._sc_consent_values(player)
         result['sc_consent'] = consent
         result['sc_consent_badge'] = consent['to_collect']
-        base_url = result['sc_player_url']
-        tabs = list(result['sc_player_tabs'])
-        tabs.append(('consent', env._("Consent"), '%s&tab=consent' % base_url, '',
-                     {'count': '!', 'tone': 'red', 'label': env._("Consent to collect")}
-                     if consent['to_collect'] else None, None))
-        result['sc_player_tabs'] = tabs
+        # The consent card sits at the top of the « Info » tab (a sixth tab
+        # does not fit a phone's tab bar, #1647); ?tab=consent lands there,
+        # and the Info tab carries a « ! » while the consent is to collect.
+        if consent['to_collect']:
+            badge = {'count': '!', 'tone': 'red', 'label': env._("Consent to collect")}
+            result['sc_player_tabs'] = [
+                (tab[0], tab[1], tab[2], tab[3], badge, *tab[5:]) if tab[0] == 'info' and not tab[4] else tab
+                for tab in result['sc_player_tabs']]
         if kw.get('tab') == 'consent':
-            result['sc_player_active_tab'] = 'consent'
+            result['sc_player_active_tab'] = 'info'
         return result
 
     def _sc_consent_values(self, player):
@@ -107,8 +109,8 @@ class ConsentPortal(TeamStaffPortal):
         patient = player.sudo()
         today = fields.Date.context_today(patient)
         status_labels = {
-            'given': env._("Given"), 'refused': env._("Refused"), 'withdrawn': env._("Withdrawn"),
-            'expired': env._("Expired"), 'none': env._("Not collected"),
+            'given': env._("Given"), 'refused': env._("Declined"), 'withdrawn': env._("Withdrawn"),
+            'expired': env._("Lapsed"), 'none': env._("Not collected"),
         }
         status_tones = {'given': 'green', 'refused': 'red', 'withdrawn': 'red',
                         'expired': 'yellow', 'none': 'yellow'}

@@ -2816,6 +2816,9 @@ msgstr "Les entraîneurs peuvent-ils voir cette blessure ?"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_team_role_mass_assign_wizard_form
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_injury_move_wizard_form
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_treatment_note_amend_wizard_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_capture
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_handover
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -3265,6 +3268,12 @@ msgid "Decisions"
 msgstr "Décisions"
 
 #. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+msgid "Declined"
+msgstr "Refusé"
+
+#. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record__document_name
 msgid "Document Name"
 msgstr "Nom du document"
@@ -3452,6 +3461,12 @@ msgstr ""
 msgid "It applies at once; what was already shared is not undone."
 msgstr ""
 "Il s'applique immédiatement ; ce qui a déjà été communiqué n'est pas annulé."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+msgid "Lapsed"
+msgstr "Expiré"
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_patient__consent_state__missing
@@ -5786,6 +5801,7 @@ msgstr "Cacher aux entraîneurs"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_team_view_form
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
 msgid "History"
 msgstr "Historique"
 
@@ -7672,6 +7688,7 @@ msgstr "Non urgente"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_activity_detail
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_quick_note_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_sports_quick_note_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
 msgid "Note"
 msgstr "Note"
 

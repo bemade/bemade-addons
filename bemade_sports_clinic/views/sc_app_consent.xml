@@ -2,7 +2,8 @@
 <!--
     Task 1816: the player's consent in the app (therapists).
 
-    * sc_player_consent_panel — the player page's « Consent » tab.
+    * sc_player_consent_panel — the « Consent » card at the top of the
+      player page's « Info » tab (a sixth tab does not fit a phone).
     * sc_consent_handover — the hand-over view (full screen, the kit's slim
       layout, no navigation and no other player data): French first, an
       English toggle, one box per purpose, the holder for the athlete's age,
@@ -14,7 +15,7 @@
 
     <!-- Variable: sc_consent (ConsentPortal._sc_consent_values). -->
     <template id="sc_player_consent_panel" name="Sports Clinic App: player consent tab">
-        <div class="o_pk_section o_sc_consent" data-pk-section="player.consent">
+        <div class="o_pk_section o_sc_consent" id="consent" data-pk-section="player.consent">
             <div class="o_pk_card">
                 <div class="o_sc_consent_head">
                     <h3 class="o_pk_edit_card_title">File-opening consent</h3>

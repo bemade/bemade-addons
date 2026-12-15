@@ -340,7 +340,7 @@ class TestClinicDossierInlineFr1590(TestAppShellI18n1538):
         text = self._fr('/my/clinic/%s?patient=%s&tab=dossier&success=injury_undone' % (
             clinic.id, self.player.id)).replace('&#39;', "'")
         for term in ('Ajouter une blessure', 'Les entraîneurs peuvent-ils voir cette blessure ?',
-                     'Non, la masquer', 'Consentement à compléter',
+                     'Non, la masquer',
                      'Détails', 'Ajouter des documents',
                      'Masquée aux entraîneurs', 'Création de la blessure annulée.'):
             self.assertIn(term, text, term)
