@@ -76,7 +76,7 @@ defineModels([Appraisal, Section, Line]);
 
 const ARCH = `<form><field name="campaign_line_ids" widget="campaign_word_picture_lines"/></form>`;
 
-test("campaign_word_picture: one card per level, a click sets the grade", async () => {
+test("campaign_word_picture: one card per level, a click sets the grade and saves at once", async () => {
     onRpc("web_save", ({ args }) => {
         expect.step(JSON.stringify(args[1].campaign_line_ids));
     });
@@ -90,7 +90,7 @@ test("campaign_word_picture: one card per level, a click sets the grade", async 
     expect(".o_campaign_wp_criterion:eq(0) .o_campaign_wp_level_1 .badge").toHaveClass("text-bg-danger");
     await contains(".o_campaign_wp_criterion:eq(0) .o_campaign_wp_level[data-level='4']").click();
     expect(".o_campaign_wp_criterion:eq(0) .o_campaign_wp_level_4").toHaveClass("o_campaign_wp_selected");
-    await contains(".o_form_button_save").click();
+    // saved by the click itself: no « Save » needed for the results to refresh
     expect.verifySteps([JSON.stringify([[1, 1, { employee_grade_ui: 4 }]])]);
 });
 
@@ -104,7 +104,7 @@ test("campaign_word_picture: read-only criterion shows both choices and ignores 
     expect(`${card} .o_campaign_wp_level_1`).not.toHaveClass("o_campaign_wp_selected");
 });
 
-test("campaign_word_picture: remarks editable after the grades are locked", async () => {
+test("campaign_word_picture: remarks editable after the grades are locked, saved on change", async () => {
     onRpc("web_save", ({ args }) => {
         expect.step(JSON.stringify(args[1].campaign_line_ids));
     });
@@ -115,6 +115,5 @@ test("campaign_word_picture: remarks editable after the grades are locked", asyn
     expect(`${card} textarea.o_campaign_wp_remarks`).toHaveCount(1);
     expect(".o_campaign_wp_criterion:eq(1) textarea.o_campaign_wp_remarks").toHaveCount(0);
     await contains(`${card} textarea.o_campaign_wp_remarks`).edit("Amended at the meeting");
-    await contains(".o_form_button_save").click();
     expect.verifySteps([JSON.stringify([[1, 3, { manager_remarks_ui: "Amended at the meeting" }]])]);
 });

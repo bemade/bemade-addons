@@ -18,7 +18,8 @@
                     <th/>
                     <th t-foreach="results['sections']" t-as="row"><span t-out="row['section'].name"/></th>
                     <th>Total</th>
-                    <th>Rating</th>
+                    <!-- the rating comes from the final grades: no empty column before they are shown -->
+                    <th t-if="results['see_final']">Rating</th>
                 </tr>
             </thead>
             <tbody>
@@ -31,7 +32,7 @@
                         <t t-out="results['total']['self']"/> / <t t-out="results['total']['max']"/>
                         (<t t-out="round(100.0 * results['total']['self'] / (results['total']['max'] or 1))"/> %)
                     </td>
-                    <td/>
+                    <td t-if="results['see_final']"/>
                 </tr>
                 <tr t-if="results['see_final']" class="o_campaign_results_final">
                     <th>Final evaluation</th>
@@ -145,5 +146,53 @@
                 <t t-call="hr_appraisal_campaign.report_campaign_appraisal_document" t-lang="report_lang"/>
             </t>
         </t>
+    </template>
+
+    <!-- Period evaluated + the campaign deadlines, the next one standing out.
+         Values: hr.appraisal._compute_campaign_deadline_html() -->
+    <template id="campaign_deadline_panel">
+        <div class="o_campaign_deadlines mb-3">
+            <div t-if="tone" t-attf-class="alert alert-#{tone} border-#{tone} border-2 py-3 mb-2 o_campaign_next_deadline" role="status">
+                <div class="fs-4 fw-bold">
+                    <i t-attf-class="fa #{'fa-exclamation-triangle' if days &lt; 0 else 'fa-clock-o'} me-2"/>
+                    <t t-if="is_me">
+                        <t t-if="step == 'self_eval'">Your deadline: submit your self-evaluation by <t t-out="next_date"/></t>
+                        <t t-elif="actor == 'employee'">Your deadline: acknowledge your evaluation by <t t-out="next_date"/></t>
+                        <t t-elif="step == 'manager_eval'">Your deadline: submit your evaluation by <t t-out="next_date"/></t>
+                        <t t-elif="actor == 'manager'">Your deadline: hold the meeting by <t t-out="next_date"/></t>
+                        <t t-elif="actor == 'calibration'">Your deadline: finish the calibration by <t t-out="next_date"/></t>
+                        <t t-else="">Your deadline: close the evaluation by <t t-out="next_date"/></t>
+                    </t>
+                    <t t-else="">
+                        Next deadline: <t t-out="step_label"/>, <t t-out="next_date"/>
+                    </t>
+                </div>
+                <div class="fs-5">
+                    <t t-if="days &lt; 0">Overdue by <t t-out="-days"/> day(s)</t>
+                    <t t-elif="days == 0">Due today</t>
+                    <t t-elif="days == 1">Due tomorrow</t>
+                    <t t-else="">In <t t-out="days"/> days</t>
+                    <t t-if="not is_me">
+                        <span class="mx-1">·</span>
+                        <t t-if="actor == 'employee'">In the hands of <t t-out="employee"/></t>
+                        <t t-elif="actor == 'manager'">In the hands of <t t-out="managers or '—'"/></t>
+                        <t t-elif="actor == 'calibration'">In the hands of the calibration committee</t>
+                        <t t-else="">In the hands of HR</t>
+                    </t>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-3 align-items-center small">
+                <span>
+                    <strong>Period evaluated:</strong>
+                    <t t-out="period_start"/> – <t t-out="period_end or '…'"/>
+                </span>
+                <t t-foreach="deadlines" t-as="deadline">
+                    <span t-if="deadline['date']" t-attf-class="#{'fw-bold' if deadline['current'] else ''} #{'text-muted text-decoration-line-through' if deadline['done'] else ''}">
+                        <i t-if="deadline['done']" class="fa fa-check me-1"/>
+                        <t t-out="deadline['label']"/>: <t t-out="deadline['date']"/>
+                    </span>
+                </t>
+            </div>
+        </div>
     </template>
 </odoo>

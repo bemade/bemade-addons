@@ -2,6 +2,7 @@ import base64
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.tools.misc import format_date
 
 from .hr_appraisal_campaign import STEPS
 from .hr_appraisal_campaign_line import PRIVATE_GROUPS
@@ -79,6 +80,8 @@ class HrAppraisal(models.Model):
     ui_target_score = fields.Integer("Target", compute="_compute_campaign_ui")
     campaign_results_html = fields.Html(
         "Results", compute="_compute_campaign_ui", sanitize=False)
+    campaign_deadline_html = fields.Html(
+        "Period and Deadlines", compute="_compute_campaign_deadline_html", sanitize=False)
 
     # ------------------------------------------------------------------ computes
     @api.depends("campaign_step", "campaign_id.deadline_self_eval", "campaign_id.deadline_manager",
@@ -250,6 +253,90 @@ class HrAppraisal(models.Model):
             appraisal.campaign_results_html = self.env["ir.qweb"]._render(
                 "hr_appraisal_campaign.campaign_results_table",
                 {"results": res, "appraisal": appraisal})
+
+    # the deadline that applies to each step; the employee acknowledges, and HR closes,
+    # by the meetings deadline
+    DEADLINE_STEPS = [
+        ("self_eval", "deadline_self_eval"),
+        ("manager_eval", "deadline_manager"),
+        ("calibration", "deadline_calibration"),
+        ("meeting", "deadline_meetings"),
+    ]
+
+    def _campaign_next_action(self, roles):
+        """Who must act now: ``(actor, is_current_user)``; actor is one of employee,
+        manager, calibration, hr, or False once the evaluation is closed."""
+        self.ensure_one()
+        appraisal = self.sudo()
+        step = appraisal.campaign_step
+        if step == "self_eval":
+            return "employee", bool(roles.get("employee"))
+        if step == "manager_eval":
+            return "manager", bool(roles.get("manager"))
+        if step == "calibration":
+            return "calibration", not roles.get("employee") and self.env.user.has_group(
+                "hr_appraisal_campaign.group_campaign_calibration")
+        if step == "meeting":
+            if appraisal.campaign_shared and not appraisal.employee_ack_date:
+                return "employee", bool(roles.get("employee"))
+            return "manager", bool(roles.get("manager"))
+        if step == "acknowledged":
+            return "hr", bool(roles.get("hr"))
+        return False, False
+
+    @api.depends_context("uid", "lang")
+    @api.depends("campaign_step", "campaign_shared", "employee_ack_date",
+                 "campaign_id.date_start", "campaign_id.date_end",
+                 "campaign_id.deadline_self_eval", "campaign_id.deadline_manager",
+                 "campaign_id.deadline_calibration", "campaign_id.deadline_meetings")
+    def _compute_campaign_deadline_html(self):
+        today = fields.Date.context_today(self)
+        step_labels = dict(self._fields["campaign_step"]._description_selection(self.env))
+        for appraisal in self:
+            campaign = appraisal.sudo().campaign_id
+            if not campaign:
+                appraisal.campaign_deadline_html = False
+                continue
+            step = appraisal.campaign_step
+            step_index = {s: i for i, s in enumerate(s for s, _f in self.DEADLINE_STEPS)}
+            current = "meeting" if step == "acknowledged" else step
+            current_index = step_index.get(current, len(self.DEADLINE_STEPS))
+            deadlines = []
+            for index, (s, fname) in enumerate(self.DEADLINE_STEPS):
+                date = campaign[fname]
+                deadlines.append({
+                    "label": step_labels.get(s, s),
+                    "date": date and format_date(self.env, date),
+                    "done": index < current_index,
+                    "current": s == current,
+                })
+            roles = appraisal._campaign_roles() if appraisal.id else {}
+            actor, is_me = appraisal._campaign_next_action(roles)
+            next_deadline = actor and appraisal.campaign_deadline
+            days = (next_deadline - today).days if next_deadline else 0
+            if not next_deadline:
+                tone = False
+            elif days < 0:
+                tone = "danger"
+            elif days <= 3:
+                tone = "warning"
+            else:
+                tone = "primary" if is_me else "secondary"
+            appraisal.campaign_deadline_html = self.env["ir.qweb"]._render(
+                "hr_appraisal_campaign.campaign_deadline_panel", {
+                    "period_start": campaign.date_start and format_date(self.env, campaign.date_start),
+                    "period_end": campaign.date_end and format_date(self.env, campaign.date_end),
+                    "deadlines": deadlines,
+                    "actor": actor,
+                    "is_me": is_me,
+                    "step": step,
+                    "step_label": step_labels.get(step, ""),
+                    "next_date": next_deadline and format_date(self.env, next_deadline),
+                    "days": days,
+                    "tone": tone,
+                    "employee": appraisal.sudo().employee_id.name,
+                    "managers": ", ".join(appraisal.sudo().manager_ids.mapped("name")),
+                })
 
     # ------------------------------------------------------------------ views
     @api.model
