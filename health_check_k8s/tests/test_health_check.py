@@ -37,12 +37,15 @@ Acceptance Criteria:
 
 Use Case 4: Empty Data Directory
 ================================
-When the data directory is a fresh, empty volume (attachments stored
-elsewhere), the database's filestore folder doesn't exist until Odoo first
-writes to it.
+A missing filestore folder can mean that the volume didn't mount properly, so
+it fails the check by default. On an instance whose attachments are stored
+elsewhere and whose data directory is a fresh, empty volume, it is normal: the
+folder doesn't exist until Odoo first writes to it. Such an instance sets
+``health_check_create_filestore`` in its configuration file.
 
 Acceptance Criteria:
-- A missing folder is created, and the check passes
+- By default, a missing folder fails the check and is not created
+- With the option, it is created, and the check passes
 - Nothing but the folder is left behind
 """
 
@@ -143,12 +146,31 @@ class TestHealthCheckUnit(TransactionCase):
         self.assertFalse(result["ok"])
         self.assertIn("error", result)
 
-    def test_check_filestore_empty_data_dir(self):
-        """Use Case 4: A filestore folder that doesn't exist yet is created."""
+    def _check_missing_folder(self, option):
+        """Run the check on a missing folder; return (result, folder exists)."""
         with tempfile.TemporaryDirectory() as data_dir:
             path = os.path.join(data_dir, "filestore", "db")
-            with patch.object(config, "filestore", return_value=path):
+            with (
+                patch.object(config, "filestore", return_value=path),
+                patch.dict(config.options, option),
+            ):
                 result = self.controller._check_filestore(dbname="db")
+            if os.path.isdir(path):
+                self.assertEqual(os.listdir(path), [])
+            return result, os.path.isdir(path)
 
-            self.assertEqual(result, {"ok": True})
-            self.assertEqual(os.listdir(path), [])
+    def test_check_filestore_missing_folder_fails_by_default(self):
+        """Use Case 4: A missing folder is reported, and not created."""
+        for option in ({}, {"health_check_create_filestore": "False"}):
+            with self.subTest(option=option), mute_logger(HEALTH_LOGGER):
+                result, created = self._check_missing_folder(option)
+                self.assertFalse(result["ok"])
+                self.assertFalse(created)
+
+    def test_check_filestore_missing_folder_created_on_request(self):
+        """Use Case 4: With the option, a missing folder is created."""
+        result, created = self._check_missing_folder(
+            {"health_check_create_filestore": "True"}
+        )
+        self.assertEqual(result, {"ok": True})
+        self.assertTrue(created)

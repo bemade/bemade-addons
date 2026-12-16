@@ -9,7 +9,7 @@ import time
 
 from odoo import http
 from odoo.http import Response, request
-from odoo.tools import config
+from odoo.tools import config, str2bool
 
 _logger = logging.getLogger(__name__)
 
@@ -77,9 +77,10 @@ class HealthController(http.Controller):
             dbname = request.env.cr.dbname
         try:
             filestore_path = config.filestore(dbname)
-            # Odoo only creates this folder on its first write, so it is
-            # legitimately absent from a new, empty data directory.
-            os.makedirs(filestore_path, exist_ok=True)
+            # A missing folder can mean that the volume didn't mount properly,
+            # so it fails the check unless the instance declares it normal.
+            if str2bool(config.get("health_check_create_filestore") or "", False):
+                os.makedirs(filestore_path, exist_ok=True)
             fd, path = tempfile.mkstemp(dir=filestore_path, prefix=".health_check_")
             try:
                 os.write(fd, b"health check")

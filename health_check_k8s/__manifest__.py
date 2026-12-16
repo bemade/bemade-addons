@@ -40,7 +40,6 @@ Checks performed:
 
 * the database connection is live -- executes ``SELECT 1`` inside a savepoint
 * the filestore is writable -- creates, writes and unlinks a temporary file
-  (the database's folder is created first if it doesn't exist yet)
 
 The JSON body carries the diagnostic detail::
 
@@ -69,6 +68,18 @@ Under the Bemade ``odoo-operator`` this is ``spec.probes.readinessPath`` on the
 Install the module and confirm the endpoint answers 200 **before** pointing a
 readiness probe at it -- a readiness probe against a route that does not resolve
 takes the pod out of service.
+
+**Instances without a persistent filestore.** The check fails when the
+database's filestore folder doesn't exist, because that can mean the volume
+didn't mount properly. If attachments are stored elsewhere and the data
+directory is a new, empty volume (an ``emptyDir``, for instance), a missing
+folder is normal. Let the check create it, in the Odoo configuration file::
+
+    health_check_create_filestore = True
+
+Never set it where attachments are stored on the volume: an instance that came
+up on an empty volume would be declared ready with its files missing. Odoo logs
+an "unknown option" warning for it at startup, which is harmless.
 
 The endpoint is equally usable for the liveness and startup probes. Prefer a
 separate ``Job`` for major upgrades rather than widening probe tolerance.
