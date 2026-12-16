@@ -29,6 +29,9 @@
                             </div>
                         </div>
                     </setting>
+                    <setting id="sale_late_notification_remove_outdated" help="Every day, remove the open late reminders of orders that are no longer late: completed, rescheduled or cancelled. Applies to both sales and purchase orders.">
+                        <field name="late_notification_remove_outdated"/>
+                    </setting>
                 </block>
             </xpath>
         </field>
@@ -76,6 +79,9 @@
                                 <field name="purchase_late_renotify_cooldown_days" class="col-3"/>
                             </div>
                         </div>
+                    </setting>
+                    <setting id="purchase_late_notification_remove_outdated" help="Every day, remove the open late reminders of orders that are no longer late: completed, rescheduled or cancelled. Applies to both sales and purchase orders.">
+                        <field name="late_notification_remove_outdated"/>
                     </setting>
                 </block>
             </xpath>

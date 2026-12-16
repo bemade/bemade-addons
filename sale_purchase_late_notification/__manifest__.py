@@ -1,6 +1,6 @@
 {
     "name": "Sale & Purchase Late Order Notifications",
-    "version": "18.0.1.3.0",
+    "version": "18.0.1.4.0",
     "category": "Sales/Purchases",
     "summary": "Get notifications for late sale and purchase orders",
     "description": """
@@ -18,6 +18,9 @@
         A sales order, or some of its lines, can be marked as having no delivery date
         promised to the customer. Those lines are never late, and ticking the last late
         line removes the open reminder.
+
+        Optionally, the daily check also removes the open reminders of the orders that are
+        no longer late: completed, rescheduled, cancelled or with no date promised.
     """,
     "author": "Bemade",
     "website": "https://www.bemade.org",

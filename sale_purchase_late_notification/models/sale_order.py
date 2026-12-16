@@ -92,12 +92,6 @@ class SaleOrder(models.Model):
         )
         self.message_post(body=Markup("%s<ul>%s</ul>") % (title, items))
 
-    def _remove_late_activities(self):
-        """Remove, without marking it done, the open reminder of orders not late."""
-        for order in self:
-            if not order.is_late:
-                order._get_open_late_activities().unlink()
-
     def _search_is_late(self, operator, value):
         return [("order_line.is_late", operator, value)]
 

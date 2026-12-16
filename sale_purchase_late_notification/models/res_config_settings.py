@@ -4,6 +4,15 @@ from odoo import fields, models
 class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
 
+    # Shared by sale and purchase orders
+    late_notification_remove_outdated = fields.Boolean(
+        string="Remove Reminders of Orders No Longer Late",
+        config_parameter="sale_purchase_late_notification.remove_outdated_reminders",
+        help="Every day, remove the open late reminders of orders that are no longer "
+        "late: completed, rescheduled or cancelled. Applies to both sales and purchase "
+        "orders.",
+    )
+
     # Sale order late notification settings
     sale_late_notification_enabled = fields.Boolean(
         string="Enable Late Sale Order Notifications",

@@ -1,10 +1,15 @@
+import logging
 from datetime import timedelta
 from typing import TYPE_CHECKING, Optional, cast
 
 from odoo import api, fields, models
+from odoo.tools import str2bool
 
 if TYPE_CHECKING:
     from odoo.addons.mail.models.mail_activity_mixin import MailActivityMixin
+
+
+_logger = logging.getLogger(__name__)
 
 
 class BaseLateNotificationMixin(models.AbstractModel):
@@ -73,6 +78,19 @@ class BaseLateNotificationMixin(models.AbstractModel):
         if isinstance(enabled, bool):
             return enabled
         return str(enabled).lower() in ("true", "1", "yes")
+
+    @api.model
+    def _is_outdated_reminder_removal_enabled(self):
+        """Whether the daily run removes the reminders of orders no longer late.
+
+        A single setting for all the models, unlike the other parameters.
+        """
+        enabled = (
+            self.env["ir.config_parameter"]
+            .sudo()
+            .get_param("sale_purchase_late_notification.remove_outdated_reminders")
+        )
+        return str2bool(enabled, False)
 
     @api.model
     def _get_late_activity_summary(self):
@@ -265,6 +283,41 @@ class BaseLateNotificationMixin(models.AbstractModel):
             cast("MailActivityMixin", order).activity_schedule(**activity_vals)
             order.late_notification_date = fields.Datetime.now()
 
+    def _remove_late_activities(self):
+        """Remove, without marking it done, the open reminder of orders not late."""
+        for order in self:
+            if not order.is_late:
+                order._get_open_late_activities().unlink()
+
+    @api.model
+    def _get_orders_with_open_late_activity(self):
+        """Return the orders that :meth:`_get_open_late_activities` finds one for."""
+        activities = self.env["mail.activity"].search(
+            [
+                ("res_model", "=", self._name),
+                ("activity_type_id", "=", self._get_activity_type().id),
+                ("summary", "=", self._get_late_activity_summary()),
+            ]
+        )
+        return self.browse(set(activities.mapped("res_id"))).exists()
+
+    @api.model
+    def _remove_outdated_late_activities(self):
+        """Remove the open reminders of all the orders that are no longer late.
+
+        The last notification date is cleared too: an order that gets late again is
+        reminded as if for the first time, rather than after the cooldown.
+        """
+        orders = self._get_orders_with_open_late_activity()
+        for order in orders.filtered(lambda order: not order.is_late):
+            try:
+                with self.env.cr.savepoint():
+                    order._remove_late_activities()
+                    order.late_notification_date = False
+            except Exception:
+                # One order must not block the others, nor the new reminders.
+                _logger.exception("Could not remove the reminder of %s", order)
+
     @api.model
     def _get_activity_note(self):
         """Get the note to include in the activity"""
@@ -276,7 +329,13 @@ class BaseLateNotificationMixin(models.AbstractModel):
 
     @api.model
     def _cron_create_late_activities(self):
-        """Cron job entry point - only runs if notifications are enabled."""
+        """Cron job entry point.
+
+        New reminders are only created if notifications are enabled. Outdated ones are
+        removed either way, as they may date from when notifications were enabled.
+        """
+        if self._is_outdated_reminder_removal_enabled():
+            self._remove_outdated_late_activities()
         if not self._is_late_notification_enabled():
             return
         self.create_late_activities()

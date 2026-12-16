@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 19:48+0000\n"
+"POT-Creation-Date: 2026-12-16 20:20+0000\n"
 "PO-Revision-Date: 2026-12-15 12:34+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -237,6 +237,19 @@ msgstr ""
 "Activer les notifications automatiques pour les commandes clients en retard"
 
 #. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_res_config_settings__late_notification_remove_outdated
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.res_config_settings_view_form_purchase
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.res_config_settings_view_form_sale
+msgid ""
+"Every day, remove the open late reminders of orders that are no longer late:"
+" completed, rescheduled or cancelled. Applies to both sales and purchase "
+"orders."
+msgstr ""
+"Chaque jour, retirer les rappels de retard encore ouverts des commandes qui "
+"ne sont plus en retard : terminées, reportées ou annulées. S'applique aux "
+"commandes clients et aux bons de commande."
+
+#. module: sale_purchase_late_notification
 #: model:ir.model.fields,field_description:sale_purchase_late_notification.field_sale_order_line__expected_ship_date
 msgid "Expected Ship Date"
 msgstr "Date d'expédition prévue"
@@ -452,6 +465,11 @@ msgstr "Délai avant un nouveau rappel (ventes)"
 #: model:ir.model.fields,field_description:sale_purchase_late_notification.field_purchase_order_line__is_received
 msgid "Received"
 msgstr "Reçu"
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_res_config_settings__late_notification_remove_outdated
+msgid "Remove Reminders of Orders No Longer Late"
+msgstr "Retirer les rappels des commandes qui ne sont plus en retard"
 
 #. module: sale_purchase_late_notification
 #: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.res_config_settings_view_form_purchase
