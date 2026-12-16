@@ -49,9 +49,11 @@ registry.category("web_tour.tours").add("partner_address_ranking_tour", {
         // Wait for the value, not just the input: the input is in the DOM before
         // the customer onchange returns. Editing it too early opens a dropdown
         // that closes again as soon as the onchange writes the field's value.
+        // Any of the customer's addresses will do ("TourCo, ..."): another module
+        // may choose the default, and this tour only checks the dropdown's order.
         {
             content: "Wait for the customer onchange to fill the invoice address",
-            trigger: ".o_field_widget[name='partner_invoice_id'] input:value(TourInv2)",
+            trigger: ".o_field_widget[name='partner_invoice_id'] input:value(TourCo)",
         },
         // ----------------------------------------------------------------
         // Step 3: Open partner_invoice_id dropdown and assert favorite is first
@@ -75,7 +77,7 @@ registry.category("web_tour.tours").add("partner_address_ranking_tour", {
         // ----------------------------------------------------------------
         {
             content: "Wait for the customer onchange to fill the shipping address",
-            trigger: ".o_field_widget[name='partner_shipping_id'] input:value(TourShip1)",
+            trigger: ".o_field_widget[name='partner_shipping_id'] input:value(TourCo)",
         },
         {
             content: "Clear the shipping address field and open its dropdown",
