@@ -1,6 +1,6 @@
 {
     "name": "Sale & Purchase Late Order Notifications",
-    "version": "18.0.1.2.0",
+    "version": "18.0.1.3.0",
     "category": "Sales/Purchases",
     "summary": "Get notifications for late sale and purchase orders",
     "description": """
@@ -14,6 +14,10 @@
         A purchase order can be marked as having no arrival date promised by the vendor.
         Its expected arrival is then only an estimate: the order is never late, and a date
         can be requested instead, through an activity or an email to the vendor.
+
+        A sales order, or some of its lines, can be marked as having no delivery date
+        promised to the customer. Those lines are never late, and ticking the last late
+        line removes the open reminder.
     """,
     "author": "Bemade",
     "website": "https://www.bemade.org",

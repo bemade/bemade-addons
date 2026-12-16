@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Sale Order Form: Add expected_ship_date to order lines -->
+    <!-- Sale Order Form: expected ship date, and no date promised to the customer -->
     <record id="view_order_form_inherit_late_notification" model="ir.ui.view">
         <field name="name">sale.order.form.inherit.late.notification</field>
         <field name="model">sale.order</field>
@@ -8,6 +8,17 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='order_line']/list//field[@name='customer_lead']" position="after">
                 <field name="expected_ship_date"/>
+                <field name="no_date_promised" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//div[@name='lead']" position="after">
+                <field name="no_date_promised"/>
+            </xpath>
+            <!-- New lines of a ticked order start ticked -->
+            <xpath expr="//field[@name='order_line']" position="attributes">
+                <attribute name="context">{'default_no_date_promised': no_date_promised}</attribute>
+            </xpath>
+            <xpath expr="//group[@name='order_details']/field[@name='payment_term_id']" position="before">
+                <field name="no_date_promised" readonly="state == 'cancel' or locked"/>
             </xpath>
         </field>
     </record>

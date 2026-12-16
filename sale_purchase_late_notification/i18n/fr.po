@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 12:34+0000\n"
+"POT-Creation-Date: 2026-12-15 19:48+0000\n"
 "PO-Revision-Date: 2026-12-15 12:34+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -15,6 +15,30 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: sale_purchase_late_notification
+#. odoo-python
+#: code:addons/sale_purchase_late_notification/models/sale_order.py:0
+msgid "\"No Date Promised\" ticked on all lines."
+msgstr "« Aucune date promise » cochée sur toutes les lignes."
+
+#. module: sale_purchase_late_notification
+#. odoo-python
+#: code:addons/sale_purchase_late_notification/models/sale_order.py:0
+msgid "\"No Date Promised\" ticked on:"
+msgstr "« Aucune date promise » cochée sur :"
+
+#. module: sale_purchase_late_notification
+#. odoo-python
+#: code:addons/sale_purchase_late_notification/models/sale_order.py:0
+msgid "\"No Date Promised\" unticked on all lines."
+msgstr "« Aucune date promise » décochée sur toutes les lignes."
+
+#. module: sale_purchase_late_notification
+#. odoo-python
+#: code:addons/sale_purchase_late_notification/models/sale_order.py:0
+msgid "\"No Date Promised\" unticked on:"
+msgstr "« Aucune date promise » décochée sur :"
 
 #. module: sale_purchase_late_notification
 #: model:mail.template,body_html:sale_purchase_late_notification.email_template_purchase_date_request
@@ -114,7 +138,7 @@ msgstr "Paramètres de configuration"
 #. module: sale_purchase_late_notification
 #: model:ir.model,name:sale_purchase_late_notification.model_res_partner
 msgid "Contact"
-msgstr "Contact"
+msgstr ""
 
 #. module: sale_purchase_late_notification
 #: model:ir.model.fields,field_description:sale_purchase_late_notification.field_sale_order__partner_id
@@ -274,9 +298,32 @@ msgstr "Notifications de commandes en retard"
 
 #. module: sale_purchase_late_notification
 #: model:ir.model.fields,field_description:sale_purchase_late_notification.field_purchase_order__no_date_promised
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_sale_order__no_date_promised
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_sale_order_line__no_date_promised
 #: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.purchase_order_search_inherit_late_notification
 msgid "No Date Promised"
 msgstr "Aucune date promise"
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_sale_order__no_date_promised
+msgid ""
+"No delivery date was promised to the customer for any line of this order: "
+"none of them is ever considered late. Ticking or unticking this box does the"
+" same on every line."
+msgstr ""
+"Aucune date de livraison n'a été promise au client pour les lignes de cette "
+"commande : aucune n'est jamais considérée en retard. Cocher ou décocher "
+"cette case fait de même sur toutes les lignes."
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_sale_order_line__no_date_promised
+msgid ""
+"No delivery date was promised to the customer for this line. Its expected "
+"ship date is only an estimate, so the line is never considered late."
+msgstr ""
+"Aucune date de livraison n'a été promise au client pour cette ligne. Sa date"
+" d'expédition prévue n'est qu'une estimation, donc la ligne n'est jamais "
+"considérée en retard."
 
 #. module: sale_purchase_late_notification
 #: model:ir.model.fields,help:sale_purchase_late_notification.field_res_config_settings__sale_late_notification_days
