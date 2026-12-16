@@ -34,8 +34,20 @@ Acceptance Criteria:
 - Returns HTTP 503 when filestore is not writable
 - Response JSON includes filestore.ok = false
 - Check opens a file for writing (not just os.access check)
+
+Use Case 4: Empty Data Directory
+================================
+When the data directory is a fresh, empty volume (attachments stored
+elsewhere), the database's filestore folder doesn't exist until Odoo first
+writes to it.
+
+Acceptance Criteria:
+- A missing folder is created, and the check passes
+- Nothing but the folder is left behind
 """
 
+import os
+import tempfile
 from unittest.mock import patch
 
 from odoo.tests.common import HttpCase, TransactionCase
@@ -117,12 +129,26 @@ class TestHealthCheckUnit(TransactionCase):
         self.assertTrue(result["ok"])
 
     def test_check_filestore_failure(self):
-        """Use Case 3: Filestore check returns ok=False when path is not writable."""
+        """Use Case 3: Filestore check returns ok=False when path is not writable.
+
+        A path below a regular file can't be created by anyone, root included.
+        """
         with (
-            patch.object(config, "filestore", return_value="/nonexistent/path"),
+            tempfile.NamedTemporaryFile() as regular_file,
+            patch.object(config, "filestore", return_value=f"{regular_file.name}/db"),
             mute_logger(HEALTH_LOGGER),
         ):
             result = self.controller._check_filestore(dbname=self.env.cr.dbname)
 
         self.assertFalse(result["ok"])
         self.assertIn("error", result)
+
+    def test_check_filestore_empty_data_dir(self):
+        """Use Case 4: A filestore folder that doesn't exist yet is created."""
+        with tempfile.TemporaryDirectory() as data_dir:
+            path = os.path.join(data_dir, "filestore", "db")
+            with patch.object(config, "filestore", return_value=path):
+                result = self.controller._check_filestore(dbname="db")
+
+            self.assertEqual(result, {"ok": True})
+            self.assertEqual(os.listdir(path), [])

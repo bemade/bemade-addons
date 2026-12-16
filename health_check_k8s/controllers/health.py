@@ -77,6 +77,9 @@ class HealthController(http.Controller):
             dbname = request.env.cr.dbname
         try:
             filestore_path = config.filestore(dbname)
+            # Odoo only creates this folder on its first write, so it is
+            # legitimately absent from a new, empty data directory.
+            os.makedirs(filestore_path, exist_ok=True)
             fd, path = tempfile.mkstemp(dir=filestore_path, prefix=".health_check_")
             try:
                 os.write(fd, b"health check")

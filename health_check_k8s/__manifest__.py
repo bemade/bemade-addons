@@ -8,7 +8,7 @@
 
 {
     "name": "Kubernetes Health Check",
-    "version": "19.0.1.0.1",
+    "version": "19.0.1.0.2",
     "license": "LGPL-3",
     "development_status": "Beta",
     "category": "Technical",
@@ -40,6 +40,7 @@ Checks performed:
 
 * the database connection is live -- executes ``SELECT 1`` inside a savepoint
 * the filestore is writable -- creates, writes and unlinks a temporary file
+  (the database's folder is created first if it doesn't exist yet)
 
 The JSON body carries the diagnostic detail::
 
