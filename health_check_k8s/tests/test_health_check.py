@@ -34,8 +34,23 @@ Acceptance Criteria:
 - Returns HTTP 503 when filestore is not writable
 - Response JSON includes filestore.ok = false
 - Check opens a file for writing (not just os.access check)
+
+Use Case 4: Empty Data Directory
+================================
+A missing filestore folder can mean that the volume didn't mount properly, so
+it fails the check by default. On an instance whose attachments are stored
+elsewhere and whose data directory is a fresh, empty volume, it is normal: the
+folder doesn't exist until Odoo first writes to it. Such an instance sets
+``health_check_create_filestore`` in its configuration file.
+
+Acceptance Criteria:
+- By default, a missing folder fails the check and is not created
+- With the option, it is created, and the check passes
+- Nothing but the folder is left behind
 """
 
+import os
+import tempfile
 from unittest.mock import patch
 
 from odoo.tests.common import HttpCase, TransactionCase
@@ -117,12 +132,45 @@ class TestHealthCheckUnit(TransactionCase):
         self.assertTrue(result["ok"])
 
     def test_check_filestore_failure(self):
-        """Use Case 3: Filestore check returns ok=False when path is not writable."""
+        """Use Case 3: Filestore check returns ok=False when path is not writable.
+
+        A path below a regular file can't be created by anyone, root included.
+        """
         with (
-            patch.object(config, "filestore", return_value="/nonexistent/path"),
+            tempfile.NamedTemporaryFile() as regular_file,
+            patch.object(config, "filestore", return_value=f"{regular_file.name}/db"),
             mute_logger(HEALTH_LOGGER),
         ):
             result = self.controller._check_filestore(dbname=self.env.cr.dbname)
 
         self.assertFalse(result["ok"])
         self.assertIn("error", result)
+
+    def _check_missing_folder(self, option):
+        """Run the check on a missing folder; return (result, folder exists)."""
+        with tempfile.TemporaryDirectory() as data_dir:
+            path = os.path.join(data_dir, "filestore", "db")
+            with (
+                patch.object(config, "filestore", return_value=path),
+                patch.dict(config.options, option),
+            ):
+                result = self.controller._check_filestore(dbname="db")
+            if os.path.isdir(path):
+                self.assertEqual(os.listdir(path), [])
+            return result, os.path.isdir(path)
+
+    def test_check_filestore_missing_folder_fails_by_default(self):
+        """Use Case 4: A missing folder is reported, and not created."""
+        for option in ({}, {"health_check_create_filestore": "False"}):
+            with self.subTest(option=option), mute_logger(HEALTH_LOGGER):
+                result, created = self._check_missing_folder(option)
+                self.assertFalse(result["ok"])
+                self.assertFalse(created)
+
+    def test_check_filestore_missing_folder_created_on_request(self):
+        """Use Case 4: With the option, a missing folder is created."""
+        result, created = self._check_missing_folder(
+            {"health_check_create_filestore": "True"}
+        )
+        self.assertEqual(result, {"ok": True})
+        self.assertTrue(created)
