@@ -6,4 +6,5 @@ from . import (
     test_past_threshold_late_lines,
     test_no_date_promised,
     test_so_no_date_promised,
+    test_remove_outdated_reminders,
 )

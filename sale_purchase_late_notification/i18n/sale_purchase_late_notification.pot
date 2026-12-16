@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 19:48+0000\n"
-"PO-Revision-Date: 2026-12-15 19:48+0000\n"
+"POT-Creation-Date: 2026-12-16 20:20+0000\n"
+"PO-Revision-Date: 2026-12-16 20:20+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -212,6 +212,16 @@ msgid "Enable automatic notifications for late sale orders"
 msgstr ""
 
 #. module: sale_purchase_late_notification
+#: model:ir.model.fields,help:sale_purchase_late_notification.field_res_config_settings__late_notification_remove_outdated
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.res_config_settings_view_form_purchase
+#: model_terms:ir.ui.view,arch_db:sale_purchase_late_notification.res_config_settings_view_form_sale
+msgid ""
+"Every day, remove the open late reminders of orders that are no longer late:"
+" completed, rescheduled or cancelled. Applies to both sales and purchase "
+"orders."
+msgstr ""
+
+#. module: sale_purchase_late_notification
 #: model:ir.model.fields,field_description:sale_purchase_late_notification.field_sale_order_line__expected_ship_date
 msgid "Expected Ship Date"
 msgstr ""
@@ -404,6 +414,11 @@ msgstr ""
 #. module: sale_purchase_late_notification
 #: model:ir.model.fields,field_description:sale_purchase_late_notification.field_purchase_order_line__is_received
 msgid "Received"
+msgstr ""
+
+#. module: sale_purchase_late_notification
+#: model:ir.model.fields,field_description:sale_purchase_late_notification.field_res_config_settings__late_notification_remove_outdated
+msgid "Remove Reminders of Orders No Longer Late"
 msgstr ""
 
 #. module: sale_purchase_late_notification
