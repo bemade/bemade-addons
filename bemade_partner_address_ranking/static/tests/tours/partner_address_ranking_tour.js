@@ -46,9 +46,12 @@ registry.category("web_tour.tours").add("partner_address_ranking_tour", {
             trigger: "ul.ui-autocomplete > li > a:contains('TourCo')",
             run: "click",
         },
+        // Wait for the value, not just the input: the input is in the DOM before
+        // the customer onchange returns. Editing it too early opens a dropdown
+        // that closes again as soon as the onchange writes the field's value.
         {
-            content: "Wait for partner_invoice_id field to be populated (onchange settled)",
-            trigger: ".o_field_widget[name='partner_invoice_id'] input",
+            content: "Wait for the customer onchange to fill the invoice address",
+            trigger: ".o_field_widget[name='partner_invoice_id'] input:value(TourInv2)",
         },
         // ----------------------------------------------------------------
         // Step 3: Open partner_invoice_id dropdown and assert favorite is first
@@ -70,6 +73,10 @@ registry.category("web_tour.tours").add("partner_address_ranking_tour", {
         // ----------------------------------------------------------------
         // Step 4: Open partner_shipping_id dropdown and assert top-ranked is first
         // ----------------------------------------------------------------
+        {
+            content: "Wait for the customer onchange to fill the shipping address",
+            trigger: ".o_field_widget[name='partner_shipping_id'] input:value(TourShip1)",
+        },
         {
             content: "Clear the shipping address field and open its dropdown",
             trigger: ".o_field_widget[name='partner_shipping_id'] input",
