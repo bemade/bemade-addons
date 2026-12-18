@@ -46,9 +46,14 @@ registry.category("web_tour.tours").add("partner_address_ranking_tour", {
             trigger: "ul.ui-autocomplete > li > a:contains('TourCo')",
             run: "click",
         },
+        // Wait for the value, not just the input: the input is in the DOM before
+        // the customer onchange returns. Editing it too early opens a dropdown
+        // that closes again as soon as the onchange writes the field's value.
+        // Any of the customer's addresses will do ("TourCo, ..."): another module
+        // may choose the default, and this tour only checks the dropdown's order.
         {
-            content: "Wait for partner_invoice_id field to be populated (onchange settled)",
-            trigger: ".o_field_widget[name='partner_invoice_id'] input",
+            content: "Wait for the customer onchange to fill the invoice address",
+            trigger: ".o_field_widget[name='partner_invoice_id'] input:value(TourCo)",
         },
         // ----------------------------------------------------------------
         // Step 3: Open partner_invoice_id dropdown and assert favorite is first
@@ -67,9 +72,19 @@ registry.category("web_tour.tours").add("partner_address_ranking_tour", {
             trigger: "ul.ui-autocomplete > li:first-child a:contains('TourInv2')",
             run: "click",
         },
+        // The input stays blank until the onchange of the selection returns, and
+        // Odoo clears a many2one that is left blank. Wait before leaving it.
+        {
+            content: "Wait for the invoice address to be set",
+            trigger: ".o_field_widget[name='partner_invoice_id'] input:value(TourInv2)",
+        },
         // ----------------------------------------------------------------
         // Step 4: Open partner_shipping_id dropdown and assert top-ranked is first
         // ----------------------------------------------------------------
+        {
+            content: "Wait for the customer onchange to fill the shipping address",
+            trigger: ".o_field_widget[name='partner_shipping_id'] input:value(TourCo)",
+        },
         {
             content: "Clear the shipping address field and open its dropdown",
             trigger: ".o_field_widget[name='partner_shipping_id'] input",
@@ -83,6 +98,10 @@ registry.category("web_tour.tours").add("partner_address_ranking_tour", {
             content: "Select TourShip1 as the shipping address",
             trigger: "ul.ui-autocomplete > li:first-child a:contains('TourShip1')",
             run: "click",
+        },
+        {
+            content: "Wait for the shipping address to be set",
+            trigger: ".o_field_widget[name='partner_shipping_id'] input:value(TourShip1)",
         },
         // ----------------------------------------------------------------
         // Step 5: Save the SO
