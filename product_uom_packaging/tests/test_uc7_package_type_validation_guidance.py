@@ -15,6 +15,8 @@ Acceptance Criteria:
 from odoo.tests import tagged
 from odoo.tests.common import HttpCase, TransactionCase
 
+from .common import set_units
+
 
 class TestUC7PackageTypeValidationGuidance(TransactionCase):
     """Test UC7: Package Type Validation Guidance"""
@@ -217,6 +219,8 @@ class TestUC7PackageTypeValidationGuidance(TransactionCase):
 
     def test_volume_incompatibility_warning(self):
         """UC7: Warning when product volume exceeds package volume."""
+        # Dimensions in ft, volume in ft³ (UC8 covers other unit pairs)
+        set_units(self, length="ft", volume="ft3")
         # Package with dimensions but no weight limit (max_weight=0 means no limit)
         small_package = self.env["stock.package.type"].create(
             {
@@ -373,6 +377,8 @@ class TestUC7PackageTypeValidationGuidance(TransactionCase):
 
     def test_no_warning_when_volume_fits(self):
         """UC7: No volume warning when product volume fits in package."""
+        # Dimensions in ft, volume in ft³ (UC8 covers other unit pairs)
+        set_units(self, length="ft", volume="ft3")
         big_package = self.env["stock.package.type"].create(
             {
                 "name": "Big Package",
