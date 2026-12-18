@@ -6,6 +6,7 @@ from . import (
     test_uc5_multi_company_support,
     test_uc6_package_type_planning_stock_moves,
     test_uc7_package_type_validation_guidance,
+    test_uc8_package_fit_units,
     test_partner_unicity,
     test_uc_purchase_vendor_packaging,
     test_uc_sale_packaging,
