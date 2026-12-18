@@ -72,6 +72,12 @@ registry.category("web_tour.tours").add("partner_address_ranking_tour", {
             trigger: "ul.ui-autocomplete > li:first-child a:contains('TourInv2')",
             run: "click",
         },
+        // The input stays blank until the onchange of the selection returns, and
+        // Odoo clears a many2one that is left blank. Wait before leaving it.
+        {
+            content: "Wait for the invoice address to be set",
+            trigger: ".o_field_widget[name='partner_invoice_id'] input:value(TourInv2)",
+        },
         // ----------------------------------------------------------------
         // Step 4: Open partner_shipping_id dropdown and assert top-ranked is first
         // ----------------------------------------------------------------
@@ -92,6 +98,10 @@ registry.category("web_tour.tours").add("partner_address_ranking_tour", {
             content: "Select TourShip1 as the shipping address",
             trigger: "ul.ui-autocomplete > li:first-child a:contains('TourShip1')",
             run: "click",
+        },
+        {
+            content: "Wait for the shipping address to be set",
+            trigger: ".o_field_widget[name='partner_shipping_id'] input:value(TourShip1)",
         },
         // ----------------------------------------------------------------
         // Step 5: Save the SO
