@@ -118,6 +118,15 @@ BOARD_MODES = TILE_MODES + DRAW_MODES + WORD_MODES
 SEP, PAIR = "|", "="
 SHAPES = ("bar", "circle", "grid")
 LINE_MAX = 100  # intervals; past 20 the screen shows minor ticks and a tap snaps to the nearest
+# A number line is visual estimation, not calculation (owner UAT, 2026-12-19): a tick within 2 % of
+# the line's length of the right one is right. That is ±2 ticks on a line of 100 (0,28 to 0,32 for
+# 0,3) and nothing on a line under 50 intervals, where 2 % is less than one tick: those stay exact.
+LINE_TOLERANCE = 0.02
+
+
+def line_tolerance(n):
+    """How many ticks either side of the right one also count as right on a line of ``n``."""
+    return int(n * LINE_TOLERANCE + 1e-9)
 SHADE_MAX = 24  # parts in one shape: each part stays finger-sized
 WORDS_MAX = 24  # tiles in one sentence: they wrap on two or three lines and stay finger-sized
 # an elided word, its own tile: l'école → « l' » + « école » (« aujourd'hui » stays one word)
@@ -418,7 +427,8 @@ def parts_right(mode, answer, given):
     if mode in DRAW_MODES + WORD_MODES and not valid_given(mode, answer, given):
         return []
     if mode == "line":  # one part: the tick
-        return [0] if int(given.strip()) == parse_line(answer)["at"] else []
+        line = parse_line(answer)
+        return [0] if abs(int(given.strip()) - line["at"]) <= line_tolerance(line["n"]) else []
     if mode == "shade":  # the shapes with the right NUMBER of parts shaded (any parts count)
         shapes = parse_shade(answer)
         got = parse_shaded(given, len(shapes))

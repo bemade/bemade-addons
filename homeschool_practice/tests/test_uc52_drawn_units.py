@@ -91,7 +91,8 @@ class TestDrawnUnits(PracticeCase):
         self.assertTrue(items["dl-01"]._is_correct("3"))
         self.assertTrue(items["dl-02"]._is_correct("3"), "0,75 on quarters")
         self.assertTrue(items["dl-03"]._is_correct("25"), "0,25 on 100 small steps")
-        self.assertFalse(items["dl-03"]._is_correct("24"))
+        self.assertTrue(items["dl-03"]._is_correct("24"), "within 2 % of the line (owner UAT, 2026-12-19)")
+        self.assertFalse(items["dl-03"]._is_correct("22"))
         self.assertTrue(items["dl-04"]._is_correct("70"))
         self.assertEqual(core.parse_line(items["dl-03"].answer)["labels"], {0: "0", 50: "0,5", 100: "1"})
         for item in unit.item_ids:

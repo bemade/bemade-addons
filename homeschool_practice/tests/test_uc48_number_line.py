@@ -7,14 +7,15 @@ Acceptance criteria
    ``line n=8 at=3 0=0 8=1`` (``n`` equal intervals from 2 to 100, both ends labelled, the
    right tick ``at`` on the line and never labelled). An item whose answer breaks one of
    these rules is refused.
-2. **Grading.** The learner sends the tick index. The right tick (and only it) is correct,
-   exactly: no tolerance. A wrong tick is a miss; it comes back later in the round like any
+2. **Grading.** The learner sends the tick index. A number line is visual estimation (owner
+   UAT, 2026-12-19): a tick within 2 % of the line's length of the right one is correct, so
+   ±2 ticks on a line of 100 and exact on a line under 50 intervals. A wrong tick is a miss; it comes back later in the round like any
    miss (no part of it is right), and after the miss the learner moves the marker and checks
    again (« Montre-moi » puts it on the right tick): the correction is recorded on the
    attempt, never scored.
 3. **The server rejects a tick off the line** (past ``n``, negative, not a number): nothing
    is recorded and the API answers ``error: invalid`` with the card again.
-4. **A line of 100 intervals** is graded the same way (tick 25 of 100 for 0,25).
+4. **A line of 100 intervals** accepts ticks 23 to 27 for 0,25; 22 and 28 are misses.
 5. **API.** The item payload carries ``line`` (``n``, ``at``, ``labels`` as ``[tick, text]``)
    and the « Comment jouer » ``tip`` (once per learner); a miss returns ``parts_right`` (empty)
    and ``expected``; ``/session/correct`` accepts the right tick. No timing field ever.
@@ -71,9 +72,14 @@ class TestLineGrading(PracticeCase):
             self.assertFalse(self.l1._is_correct(wrong), wrong)
         self.assertEqual(self.l1._parts_right(LINE, "3"), [0])
         self.assertEqual(self.l1._parts_right(LINE, "4"), [])
-        self.assertTrue(self.l2._is_correct("25"))
-        self.assertFalse(self.l2._is_correct("24"), "no tolerance, even on 100 ticks")
-        self.assertFalse(self.l2._is_correct("26"))
+        for near in ("23", "24", "25", "26", "27"):
+            self.assertTrue(self.l2._is_correct(near), "within 2 %% of the line: %s" % near)
+        for far in ("22", "28", "0", "100"):
+            self.assertFalse(self.l2._is_correct(far), far)
+        self.assertEqual(self.l2._parts_right(self.l2.answer, "27"), [0])
+
+    def test_tolerance_by_length(self):
+        self.assertEqual([core.line_tolerance(n) for n in (8, 10, 20, 49, 50, 99, 100)], [0, 0, 0, 0, 1, 1, 2])
 
     @mute_logger("odoo.sql_db")
     def test_bad_lines_refused(self):

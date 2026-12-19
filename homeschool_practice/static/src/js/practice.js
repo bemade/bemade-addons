@@ -951,7 +951,9 @@
      *  right one; for shading, the shapes with the right NUMBER of parts shaded. */
     function drawRight(item, given) {
         if (item.answer_mode === "line") {
-            return /^[0-9]+$/.test(String(given)) && +given === item.line.at ? [0] : [];
+            // within 2 % of the line's length is right (core.LINE_TOLERANCE): ±2 ticks on a line of 100
+            var tol = Math.floor(item.line.n * 0.02 + 1e-9);
+            return /^[0-9]+$/.test(String(given)) && Math.abs(+given - item.line.at) <= tol ? [0] : [];
         }
         var got = String(given).split("|"), out = [];
         (item.shapes || []).forEach(function (sh, k) {
