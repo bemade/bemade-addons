@@ -1059,12 +1059,17 @@
             if (state.firstTouch === null && state.shownAt) { state.firstTouch = Math.round(performance.now() - state.shownAt); }
         }
         /** The tick nearest to the finger (a tap snaps; on a line of 100 small steps too). */
-        function tickAt(clientX) {
+        function tickPos(clientX) {  // the finger's position in ticks, not rounded
             var svg = board.querySelector("svg"), r = svg.getBoundingClientRect();
             var scale = Math.min(r.width / LINE_W, r.height / 170);  // the drawing is centred in its box
             var x = (clientX - r.left - (r.width - LINE_W * scale) / 2) / scale;
-            return Math.max(0, Math.min(line.n, Math.round((x - LINE_X0) / (LINE_X1 - LINE_X0) * line.n)));
+            return Math.max(0, Math.min(line.n, (x - LINE_X0) / (LINE_X1 - LINE_X0) * line.n));
         }
+        function tickAt(clientX) { return Math.round(tickPos(clientX)); }
+        // Sliding is less twitchy (owner UAT, 2026-12-19): it starts only after the finger has moved
+        // SLIDE_START px (a tap, or the wobble of lifting the finger, never moves the pin), and the pin
+        // leaves its tick only once the finger is 3/4 of the way to the next one (hysteresis).
+        var SLIDE_START = 12, HYSTERESIS = 0.75, downX = null;
         function setPick(t) {
             if (t === pick) { return; }
             pick = t; lineMark = "";
@@ -1075,7 +1080,7 @@
             firstTouch();
             e.preventDefault();
             if (isLine) {
-                sliding = true;
+                sliding = false; downX = e.clientX;
                 try { board.setPointerCapture(e.pointerId); } catch (err) { /* older Safari */ }
                 setPick(tickAt(e.clientX));
                 return;
@@ -1089,10 +1094,14 @@
             draw();
         });
         board.addEventListener("pointermove", function (e) {
-            if (sliding && canTouch()) { setPick(tickAt(e.clientX)); }  // slide along the line to adjust
+            if (downX === null || !canTouch()) { return; }
+            if (!sliding && Math.abs(e.clientX - downX) < SLIDE_START) { return; }
+            sliding = true;  // slide along the line to adjust
+            var pos = tickPos(e.clientX);
+            if (pick < 0 || Math.abs(pos - pick) >= HYSTERESIS) { setPick(Math.round(pos)); }
         });
-        board.addEventListener("pointerup", function () { sliding = false; });
-        board.addEventListener("pointercancel", function () { sliding = false; });
+        board.addEventListener("pointerup", function () { sliding = false; downX = null; });
+        board.addEventListener("pointercancel", function () { sliding = false; downX = null; });
         if (nudge) {
             [["hp-left", -1], ["hp-right", 1]].forEach(function (b) {
                 document.getElementById(b[0]).addEventListener("click", function () {
