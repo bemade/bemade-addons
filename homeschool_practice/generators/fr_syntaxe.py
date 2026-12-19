@@ -1932,3 +1932,74 @@ def cp_pronoun(rng, p):
     shown = cap(cp) if pos == "debut" else cp
     return {"prompt": "Le complément de phrase « %s » peut-il être remplacé par un pronom ? « %s »" % (shown, text),
             "options": opts("Non", ["Oui"], ["Oui", "Non"])}
+
+
+# ----------------------------------------------------------------------------- tap the words (task 143)
+TAP = {"sujet": "Touche tous les mots du sujet.", "gv": "Touche tous les mots du groupe verbe.",
+       "cp": "Touche tous les mots du complément de phrase."}
+
+
+def _choice(p, key, default):
+    """``ask=sujet,gv``: one of the values listed, drawn for each version."""
+    return [x for x in p.get(key, default).replace(" ", ",").split(",") if x]
+
+
+@register("fr_syntaxe.words")
+def words(rng, p):
+    """« Touche tous les mots du sujet / du groupe verbe / du complément de phrase. » over a
+    sentence built from its groups (so the words to tap are known). ``ask``: sujet | gv | cp
+    (a list: one drawn per version); ``cp``: none | debut | fin | milieu (where the complément
+    de phrase goes, a list too; « milieu »: « Léa, ce matin, mange une pomme. »); ``what``:
+    time | place | sub (« quand il pleut », at the end) | si (« Si tu veux, », at the start);
+    ``subj``: name,gn,kin,gnexp (« Le chat de Léa »); ``trans`` 0 | 1 (default: either).
+    A place complement only goes with a verb that has its object (« Léa mange une pomme dans
+    la cuisine »): after a verb alone, a place can be the verb's own complement (« arriver à
+    l'école »)."""
+    ask = pick(rng, _choice(p, "ask", "sujet"))
+    pos = pick(rng, _choice(p, "cp", "none"))
+    what = pick(rng, _choice(p, "what", "time,place"))
+    if ask == "cp" and pos == "none":
+        pos = pick(rng, ["debut", "fin"])
+    if what == "si":
+        si = pick(rng, SI_CLAUSES)
+        persons = (3,) if " tu " in si + " " or si.startswith("Si nous") else (3, 4)
+        s = pronoun_subject(rng, persons) if rng.random() < 0.5 else subject(rng, ("name", "kin"))
+        c = clause(rng, s=s, transitive=rng.random() < 0.6, tense="futur")
+        segments = [(si + ",", ask == "cp"), (low(s.text), ask == "sujet"), (gv(c) + ".", ask == "gv")]
+        return {"prompt": TAP[ask], "words": segments}
+    if what == "sub":
+        sub = pick(rng, SUBS_END)
+        s = subject(rng, ("name", "kin"))  # a person: « Les grenouilles marchent lorsqu'il neige » reads oddly
+        c = clause(rng, s=s, transitive=False)
+        segments = [(s.text, ask == "sujet"), (gv(c), ask == "gv"), (sub + ".", ask == "cp")]
+        return {"prompt": TAP[ask], "words": segments}
+    tense = pick(rng, _choice(p, "tense", "present,passe_compose,futur"))
+    kinds = tuple(_choice(p, "subj", "name,gn,kin"))
+    trans = {"1": True, "0": False}.get(p.get("trans"), rng.random() < 0.6)
+    if (what == "place" and pos != "none") or pos == "none":  # no « Emma lira. »: 3 words at least
+        trans = True
+    if "gnexp" in kinds:
+        for _t in range(20):  # not « la voisine de la voisine »
+            s, _head, owner = expanded_subject(rng)
+            if s.noun.sing not in owner:
+                break
+        c = clause(rng, s=s, transitive=trans, tense=tense)
+    else:
+        c = clause(rng, transitive=trans, tense=tense, subj_kinds=kinds)
+    s, g = c["s"], gv(c)
+    if what == "place" and _is_animal(s.cats):  # not « Les chevaux, dans le salon, mangent… »
+        what = "time"
+    if pos == "none":
+        return {"prompt": TAP[ask], "words": [(s.text, ask == "sujet"), (g + ".", ask == "gv")]}
+    cp = place_for(rng, c) if what == "place" else time_cp(rng, tense, ("gn", "prep", "adv"))
+    if pos == "debut":
+        segments = [(cap(cp) + ",", ask == "cp"), (low(s.text), ask == "sujet"), (g + ".", ask == "gv")]
+    elif pos == "milieu":
+        segments = [(s.text + ",", ask == "sujet"), (cp + ",", ask == "cp"), (g + ".", ask == "gv")]
+    else:
+        segments = [(s.text, ask == "sujet"), (g, ask == "gv"), (cp + ".", ask == "cp")]
+    out = {"prompt": TAP[ask], "words": segments}
+    if ask == "gv":
+        out["hint"] = ("Le groupe verbe, c'est le verbe et ses compléments. Le complément de phrase (%s) "
+                       "n'en fait pas partie : on peut l'effacer ou le déplacer." % cp)
+    return out

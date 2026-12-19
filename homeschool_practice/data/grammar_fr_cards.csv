@@ -1,4 +1,4 @@
-unit;key;prompt;options;hint
+unit;key;prompt;options;hint;answer
 « a » ou « à »;aa-01;Il ___ un vélo rouge.;*a|à;
 « a » ou « à »;aa-02;Je vais ___ l'école.;a|*à;
 « a » ou « à »;aa-03;Elle ___ faim ce matin.;*a|à;
@@ -43,6 +43,8 @@ Le verbe;vb-11;Le verbe : « Le soir, Julie range sa chambre. »;soir|*range|cha
 Le verbe;vb-12;Le verbe : « Demain, nous visiterons le musée. »;Demain|*visiterons|musée;
 Le verbe;vb-13;Le verbe : « Les joueurs écoutent l'entraîneur. »;joueurs|*écoutent|entraîneur;
 Le verbe;vb-14;Le verbe : « Mes parents aiment la musique. »;parents|*aiment|musique;
+Le verbe;vb-15;Touche le verbe conjugué.;;;"words Le soir, mon chat [dort] sur le divan."
+Le verbe;vb-16;Touche le verbe conjugué.;;"Le verbe conjugué change avec le sujet (je veux, nous voulons). L'infinitif (patiner) ne change pas.";words Léa [aime] patiner.
 Le sujet;sj-01;Le sujet : « Mes cousins arrivent demain. »;*Mes cousins|arrivent|demain;
 Le sujet;sj-02;Le sujet : « Le petit chat dort sur le divan. »;*Le petit chat|dort|sur le divan;
 Le sujet;sj-03;Le sujet : « Ma grand-mère tricote une tuque. »;*Ma grand-mère|tricote|une tuque;
@@ -57,6 +59,10 @@ Le sujet;sj-11;Le sujet : « Ce matin, le facteur sonne à la porte. »;Ce matin
 Le sujet;sj-12;Le sujet : « Dans la forêt, un renard chasse. »;Dans la forêt|*un renard|chasse;
 Le sujet;sj-13;Le sujet : « Après l'école, Léa joue au hockey. »;Après l'école|*Léa|au hockey;
 Le sujet;sj-14;Le sujet : « Les enfants et leur chien courent dehors. »;*Les enfants et leur chien|courent|dehors;
+Le sujet;sj-15;Touche tous les mots du sujet.;;;words [Le vieux bateau] flotte sur le lac.
+Le sujet;sj-16;Touche tous les mots du sujet.;;;"words Ce matin, [le facteur] sonne à la porte."
+Le sujet;sj-17;Touche tous les mots du sujet.;;"Encadre : « C'est… qui courent ? » Le sujet, c'est tout le groupe.";words [Les enfants et leur chien] courent dans le parc.
+Le sujet;sj-18;Touche tous les mots du sujet.;;"Encadre : « C'est… qui dort ? » Le sujet, c'est tout le groupe.";words [Le petit chien de Léa] dort sur le divan.
 Nom, déterminant ou adjectif;cm-01;Dans « une grande maison », « maison » est…;déterminant|*nom|adjectif;
 Nom, déterminant ou adjectif;cm-02;Dans « une grande maison », « grande » est…;déterminant|nom|*adjectif;
 Nom, déterminant ou adjectif;cm-03;Dans « une grande maison », « une » est…;*déterminant|nom|adjectif;
@@ -73,6 +79,9 @@ Nom, déterminant ou adjectif;cm-13;Dans « des petites souris », « des » est
 Nom, déterminant ou adjectif;cm-14;Dans « ses bottes mouillées », « mouillées » est…;déterminant|nom|*adjectif;
 Nom, déterminant ou adjectif;cm-15;Dans « le ciel bleu », « ciel » est…;déterminant|*nom|adjectif;
 Nom, déterminant ou adjectif;cm-16;Dans « quelques gentils voisins », « quelques » est…;*déterminant|nom|adjectif;
+"Nom, déterminant ou adjectif";cm-17;Touche tous les noms.;;;words Le [chat] gris regarde un [oiseau] dans l'[arbre].
+"Nom, déterminant ou adjectif";cm-18;Touche tous les déterminants.;;;words [Ma] sœur range [ses] livres dans [l']armoire.
+"Nom, déterminant ou adjectif";cm-19;Touche tous les adjectifs.;;;words Le [petit] chien [noir] mange une pomme [rouge].
 Accords dans le GN;gn-01;une ___ amie;grand|*grande;
 Accords dans le GN;gn-02;des fleurs ___;rouge|*rouges;
 Accords dans le GN;gn-03;une robe ___;vert|*verte;

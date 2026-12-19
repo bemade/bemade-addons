@@ -52,7 +52,8 @@ class TestGrammarDecks(PracticeCase):
         for unit in self.load().unit_ids:
             self.assertTrue(unit.intro, unit.name)
             self.assertGreaterEqual(len(unit.item_ids), 12, unit.name)
-            for item in unit.item_ids:
+            # « tap the words » cards (task 143) are checked in UC-55 to UC-60
+            for item in unit.item_ids.filtered(lambda i: i.answer_mode != "words"):
                 self.assertEqual(item.answer_mode, "choices")
                 self.assertEqual(len(item.choice_ids.filtered("correct")), 1, item.key)
                 self.assertEqual(item.answer, item.choice_ids.filtered("correct").label)

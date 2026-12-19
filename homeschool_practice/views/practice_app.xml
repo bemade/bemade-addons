@@ -54,13 +54,48 @@
                 <p class="text-muted">
                     For the adults who follow the learner: the learner never sees this page.
                 </p>
-                <div t-if="not decks" class="alert alert-info" role="alert">
+                <!-- « Revoir ensemble » (task 144): the units the learner set aside,
+                     to go over with an adult; a tutor puts each back into practice. -->
+                <div t-if="parked" class="card mb-3 border-warning o_hs_practice_parked">
+                    <div class="card-body">
+                        <h5 class="card-title mb-1">To go over together</h5>
+                        <p class="text-muted small mb-2">
+                            The learner set these units aside to go over them with an adult. They are out of his practice until you put them back.
+                        </p>
+                        <table class="table table-sm mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Unit</th>
+                                    <th class="d-none d-md-table-cell">Set aside on</th>
+                                    <th class="d-none d-md-table-cell">How</th>
+                                    <th/>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="parked" t-as="p" t-att-data-hs-parked="p['row'].id">
+                                    <td><t t-out="p['unit'].name"/> <span class="text-muted small">· <t t-out="p['deck'].name"/></span></td>
+                                    <td class="d-none d-md-table-cell" t-out="p['parked_on']"/>
+                                    <td class="d-none d-md-table-cell" t-out="p['how']"/>
+                                    <td class="text-end">
+                                        <form t-att-action="reactivate_url" method="post" class="d-inline">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="access_id" t-att-value="p['row'].id"/>
+                                            <button type="submit" class="btn btn-sm btn-primary">Put back into practice</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div t-if="not decks and not parked" class="alert alert-info" role="alert">
                     No unit is unlocked yet.
                 </div>
-                <div t-foreach="decks" t-as="row" class="card mb-3" t-att-data-hs-deck="row['deck'].id">
+                <div t-foreach="decks" t-as="row" class="card mb-3" t-att-data-hs-deck="row['deck'].id"
+                     t-att-id="'hs-deck-%d' % row['deck'].id">
                     <div class="card-body">
                         <h5 class="card-title mb-2" t-out="row['deck'].name"/>
-                        <table class="table table-sm mb-0">
+                        <table t-if="row['units']" class="table table-sm mb-0">
                             <thead>
                                 <tr>
                                     <th>Unit</th>
@@ -69,6 +104,7 @@
                                     <th class="text-end d-none d-md-table-cell">Answers</th>
                                     <th class="d-none d-md-table-cell">Unlocked on</th>
                                     <th>Last practised</th>
+                                    <th t-if="hs_manages_practice"/>
                                 </tr>
                             </thead>
                             <tbody>
@@ -82,12 +118,41 @@
                                         <t t-if="u['last_practised']" t-out="u['last_practised']"/>
                                         <span t-else="" class="text-muted">Not yet</span>
                                     </td>
+                                    <td t-if="hs_manages_practice" class="text-end">
+                                        <t t-if="u['close']" t-call="homeschool_practice.portal_practice_unit_toggle">
+                                            <t t-set="toggle" t-value="u['close']"/>
+                                        </t>
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
+                        <!-- task 147: a tutor who manages the learner's practice opens the
+                             units not open yet (each asks first, in the page's own sheet) -->
+                        <div t-if="row['locked']" t-attf-class="o_hs_practice_locked #{'mt-3' if row['units'] else ''}">
+                            <div class="text-muted small mb-1">Not open yet</div>
+                            <ul class="list-unstyled mb-0">
+                                <li t-foreach="row['locked']" t-as="toggle" t-att-data-hs-locked-unit="toggle['unit'].id"
+                                    class="d-flex align-items-center justify-content-between gap-2 py-1 border-top">
+                                    <span t-out="toggle['unit'].name"/>
+                                    <t t-call="homeschool_practice.portal_practice_unit_toggle"/>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>
         </t>
+    </template>
+
+    <!-- « Open » / « Close » of one unit (task 147): a plain POST form, so it works without a
+         script; unit_toggle.js asks the question first in the kit's confirmation sheet. -->
+    <template id="portal_practice_unit_toggle" name="Homeschool practice: open or close a unit">
+        <form t-att-action="toggle['url']" method="post" class="d-inline" t-att-data-hs-unit-action="toggle['action']"
+              t-att-data-hs-confirm-title="toggle['title']" t-att-data-hs-confirm-message="toggle['message']"
+              t-att-data-hs-confirm-yes="toggle['yes']" t-att-data-hs-confirm-cancel="toggle['cancel']">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <button t-if="toggle['action'] == 'open'" type="submit" class="btn btn-sm btn-primary">Open it</button>
+            <button t-else="" type="submit" class="btn btn-sm btn-outline-secondary">Close it</button>
+        </form>
     </template>
 </odoo>

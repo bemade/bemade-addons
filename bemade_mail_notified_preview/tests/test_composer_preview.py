@@ -111,7 +111,14 @@ class TestComposerPreview(TransactionCase):
         arch = self.env["mail.compose.message"].get_view(
             self.env.ref("mail.email_compose_message_wizard_form").id
         )["arch"]
-        names = [node.get("name") for node in etree.fromstring(arch).iter("field")]
+        # Skip the hidden fields Odoo appends for evaluating expressions (``data-used-by``):
+        # since odoo/odoo 8f362077c9 (2026-12-18) the « To » label's ``invisible`` uses
+        # ``partner_ids``, so a hidden ``partner_ids`` lands at the end of the arch.
+        names = [
+            node.get("name")
+            for node in etree.fromstring(arch).iter("field")
+            if node.get("data-used-by") is None
+        ]
         line = names.index("notified_followers_preview")
         self.assertLess(line, names.index("subject"))
         for fname in ("partner_ids", "partner_cc_ids", "partner_bcc_ids"):

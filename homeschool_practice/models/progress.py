@@ -6,7 +6,7 @@ import statistics
 from datetime import timedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 
 SECURE_BOX = 3
 
@@ -20,12 +20,46 @@ class PracticeUnitAccess(models.Model):
     student_id = fields.Many2one("homeschool.student", required=True, ondelete="cascade", index=True, check_company=True)
     unit_id = fields.Many2one("homeschool.practice.unit", required=True, ondelete="cascade", index=True)
     deck_id = fields.Many2one(related="unit_id.deck_id", store=True, index=True)
-    state = fields.Selection([("locked", "Locked"), ("unlocked", "Unlocked")], required=True, default="locked")
+    state = fields.Selection(
+        [("locked", "Locked"), ("unlocked", "Unlocked"), ("parked", "To go over together")],
+        required=True, default="locked",
+        help="To go over together (task 144): the learner set the unit aside to go over it with an adult, "
+             "or accepted the app's offer when it got too hard. It leaves his practice until a parent or "
+             "tutor puts it back.")
     unlocked_on = fields.Date()
     unlocked_by = fields.Many2one("res.users")
     first_served = fields.Boolean(help="The unit's intro has been shown.")
+    parked_on = fields.Datetime("Set aside on")
+    parked_how = fields.Selection([("button", "He chose it"), ("offer", "Offered by the app")], "How")
+    parked_session_id = fields.Many2one("homeschool.practice.session", "Set aside during", ondelete="set null")
 
     _student_unit_unique = models.Constraint("unique(student_id, unit_id)", "One access row per learner and unit.")
+
+    def _park(self, how, session=None):
+        """The learner sets the unit aside « to go over it together » (task 144): it leaves his
+        rotation (every picker reads ``state == 'unlocked'``) until an adult puts it back.
+        Only an unlocked unit; never on a daily deck (the times tables). Idempotent."""
+        for row in self:
+            if row.deck_id.quest_daily:
+                raise UserError(self.env._("The times tables are never set aside."))
+            if row.state == "parked":
+                continue
+            if row.state != "unlocked":
+                raise UserError(self.env._("Only an unlocked unit can be set aside."))
+            row.write({"state": "parked", "parked_on": fields.Datetime.now(), "parked_how": how,
+                       "parked_session_id": session.id if session else False})
+        return True
+
+    def _reactivate(self):
+        """Back into practice: unlocked again, the first unlock date kept (no new intro)."""
+        self.filtered(lambda r: r.state == "parked").write(
+            {"state": "unlocked", "parked_on": False, "parked_how": False, "parked_session_id": False})
+        return True
+
+    def action_reactivate(self):
+        """« Réactiver » (backend): a parent decision, like Unlock."""
+        self.unit_id._check_manager()
+        return self.sudo()._reactivate()
 
 
 class PracticeUnit(models.Model):
@@ -106,7 +140,7 @@ class PracticeUnit(models.Model):
                 if row.state == "unlocked":
                     break  # already open: the chain goes on from there
                 if row.unlocked_on:
-                    continue  # a parent locked it again: never reopened on its own
+                    continue  # a parent locked it again, or it is set aside: never reopened on its own
                 nxt.sudo().action_unlock(student)
                 opened |= nxt
                 break

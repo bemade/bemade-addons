@@ -4,7 +4,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     "name": "Homeschool Practice",
-    "version": "19.0.3.4.0",
+    "version": "19.0.3.9.0",
     "category": "Education",
     "summary": "Short, frequent retrieval practice with game mechanics and family-defined rewards, "
     "touch-first (iPad).",
@@ -37,7 +37,7 @@ Starter decks a parent loads from the deck list: French grammar (homophones,
 grammar, word classes, agreement, conjugation, syntax), math (« Les
 fractions »: reading, comparing, fraction of a whole number, equivalent and
 reduced fractions, ordering, fraction / decimal / percentage; « Les
-conversions »: length, mass, capacity and time units; « La géométrie »: plane
+conversions »: length, mass, capacity and time units, a fraction of a unit; « La géométrie »: plane
 figures and polygons, triangles, quadrilaterals, the circle, angles and lines,
 solids) and English (« English
 grammar »: irregular plurals, the possessive 's, past tense spelling and
@@ -46,7 +46,11 @@ English), linked to the Québec PDA curriculum items they practise. « Additions
 et soustractions » is loaded on its own (« Load additions and subtractions »):
 generated keypad cards, the addition and subtraction facts up to 20, the
 complements to 10 and to 100, then mental calculation with 2-digit numbers
-(± 1 digit, ± whole tens, ± 2 digits), half of them crossing a ten.
+(± 1 digit, ± whole tens, ± 2 digits), half of them crossing a ten. « Tables de
+multiplication » is loaded on its own too (« Load times tables »): tables 2 to 12 (× 0 to
+× 12), a quest every day, the next table opening on its own at 80 %; nothing is unlocked
+(the parent opens the first tables), and a family's existing tables deck only gets its
+missing facts.
 
 A card can show a drawn figure (the geometry set): the deck's data gives a short
 figure spec (« tri kind=isosceles rot=20 ») and the module draws it as an SVG
@@ -86,6 +90,42 @@ nombre décimal, pourcentage », « Les fractions équivalentes », « Infinitif
 verbe conjugué » and the units of « La géométrie »; an upgrade adds them to every
 family's loaded decks.
 
+Two more board cards are drawn on the screen from the card's answer (an interactive
+picture, not an image): the **number line** (« Place 3/8 sur la droite. »: a line from 0 to
+1, or 0 to 2, cut in equal steps, both ends labelled; the learner taps the tick, taps again
+to move it, then « Vérifier »; past 20 steps the small ticks are drawn finer, a tap snaps to
+the nearest one and two arrow buttons move it by one) and **shading** (« Colorie 2/5 du
+disque. »: a strip, a disc or a grid cut in equal parts; the learner taps parts to colour or
+clear them; any parts count, only their number is judged; a card may ask for two strips,
+« 2/4 du haut et 1/2 du bas », and is right only when both are). The server judges the tick or
+the shaded parts and refuses a tick off the line or a part the shape does not have. A miss
+is corrected on the spot like a tile card (« Montre-moi » shows the tick or colours the
+parts); a two-strip card with one strip right counts as partly right and does not come back
+in the round. « Quelle fraction est coloriée ? » is a choices card under a drawn strip, disc
+or grid, its wrong choices the fraction upside down and the white parts. These cards are
+generated in « Lire une fraction », « Les fractions équivalentes » and « Ordonner des
+fractions », and in a new unit, « Les décimaux sur la droite » (0,3 on a line of tenths, 0,75
+on quarters, 0,25 on a line of 100 small steps; decimal comma), locked for every learner
+until a parent unlocks it. An upgrade adds them to every family's loaded deck and unlocks
+nothing.
+
+**Tap the words** cards show a sentence as word tiles under an instruction (« Touche tous
+les mots du sujet », « … du groupe verbe », « … du complément de phrase », « Touche le verbe
+conjugué », « Touche tous les noms / déterminants / adjectifs »). The learner taps each word
+(a second tap turns it off), then « Vérifier ». Right is exactly the group or the class
+asked: a word missing or one too many is a miss, corrected on the spot like a tile card
+(the words right stay green, the extra ones turn red, « Montre-moi » lights the group), and
+the card does not come back in the round. An elided word is its own tile (« l' » +
+« école »); punctuation sticks to the word before it. The server sends the tiles and refuses
+a tile the sentence does not have. The sentences are generated from their groups, so the
+words to tap are known: a moved complément de phrase (start, middle, end, « quand il
+pleut », « Si tu veux, »), a long subject (« Le petit chien de Léa »), coordinated subjects,
+the conjugated verb of « Léa aime patiner » (never the infinitive), the groupe verbe with its
+complements and without the complément de phrase, and 2 or 3 nouns, determiners or
+adjectives. They join « Le verbe », « Le sujet », « Nom, déterminant ou adjectif », « Sujet,
+groupe verbe, complément de phrase » and « Le complément de phrase », mixed with the
+existing cards; an upgrade adds them to every family's loaded decks and unlocks nothing.
+
 In « Syntaxe et ponctuation », the unit « Des phrases plus complexes » (after « Le
 complément de phrase ») asks for the sujet, the groupe verbe, the complément de phrase or
 the pronoun that replaces the subject in longer sentences: an expanded subject (adjective,
@@ -108,6 +148,22 @@ never asked to name a family not taught yet. From the primes on: name the sequen
 nature of a number. 1 and 36
 are square and triangular, 3 is prime and triangular: their cards take the combined option,
 which also shows as a wrong choice on about 3 other cards in 10, so it is never a giveaway.
+
+« Revoir ensemble »: a learner must not grind on what he has not been taught well
+enough. On every card of a unit that is not a times table, a small header button
+(« 🤝 Revoir ensemble ») asks « Tu veux revoir « … » avec un adulte avant de t'exercer ? »;
+the app also offers it, once per round, right after a second card is lost (missed
+even on its last retry). « Oui » sets the WHOLE unit aside (« À revoir ensemble »): it
+leaves the learner's practice (no picker, quest or session draws it), the round ends as
+finished (its quests move, the XP earned is kept, no penalty) and the learner is told
+« C'est noté ! On le reverra ensemble. ». « Non » changes nothing. Never on the times
+tables. A parent puts it back with « Réactiver » (Practice › À revoir ensemble, or the
+learner's practice units), a tutor with « Remettre dans la pratique » on the learner's
+progress page; the first unlock date is kept, and auto-unlock never reopens it by itself.
+No notification is sent. The fraction-of-a-unit cards of « Les conversions » (1/2 km,
+3/4 kg, 1/10 L…) have their own unit, « Une fraction d'une unité »; an upgrade moves them
+there in every family and unlocks it for every learner who had « kg et g » or « L et mL »
+unlocked.
 
 Response time is measured silently (first touch and submit latency, tagged by
 device and input type) and used only to assess automaticity against the
@@ -186,6 +242,16 @@ never shown to the learner; its dates are in the reader's language (« 4 déc.
 2026 », the kit's ``pk_format_date``). Every practice entry belongs to the homeschool
 app of the kit (19.0.1.27.0 or later).
 
+Tutors who manage a learner's practice open and close his units from that page
+(task 147): on the learner's form, Practice tab, « Tutors who manage practice »
+ticks some of his tutors (resource users only; empty by default). For them the
+page lists every active deck of the family with all its units, « Close » on the
+open ones and « Open » on the others; each asks first in the app's own
+confirmation sheet (« Open “Table of 7” for Sam? », Yes / Cancel) and still
+posts without a script. Closing keeps the progress; reopening picks up where it
+was (the first unlock date is kept). Units set aside « to go over together »
+keep their own button. The other tutors read the page as before.
+
 Multi-learner
 -------------
 Every record belongs to a learner (``homeschool.student``) and to the
@@ -205,6 +271,12 @@ attached to the learner) only.
         "views/portal_templates.xml",
         "views/practice_app.xml",
     ],
+    "assets": {
+        # task 147: the confirmation of « Open » / « Close » on the tutor's progress page
+        "bemade_portal_kit.assets_shell": [
+            "homeschool_practice/static/src/js/unit_toggle.js",
+        ],
+    },
     "installable": True,
     "application": False,
 }

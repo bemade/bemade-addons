@@ -449,3 +449,191 @@ def gn_agree(rng, p):
         hint = _adj_hint(noun.form(number), noun.gender, number, adj, right)
         return {"prompt": prompt, "options": opts, "hint": hint}
     raise ValueError("no noun / adjective pair for %r" % p)
+
+
+# ----------------------------------------------------------------------------- tap the words (task 143)
+# The same sentences, shown as word tiles: the learner taps the group or the class asked.
+# Each sentence is built from its parts, so the words to tap are known, never guessed from
+# the text (``core.segments_answer``: ``[(text, tap)]``).
+TAP_VERB = "Touche le verbe conjugué."
+TAP_SUBJECT = "Touche tous les mots du sujet."
+TAP_CLASS = {"noun": "Touche tous les noms.", "det": "Touche tous les déterminants.",
+             "adj": "Touche tous les adjectifs."}
+# verbs followed by an infinitive (« Léa aime patiner »): only the first one is conjugated
+TWO_VERBS = ("aimer", "vouloir", "pouvoir", "devoir", "préférer")
+
+
+def _kinds(p, default):
+    """``kind=plain,cp``: one of the kinds listed, drawn for each version."""
+    return [k for k in p.get("kind", default).replace(" ", ",").split(",") if k]
+
+
+def _opening(rng, future=False):
+    return pick(rng, FUTURE_STARTS if future else TIME_STARTS)[0]
+
+
+def _lead(subj_text, first):
+    """The subject as written: a capital when it opens the sentence (« je » → « Je »)."""
+    return fr.capitalize(subj_text) if first else subj_text
+
+
+@register("fr_grammaire.verb_words")
+def verb_words(rng, p):
+    """« Touche le verbe conjugué. » over « Mon chien court dans le parc. ». ``kind`` (one
+    drawn per version, comma-separated): plain | cp (a time complement first) | futur
+    (« Demain, ») | pronoun (je, tu, nous…) | two (« Léa aime patiner »: a conjugated verb
+    and an infinitive; only the conjugated one is right)."""
+    kind = pick(rng, _kinds(p, "plain"))
+    if kind == "two":
+        subj = subject(rng, {"person"}, pronoun=rng.random() < 0.4)
+        inf = pick(rng, [i for i in intrans_verbs(subj) if "{poss}" not in INTRANS[i][1][0][0]])
+        first = fr.conjugate(fr.verb(pick(rng, TWO_VERBS)), "present", subj["person"])
+        rest = inf
+        if rng.random() < 0.5:
+            rest = "%s %s" % (inf, place(rng, inf, subj)[0])
+        segments = _subject_verb(subj, first, True) + [(rest + ".", False)]
+        return {"prompt": TAP_VERB, "words": segments,
+                "hint": "Le verbe conjugué change avec le sujet (je veux, nous voulons). "
+                        "« %s » est à l'infinitif : il ne change pas." % inf}
+    future = kind == "futur"
+    subj = subject(rng, {"person"}, pronoun=True) if kind == "pronoun" else subject(rng, {"person", "animal"})
+    c = clause(rng, "futur" if future else "present", subj=subj)
+    opening = _opening(rng, future) if kind in ("cp", "futur") else None
+    segments = [(opening + ",", False)] if opening else []
+    segments += _subject_verb(subj, c["verb"], True, first=not opening) + [(c["comp"] + ".", False)]
+    return {"prompt": TAP_VERB, "words": segments}
+
+
+def _subject_verb(subj, form, tap_verb, first=True):
+    """The subject and the verb as segments (« je » + « aime » → « J' » + « aime »)."""
+    text = _lead(subj["text"], first)
+    if subj["text"].lower() == "je" and fr.starts_with_vowel(form):
+        text = text[:-1] + "'"
+    return [(text, not tap_verb), (form, tap_verb)]
+
+
+def _long_subject(rng):
+    """A subject with a complement of the noun: « Le petit chien de Léa », « Les amis de
+    Noah » (the head noun is something one « has »: family, friends, pets)."""
+    pool = [n for n in fr.nouns() if (n.cats & {"family", "pet"} or n.sing in POSS_WORDS) and not n.cats & {"body"}]
+    noun = pick(rng, pool)
+    number = "p" if rng.random() < 0.35 else "s"
+    adjs = [x for x in fr.adjectives() if _fits(x, noun) and not (x.pre and noun.elide and noun.gender == "m")]
+    a = pick(rng, adjs) if adjs and rng.random() < 0.5 else None
+    gn = fr.GN(noun, number, "def", a)
+    owner = pick(rng, [n for n, _g in NAMES])
+    return {"text": "%s %s" % (gn.text, fr.contract("de", owner)), "head": gn.noun_form, "gender": noun.gender, "number": number,
+            "person": gn.person, "cats": fr.subject_cats(noun), "kind": "gn", "gn": gn}
+
+
+@register("fr_grammaire.subject_words")
+def subject_words(rng, p):
+    """« Touche tous les mots du sujet. » ``kind`` (one drawn per version): gn | pronoun |
+    cp (a complement first, then the subject) | coord (two subjects joined by « et ») | long
+    (« Le petit chien de Léa »)."""
+    kind = pick(rng, _kinds(p, "gn"))
+    if kind == "pronoun":
+        subj = subject(rng, {"person"}, pronoun=True, persons=[2, 2, 5, 3, 4])
+    elif kind == "coord":
+        first = subject(rng, {"person"}, number="p", name=False, dets=("def", "poss3"))
+        subj = dict(first, text="%s et %s" % (first["text"], pick(rng, COORD_SECOND)[0]), number="p", person=5)
+    elif kind == "long":
+        subj = _long_subject(rng)
+    else:
+        subj = subject(rng, {"person", "animal"}, adj=rng.random() < 0.3)
+    for _t in range(50):
+        c = clause(rng, subj=subj, transitive=False if kind == "coord" else None)
+        if c["comp"].lower() != subj["text"].lower():
+            break
+    opening = _opening(rng) if kind == "cp" else None
+    segments = [(opening + ",", False)] if opening else []
+    segments += _subject_verb(subj, c["verb"], False, first=not opening) + [(c["comp"] + ".", False)]
+    out = {"prompt": TAP_SUBJECT, "words": segments}
+    if kind in ("long", "coord"):
+        out["hint"] = "Encadre : « C'est… qui %s ? » Le sujet, c'est tout le groupe." % c["verb"]
+    return out
+
+
+
+def _gn_segments(gn):
+    """A GN as tagged segments: determiner, adjective, noun in their written order."""
+    out = [(gn.det, "det")] if gn.det else []
+    if gn.adj_form and gn.adj and gn.adj.pre:
+        out += [(gn.adj_form, "adj"), (gn.noun_form, "noun")]
+    elif gn.adj_form:
+        out += [(gn.noun_form, "noun"), (gn.adj_form, "adj")]
+    else:
+        out.append((gn.noun_form, "noun"))
+    return out
+
+
+def _place_segments(text):
+    """« dans le parc » → preposition, determiner, noun; « vers l'école » too; ``None`` for a
+    contracted article (« au chalet »: « au » is a preposition and a determiner at once)."""
+    words = text.split()
+    if any(w in ("au", "aux", "du", "des") for w in words):
+        return None
+    last = words[-1]
+    if "'" in last:
+        det, noun = last.split("'", 1)
+        return [(w, "") for w in words[:-1]] + [(det + "'", "det"), (noun, "noun")]
+    if len(words) < 3:
+        return None
+    return [(w, "") for w in words[:-2]] + [(words[-2], "det"), (last, "noun")]
+
+
+# time complements opening a class card, tagged (« Samedi » alone is left out: a noun
+# without its determiner reads like a name here)
+TIME_TAGGED = [[("Le", "det"), ("soir", "noun")], [("Ce", "det"), ("matin", "noun")],
+               [("Après", ""), ("l'", "det"), ("école", "noun")], [("Cet", "det"), ("après-midi", "noun")],
+               [("Pendant", ""), ("la", "det"), ("récréation", "noun")], [("Chaque", "det"), ("matin", "noun")]]
+
+
+@register("fr_grammaire.class_words")
+def class_words(rng, p):
+    """« Touche tous les noms / déterminants / adjectifs. » over a sentence of 2 or 3 words
+    of that class (``target``: noun | det | adj). Every noun group is built from its
+    determiner, noun and adjective, so each word's class is known. No first name, no
+    pronoun, no contracted article (« au »): every word of the class is in a plain noun
+    group."""
+    target = p.get("target", "noun")
+    for _try in range(300):
+        want_adj = target == "adj"
+        subj = subject(rng, {"person", "animal"}, name=False, adj=want_adj or rng.random() < 0.3)
+        gn = subj["gn"]
+        if want_adj and not gn.adj_form:
+            continue
+        if gn.det == "de":
+            continue
+        transitive = want_adj or rng.random() < 0.6
+        verbs = transitive_verbs(subj)
+        if transitive and verbs:
+            v = pick(rng, verbs)
+            obj = obj_group(rng, v, subj, adj_chance=1.0 if want_adj else 0.3)
+            if want_adj and not obj.adj_form:
+                continue
+            if obj.det == "de":
+                continue
+            form = conj(v, "present", subj)
+            rest = _gn_segments(obj)
+        else:
+            if not intrans_verbs(subj):
+                continue
+            inf = pick(rng, intrans_verbs(subj))
+            form = conj(any_verb(inf), "present", subj)
+            rest = _place_segments(place(rng, inf, subj)[0])
+            if rest is None:
+                continue
+        tagged = []
+        if rng.random() < 0.35:
+            tagged += pick(rng, TIME_TAGGED)
+            tagged[-1] = (tagged[-1][0] + ",", tagged[-1][1])
+        tagged += _gn_segments(gn) + [(form, "")] + rest
+        if not tagged[0][0][:1].isupper():
+            tagged[0] = (fr.capitalize(tagged[0][0]), tagged[0][1])
+        tagged[-1] = (tagged[-1][0] + ".", tagged[-1][1])
+        count = sum(1 for _t, tag in tagged if tag == target)
+        if not 2 <= count <= 3:
+            continue
+        return {"prompt": TAP_CLASS[target], "words": [(t, tag == target) for t, tag in tagged]}
+    raise ValueError("no sentence with 2 or 3 words of class %s" % target)
