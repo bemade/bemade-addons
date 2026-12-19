@@ -41,7 +41,7 @@
                     </div>
                     <group>
                         <group>
-                            <field name="year" options="{'format': false}" />
+                            <field name="year" options="{'enable_formatting': false}" />
                             <field name="owner_id" options="{'no_create': True}" />
                             <field
                 name="department_id"
@@ -80,7 +80,7 @@
         decoration-danger="status in ('off_track', 'missed')"
       >
                 <field name="sequence" widget="handle" />
-                <field name="year" options="{'format': false}" />
+                <field name="year" options="{'enable_formatting': false}" />
                 <field name="name" />
                 <field name="measurable" optional="show" />
                 <field name="owner_id" widget="many2one_avatar_user" />

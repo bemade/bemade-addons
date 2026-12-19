@@ -33,7 +33,7 @@
                         <group>
                             <field
                 name="year"
-                options="{'format': false}"
+                options="{'enable_formatting': false}"
                 readonly="not can_manage"
               />
                             <field name="quarter" readonly="not can_manage" />
@@ -87,7 +87,7 @@
         decoration-success="status == 'done'"
         decoration-danger="status in ('off_track', 'not_done')"
       >
-                <field name="year" options="{'format': false}" />
+                <field name="year" options="{'enable_formatting': false}" />
                 <field name="quarter" />
                 <field name="name" />
                 <field name="owner_id" widget="many2one_avatar_user" />
@@ -123,9 +123,9 @@
                         <field name="goal_id" class="text-muted" />
                         <field name="department_id" class="small" />
                         <footer>
-                            <span class="small">Q<field name="quarter" /> <field
+                            <span class="small"><field name="quarter" /> <field
                   name="year"
-                  options="{'format': false}"
+                  options="{'enable_formatting': false}"
                 /></span>
                             <field
                 name="owner_id"
