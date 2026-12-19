@@ -18,6 +18,11 @@ CAP_FACTOR = 2  # x session_size: past it, no new card and a miss comes back rig
 CEILING_FACTOR = 3  # x session_size: the session ends there (task 140)
 
 
+class InvalidAnswer(UserError):
+    """An answer the card's board cannot produce (a tick off the number line, a part the
+    shape does not have): refused before anything is recorded (task 142)."""
+
+
 class PracticeSession(models.Model):
     _name = "homeschool.practice.session"
     _description = "Practice session"
@@ -42,6 +47,11 @@ class PracticeSession(models.Model):
     position = fields.Integer(help="Index of the item being served.")
     retries = fields.Text(default="{}")
     shown = fields.Text(default="{}", help="The version drawn for each position of the queue (engine state).")
+    dropped = fields.Text(default="[]", help="Items missed even on their last retry, out of the round (engine state).")
+    park_offer_unit_id = fields.Many2one(
+        "homeschool.practice.unit", "« Go over together » offered for", ondelete="set null",
+        help="The app offered to set this unit aside once 2 cards of the round were lost (task 144): "
+             "at most once per round.")
     item_count = fields.Integer(compute="_compute_counts", store=True)
     correct_count = fields.Integer(compute="_compute_counts", store=True)
     miss_count = fields.Integer(compute="_compute_counts", store=True)
@@ -309,6 +319,10 @@ class PracticeSession(models.Model):
         if item != self._current_item():
             raise UserError(self.env._("This is not the item being served."))
         version = self._shown_version()
+        if not gen_core.valid_given(item.answer_mode, version.get("answer"), given):
+            # a tick off the line, a part the shape does not have (task 142), a tile the sentence
+            # does not have (task 143): refused, not recorded
+            raise InvalidAnswer(self.env._("This answer does not fit the card."))
         attempt = Attempt.create({
             "session_id": self.id, "item_id": item.id, "given": given, "hint_used": bool(hint_used),
             "variant_id": version.get("variant_id") or False, "version_key": version.get("key") or False,
@@ -327,9 +341,54 @@ class PracticeSession(models.Model):
             mastery = mastery.create({"student_id": self.student_id.id, "item_id": item.id})
         events["became_automatic"] = mastery._apply(attempt)
         item.unit_id._progress(self.student_id)
-        self._move_queue(item, attempt)
+        dropped = self._move_queue(item, attempt)
+        if dropped:
+            self._offer_park(item, events)
         self._after_answer(attempt, events)
         return attempt, events
+
+    def _offer_park(self, item, events):
+        """« Revoir ensemble » offered (task 144): once 2 DIFFERENT cards of the round have
+        been lost (dropped out of retries), the reply offers to set the unit of the card just
+        dropped aside. At most once per round; never on a daily deck (the times tables) nor
+        for a unit that is not unlocked."""
+        if self.park_offer_unit_id or len(json.loads(self.dropped or "[]")) < 2:
+            return
+        unit = item.unit_id
+        if unit.deck_id.quest_daily or not unit._unlocked_for(self.student_id):
+            return
+        self.park_offer_unit_id = unit
+        events["offer_park"] = unit.id
+
+    def _park_units(self):
+        """The units the learner may set aside from this round: those of its cards."""
+        Item = self.env["homeschool.practice.item"].sudo().with_context(active_test=False)
+        return (Item.browse(self._queue()).exists() | self.sudo().attempt_ids.item_id).unit_id
+
+    def _park(self, unit, how="button"):
+        """« Oui, on le revoit ensemble » (task 144): the unit leaves the learner's practice
+        (``parked``) and the round ends as FINISHED (``_finish``: the quests move, the XP
+        earned is kept and the session XP paid; nothing is taken back). From an open round,
+        a unit of its cards; from a round already over, only the unit the app offered on its
+        last card. Never a daily deck (the times tables). Idempotent. Returns the finish's
+        events."""
+        self.ensure_one()
+        Access = self.env["homeschool.practice.unit.access"].sudo()
+        row = Access.search([("student_id", "=", self.student_id.id), ("unit_id", "=", unit.id)], limit=1)
+        if unit.deck_id.quest_daily:
+            raise UserError(self.env._("The times tables are never set aside."))
+        if row.state == "parked" and row.parked_session_id == self:
+            return self._finish()
+        if self.state == "open":
+            allowed = unit in self._park_units()
+        else:
+            allowed = self.state == "done" and unit == self.park_offer_unit_id
+        if not allowed or not row:
+            raise UserError(self.env._("This unit is not in this round."))
+        if how != "offer" or unit != self.park_offer_unit_id:
+            how = "button"
+        row._park(how, self)
+        return self._finish()
 
     def _cap(self):
         """Cards answered after which no new card enters the session (task 140)."""
@@ -353,18 +412,21 @@ class PracticeSession(models.Model):
         filler. Missed once more with its budget used up, the item leaves the session (its
         later cards are dropped; it is never a filler). At the ceiling the rest of the queue
         is dropped: the session is over and finishes through the usual path (no current
-        item, then ``_finish``)."""
+        item, then ``_finish``). Returns True when the item has just left the round, lost
+        (kept in ``dropped``, task 144)."""
         q = self._queue()
         retries = json.loads(self.retries or "{}")
+        lost = False
         pos = self.position + 1
         cap, ceiling = self._cap(), self._ceiling()
-        if not attempt.correct and item.answer_mode in gen_core.TILE_MODES and attempt.parts_right:
+        if not attempt.correct and item.answer_mode in gen_core.BOARD_MODES and attempt.parts_right:
             # a partly right ordering / matching card (task 137): the learner corrects it on the
             # spot; it is not re-presented in this session (and is never a filler)
             retries[str(item.id)] = MAX_RETRIES
             q = q[:pos] + [i for i in q[pos:] if i != item.id]
             if pos >= len(q) and len(q) < cap:
                 q += self._secure_filler(self._spent(retries))[:1].ids
+            lost = True
         elif not attempt.correct:
             count = retries.get(str(item.id), 0)
             if count < MAX_RETRIES:
@@ -385,8 +447,14 @@ class PracticeSession(models.Model):
                 if pos >= len(q) and len(q) < cap:
                     filler = self._secure_filler(self._spent(retries))[:1]
                     q += filler.ids
+                lost = True
         del q[ceiling:]
-        self.write({"queue": json.dumps(q), "position": pos, "retries": json.dumps(retries)})
+        vals = {"queue": json.dumps(q), "position": pos, "retries": json.dumps(retries)}
+        dropped = json.loads(self.dropped or "[]")
+        if lost and item.id not in dropped:
+            vals["dropped"] = json.dumps(dropped + [item.id])
+        self.write(vals)
+        return lost and item.id not in dropped
 
     def _correct(self, attempt, given, correction_ms=0, shown=False):
         """Ordering / matching (task 137): after a miss the learner corrects the card on the
@@ -397,7 +465,7 @@ class PracticeSession(models.Model):
         self.ensure_one()
         attempt = attempt.sudo()
         item = attempt.item_id
-        if attempt.session_id != self or attempt.correct or item.answer_mode not in gen_core.TILE_MODES:
+        if attempt.session_id != self or attempt.correct or item.answer_mode not in gen_core.BOARD_MODES:
             raise UserError(self.env._("Only a missed ordering or matching card can be corrected."))
         answer = attempt.shown_answer or item.answer
         right = item._check_shown(answer, given)
@@ -492,7 +560,7 @@ class PracticeAttempt(models.Model):
     @api.depends("item_id", "given", "shown_answer")
     def _compute_parts_right(self):
         for a in self:
-            if a.item_id.answer_mode in gen_core.TILE_MODES:
+            if a.item_id.answer_mode in gen_core.BOARD_MODES:
                 parts = a.item_id._parts_right(a.shown_answer or a.item_id.answer, a.given)
                 a.parts_right = ",".join(str(i) for i in parts)
             else:

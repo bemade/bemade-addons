@@ -51,6 +51,23 @@ class Student(models.Model):
         "Tips seen", help="The card types whose « Comment jouer » tip the learner was shown once "
                           "(« order », « match »): it is not shown again.")
 
+    # task 147: the tutors (resource users) who may open and close units from the portal
+    practice_manager_user_ids = fields.Many2many(
+        "res.users", "homeschool_student_practice_manager_rel", "student_id", "user_id",
+        string="Tutors who manage practice", domain="[('id', 'in', resource_user_ids)]",
+        help="Among the learner's tutors (resource users), the ones who may open and close his practice units "
+             "from the portal's progress page (« Open » / « Close »). The others only read the page.")
+
+    @api.constrains("practice_manager_user_ids", "resource_user_ids")
+    def _check_practice_managers(self):
+        for s in self:
+            stray = s.practice_manager_user_ids - s.resource_user_ids
+            if stray:
+                raise ValidationError(self.env._(
+                    "Only the learner's tutors (resource users) can manage his practice, not %(names)s. "
+                    "To remove a tutor, untick him in « Tutors who manage practice » first.",
+                    names=", ".join(stray.mapped("name"))))
+
     practice_ramp_start = fields.Date(
         "Ramp from", help="With a ramp: the day the learner's bigger day starts growing (week 1).")
     practice_ramp_weeks = fields.Integer(

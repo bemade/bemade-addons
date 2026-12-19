@@ -115,3 +115,16 @@ fd-16;math_fractions.order_fdp;
 fd-17;math_fractions.match_fdp;to=decimal
 fd-18;math_fractions.match_fdp;to=percent
 eq-17;math_fractions.match_equivalent;
+lf-17;math_fractions.shade;shape=bar
+lf-18;math_fractions.shade;shape=circle
+lf-19;math_fractions.shaded_read;
+lf-20;math_fractions.shade;shape=grid
+eq-18;math_fractions.shade_equivalent;
+eq-19;math_fractions.line_place;kind=equiv
+or-19;math_fractions.line_place;kind=simple
+or-20;math_fractions.line_place;kind=multiple
+or-21;math_fractions.line_place;kind=simple upto=2
+dl-01;math_fractions.line_decimal;step=10
+dl-02;math_fractions.line_decimal;step=4
+dl-03;math_fractions.line_decimal;step=100
+dl-04;math_fractions.line_decimal;step=100 tenths

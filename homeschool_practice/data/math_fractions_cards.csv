@@ -1,4 +1,4 @@
-unit;key;prompt;options;hint;answer
+unit;key;prompt;options;hint;answer;figure
 Lire une fraction;lf-01;« 3 parts sur 8 » s'écrit…;*3/8|8/3|3/5;;
 Lire une fraction;lf-02;Une pizza est coupée en 4 parts égales. Léa en mange 1. Quelle fraction de la pizza a-t-elle mangée ?;*1/4|4/1|1/3;;
 Lire une fraction;lf-03;1/2 se lit…;*un demi|un deux|un quart;;
@@ -15,17 +15,21 @@ Lire une fraction;lf-13;« sept douzièmes » s'écrit…;*7/12|12/7|7/2;;
 Lire une fraction;lf-14;4/9 se lit…;*quatre neuvièmes|neuf quarts|quatre neufs;;
 Lire une fraction;lf-15;Un gâteau est coupé en 6 parts égales. On mange les 6 parts. Quelle fraction du gâteau a été mangée ?;*6/6|1/6|0/6;;
 Lire une fraction;lf-16;Un disque est coupé en 3 parts pas égales et une part est coloriée. A-t-on colorié 1/3 du disque ?;*Non, les parts doivent être égales|Oui, une part sur trois;;
-Comparer à 0, à 1/2 et à 1;c12-01;3/8, comparée à 1/2, est…;*plus petite que 1/2|égale à 1/2|plus grande que 1/2;Le double de 3, c'est 6. Plus que 8 : plus grande que 1/2 ; égal à 8 : égale ; moins : plus petite.;
-Comparer à 0, à 1/2 et à 1;c12-02;4/8, comparée à 1/2, est…;plus petite que 1/2|*égale à 1/2|plus grande que 1/2;Le double de 4, c'est 8. Plus que 8 : plus grande que 1/2 ; égal à 8 : égale ; moins : plus petite.;
-Comparer à 0, à 1/2 et à 1;c12-03;5/8, comparée à 1/2, est…;plus petite que 1/2|égale à 1/2|*plus grande que 1/2;Le double de 5, c'est 10. Plus que 8 : plus grande que 1/2 ; égal à 8 : égale ; moins : plus petite.;
-Comparer à 0, à 1/2 et à 1;c12-04;2/6, comparée à 1/2, est…;*plus petite que 1/2|égale à 1/2|plus grande que 1/2;Le double de 2, c'est 4. Plus que 6 : plus grande que 1/2 ; égal à 6 : égale ; moins : plus petite.;
-Comparer à 0, à 1/2 et à 1;c12-05;3/6, comparée à 1/2, est…;plus petite que 1/2|*égale à 1/2|plus grande que 1/2;Le double de 3, c'est 6. Plus que 6 : plus grande que 1/2 ; égal à 6 : égale ; moins : plus petite.;
-Comparer à 0, à 1/2 et à 1;c12-06;5/6, comparée à 1/2, est…;plus petite que 1/2|égale à 1/2|*plus grande que 1/2;Le double de 5, c'est 10. Plus que 6 : plus grande que 1/2 ; égal à 6 : égale ; moins : plus petite.;
-Comparer à 0, à 1/2 et à 1;c12-07;2/5, comparée à 1/2, est…;*plus petite que 1/2|égale à 1/2|plus grande que 1/2;Le double de 2, c'est 4. Plus que 5 : plus grande que 1/2 ; égal à 5 : égale ; moins : plus petite.;
-Comparer à 0, à 1/2 et à 1;c12-08;3/5, comparée à 1/2, est…;plus petite que 1/2|égale à 1/2|*plus grande que 1/2;Le double de 3, c'est 6. Plus que 5 : plus grande que 1/2 ; égal à 5 : égale ; moins : plus petite.;
-Comparer à 0, à 1/2 et à 1;c12-09;6/10, comparée à 1/2, est…;plus petite que 1/2|égale à 1/2|*plus grande que 1/2;Le double de 6, c'est 12. Plus que 10 : plus grande que 1/2 ; égal à 10 : égale ; moins : plus petite.;
-Comparer à 0, à 1/2 et à 1;c12-10;1/3, comparée à 1/2, est…;*plus petite que 1/2|égale à 1/2|plus grande que 1/2;Le double de 1, c'est 2. Plus que 3 : plus grande que 1/2 ; égal à 3 : égale ; moins : plus petite.;
-Comparer à 0, à 1/2 et à 1;c12-11;7/12, comparée à 1/2, est…;plus petite que 1/2|égale à 1/2|*plus grande que 1/2;Le double de 7, c'est 14. Plus que 12 : plus grande que 1/2 ; égal à 12 : égale ; moins : plus petite.;
+Lire une fraction;lf-17;Colorie 3/8 de la bande.;;Le bas (8) : la bande est coupée en 8 parts égales. Le haut (3) : j'en colorie 3.;shade bar:8:3;
+Lire une fraction;lf-18;Colorie 2/5 du disque.;;Le bas (5) : le disque est coupé en 5 parts égales. Le haut (2) : j'en colorie 2.;shade circle:5:2;
+Lire une fraction;lf-19;Quelle fraction est coloriée ?;*2/6|6/2|4/6|2/4;6 parts égales en tout (le bas), 2 coloriées (le haut) : 2/6.;;bar n=6 shade=2
+Lire une fraction;lf-20;Colorie 3/4 du rectangle.;;Le bas (4) : le rectangle est coupé en 4 parts égales. Le haut (3) : j'en colorie 3.;shade grid:2x2:3;
+Comparer à 0, à 1/2 et à 1;c12-01;3/8, comparée à 1/2, est…;*plus petite que 1/2|égale à 1/2|plus grande que 1/2;"Le double de 3, c'est 6. Plus que 8 : plus grande que 1/2 ; égal à 8 : égale ; moins : plus petite.";
+Comparer à 0, à 1/2 et à 1;c12-02;4/8, comparée à 1/2, est…;plus petite que 1/2|*égale à 1/2|plus grande que 1/2;"Le double de 4, c'est 8. Plus que 8 : plus grande que 1/2 ; égal à 8 : égale ; moins : plus petite.";
+Comparer à 0, à 1/2 et à 1;c12-03;5/8, comparée à 1/2, est…;plus petite que 1/2|égale à 1/2|*plus grande que 1/2;"Le double de 5, c'est 10. Plus que 8 : plus grande que 1/2 ; égal à 8 : égale ; moins : plus petite.";
+Comparer à 0, à 1/2 et à 1;c12-04;2/6, comparée à 1/2, est…;*plus petite que 1/2|égale à 1/2|plus grande que 1/2;"Le double de 2, c'est 4. Plus que 6 : plus grande que 1/2 ; égal à 6 : égale ; moins : plus petite.";
+Comparer à 0, à 1/2 et à 1;c12-05;3/6, comparée à 1/2, est…;plus petite que 1/2|*égale à 1/2|plus grande que 1/2;"Le double de 3, c'est 6. Plus que 6 : plus grande que 1/2 ; égal à 6 : égale ; moins : plus petite.";
+Comparer à 0, à 1/2 et à 1;c12-06;5/6, comparée à 1/2, est…;plus petite que 1/2|égale à 1/2|*plus grande que 1/2;"Le double de 5, c'est 10. Plus que 6 : plus grande que 1/2 ; égal à 6 : égale ; moins : plus petite.";
+Comparer à 0, à 1/2 et à 1;c12-07;2/5, comparée à 1/2, est…;*plus petite que 1/2|égale à 1/2|plus grande que 1/2;"Le double de 2, c'est 4. Plus que 5 : plus grande que 1/2 ; égal à 5 : égale ; moins : plus petite.";
+Comparer à 0, à 1/2 et à 1;c12-08;3/5, comparée à 1/2, est…;plus petite que 1/2|égale à 1/2|*plus grande que 1/2;"Le double de 3, c'est 6. Plus que 5 : plus grande que 1/2 ; égal à 5 : égale ; moins : plus petite.";
+Comparer à 0, à 1/2 et à 1;c12-09;6/10, comparée à 1/2, est…;plus petite que 1/2|égale à 1/2|*plus grande que 1/2;"Le double de 6, c'est 12. Plus que 10 : plus grande que 1/2 ; égal à 10 : égale ; moins : plus petite.";
+Comparer à 0, à 1/2 et à 1;c12-10;1/3, comparée à 1/2, est…;*plus petite que 1/2|égale à 1/2|plus grande que 1/2;"Le double de 1, c'est 2. Plus que 3 : plus grande que 1/2 ; égal à 3 : égale ; moins : plus petite.";
+Comparer à 0, à 1/2 et à 1;c12-11;7/12, comparée à 1/2, est…;plus petite que 1/2|égale à 1/2|*plus grande que 1/2;"Le double de 7, c'est 14. Plus que 12 : plus grande que 1/2 ; égal à 12 : égale ; moins : plus petite.";
 Comparer à 0, à 1/2 et à 1;c12-12;5/5, comparée à 1, est…;plus petite que 1|*égale à 1|plus grande que 1;Compare le numérateur (5) au dénominateur (5).;
 Comparer à 0, à 1/2 et à 1;c12-13;7/4, comparée à 1, est…;plus petite que 1|égale à 1|*plus grande que 1;Compare le numérateur (7) au dénominateur (4).;
 Comparer à 0, à 1/2 et à 1;c12-14;3/4, comparée à 1, est…;*plus petite que 1|égale à 1|plus grande que 1;Compare le numérateur (3) au dénominateur (4).;
@@ -64,6 +68,8 @@ Les fractions équivalentes;eq-14;4/5 = ?/100;;5 × 20 = 100, alors 4 × 20.;80
 Les fractions équivalentes;eq-15;7/10 = ?/100;;10 × 10 = 100, alors 7 × 10.;70
 Les fractions équivalentes;eq-16;3/8 = ?/24;;8 × 3 = 24, alors 3 × 3.;9
 Les fractions équivalentes;eq-17;Associe chaque fraction à une fraction équivalente.;;Multiplie le haut et le bas par le même nombre : 1/2, × 5, donne 5/10.;1/2=5/10|1/9=3/27|5/8=10/16|5/9=15/27
+Les fractions équivalentes;eq-18;Colorie 2/4 de la bande du haut et 1/2 de la bande du bas.;;1/2 et 2/4 sont équivalentes (× 2 en haut et en bas) : colorie la même longueur sur les deux bandes.;shade bar:4:2 bar:2:1;
+Les fractions équivalentes;eq-19;Place 3/6 sur la droite.;;3/6 = 1/2 : c'est au milieu de la droite, entre 0 et 1.;line n=6 at=3 0=0 6=1;
 Réduire une fraction;rd-01;6/8 = 3/?;;6 ÷ 2 = 3, alors 8 ÷ 2.;4
 Réduire une fraction;rd-02;4/10 = 2/?;;4 ÷ 2 = 2, alors 10 ÷ 2.;5
 Réduire une fraction;rd-03;5/10 = 1/?;;5 ÷ 5 = 1, alors 10 ÷ 5.;2
@@ -97,6 +103,9 @@ Ordonner des fractions;or-15;Range ces fractions du plus petit au plus grand.;;M
 Ordonner des fractions;or-16;Range ces fractions du plus petit au plus grand.;;Même numérateur : plus le dénominateur est grand, plus les parts sont petites. 3/10 est plus petite que 3/5.;3/10|3/9|3/6|3/5
 Ordonner des fractions;or-17;Range ces fractions du plus petit au plus grand.;;Compare chaque fraction à 1/2 et à 1 : double le numérateur et compare-le au dénominateur. Le numérateur égal au dénominateur : la fraction vaut 1.;1/3|2/4|4/5|6/6
 Ordonner des fractions;or-18;Range ces fractions du plus petit au plus grand.;;Mets-les toutes sur 8 : 1/4 = 2/8, 1/2 = 4/8, 3/4 = 6/8.;1/4|3/8|1/2|3/4
+Ordonner des fractions;or-19;Place 3/8 sur la droite.;;La droite de 0 à 1 est coupée en 8 parts égales : avance de 3 bonds depuis 0.;line n=8 at=3 0=0 8=1;
+Ordonner des fractions;or-20;Place 1/4 sur la droite.;;1/4 = 2/8 : chaque petit bond vaut 1/8, avance de 2 bonds.;line n=8 at=2 0=0 8=1;
+Ordonner des fractions;or-21;Place 5/4 sur la droite.;;Ici 1 = 4/4 : chaque bond vaut 1/4, avance de 5 bonds depuis 0.;line n=8 at=5 0=0 4=1 8=2;
 Fraction, nombre décimal, pourcentage;fd-01;1/2 = …;*0,5|0,2|1,2;;
 Fraction, nombre décimal, pourcentage;fd-02;1/4 = …;*0,25|0,4|1,4;;
 Fraction, nombre décimal, pourcentage;fd-03;1/10 = …;*0,1|0,01|10;;
@@ -115,3 +124,7 @@ Fraction, nombre décimal, pourcentage;fd-15;60 % en fraction;*3/5|6/100|1/6;;
 Fraction, nombre décimal, pourcentage;fd-16;Range ces nombres du plus petit au plus grand.;;Écris-les tous en pourcentage : 4/5 = 80 %, 0,85 = 85 %, 9/10 = 90 %.;70 %|4/5|0,85|9/10
 Fraction, nombre décimal, pourcentage;fd-17;Associe chaque fraction à son nombre décimal.;;Ramène la fraction sur 100 : 11/20 = 55/100 = 0,55.;1/10=0,1|11/20=0,55|3/25=0,12|9/20=0,45
 Fraction, nombre décimal, pourcentage;fd-18;Associe chaque fraction à son pourcentage.;;Ramène la fraction sur 100 : 1/25 = 4/100 = 4 %.;1/25=4 %|2/25=8 %|3/10=30 %|9/10=90 %
+Les décimaux sur la droite;dl-01;Place 0,3 sur la droite.;;0,3 : de 0 à 1 il y a 10 bonds égaux de 0,1, avance de 3 bonds depuis 0.;line n=10 at=3 0=0 10=1;
+Les décimaux sur la droite;dl-02;Place 0,75 sur la droite.;;0,75 = 3/4 : la droite est coupée en 4 parts égales, avance de 3 bonds depuis 0.;line n=4 at=3 0=0 4=1;
+Les décimaux sur la droite;dl-03;Place 0,25 sur la droite.;;0,25 = 25 centièmes : 2 grands bonds de 0,1, puis 5 petits bonds de 0,01.;line n=100 at=25 0=0 50=0,5 100=1;
+Les décimaux sur la droite;dl-04;Place 0,7 sur la droite.;;0,7 = 0,70 = 70 centièmes : 7 grands bonds de 0,1.;line n=100 at=70 0=0 50=0,5 100=1;

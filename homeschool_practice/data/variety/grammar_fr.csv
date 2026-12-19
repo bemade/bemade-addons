@@ -89,3 +89,12 @@ gn-13;fr_grammaire.gn_agree;kind=adj_post3 gender=f number=p
 gn-14;fr_grammaire.gn_agree;kind=adj_post3 gender=m number=p
 gn-15;fr_grammaire.gn_agree;kind=adj_e
 gn-16;fr_grammaire.gn_agree;kind=adj_post3 gender=f number=p
+vb-15;fr_grammaire.verb_words;"kind=plain,cp,futur,pronoun"
+vb-16;fr_grammaire.verb_words;kind=two
+sj-15;fr_grammaire.subject_words;"kind=gn,pronoun"
+sj-16;fr_grammaire.subject_words;kind=cp
+sj-17;fr_grammaire.subject_words;kind=coord
+sj-18;fr_grammaire.subject_words;kind=long
+cm-17;fr_grammaire.class_words;target=noun
+cm-18;fr_grammaire.class_words;target=det
+cm-19;fr_grammaire.class_words;target=adj

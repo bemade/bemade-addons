@@ -697,3 +697,145 @@ def match_equivalent(rng, p):
         prompt = "Associe chaque fraction à une fraction équivalente."
         hint = "Multiplie le haut et le bas par le même nombre : %s, × %s, donne %s." % (left, k, right)
     return {"prompt": prompt, "pairs": [pair for pair, _k in pairs], "hint": hint}
+
+
+# ----------------------------------------------------------------------------- drawn cards (task 142)
+SHAPE_NAMES = {"bar": "de la bande", "circle": "du disque", "grid": "du rectangle"}
+SHAPE_WORDS = {"bar": "la bande est coupée", "circle": "le disque est coupé", "grid": "le rectangle est coupé"}
+GRIDS = {4: (2, 2), 6: (2, 3), 8: (2, 4), 9: (3, 3), 10: (2, 5)}  # a grid only where the parts make a rectangle
+EQUIV_BASES = [(1, 2), (1, 3), (2, 3), (1, 4), (3, 4), (1, 5), (2, 5), (3, 5), (4, 5)]
+
+
+def _shape_fraction(rng, kind):
+    """A proper fraction a/b (b from 2 to 10) a ``kind`` shape can show."""
+    if kind == "any":
+        kind = rng.choice(list(SHAPE_NAMES))
+    b = rng.choice(sorted(GRIDS)) if kind == "grid" else rng.randint(2, 10)
+    return kind, rng.randint(1, b - 1), b
+
+
+@register("math_fractions.shade")
+def shade(rng, p):
+    """Shading card: « Colorie 3/8 de la bande. » (``shape`` bar / circle / grid / any). Any
+    parts count: only their number is judged."""
+    kind, a, b = _shape_fraction(rng, p.get("shape", "bar"))
+    return {"prompt": "Colorie %s %s." % (_frac(a, b), SHAPE_NAMES[kind]),
+            "shade": [(kind, GRIDS[b] if kind == "grid" else b, a)],
+            "hint": "Le bas (%d) : %s en %d parts égales. Le haut (%d) : j'en colorie %d." % (
+                b, SHAPE_WORDS[kind], b, a, a)}
+
+
+@register("math_fractions.shade_equivalent")
+def shade_equivalent(rng, p):
+    """Shading card, two strips: « Colorie 2/4 de la bande du haut et 1/2 de la bande du
+    bas. » Both must be right; the same length ends up coloured."""
+    a, b = rng.choice(EQUIV_BASES)
+    k = rng.choice([k for k in (2, 3, 4, 5) if b * k <= 12])
+    small, big = (a, b), (a * k, b * k)
+    top, bottom = (big, small) if rng.random() < 0.5 else (small, big)
+    return {"prompt": "Colorie %s de la bande du haut et %s de la bande du bas." % (_frac(*top), _frac(*bottom)),
+            "shade": [("bar", top[1], top[0]), ("bar", bottom[1], bottom[0])],
+            "hint": "%s et %s sont équivalentes (× %d en haut et en bas) : colorie la même longueur sur les "
+                    "deux bandes." % (_frac(*small), _frac(*big), k)}
+
+
+@register("math_fractions.shaded_read")
+def shaded_read(rng, p):
+    """« Quelle fraction est coloriée ? » under a drawn strip, disc or grid (choices). The
+    wrong choices are the classic mix-ups: the fraction upside down (b/a), the parts left
+    white ((b−a)/b) and coloured over white (a/(b−a))."""
+    kind, a, b = _shape_fraction(rng, "any")
+    if kind == "bar":
+        figure = "bar n=%d shade=%d" % (b, a)
+    elif kind == "circle":
+        figure = "circle parts=%d shade=%d" % (b, a)
+    else:
+        figure = "grid r=%d c=%d shade=%d" % (GRIDS[b] + (a,))
+    return {"prompt": "Quelle fraction est coloriée ?", "figure": figure,
+            "options": _opts(_frac(a, b), [_frac(b, a), _frac(b - a, b), _frac(a, b - a)], k=4),
+            "hint": "%d parts égales en tout (le bas), %d coloriées (le haut) : %s." % (b, a, _frac(a, b))}
+
+
+def _bonds(k, adj=""):
+    """« 1 bond », « 3 bonds », « 1 grand bond », « 3 grands bonds »."""
+    if adj:
+        return "%d %s bond" % (k, adj) if k == 1 else "%d %ss bonds" % (k, adj)
+    return "%d bond" % k if k == 1 else "%d bonds" % k
+
+
+def _line(n, at, labels):
+    return {"n": n, "at": at, "labels": labels}
+
+
+@register("math_fractions.line_place")
+def line_place(rng, p):
+    """Number line card: « Place 3/8 sur la droite. » ``kind=simple``: a/b on a 0–1 line cut
+    in b (``upto=2``: a 0–2 line, fractions past 1 too); ``kind=multiple``: a/b on a line cut
+    in a multiple of b (1/4 on eighths); ``kind=equiv``: a fraction that is not reduced (3/6),
+    the hint names the simpler one (1/2)."""
+    kind = p.get("kind", "simple")
+    if kind == "equiv":
+        while True:
+            b = rng.randint(4, 10)
+            a = rng.randint(2, b - 2)
+            if gcd(a, b) > 1:
+                break
+        r = _reduce(a, b)
+        if r == (1, 2):
+            hint = "%s = 1/2 : c'est au milieu de la droite, entre 0 et 1." % _frac(a, b)
+        else:
+            hint = "%s = %s : coupe la droite en %d parts égales et avance de %s ; c'est aussi %s de 1/%d." % (
+                _frac(a, b), _frac(*r), r[1], _bonds(r[0]), _bonds(a), b)
+        return {"prompt": "Place %s sur la droite." % _frac(a, b), "line": _line(b, a, {0: "0", b: "1"}),
+                "hint": hint}
+    if kind == "multiple":
+        b = rng.randint(2, 5)
+        k = rng.choice([k for k in (2, 3, 4) if b * k <= 12])
+        a = rng.randint(1, b - 1)
+        n = b * k
+        return {"prompt": "Place %s sur la droite." % _frac(a, b), "line": _line(n, a * k, {0: "0", n: "1"}),
+                "hint": "%s = %s : chaque petit bond vaut 1/%d, avance de %s." % (_frac(a, b), _frac(a * k, n), n, _bonds(a * k))}
+    if p.get("upto") == "2":
+        b = rng.randint(2, 6)
+        a = rng.choice([x for x in range(1, 2 * b) if x != b])
+        return {"prompt": "Place %s sur la droite." % _frac(a, b),
+                "line": _line(2 * b, a, {0: "0", b: "1", 2 * b: "2"}),
+                "hint": "Ici 1 = %s : chaque bond vaut 1/%d, avance de %s depuis 0." % (_frac(b, b), b, _bonds(a))}
+    b = rng.randint(2, 10)
+    a = rng.randint(1, b - 1)
+    return {"prompt": "Place %s sur la droite." % _frac(a, b), "line": _line(b, a, {0: "0", b: "1"}),
+            "hint": "La droite de 0 à 1 est coupée en %d parts égales : avance de %s depuis 0." % (b, _bonds(a))}
+
+
+@register("math_fractions.line_decimal")
+def line_decimal(rng, p):
+    """Number line card with a decimal: « Place 0,3 sur la droite. » ``step=10``: tenths on a
+    line from 0 to 1 or from 1 to 2 cut in 10; ``step=4``: 0,25 / 0,5 / 0,75 on a line cut
+    in 4; ``step=100``: hundredths on a 0–1 line of 100 small steps (0,5 labelled; ``tenths``:
+    only whole tenths, 0,7 = 0,70)."""
+    step = int(p.get("step", "10"))
+    start = rng.choice([0, 1]) if step in (10, 4) else 0
+    if step == 100:
+        k = rng.choice([x for x in range(10 if p.get("tenths") else 5, 100, 10 if p.get("tenths") else 5) if x != 50])
+        value = _decimal(k)
+        tens, units = divmod(k, 10)
+        if units:
+            hint = "%s = %d centièmes : %s de 0,1, puis %s de 0,01." % (value, k, _bonds(tens, "grand"),
+                                                                 _bonds(units, "petit"))
+        else:
+            hint = "%s = %s0 = %d centièmes : %s de 0,1." % (value, value, k, _bonds(tens, "grand"))
+        return {"prompt": "Place %s sur la droite." % value,
+                "line": _line(100, k, {0: "0", 50: "0,5", 100: "1"}), "hint": hint}
+    labels = {0: str(start), step: str(start + 1)}
+    if step == 4:
+        k = rng.randint(1, 3)
+        value = _decimal(start * 100 + 25 * k)
+        return {"prompt": "Place %s sur la droite." % value, "line": _line(4, k, labels),
+                "hint": "%s = %d + %s : la droite est coupée en 4 parts égales, avance de %s depuis %d." % (
+                    value, start, _frac(k, 4), _bonds(k), start) if start else
+                "%s = %s : la droite est coupée en 4 parts égales, avance de %s depuis 0." % (value, _frac(k, 4), _bonds(k))}
+    k = rng.randint(1, 9)
+    value = _decimal(start * 100 + 10 * k)
+    return {"prompt": "Place %s sur la droite." % value, "line": _line(10, k, labels),
+            "hint": "%s : de %d à %d il y a 10 bonds égaux de 0,1, avance de %s depuis %d." % (
+                value, start, start + 1, _bonds(k), start)}

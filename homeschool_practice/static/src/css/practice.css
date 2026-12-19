@@ -203,3 +203,65 @@ body[data-handedness="left"] .hp-stage { direction: rtl; } body[data-handedness=
 .hp-tip-demo.is-order .hp-tip-tile { animation-name: tip-move-order; }
 @keyframes tip-move { 0%, 15% { transform: translate(0, 0); } 55%, 85% { transform: translate(64px, -84px); } 100% { transform: translate(0, 0); } }
 @keyframes tip-move-order { 0%, 15% { transform: translate(0, 0); } 55%, 85% { transform: translate(-64px, -84px); } 100% { transform: translate(0, 0); } }
+
+/* « Revoir ensemble » (task 144): the header button and its sheet */
+.hp-park { flex: 0 0 auto; min-height: 56px; padding: 0 18px; border-radius: 28px; background: var(--panel); color: var(--muted); font-size: 20px; font-weight: 700; white-space: nowrap; }
+.hp-park:disabled { opacity: .5; }
+@media (max-width: 760px) { .hp-park { padding: 0 14px; } .hp-park span { display: none; } }
+.hp-park-card .hp-cel-icon { margin-bottom: 4px; }
+.hp-park-card p { font-size: 26px; }
+.hp-park-actions { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+.hp-park-actions .hp-free { font-size: 22px; }
+.hp-parked h1 { max-width: 640px; text-align: center; }
+
+/* ---------- drawn board (task 142): number line and shading; tap targets ≥ 44 px on iPad ---------- */
+.hp-draw { align-items: center; }
+.hp-draw svg { display: block; width: 100%; height: auto; max-height: 34vh; max-height: 34dvh; touch-action: none; overflow: visible; }
+.hp-line { width: 100%; padding: 8px 0; }
+.hp-axis { stroke: var(--ink); stroke-width: 5; }
+.hp-tick { stroke: var(--ink); stroke-width: 5; }
+.hp-tick.is-minor { stroke: var(--muted); stroke-width: 2.5; }
+.hp-tick-label { fill: var(--ink); font-size: 40px; font-weight: 800; text-anchor: middle; dominant-baseline: central; font-family: inherit; }
+.hp-hit { fill: transparent; cursor: pointer; }
+/* the chosen tick: a big orange pin, green or red once checked, orange ring when shown */
+.hp-pin circle, .hp-pin path { fill: var(--accent); stroke: #14213d; stroke-width: 4; }
+.hp-pin.is-right circle, .hp-pin.is-right path { fill: var(--good); }
+.hp-pin.is-wrong circle, .hp-pin.is-wrong path { fill: var(--miss); }
+.hp-pin.is-shown circle { stroke: var(--ink); stroke-width: 6; }
+.hp-nudge { min-width: 72px; font-size: 28px; }
+.hp-shapes { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.hp-shape { width: 100%; display: flex; justify-content: center; padding: 8px; border-radius: var(--r); border: 3px solid transparent; }
+.hp-shape.is-circle svg, .hp-shape.is-grid svg { width: auto; height: 34vh; height: 34dvh; }
+.hp-shape.is-right { border-color: var(--good); background: #1b4a3a; }
+.hp-shape.is-wrong { border-color: var(--miss); background: #4a3030; }
+.hp-shape.is-shown { border-color: var(--accent); }
+.hp-part { fill: rgba(255,255,255,.05); stroke: var(--ink); stroke-width: 4; cursor: pointer; }
+.hp-part.is-on { fill: var(--accent); }
+.hp-shape.is-locked .hp-part { cursor: default; }
+.hp-shape.is-locked .hp-part.is-on { fill: var(--good); }
+@media (orientation: portrait) {
+    .hp-shape.is-circle svg, .hp-shape.is-grid svg { height: 28vh; height: 28dvh; }
+}
+@media (orientation: landscape) and (max-height: 820px) {
+    .hp-draw svg { max-height: 30vh; max-height: 30dvh; }
+    .hp-shape.is-circle svg, .hp-shape.is-grid svg { height: 30vh; height: 30dvh; }
+}
+
+/* ---------- word board (task 143): the sentence as word tiles; a tap lights a word; ≥ 44 px targets ---------- */
+.hp-sentence { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; gap: 14px 12px; padding: 18px 8px; }
+.hp-word {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 72px; min-width: 56px; padding: 6px 18px;
+    border-radius: var(--r); border: 3px solid transparent; background: var(--panel2); color: var(--ink); font-size: 34px; font-weight: 700;
+    line-height: 1.15; white-space: nowrap; box-shadow: 0 4px 0 rgba(0,0,0,.35);
+    touch-action: manipulation; -webkit-user-select: none; user-select: none; cursor: pointer;
+}
+/* lit: orange, dark text (readable on the dark card); then green / red once checked, a white ring when shown */
+.hp-word.is-on { background: var(--accent); color: #14213d; transform: translateY(-3px); }
+.hp-word.is-right { background: var(--good); color: #14213d; }
+.hp-word.is-wrong { background: var(--miss); color: #14213d; border-color: var(--ink); }
+.hp-word.is-shown { border-color: var(--ink); }
+.hp-word.is-locked { cursor: default; }
+@media (orientation: landscape) and (max-height: 820px) {
+    .hp-sentence { padding: 8px 4px; gap: 10px 10px; }
+    .hp-word { min-height: 60px; }
+}

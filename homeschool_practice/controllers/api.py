@@ -12,13 +12,17 @@ from odoo import fields, http
 from odoo.exceptions import UserError
 from odoo.http import request
 
-from ..generators.core import TILE_MODES
+from ..generators import core as gen_core
+from ..generators.core import BOARD_MODES
+from ..models.session import InvalidAnswer
 
 API = "/my/homeschool/practice/api"
 FORBIDDEN_KEYS = {"first_touch_ms", "submit_ms", "latency", "threshold", "timer", "time_limit", "state", "box",
                   "due_on", "became_automatic", "outlier", "elapsed", "duration", "seconds", "clock", "countdown",
                   "practice_seconds", "practice_minutes", "correction_ms"}
-GIVEN_MAX = {"order": 600, "match": 600}  # tile answers carry every label (task 137); else 64
+# tile answers carry every label (task 137), shading answers every part shaded (task 142); else 64
+# a « tap the words » answer every tile index tapped (task 143)
+GIVEN_MAX = {"order": 600, "match": 600, "shade": 600, "words": 200}
 
 
 def learner_labels(env):
@@ -58,6 +62,25 @@ def learner_labels(env):
                        "then tap Verify."),
         "tip_match": _("Drag each tile next to its partner, or tap a tile and then the box beside its partner. "
                        "To change a pair, put another tile on it. Then tap Verify."),
+        # « Revoir ensemble » (task 144): set a unit aside to go over it with an adult
+        "park": _("Go over it together"),
+        "park_ask": _("Do you want to go over « {unit} » with an adult before you practise?"),
+        "park_offer": _("This one is hard. Shall we go over it together before going on?"),
+        "park_yes": _("Yes, let's go over it together"),
+        "park_no": _("No, I'll keep going"),
+        "parked": _("Got it! We'll go over it together."),
+        # number line and shading cards (task 142): drawn boards
+        "tip_line": _("Tap the tick where the number goes. To change it, tap another tick. Then tap Verify."),
+        "tip_shade": _("Tap the parts to colour them; tap a part again to erase it. Then tap Verify."),
+        "fix_line": _("Move the marker, then verify again."),
+        "fix_shade": _("Fix the shapes in red, then verify again."),
+        "tick_left": _("One tick to the left"), "tick_right": _("One tick to the right"),
+        "number_line": _("Number line"), "shape": _("Shape to colour"),
+        # « tap the words » cards (task 143): the sentence's word tiles
+        "tip_words": _("Tap every word the card asks for: it lights up. Tap it again to turn it off. "
+                       "Then tap Verify."),
+        "fix_words": _("Fix the words, then verify again."),
+        "sentence": _("Sentence"),
     }
 
 
@@ -92,17 +115,29 @@ class PracticeApi(http.Controller):
             "choices": session._display_choices(version),
             "figure": item._figure_uri(version["figure"]) if version["figure"] != item.figure_spec
             else item._figure_data_uri(),
-            "hint": version["hint"] or "", "unit": item.unit_id.name,
+            "hint": version["hint"] or "", "unit": item.unit_id.name, "unit_id": item.unit_id.id,
+            # « Revoir ensemble » (task 144): never on a daily deck (the times tables)
+            "can_park": not item.unit_id.deck_id.quest_daily,
             "intro": (item.unit_id.intro or "") if first_time else "", "first_time": first_time,
             # the intro's drawing (task 138: dots in a square, a triangle…), an SVG data URI
             "intro_figure": item.unit_id._intro_figure_uri() if first_time else "",
             "index": session.position + 1, "total": len(session._queue()),
         }
-        if item.answer_mode in TILE_MODES:  # the tile board (task 137): the layout drawn for this showing
+        if item.answer_mode in BOARD_MODES:  # the board (tasks 137, 142, 143): the layout drawn for this showing
             if item.answer_mode == "order":
                 payload["tiles"] = list(version.get("tiles") or [])
-            else:
+            elif item.answer_mode == "match":
                 payload["left"], payload["right"] = list(version.get("left") or []), list(version.get("right") or [])
+            elif item.answer_mode == "line":  # the screen draws it: intervals, the labelled ticks, the right tick
+                line = gen_core.parse_line(version["answer"])
+                payload["line"] = {"n": line["n"], "at": line["at"],
+                                   "labels": [[t, lb] for t, lb in sorted(line["labels"].items())]}
+            elif item.answer_mode == "words":  # the sentence's tiles, and the ones to tap
+                words = gen_core.parse_words(version["answer"])
+                payload["words"], payload["want"] = words["tiles"], words["want"]
+            else:  # shade: the shapes, and how many parts of each
+                payload["shapes"] = [{"kind": sh["kind"], "parts": sh["parts"], "rows": sh["rows"], "cols": sh["cols"],
+                                      "want": sh["want"]} for sh in gen_core.parse_shade(version["answer"])]
             # « Comment jouer »: once per card type and learner
             payload["tip"] = session.student_id._practice_tip_once(item.answer_mode)
         return payload
@@ -141,6 +176,9 @@ class PracticeApi(http.Controller):
             events.get("units_unlocked", [])).mapped("name")
         out["sittings_done"] = [int(n) for n in events.get("sittings_done", [])]
         out["long_goals"] = [str(k) for k in events.get("long_goals", [])]
+        if events.get("offer_park"):  # task 144: the screen offers « Revoir ensemble » before the next card
+            unit = request.env["homeschool.practice.unit"].sudo().browse(events["offer_park"])
+            out["offer_park"] = {"unit_id": unit.id, "unit": unit.name}
         return out
 
     # ------------------------------------------------------------------
@@ -268,13 +306,15 @@ class PracticeApi(http.Controller):
                                               hint_used=bool(hint_used),
                                               first_touch_ms=first_touch_ms, submit_ms=submit_ms,
                                               client_ts=ts, client_uuid=(client_uuid or None) and str(client_uuid)[:64])
+        except InvalidAnswer:  # a tick off the line, a part the shape lacks, a tile not in the sentence: nothing recorded
+            return {"error": "invalid", "item": self._item_payload(session), "done": session.state != "open"}
         except UserError:
             return {"error": "stale", "item": self._item_payload(session), "done": session.state != "open"}
         out = {"correct": attempt.correct}
         if not attempt.correct:
             hint = attempt.session_id.sudo()._shown_hint(attempt) or item.hint or ""
             out.update(expected=attempt.shown_answer or item.answer, hint=hint)
-            if item.answer_mode in TILE_MODES:
+            if item.answer_mode in BOARD_MODES:
                 out["parts_right"] = [int(i) for i in (attempt.parts_right or "").split(",") if i]
         out.update(self._events_payload(events, student))
         nxt = self._item_payload(session)
@@ -342,6 +382,20 @@ class PracticeApi(http.Controller):
         except UserError:
             return {"error": "not_correctable"}
         return {"correct": right, "parts_right": parts}
+
+    @http.route(API + "/session/park", type="jsonrpc", auth="user")
+    def session_park(self, session_id, unit_id=None, how="button"):
+        """« Oui, on le revoit ensemble » (task 144): the learner sets a unit of HIS round aside
+        (``unit_id``, default: the card being served); the round ends as finished. Refused on
+        a daily deck (the times tables) and for a unit outside the round. Idempotent."""
+        student = self._student()
+        session = self._session(student, session_id)
+        Unit = request.env["homeschool.practice.unit"].sudo()
+        unit = Unit.browse(int(unit_id)).exists() if unit_id else session._current_item().unit_id
+        if not unit:
+            raise NotFound()
+        events = session._park(unit, how="offer" if how == "offer" else "button")
+        return {"parked": True, "summary": self._summary(session, events, student)}
 
     @http.route(API + "/session/quit", type="jsonrpc", auth="user")
     def session_quit(self, session_id):
