@@ -224,6 +224,61 @@
         </t>
     </template>
 
+    <!-- Task 1874: « Completed », the user's done to-dos, read-only (no
+         edit, done, postpone or delete): the done date, who completed it,
+         the record it was on, its comment and files; « Undo » while the
+         « Done » toast's undo token lives; « Show more » by pages of 30.
+         Variables: pk_activity_done_rows (the controller's
+         _pk_activity_done_rows), pk_activity_done_more_url. -->
+    <template id="pk_activity_done_list" name="Portal kit to-dos: completed">
+        <div t-if="pk_activity_done_rows" class="o_pk_list o_pk_activity_list o_pk_activity_done_list"
+             data-pk-section="activities.done">
+            <t t-foreach="pk_activity_done_rows" t-as="row">
+                <article class="o_pk_card o_pk_activity o_pk_activity_done" t-att-data-pk-activity-done-row="row['activity'].id">
+                    <div class="o_pk_entity_row o_pk_activity_done_head">
+                        <span class="o_pk_row_lead" aria-hidden="true">
+                            <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'check'"/></t>
+                        </span>
+                        <span class="o_pk_row_text">
+                            <span class="o_pk_row_title" t-out="row['title']"/>
+                            <span class="o_pk_row_subtitle">
+                                <span data-pk-activity-done-on="1">Done on <t t-out="row['done_on']"/></span>
+                                <t t-if="row['done_by']"> · <span data-pk-activity-done-by="1">by <t t-out="row['done_by']"/></span></t>
+                                <t t-if="row['assignee']"> · <span>assigned to <t t-out="row['assignee']"/></span></t>
+                            </span>
+                            <span t-if="row['links']" class="o_pk_row_links" data-pk-row-links="1">
+                                <t t-call="bemade_portal_kit.pk_row_links"><t t-set="links" t-value="row['links']"/></t>
+                            </span>
+                        </span>
+                    </div>
+                    <p t-if="row['feedback']" class="o_pk_activity_note o_pk_pre o_pk_activity_done_feedback" t-out="row['feedback']"/>
+                    <ul t-if="row['files']" class="o_pk_activity_done_files" data-pk-activity-done-files="1">
+                        <li t-foreach="row['files']" t-as="file">
+                            <a t-att-href="file['url']" class="o_pk_activity_done_file">
+                                <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'paperclip'"/></t>
+                                <span t-out="file['name']"/>
+                            </a>
+                        </li>
+                    </ul>
+                    <form t-if="row['undo_url']" t-att-action="row['undo_url']" method="post"
+                          class="o_pk_card_actions o_pk_activity_actions" data-pk-activity-done-undo="1">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button type="submit" class="o_pk_btn o_pk_btn_ghost o_pk_btn_sm" data-pk-action="activity.done.undo">
+                            <span>Undo</span>
+                        </button>
+                    </form>
+                </article>
+            </t>
+        </div>
+        <t t-else="" t-call="bemade_portal_kit.pk_empty_state">
+            <t t-set="message">No completed to-dos yet.</t>
+        </t>
+        <div t-if="pk_activity_done_more_url" class="o_pk_activity_done_more">
+            <a t-att-href="pk_activity_done_more_url" class="o_pk_btn o_pk_btn_ghost o_pk_btn_sm"
+               data-pk-activity-done-more="1">Show more</a>
+        </div>
+    </template>
+
     <template id="pk_activity_page_list" name="Portal kit to-dos: list">
         <t t-call="{{ pk_layout }}">
             <t t-set="pk_title">To-dos</t>
@@ -234,7 +289,9 @@
                     <a t-att-href="tab[2]" role="tab" t-att-data-pk-tab="tab[0]"
                        t-att-aria-selected="'true' if tab[0] == pk_activity_tab else 'false'">
                         <span class="o_pk_tab_label" t-out="tab[1]"/>
-                        <span t-attf-class="o_pk_tab_badge o_pk_tab_badge_#{'red' if tab[0] == 'overdue' and pk_activity_counts[tab[0]] else 'neutral'}"
+                        <!-- Task 1874: « Completed » carries no count. -->
+                        <span t-if="tab[0] in pk_activity_counts"
+                              t-attf-class="o_pk_tab_badge o_pk_tab_badge_#{'red' if tab[0] == 'overdue' and pk_activity_counts[tab[0]] else 'neutral'}"
                               t-att-data-pk-activity-tab-count="tab[0]" t-out="pk_activity_counts[tab[0]]"/>
                     </a>
                 </t>
@@ -246,7 +303,8 @@
                 <t t-set="add_key" t-value="'activity.new'"/>
             </t>
             <section class="o_pk_tab_panel" role="tabpanel" t-att-data-pk-tab-panel="pk_activity_tab">
-                <div t-if="pk_activities" class="o_pk_list o_pk_activity_list" data-pk-section="activities.list">
+                <t t-if="pk_activity_tab == 'done'" t-call="bemade_portal_kit_activities.pk_activity_done_list"/>
+                <div t-elif="pk_activities" class="o_pk_list o_pk_activity_list" data-pk-section="activities.list">
                     <t t-foreach="pk_activities" t-as="activity">
                         <t t-call="bemade_portal_kit_activities.pk_activity_card"><t t-set="full" t-value="False"/></t>
                     </t>

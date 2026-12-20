@@ -30,6 +30,8 @@ _lt = LazyTranslate(__name__)
 
 KIND_ASSIGNED = 'activity.assigned'
 TABS = ('all', 'overdue', 'today', 'upcoming')
+# Task 1874: « Completed », the done to-dos (no count, not in ``TABS``).
+DONE_TAB = 'done'
 NAV_KEY = 'pk_activities'
 
 
@@ -48,11 +50,20 @@ def _activities_nav_on(ctx):
 
 
 def _activity_files_view(activity, user):
+    """An open to-do the user may open, or (task 1874) a done one of their
+    « Completed » list."""
     kit = activity.env['portal.kit'].with_user(user)
-    return kit._pk_activities_on_for(user) and bool(kit.pk_activity_get(activity.id, user))
+    if not kit._pk_activities_on_for(user):
+        return False
+    if activity.active:
+        return bool(kit.pk_activity_get(activity.id, user))
+    return bool(kit.pk_activity_done_get(activity.id, user))
 
 
 def _activity_files_edit(activity, user):
+    """Task 1874: a done to-do's files are read-only."""
+    if not activity.active:
+        return False
     kit = activity.env['portal.kit'].with_user(user)
     return bool(kit._pk_activity_can_act(activity.with_user(user)))
 
@@ -203,7 +214,8 @@ class PortalKit(models.AbstractModel):
         specs['mail.activity'] = {
             'can_view': _activity_files_view,
             'can_edit': _activity_files_edit,
-            'fields': ('attachment_ids',),
+            # Task 1874: a done to-do's files are on its done message.
+            'fields': ('attachment_ids', 'pk_done_attachment_ids'),
         }
         return specs
 
@@ -296,6 +308,35 @@ class PortalKit(models.AbstractModel):
             return self.env['mail.activity'].sudo()
         domain = [('id', '=', activity_id)] + list(self._pk_activity_view_domain(user))
         return self.env['mail.activity'].sudo().search(domain, limit=1)
+
+    @api.model
+    def pk_activity_done_domain(self, user):
+        """Task 1874: the done to-dos of ``user``'s « Completed » list: in
+        their view domain (``_pk_activity_view_domain``, never wider), done
+        (archived with a done date), and assigned to or completed by them.
+        An accessor: a consumer widens or narrows the view domain hook."""
+        return list(self._pk_activity_view_domain(user)) + [
+            ('active', '=', False), ('date_done', '!=', False),
+            '|', ('user_id', '=', user.id), ('pk_done_user_id', '=', user.id)]
+
+    @api.model
+    def pk_activity_done_search(self, user=None, limit=None):
+        """Task 1874: ``user``'s done to-dos (sudo), the newest done first."""
+        user = user or self.env.user
+        return self.env['mail.activity'].sudo().search(
+            self.pk_activity_done_domain(user), order='date_done desc, id desc', limit=limit)
+
+    @api.model
+    def pk_activity_done_get(self, activity_id, user=None):
+        """Task 1874: the done to-do ``activity_id`` (sudo) when it is in
+        ``user``'s « Completed » list, else an empty recordset."""
+        user = user or self.env.user
+        try:
+            activity_id = int(activity_id)
+        except (TypeError, ValueError):
+            return self.env['mail.activity'].sudo()
+        return self.env['mail.activity'].sudo().search(
+            [('id', '=', activity_id)] + self.pk_activity_done_domain(user), limit=1)
 
     @api.model
     def pk_activity_state(self, activity, today):

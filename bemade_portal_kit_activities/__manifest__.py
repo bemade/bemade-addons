@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit: To-dos',
-    'version': '19.0.1.8.0',
+    'version': '19.0.1.9.0',
     'category': 'Website/Portal',
     'summary': "The user's to-dos (mail.activity) in the portal app: a list with tabs, "
                'cards to edit, finish or delete them, a create form, an e-mail and a phone notification '
@@ -42,6 +42,17 @@ off). A list row shows a paperclip chip with the number of files
 quick edit (a row's pencil) has the same files block for an actor; its
 forms come back to the list with ``pk_activity_open=<id>``, that row's
 quick edit open again and its chip up to date.
+
+Completed (task 1874, 1.9): a « Completed » tab after Upcoming (no
+count) lists the user's done to-dos, the newest done first, 30 at a time
+(« Show more »): the done date, who completed it, the record it was on,
+the comment and the files (those Odoo moved to the done message). Read-only;
+« Undo » while the « Done » toast's undo lives. Never wider than before: in
+the user's ``_pk_activity_view_domain``, done, and assigned to or completed
+by them (``portal.kit.pk_activity_done_domain``). « Done » records who
+completed it and its message (``mail.activity.pk_done_user_id`` /
+``pk_done_message_id``); the 1.9 upgrade backfills them. A deleted to-do
+is gone for good and never shows.
 
 Postpone (task 5690): « Postpone » next to « Done » (a list row and the
 card page, for whoever may act on it) opens a sheet: « Tomorrow », « In a

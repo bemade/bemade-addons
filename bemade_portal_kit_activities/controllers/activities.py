@@ -5,7 +5,8 @@
 while the to-dos are off for the viewer's app,
 ``portal.kit._pk_activities_active()``).
 
-* ``GET  /my/app/activities?tab=``            the list (All / Overdue / Today / Upcoming)
+* ``GET  /my/app/activities?tab=``            the list (All / Overdue / Today / Upcoming,
+  task 1874: ``done`` = « Completed », read-only, ``more=<n>``: n pages of ``DONE_PAGE``)
 * ``GET  /my/app/activities/<id>``            the card (the e-mail's link)
 * ``GET  /my/app/activities/new``             the create form (``model``, ``res_id``, ``return_url``)
 * ``POST /my/app/activities/create``          creates a To-Do
@@ -38,7 +39,7 @@ from odoo.tools.misc import clean_context
 from odoo.addons.bemade_portal_kit.controllers.pk_shell import PortalKitShell
 from odoo.addons.bemade_portal_kit.tools import pk_format_date, pk_parse_date
 
-from ..models.portal_kit import TABS
+from ..models.portal_kit import DONE_TAB, TABS
 
 LIST_URL = '/my/app/activities'
 # Review round 1 of task 5691: the list row whose quick edit opens on load.
@@ -51,6 +52,9 @@ SUMMARY_MAX = 200
 NOTE_MAX = 4000
 # Task 5690: « Postpone »'s shortcuts, in days from the user's today.
 POSTPONE_DAYS = {'tomorrow': 1, 'week': 7}
+# Task 1874: « Completed » shows this many done to-dos per « Show more ».
+DONE_PAGE = 30
+DONE_MORE_MAX = 100
 RESTORED_FIELDS = ('summary', 'note', 'date_deadline', 'user_id', 'res_model_id', 'res_id', 'activity_type_id')
 
 
@@ -163,6 +167,51 @@ class PortalKitActivities(PortalKitShell):
         })
         return values
 
+    @staticmethod
+    def _pk_activity_done_undo_urls():
+        """Task 1874: ``{activity id: restore URL}`` of the « Done » undo
+        tokens still alive in the user's session (read, not used: the
+        existing undo, ``UNDO_TTL``)."""
+        now = time.time()
+        urls = {}
+        for token, payload in (request.session.get(UNDO_KEY) or {}).items():
+            if (isinstance(payload, dict) and payload.get('kind') == 'done'
+                    and payload.get('uid') == request.env.uid
+                    and now - (payload.get('ts') or 0) <= UNDO_TTL and payload.get('activity_id')):
+                urls[payload['activity_id']] = '/my/app/activities/restore/%s' % token
+        return urls
+
+    def _pk_activity_done_rows(self, more):
+        """Task 1874: « Completed »'s rows (``more`` pages of ``DONE_PAGE``,
+        the newest done first) and whether there are more."""
+        env = request.env
+        kit = env['portal.kit']
+        limit = DONE_PAGE * more
+        found = kit.pk_activity_done_search(env.user, limit=limit + 1)
+        activities = found[:limit]
+        files = kit.pk_attachments_by_record(activities) if activities else {}
+        undo = self._pk_activity_done_undo_urls()
+        rows = []
+        for activity in activities:
+            links = [link for link in kit._pk_activity_record_links(activity.with_env(env)) or [] if link]
+            done_by = activity.pk_done_user_id
+            rows.append({
+                'activity': activity,
+                'title': activity.summary or activity.activity_type_id.name or '',
+                'done_on': pk_format_date(env, activity.date_done),
+                'done_by': done_by.name if done_by else '',
+                'by_me': done_by == env.user,
+                'assignee': activity.user_id.name if activity.user_id and activity.user_id != env.user else '',
+                'feedback': (activity.feedback or '').strip(),
+                'links': links,
+                'files': [{
+                    'name': att.name or '',
+                    'url': '/my/app/attachment/mail.activity/%s/%s' % (activity.id, att.id),
+                } for att in files.get(activity.id) or ()],
+                'undo_url': undo.get(activity.id),
+            })
+        return rows, len(found) > limit
+
     # ------------------------------------------------------------------
     # Pages
     # ------------------------------------------------------------------
@@ -171,15 +220,28 @@ class PortalKitActivities(PortalKitShell):
         self._pk_activity_guard()
         kit = request.env['portal.kit']
         groups = kit.pk_activity_groups()
-        tab = tab if tab in TABS else 'all'
+        tab = tab if tab in TABS or tab == DONE_TAB else 'all'
         labels = {'all': request.env._("All"), 'overdue': request.env._("Overdue"),
-                  'today': request.env._("Today"), 'upcoming': request.env._("Upcoming")}
+                  'today': request.env._("Today"), 'upcoming': request.env._("Upcoming"),
+                  DONE_TAB: request.env._("Completed")}
         values = self._prepare_portal_layout_values()
+        if tab == DONE_TAB:
+            try:
+                more = min(max(int(kw.get('more') or 1), 1), DONE_MORE_MAX)
+            except (TypeError, ValueError):
+                more = 1
+            rows, has_more = self._pk_activity_done_rows(more)
+            values.update({
+                'pk_activity_done_rows': rows,
+                'pk_activity_done_more_url': '%s?tab=%s&more=%s' % (LIST_URL, DONE_TAB, more + 1)
+                if has_more else None,
+            })
         values.update({
             'pk_activity_tab': tab,
-            'pk_activity_tabs': [(key, labels[key], '%s?tab=%s' % (LIST_URL, key)) for key in TABS],
+            # Task 1874: « Completed » last, without a count.
+            'pk_activity_tabs': [(key, labels[key], '%s?tab=%s' % (LIST_URL, key)) for key in TABS + (DONE_TAB,)],
             'pk_activity_counts': {key: len(groups[key]) for key in TABS},
-            'pk_activities': groups[tab],
+            'pk_activities': groups[tab] if tab in TABS else groups['all'].browse(),
             'pk_activity_return_url': '%s?tab=%s' % (LIST_URL, tab),
             # Task 5695: no return_url, so a create from the list opens the new card.
             'pk_activity_new_url': '/my/app/activities/new',
@@ -451,7 +513,7 @@ class PortalKitActivities(PortalKitShell):
         messages.unlink()
         env['mail.activity'].sudo().browse(payload.get('next_ids') or []).exists().unlink()
         activity.with_context(mail_activity_quick_update=True, pk_activity_quiet=True).write({
-            'active': True, 'feedback': payload.get('feedback') or False})
+            'active': True, 'feedback': payload.get('feedback') or False, 'pk_done_user_id': False})
         return activity
 
     def _pk_activity_undo_postpone(self, payload):
