@@ -123,7 +123,7 @@
                         <field name="goal_id" class="text-muted" />
                         <field name="department_id" class="small" />
                         <footer>
-                            <span class="small"><field name="quarter" /> <field
+                            <span class="small d-inline-flex gap-1"><field name="quarter" /><field
                   name="year"
                   widget="integer"
                   options="{'enable_formatting': false}"
