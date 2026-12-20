@@ -125,6 +125,7 @@
                         <footer>
                             <span class="small"><field name="quarter" /> <field
                   name="year"
+                  widget="integer"
                   options="{'enable_formatting': false}"
                 /></span>
                             <field
