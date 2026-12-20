@@ -55,7 +55,7 @@
             <t t-if="sc_part != 'head'">
             <!-- Withdrawal (the newest consent). -->
             <details t-if="sc_consent['withdraw_options']" class="o_pk_card o_pk_disclosure o_sc_consent_withdraw">
-                <summary class="o_pk_disclosure_summary" data-sc-action="consent.withdraw.open">Withdrawal</summary>
+                <summary class="o_pk_disclosure_summary" data-sc-action="consent.withdraw.open">Consent withdrawal</summary>
                 <form t-att-action="sc_consent['withdraw_url']" method="post" class="o_pk_form">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <div class="o_pk_field">
