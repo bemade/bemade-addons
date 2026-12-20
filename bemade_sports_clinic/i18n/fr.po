@@ -1113,7 +1113,7 @@ msgstr ""
 "                    <span class=\"o_pk_btn_busy\" hidden=\"hidden\"><span class=\"o_pk_spinner\" aria-hidden=\"true\"/>Téléversement…</span>"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_client_home_family
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_home_cards
 msgid "<span class=\"o_pk_chip o_pk_chip_red\">Overdue</span>"
 msgstr "<span class=\"o_pk_chip o_pk_chip_red\">En retard</span>"
 
@@ -1381,7 +1381,7 @@ msgid "<span>Done</span>"
 msgstr "<span>Terminé</span>"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_client_home_family
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_home_cards
 msgid "<span>Due</span>"
 msgstr "<span>Échéance</span>"
 
@@ -2846,6 +2846,12 @@ msgid "Available"
 msgstr "Disponibles"
 
 #. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "Available to play"
+msgstr "Disponible"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_event
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_refused
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_sports_event_cancel_wizard_form
@@ -3531,7 +3537,7 @@ msgstr "Retraits de consentement"
 #: model:ir.ui.menu,name:bemade_sports_clinic.sports_clinic_consent_records
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.res_partner_view_form_consent
 #: code:addons/bemade_sports_clinic/models/sc_client_app.py:0
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_client_home_family
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_home_cards
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_consents
 msgid "Consents"
 msgstr "Consentements"
@@ -3603,7 +3609,7 @@ msgid "Create the team link"
 msgstr "Créer le lien de l'équipe"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_client_home_family
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_home_cards
 msgid "Current step"
 msgstr "Étape en cours"
 
@@ -3988,6 +3994,11 @@ msgid "Last name (typed)"
 msgstr "Nom de famille (saisi)"
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_patient_contact__contact_type__guardian
+msgid "Legal guardian"
+msgstr "Tuteur / tutrice légal(e)"
+
+#. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/controllers/consent_links_portal.py:0
 msgid "Link revoked and reported as sent by mistake (privacy incident)."
@@ -4048,7 +4059,14 @@ msgstr ""
 "renouvelés à chaque saison."
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_client_home_family
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_client_app.py:0
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_staff_home
+msgid "My family"
+msgstr "Ma famille"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_home_cards
 msgid "My status"
 msgstr "Mon statut"
 
@@ -4118,6 +4136,7 @@ msgstr "Aucun compte"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_consents
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_staff_home
 msgid "No athlete is linked to your account today."
 msgstr "Aucun athlète n'est lié à votre compte aujourd'hui."
 
@@ -4148,14 +4167,15 @@ msgstr "Aucun formulaire à rapprocher"
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_links
 msgid ""
-"No one can receive the form: under 14, add a parent contact (mother or "
-"father); 14 and over, the athlete."
+"No one can receive the form: under 14, add a parent contact (mother, father "
+"or legal guardian); 14 and over, the athlete."
 msgstr ""
 "Personne ne peut recevoir le formulaire : avant 14 ans, ajoutez un contact "
-"parent (mère ou père) ; à 14 ans et plus, l'athlète."
+"parent (mère, père ou tuteur / tutrice légal(e)) ; à 14 ans et plus, "
+"l'athlète."
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_client_home_family
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_home_cards
 msgid "No step in progress."
 msgstr "Aucune étape en cours."
 
@@ -4193,7 +4213,7 @@ msgid "Not collected"
 msgstr "Non recueilli"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_client_home_family
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_home_cards
 msgid "Nothing to do."
 msgstr "Rien à faire."
 
@@ -11295,7 +11315,7 @@ msgid "See the %(count)s others"
 msgstr "Voir les %(count)s autres"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_client_home_family
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_home_cards
 msgid "See, give or withdraw a consent"
 msgstr "Voir, donner ou retirer un consentement"
 
@@ -13781,7 +13801,7 @@ msgstr "À confirmer"
 #. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/sc_dashboard.py:0
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_client_home_family
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_home_cards
 msgid "To do"
 msgstr "À faire"
 
@@ -14167,6 +14187,12 @@ msgstr ""
 #: code:addons/bemade_sports_clinic/controllers/events_portal.py:0
 msgid "Unassigned"
 msgstr "Non assigné"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "Unavailable to play"
+msgstr "Indisponible"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_sports_clinic_kiosk_device_form

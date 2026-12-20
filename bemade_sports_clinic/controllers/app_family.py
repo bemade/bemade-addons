@@ -32,8 +32,11 @@ from odoo.addons.bemade_portal_kit.tools import pk_format_date
 from .app_client import AppClientPortal
 from .consent_portal import ConsentPortal
 from ..models.consent import sc_age_on, sc_holder_type_for
+from ..models.sc_app_nav import SC_APP
 
 FAMILY_CONSENTS_TEMPLATE = 'bemade_sports_clinic.sc_family_consents'
+FAMILY_STAFF_HOME_TEMPLATE = 'bemade_sports_clinic.sc_family_staff_home'
+FAMILY_STAFF_HOME_URL = '/my/family'
 FAMILY_SESSION_PLAYER = 'sc_family_player'
 FAMILY_CONSENTS_URL = '/my/family/consents'
 STATUS_TONES = {'given': 'green', 'refused': 'red', 'withdrawn': 'red', 'expired': 'yellow',
@@ -116,7 +119,13 @@ class AppFamilyPortal(AppClientPortal):
             'overdue': bool(act.date_deadline and act.date_deadline < today),
         } for act in activities]
 
-    def _sc_family_home(self, player_id=None):
+    @staticmethod
+    def _sc_family_in_staff_app():
+        """The account is served in the STAFF app (a staff member who is
+        also a parent, owner review 2026-12-19)."""
+        return request.env['portal.kit']._pk_current_app() == SC_APP
+
+    def _sc_family_home(self, player_id=None, base_url='/my/home'):
         players, chosen = self._sc_family_selected(player_id)
         if not players:
             return {}
@@ -127,7 +136,7 @@ class AppFamilyPortal(AppClientPortal):
         state_labels = dict(patient._fields['consent_state']._description_selection(env))
         return {
             'sc_family': {
-                'children': self._sc_family_switcher(players, chosen, '/my/home'),
+                'children': self._sc_family_switcher(players, chosen, base_url),
                 'name': patient.name or '',
                 'relation': env.user._sc_family_relation(patient),
                 'available': patient.match_status == 'yes',
@@ -145,6 +154,23 @@ class AppFamilyPortal(AppClientPortal):
         values = super()._sc_client_home_values()
         values.update(self._sc_family_home(request.params.get('player')))
         return values
+
+    # ------------------------------------------------------------------
+    # « Ma famille » (the staff app; owner review 2026-12-19)
+    # ------------------------------------------------------------------
+    @http.route([FAMILY_STAFF_HOME_URL], type='http', auth='user', website=True, multilang=False,
+                sitemap=False, methods=['GET'])
+    def sc_family_staff_home(self, player=None, **kw):
+        """The family home of a staff member who is also a parent, in the
+        staff app: the same cards as the client home, read through the
+        family allowlist (``_sc_family_home``: sudo after the identity
+        check), never through the staff access. A family-only account has
+        them on its own home."""
+        if not self._sc_family_in_staff_app():
+            return request.redirect('/my/home')
+        values = {'page_name': 'sc_family_staff_home'}
+        values.update(self._sc_family_home(player, base_url=FAMILY_STAFF_HOME_URL))
+        return self._pk_page(FAMILY_STAFF_HOME_TEMPLATE, values)
 
     # ------------------------------------------------------------------
     # « Consentements »
@@ -209,6 +235,9 @@ class AppFamilyPortal(AppClientPortal):
             'sc_family_children': self._sc_family_switcher(players, chosen, FAMILY_CONSENTS_URL),
             'sc_family_consent': self._sc_family_consent_values(chosen) if chosen else False,
         }
+        if self._sc_family_in_staff_app():
+            # A staff-parent: the page sits under « Ma famille ».
+            values['sc_family_nav'] = 'family'
         return self._pk_page(FAMILY_CONSENTS_TEMPLATE, values)
 
     def _sc_family_back(self, player, message, kind='success'):

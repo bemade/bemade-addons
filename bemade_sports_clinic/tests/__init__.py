@@ -373,6 +373,8 @@ from . import test_consent_links_1836_personal
 from . import test_consent_links_1836_queue
 from . import test_family_access_1231
 from . import test_family_security_1231
+from . import test_family_staff_parent_1231
+from . import test_family_guardian_1231
 from . import test_family_pages_1231
 from . import test_family_chat_1231
 from . import test_family_invite_1231

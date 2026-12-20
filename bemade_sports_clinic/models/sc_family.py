@@ -40,6 +40,7 @@ from odoo import Command, api, fields, models, tools
 from odoo.exceptions import UserError, ValidationError
 
 from .consent import PARENTS, sc_age_on
+from .patient_contact import PARENT_CONTACT_TYPES  # mother, father, guardian (never « other »)
 
 _logger = logging.getLogger(__name__)
 
@@ -52,8 +53,6 @@ PARENT_FULL_AGE = 14
 ADULT_AGE = 18
 # The athlete may hold an account from this age.
 PLAYER_ACCOUNT_AGE = 14
-# The contacts that may be invited as a parent.
-PARENT_CONTACT_TYPES = ('mother', 'father')
 # A family account never reads these models through the ORM.
 FAMILY_DENIED_PREFIXES = ('sports.',)
 # The groups that make a user staff (a staff member who is also a parent
@@ -113,6 +112,7 @@ class SportsPatientContact(models.Model):
             patient = contact.patient_id
             value = bool(
                 patient and patient.active
+                and contact.contact_type in PARENT_CONTACT_TYPES
                 and sc_parent_access_on(patient.date_of_birth, on_date,
                                         parents_given.get(patient.id) == 'given'))
             if contact.sc_parent_access != value:
@@ -127,6 +127,14 @@ class SportsPatientContact(models.Model):
         contacts = super().create(vals_list)
         contacts._sc_refresh_parent_access()
         return contacts
+
+    def write(self, vals):
+        result = super().write(vals)
+        if 'contact_type' in vals:
+            # Owner review 2026-12-19: only a mother / father / guardian
+            # contact gives a parent access.
+            self._sc_refresh_parent_access()
+        return result
 
     @api.model
     def _cron_sc_family_access(self):
@@ -147,6 +155,15 @@ class SportsPatient(models.Model):
             self.sudo().with_context(active_test=False).contact_ids._sc_refresh_parent_access()
         return result
 
+    def _sc_availability_label(self):
+        """« Available » (Match: Yes) / « Unavailable » (anything else):
+        the family home's « My status » (moved here from #1816, whose coach
+        view now shows the Match / Practice pills)."""
+        self.ensure_one()
+        if self.sudo().match_status == 'yes':
+            return self.env._("Available to play")
+        return self.env._("Unavailable to play")
+
     def _sc_family_users(self):
         """The active portal users of this player's family: the player's
         own account and the parent accounts of its contacts (sudo)."""
@@ -159,7 +176,7 @@ class SportsPatient(models.Model):
     def _sc_family_candidates(self, on_date=None):
         """``[{key, kind, name, email, contact, partner, user, allowed}]`` —
         who may hold a portal account for this player today: the athlete
-        (14 and over), and the mother / father contacts while the age rule
+        (14 and over), and the mother / father / guardian contacts while the age rule
         lets a parent see the player (sudo)."""
         self.ensure_one()
         patient = self.sudo()
@@ -280,7 +297,8 @@ class ResUsers(models.Model):
         """The portal account of ``partner`` in the family group of ``kind``
         (``'player'`` / ``'parent'``): created when missing (login =
         ``email``), otherwise the group is added. Refused for a back-end
-        or staff account. Returns the user (sudo)."""
+        account, and for a staff account as a player (a staff account may be
+        a parent: owner review 2026-12-19). Returns the user (sudo)."""
         Users = self.sudo().with_context(active_test=False, no_reset_password=True)
         email = (email or '').strip().lower()
         group = self._sc_family_group_for(kind)
@@ -295,9 +313,12 @@ class ResUsers(models.Model):
             if not user.share:
                 raise ValidationError(self.env._(
                     "This person has a back-office account: give access from the back office."))
-            if self.env['ir.model.access']._sc_staff_groups(set(user._get_group_ids())):
+            if kind == 'player' and self.env['ir.model.access']._sc_staff_groups(set(user._get_group_ids())):
                 raise ValidationError(self.env._(
                     "This person already has a staff account in the app."))
+            # Owner review 2026-12-19: a staff account (coach, therapist,
+            # other staff) may also hold the parent role; it stays in the
+            # staff app (« My family ») and keeps its staff access.
             vals = {'group_ids': [Command.link(group.id)]}
             if not user.active:
                 vals['active'] = True
@@ -345,7 +366,10 @@ class ResUsers(models.Model):
         user.write({'group_ids': [Command.unlink(group.id)]})
         access = self.env['ir.model.access']
         other = set(user._get_group_ids()) & access._sc_group_ids(FAMILY_GROUPS + STAFF_GROUP_XMLIDS)
-        if not other:
+        # A staff member through a staff row only (head coach, doctor…)
+        # keeps the account too.
+        staff_roles = set(user._sc_app_roles()) - {'player', 'parent', 'client'}
+        if not other and not staff_roles:
             user.active = False
         return True
 

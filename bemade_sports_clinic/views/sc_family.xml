@@ -2,9 +2,12 @@
 <!--
     Task 1231: player and parent accounts (models/sc_family.py).
 
-    * sc_client_home_family — the client home's family part (child switcher,
+    * sc_family_home_cards — the family home's cards (child switcher,
       « Mon statut », « Étape en cours », « À faire », consents). Values:
-      sc_family (controllers/app_family.py, AppFamilyPortal._sc_family_home).
+      sc_family (controllers/app_family.py, AppFamilyPortal._sc_family_home);
+      drawn by sc_client_home_family (the client home) and
+      sc_family_staff_home (« Ma famille », the staff app, a staff member
+      who is also a parent).
     * sc_family_consents — « Consentements » (/my/family/consents).
     * sc_player_family_portal — the therapist's « Accès au portail » card on
       the player's Infos tab (controllers/family_invite_portal.py).
@@ -25,79 +28,105 @@
         </nav>
     </template>
 
+    <!-- The family home's cards (child switcher, « Mon statut », « Étape en
+         cours », « À faire », consents). Variable: sc_family
+         (AppFamilyPortal._sc_family_home). Drawn on the client home and, for a
+         staff member who is also a parent, on the staff app's « Ma famille »
+         (owner review 2026-12-19). -->
+    <template id="sc_family_home_cards" name="Sports Clinic App: family home cards">
+        <t t-call="bemade_sports_clinic.sc_family_switcher">
+            <t t-set="children" t-value="sc_family['children']"/>
+        </t>
+        <section class="o_pk_section" data-pk-section="family.status">
+            <t t-call="bemade_portal_kit.pk_section_header">
+                <t t-set="title">My status</t>
+            </t>
+            <div class="o_pk_card">
+                <p class="o_pk_row_title" t-out="sc_family['name']"/>
+                <span t-attf-class="o_pk_chip o_pk_chip_#{'green' if sc_family['available'] else 'red'}"
+                      data-sc-family-availability="1" t-out="sc_family['availability']"/>
+            </div>
+        </section>
+        <section class="o_pk_section" data-pk-section="family.step">
+            <t t-call="bemade_portal_kit.pk_section_header">
+                <t t-set="title">Current step</t>
+            </t>
+            <div class="o_pk_card">
+                <t t-if="sc_family['step']">
+                    <p class="o_pk_row_title" t-out="sc_family['step'].get('name')"/>
+                    <p class="o_pk_muted" t-out="sc_family['step'].get('instructions')"/>
+                </t>
+                <t t-else="" t-call="bemade_portal_kit.pk_empty_state">
+                    <t t-set="message">No step in progress.</t>
+                </t>
+            </div>
+        </section>
+        <section class="o_pk_section" data-pk-section="family.todo">
+            <t t-call="bemade_portal_kit.pk_section_header">
+                <t t-set="title">To do</t>
+            </t>
+            <div t-if="sc_family['todos']" class="o_pk_list">
+                <div t-foreach="sc_family['todos']" t-as="todo" class="o_pk_entity_row o_pk_entity_row_static"
+                     data-sc-family-todo="1">
+                    <span class="o_pk_row_text">
+                        <span class="o_pk_row_title" t-out="todo['summary']"/>
+                        <span t-if="todo['due']" class="o_pk_row_subtitle"><span>Due</span> <t t-out="todo['due']"/></span>
+                    </span>
+                    <span t-if="todo['overdue']" class="o_pk_row_trailing"><span class="o_pk_chip o_pk_chip_red">Overdue</span></span>
+                </div>
+            </div>
+            <t t-else="" t-call="bemade_portal_kit.pk_empty_state">
+                <t t-set="message">Nothing to do.</t>
+            </t>
+        </section>
+        <section class="o_pk_section" data-pk-section="family.consent">
+            <t t-call="bemade_portal_kit.pk_section_header">
+                <t t-set="title">Consents</t>
+            </t>
+            <div class="o_pk_list">
+                <t t-call="bemade_portal_kit.pk_entity_row">
+                    <t t-set="href" t-value="sc_family['consents_url']"/>
+                    <t t-set="lead_icon" t-value="'check'"/>
+                    <t t-set="title" t-value="sc_family['consent_label']"/>
+                    <t t-set="subtitle">See, give or withdraw a consent</t>
+                    <t t-set="row_attrs" t-value="{'data-sc-action': 'family.consents', 'data-sc-family-consent': sc_family['consent_state']}"/>
+                </t>
+            </div>
+        </section>
+    </template>
+
     <template id="sc_client_home_family" name="Sports Clinic App: client home, family"
               inherit_id="bemade_sports_clinic.sc_client_home">
         <xpath expr="//section[@data-pk-section='client.greeting']" position="after">
-            <t t-if="sc_family">
-                <t t-call="bemade_sports_clinic.sc_family_switcher">
-                    <t t-set="children" t-value="sc_family['children']"/>
-                </t>
-                <section class="o_pk_section" data-pk-section="family.status">
-                    <t t-call="bemade_portal_kit.pk_section_header">
-                        <t t-set="title">My status</t>
-                    </t>
-                    <div class="o_pk_card">
-                        <p class="o_pk_row_title" t-out="sc_family['name']"/>
-                        <span t-attf-class="o_pk_chip o_pk_chip_#{'green' if sc_family['available'] else 'red'}"
-                              data-sc-family-availability="1" t-out="sc_family['availability']"/>
-                    </div>
-                </section>
-                <section class="o_pk_section" data-pk-section="family.step">
-                    <t t-call="bemade_portal_kit.pk_section_header">
-                        <t t-set="title">Current step</t>
-                    </t>
-                    <div class="o_pk_card">
-                        <t t-if="sc_family['step']">
-                            <p class="o_pk_row_title" t-out="sc_family['step'].get('name')"/>
-                            <p class="o_pk_muted" t-out="sc_family['step'].get('instructions')"/>
-                        </t>
-                        <t t-else="" t-call="bemade_portal_kit.pk_empty_state">
-                            <t t-set="message">No step in progress.</t>
-                        </t>
-                    </div>
-                </section>
-                <section class="o_pk_section" data-pk-section="family.todo">
-                    <t t-call="bemade_portal_kit.pk_section_header">
-                        <t t-set="title">To do</t>
-                    </t>
-                    <div t-if="sc_family['todos']" class="o_pk_list">
-                        <div t-foreach="sc_family['todos']" t-as="todo" class="o_pk_entity_row o_pk_entity_row_static"
-                             data-sc-family-todo="1">
-                            <span class="o_pk_row_text">
-                                <span class="o_pk_row_title" t-out="todo['summary']"/>
-                                <span t-if="todo['due']" class="o_pk_row_subtitle"><span>Due</span> <t t-out="todo['due']"/></span>
-                            </span>
-                            <span t-if="todo['overdue']" class="o_pk_row_trailing"><span class="o_pk_chip o_pk_chip_red">Overdue</span></span>
-                        </div>
-                    </div>
-                    <t t-else="" t-call="bemade_portal_kit.pk_empty_state">
-                        <t t-set="message">Nothing to do.</t>
-                    </t>
-                </section>
-                <section class="o_pk_section" data-pk-section="family.consent">
-                    <t t-call="bemade_portal_kit.pk_section_header">
-                        <t t-set="title">Consents</t>
-                    </t>
-                    <div class="o_pk_list">
-                        <t t-call="bemade_portal_kit.pk_entity_row">
-                            <t t-set="href" t-value="sc_family['consents_url']"/>
-                            <t t-set="lead_icon" t-value="'check'"/>
-                            <t t-set="title" t-value="sc_family['consent_label']"/>
-                            <t t-set="subtitle">See, give or withdraw a consent</t>
-                            <t t-set="row_attrs" t-value="{'data-sc-action': 'family.consents', 'data-sc-family-consent': sc_family['consent_state']}"/>
-                        </t>
-                    </div>
-                </section>
-            </t>
+            <t t-if="sc_family" t-call="bemade_sports_clinic.sc_family_home_cards"/>
         </xpath>
+    </template>
+
+    <!-- « Ma famille » in the STAFF app (a staff member who is also a parent,
+         owner review 2026-12-19): the same cards, read through the family
+         allowlist (never the staff access). -->
+    <template id="sc_family_staff_home" name="Sports Clinic App: my family (staff app)">
+        <t t-call="bemade_sports_clinic.sc_app_layout">
+            <t t-set="pk_title">My family</t>
+            <t t-set="pk_active_nav" t-value="'family'"/>
+            <t t-call="bemade_portal_kit.pk_flash_banners"/>
+            <div class="o_sc_family_home" data-pk-section="family.home">
+                <t t-if="sc_family" t-call="bemade_sports_clinic.sc_family_home_cards"/>
+                <t t-else="" t-call="bemade_portal_kit.pk_empty_state">
+                    <t t-set="message">No athlete is linked to your account today.</t>
+                </t>
+            </div>
+        </t>
     </template>
 
     <!-- « Consentements ». Values: sc_family_children, sc_family_consent
          (AppFamilyPortal._sc_family_consent_values) or False. -->
     <template id="sc_family_consents" name="Sports Clinic App: family consents">
-        <t t-call="bemade_sports_clinic.sc_client_layout">
+        <!-- The client app's layout; for a staff-parent, the staff app's
+             (pk_layout, the current app's) under « Ma famille ». -->
+        <t t-call="{{ pk_layout or 'bemade_sports_clinic.sc_client_layout' }}">
             <t t-set="pk_title">Consents</t>
-            <t t-set="pk_active_nav" t-value="'family_consents'"/>
+            <t t-set="pk_active_nav" t-value="sc_family_nav or 'family_consents'"/>
             <t t-call="bemade_portal_kit.pk_flash_banners"/>
             <t t-call="bemade_sports_clinic.sc_family_switcher">
                 <t t-set="children" t-value="sc_family_children"/>

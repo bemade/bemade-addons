@@ -41,6 +41,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.tools import str2bool
 from odoo.tools.misc import hmac as odoo_hmac
 
+from .patient_contact import PARENT_CONTACT_TYPES  # the contacts who receive an under-14's link
 from .consent import (
     DEFAULT_RENEWAL_DAY, DEFAULT_RENEWAL_MONTH, _safe_date, sc_age_on, sc_holder_type_for,
     sc_next_renewal)
@@ -56,8 +57,6 @@ DOB_MAX_FAILURES = 3
 SUBMISSION_PURGE_DAYS = 60
 # Days before the renewal day / the coach deadline the head therapist is reminded.
 REMINDER_DAYS = (30, 7)
-# The parent contacts who may receive the personal link of an athlete under 14.
-PARENT_CONTACT_TYPES = ('mother', 'father')
 TEAM_TOKEN_SCOPE = 'bemade_sports_clinic.consent_team_link'
 TYPED_MAXLEN = 80
 

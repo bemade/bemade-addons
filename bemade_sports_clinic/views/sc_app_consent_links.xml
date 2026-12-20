@@ -157,7 +157,7 @@
                     </div>
                 </form>
             </t>
-            <p t-else="" class="o_pk_muted">No one can receive the form: under 14, add a parent contact (mother or father); 14 and over, the athlete.</p>
+            <p t-else="" class="o_pk_muted">No one can receive the form: under 14, add a parent contact (mother, father or legal guardian); 14 and over, the athlete.</p>
             <div t-if="sc_consent['links']" class="o_pk_list">
                 <div t-foreach="sc_consent['links']" t-as="ln" class="o_pk_entity_row o_pk_entity_row_static"
                      t-att-data-sc-consent-link="ln['id']">

@@ -51,6 +51,10 @@ CLIENT = frozenset({SC_CLIENT_ROLE})
 # Task 1231: the player and parent accounts.
 FAMILY = frozenset({'player', 'parent'})
 FAMILY_CONSENTS_URL = '/my/family/consents'
+# Owner review 2026-12-19: « Ma famille » in the STAFF app, for a staff
+# member who is also a parent (family roles only).
+FAMILY_STAFF_HOME_URL = '/my/family'
+RAIL_PLUS = ('rail', 'plus')
 CLIENT_HOME_URL = '/my/home'
 # Review round 2: sign out ends on the login page, in the app's look.
 CLIENT_LOGOUT_URL = '/web/session/logout?redirect=/web/login'
@@ -116,7 +120,10 @@ class SportsClinicClientApp(models.AbstractModel):
     @api.model
     def _pk_nav(self):
         return list(super()._pk_nav()) + [
-            dict(entry, app=SC_CLIENT_APP) for entry in self._sc_client_nav()]
+            dict(entry, app=SC_CLIENT_APP) for entry in self._sc_client_nav()] + [
+            # Owner review 2026-12-19: a staff member who is also a parent.
+            pk_nav('family', _lt('My family'), 'players', FAMILY_STAFF_HOME_URL, FAMILY, 75, RAIL_PLUS,
+                   app=SC_APP)]
 
     @api.model
     def _sc_client_nav(self):
@@ -155,6 +162,11 @@ class SportsClinicClientApp(models.AbstractModel):
                            parent=lambda v: ('sc_client_home', {}), app=SC_CLIENT_APP),
             # Task 1231: the family pages.
             pk_static_page('sc_family_consents', FAMILY_CONSENTS_URL, _lt('Consents'), app=SC_CLIENT_APP),
+            # Owner review 2026-12-19: the same pages in the staff app (a
+            # staff member who is also a parent), under « Ma famille ».
+            pk_static_page('sc_family_staff_home', FAMILY_STAFF_HOME_URL, _lt('My family'), app=SC_APP),
+            pk_static_page('sc_family_consents', FAMILY_CONSENTS_URL, _lt('Consents'),
+                           parent=lambda v: ('sc_family_staff_home', {}), app=SC_APP),
         ]
         return list(super()._pk_pages()) + pages
 

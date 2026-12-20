@@ -260,6 +260,8 @@ def _digest_history_from(env, match, args):
 TOP_LEVEL = frozenset({
     'sc_app_home', 'sc_app_teams', 'sc_app_players', 'sc_app_clinics',
     'pk_app_more', 'sc_app_notepad', 'pk_activity_page_list',
+    # Task 1231 (owner review 2026-12-19): « Ma famille », a staff-parent.
+    'sc_family_staff_home',
 })
 
 
