@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <menuitem
+    id="menu_eos_root"
+    name="EOS"
+    sequence="70"
+    web_icon="bemade_eos,static/description/icon.svg"
+    groups="base.group_user"
+  />
+    <menuitem
+    id="menu_eos_goal"
+    name="1-Year Plan"
+    parent="menu_eos_root"
+    action="action_eos_goal"
+    sequence="10"
+  />
+    <menuitem
+    id="menu_eos_rock"
+    name="Rocks"
+    parent="menu_eos_root"
+    action="action_eos_rock"
+    sequence="20"
+  />
+</odoo>
