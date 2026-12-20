@@ -469,3 +469,19 @@ msgstr "Bus de communication"
 #: model:ir.model,name:bemade_portal_kit_chat.model_ir_websocket
 msgid "websocket message handling"
 msgstr "traitement des messages du websocket"
+
+#. module: bemade_portal_kit_chat
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit_chat.pk_chat_bubble
+msgid "New message from %s"
+msgstr "Nouveau message de %s"
+
+#. module: bemade_portal_kit_chat
+#: model:ir.model.fields,field_description:bemade_portal_kit_chat.field_res_users__pk_chat_sound
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit_chat.pk_chat_bubble
+msgid "New message sound"
+msgstr "Son des nouveaux messages"
+
+#. module: bemade_portal_kit_chat
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit_chat.pk_chat_bubble
+msgid "Open"
+msgstr "Ouvrir"

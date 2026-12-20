@@ -32,10 +32,16 @@ Acceptance criteria:
   reloads and shows the save, the nav stack steps back (not reset); its
   back arrow → « More » reloads too and shows the save. A page restored
   from the back/forward cache fails the tour (not the path under test).
+* UC-T9 (task 1839, fitcrew) Avery's page is open, its bus connected and
+  its first count read, when Dana writes in their chat: the toast « New
+  message from Dana Staffperson » shows, its button opens the conversation
+  in the window; the menu's « New message sound » switch turns the chime
+  off for Avery (saved on the user).
 Synthetic users only.
 """
 from unittest.mock import patch
 
+from odoo.http import request
 from odoo.tests import HttpCase, tagged
 
 from odoo.addons.bemade_portal_kit.tests.common import pk_frontend_langs
@@ -187,3 +193,42 @@ class TestPkChatTours(HttpCase):
         self.assertFalse(self.avery.pk_show_done_buttons)
         self.start_tour('/my/app/more', 'pk_chat_back_after_save', login='pkc_avery')
         self.assertTrue(self.avery.pk_show_done_buttons)
+
+    # UC-T9
+    def test_new_message_alert(self):
+        chat = self.env['portal.kit'].with_user(self.avery).pk_chat_start(self.dana.partner_id.id)
+        websocket_cls = type(self.env['ir.websocket'])
+        kit_cls = type(self.env['portal.kit'])
+        original_after = websocket_cls._after_subscribe_data
+        original_count = kit_cls.pk_chat_unread_count
+        state = {}
+
+        def post(env):
+            # Once both the page's first count is read and its bus is
+            # subscribed (either order), Dana writes.
+            if state.get('subscribed') and state.get('counted') and 'posted' not in state:
+                state['posted'] = True
+                chat.with_env(env).with_user(self.dana).sudo().message_post(
+                    body='Alert hello from Dana', message_type='comment', subtype_xmlid='mail.mt_comment')
+
+        def after_subscribe(websocket, data):
+            res = original_after(websocket, data)
+            if websocket.env.user == self.avery:
+                state['subscribed'] = True
+                post(websocket.env)
+            return res
+
+        def unread_count(kit, user=None):
+            res = original_count(kit, user=user)
+            # The bubble's own first count (the route), not the page's render.
+            if (user or kit.env.user) == self.avery and request and \
+                    request.httprequest.path == '/my/app/chat/unread':
+                state['counted'] = True
+                post(kit.env)
+            return res
+
+        with patch.object(websocket_cls, '_after_subscribe_data', after_subscribe), \
+                patch.object(kit_cls, 'pk_chat_unread_count', unread_count):
+            self.start_tour('/my/app/more', 'pk_chat_new_message_alert', login='pkc_avery')
+        self.assertTrue(state.get('posted'))
+        self.assertFalse(self.avery.pk_chat_sound)

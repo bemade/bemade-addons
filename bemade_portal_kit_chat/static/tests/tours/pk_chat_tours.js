@@ -322,3 +322,32 @@ tours.add("pk_chat_back_after_save", {
         },
     ],
 });
+
+// Task 1839 (fitcrew): a message from someone else while the app is open:
+// the toast « New message from … », whose button opens the conversation;
+// then the menu's « New message sound » switch turns the chime off (saved).
+tours.add("pk_chat_new_message_alert", {
+    steps: () => [
+        { content: "The bus is connected", trigger: "[data-pk-chat-bubble][data-pk-chat-live]" },
+        {
+            content: "The toast names the author",
+            trigger: ".o_pk_toast:not([hidden]):contains(New message from Dana Staffperson)",
+        },
+        {
+            content: "Its button opens the conversation",
+            trigger: ".o_pk_toast:not([hidden]) [data-pk-toast-action]",
+            run: "click",
+        },
+        {
+            content: "The message reads in the window",
+            trigger: "[data-pk-chat-window]:not([hidden]) .o_pk_chat_msg:contains(Alert hello from Dana)",
+        },
+        { content: "Open the bubble", trigger: "[data-pk-chat-toggle]", run: "click" },
+        {
+            content: "Turn the sound off",
+            trigger: "[data-pk-chat-menu]:not([hidden]) .o_pk_chat_sound .o_pk_switch",
+            run: "click",
+        },
+        { content: "Saved", trigger: "[data-pk-chat-bubble][data-pk-chat-sound-saved='0']" },
+    ],
+});

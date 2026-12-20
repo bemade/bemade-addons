@@ -209,6 +209,34 @@ class PortalKit(models.AbstractModel):
         return sum(self._pk_chat_members(user).mapped('message_unread_counter'))
 
     @api.model
+    def pk_chat_latest_unread(self, user=None):
+        """Task 1839: the newest unread comment written by someone else, for
+        the bubble's toast: ``{channel_id, message_id, author_name, title,
+        kind}`` (the author as the viewer sees them: a reader gets the
+        alias, ``_pk_chat_author_for``), or ``None``."""
+        user = user or self.env.user
+        members = self._pk_chat_members(user)
+        if not members:
+            return None
+        domain = ['|'] * (len(members) - 1)
+        for member in members:
+            domain += ['&', ('res_id', '=', member.channel_id.id), ('id', '>=', member.new_message_separator)]
+        message = self.env['mail.message'].sudo().search(
+            [('model', '=', 'discuss.channel'), ('message_type', '=', 'comment'),
+             ('author_id', '!=', user.partner_id.id)] + domain, order='id desc', limit=1)
+        if not message:
+            return None
+        member = members.filtered(lambda m: m.channel_id.id == message.res_id)[:1]
+        channel = member.channel_id.sudo()
+        return {
+            'channel_id': channel.id,
+            'message_id': message.id,
+            'author_name': self._pk_chat_author_for(member, message.author_id)[0],
+            'title': self._pk_chat_title(member),
+            'kind': 'direct' if channel.channel_type == 'chat' else 'group',
+        }
+
+    @api.model
     def _pk_chat_message_row(self, message, member, reader):
         user_partner = member.partner_id
         parent = message.parent_id
