@@ -380,3 +380,4 @@ from . import test_family_pages_1231
 from . import test_family_chat_1231
 from . import test_family_invite_1231
 from . import test_family_claim_1231
+from . import test_stale_project_rules_1873
