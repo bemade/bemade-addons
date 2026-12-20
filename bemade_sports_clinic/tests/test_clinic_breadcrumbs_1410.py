@@ -268,6 +268,8 @@ class TestClinicBreadcrumbs1410(HttpCase):
         self.assertEqual(resp.status_code, 303)
         self.assertEqual(
             resp.headers['Location'],
-            '/my/player?player_id=%s&clinic_id=%s&success=injury_deleted' % (
+            # Task 1815: « delete » archives the injury.
+            '/my/player?player_id=%s&clinic_id=%s&success=injury_archived' % (
                 self.patient.id, self.clinic.id))
-        self.assertFalse(doomed.exists())
+        self.assertTrue(doomed.exists())
+        self.assertFalse(doomed.active)

@@ -157,7 +157,9 @@ class TestCoveredEventActivities1714(AppShellCommon):
     # -- AC-7 --------------------------------------------------------------
     def test_rule_domain_and_not_noupdate(self):
         rule = self.env.ref('bemade_sports_clinic.mail_activity_portal_treatment_professional_rule')
-        self.assertIn('sc_assigned_event_ids', rule.domain_force)
+        # Task 1810: the covered events are joined on user.id through the
+        # searchable scope field (was user.sc_assigned_event_ids.ids).
+        self.assertIn('sc_direct_user_ids', rule.domain_force)
         data = self.env['ir.model.data'].search([
             ('module', '=', 'bemade_sports_clinic'),
             ('name', '=', 'mail_activity_portal_treatment_professional_rule')])

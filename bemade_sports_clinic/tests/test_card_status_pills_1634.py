@@ -238,7 +238,8 @@ class TestCardStatusPills1634(CardPills1634Common):
         self.assertTrue(locked)
         self.assertFalse(locked[0].xpath('.//*[contains(@class, "o_pk_pill_select")]'))
         self.assertFalse(locked[0].xpath('.//*[@data-pk-fragment]'))
-        self.assertEqual(len(locked[0].xpath('.//span[contains(@class, "o_pk_status_pill")]')), 2)
+        # Task 1673: a locked row tells the identity only — no status pills.
+        self.assertFalse(locked[0].xpath('.//span[contains(@class, "o_pk_status_pill")]'))
 
     # -- AC-7 ------------------------------------------------------------
     def test_selection_labels_once_per_request(self):

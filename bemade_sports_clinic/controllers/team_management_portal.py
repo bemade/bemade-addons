@@ -379,6 +379,8 @@ class TeamManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
                 values['success'] = _("An archived player was found and reactivated, and has been added to this team.")
             elif success == 'player_added_to_team':
                 values['success'] = _("Player has been added to the team.")
+            elif success == 'attach_requested':
+                values['success'] = self._sc_attach_requested_message()
                 
             if error:
                 # Task 1744: the activity add panel's refusals in words.
@@ -902,11 +904,10 @@ class TeamManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             last_name = (post.get('last_name') or '').strip()
             dob = (post.get('date_of_birth') or '').strip()
 
-            # Task 640: route is restricted to TPs/admins (checked above), who may
-            # link ANY patient - including unteamed ones hidden by per-record ir.rules.
-            # sudo() so the lookup AND the team_ids write below succeed for a patient
-            # the portal user cannot yet read. Adding to a team they staff is the
-            # whole point of the feature; full record access remains rule-gated.
+            # Task 640: the lookup runs sudo — the player may be hidden from
+            # the user's per-record ir.rules until the link exists. Task 1673:
+            # the link itself goes through the attach gate
+            # (sports.patient._sc_may_attach): direct, request or refused.
             Patient = request.env['sports.patient'].sudo()
             existing = Patient.browse([])
             # Parse existing_id from POST if present (link flow)
@@ -926,38 +927,45 @@ class TeamManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
                 raise UserError(_('Provide at least a first or last name'))
             if existing_id:
                 existing = Patient.with_context(active_test=False).browse(existing_id).exists()
-            elif force_new:
-                existing = Patient.browse([])
-            else:
-                # Try to find existing by name + optional dob (allow partials on whichever provided)
-                like_first = f"%{first_name}%" if first_name else "%"
-                like_last = f"%{last_name}%" if last_name else "%"
-                domain = [
-                    ('first_name', 'ilike', like_first),
-                    ('last_name', 'ilike', like_last),
-                ]
-                if dob:
-                    domain.append(('date_of_birth', '=', dob))
-                existing = Patient.search(domain + [('active', '=', True)], limit=1)
                 if not existing:
-                    existing = Patient.with_context(active_test=False).search(domain + [('active', '=', False)], limit=1)
+                    raise UserError(_('Player or team not found.'))
+            elif not force_new:
+                # Task 1673: a name never links a GUESSED player. A typed name
+                # that matches existing players is refused: the user picks
+                # the player in the add panel's list (existing_id) or creates
+                # a new one.
+                domain = [('first_name', 'ilike', first_name or '%'),
+                          ('last_name', 'ilike', last_name or '%')]
+                if Patient.with_context(active_test=False).search_count(domain, limit=1):
+                    raise UserError(_("Players with this name already exist. Pick the player "
+                                      "in the « Add a player » list, or create a new player."))
 
             if existing:
-                action_taken = []
-                if not existing.active:
-                    existing.write({'active': True})
-                    action_taken.append('reactivated')
-                if team not in existing.team_ids:
-                    existing.write({'team_ids': [(4, team.id)]})
-                    action_taken.append('added to team')
+                verdict, how = existing._sc_may_attach(team)
+                if verdict == 'deny':
+                    raise AccessError(self._sc_attach_deny_message())
+                if verdict == 'request':
+                    request.env['sports.team.attach.request']._sc_request(
+                        existing, team, post.get('reason'))
+                    if sc_inline:
+                        return request.redirect(f"/my/team?team_id={team.id}&tab=players&success=attach_requested")
+                    request.session['notification'] = {
+                        'type': 'success',
+                        'title': _('Request Submitted'),
+                        'message': self._sc_attach_requested_message(),
+                        'sticky': False,
+                    }
+                    return request.redirect(f"/my/team/{team.id}")
+                reactivated = not existing.active
+                existing._sc_attach_to_team(team, how)
 
                 if sc_inline:
-                    success = 'player_reactivated' if 'reactivated' in action_taken else 'player_added_to_team'
+                    success = 'player_reactivated' if reactivated else 'player_added_to_team'
                     return request.redirect(f"/my/team?team_id={team.id}&tab=players&success={success}")
                 request.session['notification'] = {
                     'type': 'success',
                     'title': _('Player Linked'),
-                    'message': _('Existing player %s has been %s.') % (existing.name, ', '.join(action_taken) or _('linked')),
+                    'message': _('%s has been added to the team.') % existing.name,
                     'sticky': False,
                 }
                 return request.redirect(f"/my/team/{team.id}")
@@ -1010,6 +1018,15 @@ class TeamManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
                 'sticky': False,
             }
             return request.redirect(f"/my/team/{team_id}")
+
+    @staticmethod
+    def _sc_attach_requested_message():
+        return _("Request sent: a therapist of the player's team will approve it. "
+                 "You will be notified.")
+
+    @staticmethod
+    def _sc_attach_deny_message():
+        return _("Only the team's therapists can add players to this team.")
 
     @http.route(['/my/player/<int:player_id>/add_to_team'], type='http', auth='user', website=True, methods=['POST'], csrf=True)
     def portal_add_player_to_team(self, player_id, **post):
@@ -1070,15 +1087,31 @@ class TeamManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             }
             return request.redirect(return_url)
 
-        if team not in player.team_ids:
-            player.write({'team_ids': [fields.Command.link(team.id)]})
-
-        request.session['notification'] = {
-            'type': 'success',
-            'title': _('Player Added'),
-            'message': _('%s has been added to %s.') % (player.name, team.name),
-            'sticky': False,
-        }
+        # Task 1673: the attach gate.
+        verdict, how = player._sc_may_attach(team)
+        if verdict == 'deny':
+            request.session['notification'] = {
+                'type': 'danger',
+                'title': _('Access Denied'),
+                'message': self._sc_attach_deny_message(),
+                'sticky': False,
+            }
+        elif verdict == 'request':
+            request.env['sports.team.attach.request']._sc_request(player, team, post.get('reason'))
+            request.session['notification'] = {
+                'type': 'success',
+                'title': _('Request Submitted'),
+                'message': self._sc_attach_requested_message(),
+                'sticky': False,
+            }
+        else:
+            player._sc_attach_to_team(team, how)
+            request.session['notification'] = {
+                'type': 'success',
+                'title': _('Player Added'),
+                'message': _('%s has been added to %s.') % (player.name, team.name),
+                'sticky': False,
+            }
         return request.redirect(return_url)
 
     @http.route(['/my/team/<int:team_id>/player/request_add'], type='http', auth='user', website=True, methods=['POST'], csrf=True)

@@ -138,6 +138,7 @@
                     <t t-call="bemade_sports_clinic.sc_note_card">
                         <t t-set="injury_url" t-value="note.injury_id and '/my/player?player_id=%s%s&amp;tab=injuries&amp;injury=%s#injury-%s' % (patient.id, ctx_qs or '', note.injury_id.id, note.injury_id.id)"/>
                         <t t-set="edit_props" t-value="sc_note_props.get(note.id)"/>
+                        <t t-set="note_card_return" t-value="notes_return_url"/>
                     </t>
                 </t>
             </div>

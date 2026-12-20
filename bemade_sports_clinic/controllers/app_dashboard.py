@@ -27,7 +27,7 @@ plugs the clinic in). This controller brings, through the kit's hooks:
 import re
 
 from odoo import fields, http
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.http import request
 from odoo.tools import format_datetime, html2plaintext
 
@@ -299,6 +299,13 @@ class AppDashboardPortal(TeamManagementPortal, TaskManagementPortal):
                     ctx, '%s-removals' % scope, removal_teams,
                     self._sc_dash_player_rows(players, removal_teams, ctx)),
             })
+        if data.get('attach'):
+            # Task 1673: one card per request, Approve / Refuse on it.
+            lines.append({
+                'kind': 'attach', 'tone': 'secondary', 'label': env._("Team addition requests"),
+                'card': 'attach', 'url': False,
+                'cards': [self._sc_attach_request_card(req) for req in data['attach']],
+            })
         if data.get('returns'):
             cards = self._sc_dash_scope_rows(
                 ctx, '%s-returns' % scope, teams,
@@ -315,6 +322,24 @@ class AppDashboardPortal(TeamManagementPortal, TaskManagementPortal):
                 env._("See the %(count)s others", count=line['count'] - ROWS_SHOWN)
                 if line['count'] > ROWS_SHOWN else '')
         return {'lines': lines, 'card_id_prefix': '%s-injury-' % scope}
+
+    @staticmethod
+    def _sc_attach_request_card(req):
+        """Task 1673: a team addition request's card values (the approver
+        may open the player: it is on one of their teams)."""
+        req = req.sudo()
+        player = req.patient_id
+        return {
+            'id': req.id,
+            'player': player._portal_list_name(),
+            'player_url': '/my/player?player_id=%s' % player.id,
+            'teams': ', '.join(player.team_ids.mapped('name')),
+            'team': req.team_id.name,
+            'requester': req.requested_by_id.name,
+            'reason': req.reason or '',
+            'approve_url': '/my/team-attach-request/%s/approve' % req.id,
+            'refuse_url': '/my/team-attach-request/%s/refuse' % req.id,
+        }
 
     def _sc_dash_injury_player_head(self, row, ctx):
         """Task 1748: an injury card of « À faire » is shown away from its
@@ -487,3 +512,33 @@ class AppDashboardPortal(TeamManagementPortal, TaskManagementPortal):
         if wants_json:
             return request.make_json_response({'ok': True, 'followed': on})
         return request.redirect('/my/player?player_id=%s' % player_id)
+
+    # ------------------------------------------------------------------
+    # Task 1673: answer a team addition request (the home « To do » card)
+    # ------------------------------------------------------------------
+    @http.route(['/my/team-attach-request/<int:request_id>/<string:decision>'], type='http',
+                auth='user', website=True, methods=['POST'], multilang=False, sitemap=False)
+    def sc_attach_request_decide(self, request_id, decision, **post):
+        """Approve / refuse (``reason``) a pending request — the approver
+        (therapist / head therapist of one of the player's teams, or a
+        clinic admin; ``_sc_may_decide``). Back to ``return_url`` (home)
+        with a toast."""
+        env = request.env
+        back = self._safe_return_url(post.get('return_url'), '/my/home')
+        req = env['sports.team.attach.request'].sudo().browse(request_id).exists()
+        if not req or decision not in ('approve', 'refuse'):
+            return request.not_found()
+        # sudo keeps the request's user (env.user): the model checks who
+        # may decide (_sc_may_decide); portal users have no ACL on it.
+        try:
+            if decision == 'approve':
+                req.action_sc_approve()
+                message = env._("Request approved: the player is on the team.")
+            else:
+                req.action_sc_refuse(post.get('reason') or '')
+                message = env._("Request refused. The requester is notified.")
+            kind = 'success'
+        except (AccessError, UserError) as error:
+            message, kind = str(error.args[0] if error.args else error), 'danger'
+        request.session['notification'] = {'type': kind, 'title': '', 'message': message, 'sticky': False}
+        return request.redirect(back)

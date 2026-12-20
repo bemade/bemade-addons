@@ -193,7 +193,14 @@
                         <!-- Injected INSIDE the create form (no nested form): the
                              button posts that form to the team page's guarded
                              link route (formaction; existing_id + sc_inline). -->
-                        <t t-if="sc_team and not (row['on_team'] and not row['archived'])">
+                        <!-- Task 1673: the attach gate — a player of another
+                             organization is a request (« Request sent » once
+                             asked); a role that may not add gets no action. -->
+                        <span t-if="sc_team and row['requested']" class="o_pk_chip o_pk_chip_ghost" data-sc-check-requested="1">Request sent</span>
+                        <button t-elif="sc_team and row['attach'] == 'request'" type="submit" class="o_pk_btn o_pk_btn_ghost o_pk_btn_sm"
+                                t-attf-formaction="/my/team/#{sc_team.id}/player/add" formnovalidate="formnovalidate"
+                                name="existing_id" t-att-value="row['id']" data-sc-action="player.request">Request to add</button>
+                        <t t-elif="sc_team and row['attach'] == 'direct' and not (row['on_team'] and not row['archived'])">
                             <button t-if="not row['archived']" type="submit" class="o_pk_btn o_pk_btn_ghost o_pk_btn_sm"
                                     t-attf-formaction="/my/team/#{sc_team.id}/player/add" formnovalidate="formnovalidate"
                                     name="existing_id" t-att-value="row['id']" data-sc-action="player.link">

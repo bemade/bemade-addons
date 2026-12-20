@@ -51,10 +51,10 @@ from .sc_app_nav import SC_APP
 _lt = LazyTranslate(__name__)
 
 # À faire: the kinds of lines, each behind its own visibility key.
-TODO_KINDS = ('activities', 'verify', 'removals', 'returns')
+TODO_KINDS = ('activities', 'verify', 'removals', 'attach', 'returns')
 TODO_KIND_KEYS = MappingProxyType({kind: 'dashboard.todo.%s' % kind for kind in TODO_KINDS})
 _TODO_KIND_TERMS = (_lt('My to-dos (overdue and today)'), _lt('Injuries to verify'),
-                    _lt('Removal requests'), _lt('Overdue returns'))
+                    _lt('Removal requests'), _lt('Team addition requests'), _lt('Overdue returns'))
 
 # Joueurs à surveiller: red only / red + yellow.
 WATCH_LEVELS = ('red_yellow', 'red')
@@ -420,6 +420,9 @@ class ScDashboard(models.AbstractModel):
             data['removals'] = Patient.search([
                 ('pending_removal', '=', True),
                 ('pending_removal_team_id', 'in', removable.ids or [0])])
+        if 'attach' in kinds and 'attach' in allowed:
+            # Task 1673: the pending team addition requests I may answer.
+            data['attach'] = self.env['sports.team.attach.request']._sc_decidable(teams)
         if 'returns' in kinds and 'returns' in allowed:
             players = Patient.search([
                 ('team_ids', 'in', teams.ids or [0]), ('active', '=', True),

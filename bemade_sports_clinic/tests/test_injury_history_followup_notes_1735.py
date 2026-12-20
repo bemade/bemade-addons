@@ -118,8 +118,13 @@ class TestInjuryHistoryFollowupNotes1735(History1581Common):
 
     # -- UC-6 --------------------------------------------------------------
     def test_empty_state_only_when_both_sources_empty(self):
-        self.env['sports.injury.note.history'].sudo().search(
-            [('injury_id', '=', self.other_injury.id)]).unlink()
+        # Task 1815: the history is append-only (no ORM unlink) — the
+        # fixture empties it in SQL.
+        self.env.flush_all()
+        self.env.cr.execute(
+            "DELETE FROM sports_injury_note_history WHERE injury_id = %s", [self.other_injury.id])
+        self.env['sports.injury.note.history'].invalidate_model()
+        self.other_injury.invalidate_recordset()
         url = '/my/injury/%s/notes/history/fragment' % self.other_injury.id
         self._login_tp()
         tree = self._fragment(url)

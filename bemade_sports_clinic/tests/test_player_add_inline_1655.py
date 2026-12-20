@@ -73,13 +73,19 @@ class TestPlayerAddInline1655(PlayerAdd1655Common):
         self.assertIn(self.archived.id, ids)
         arch = tree.xpath('//li[@data-sc-check-player="%s"]' % self.archived.id)[0]
         self.assertIn('Archived player', arch.text_content())
-        self.assertTrue(arch.xpath('.//button[@data-sc-action="player.reactivate"][@formaction="/my/team/%s/player/add"]' % self.team_a.id))
+        # Task 1673: a teamless archived player is not of the team's
+        # organization (nor created by the user) — a request, not a reactivation.
+        self.assertTrue(arch.xpath('.//button[@data-sc-action="player.request"][@formaction="/my/team/%s/player/add"]' % self.team_a.id))
+        self.assertFalse(arch.xpath('.//button[@data-sc-action="player.reactivate"]'))
         row = tree.xpath('//li[@data-sc-check-player="%s"]' % self.elodie.id)[0]
         self.assertTrue(row.xpath('.//button[@data-sc-action="player.link"]'))
         # Task 1672 (owner, 2026-10-24): each suggestion shows its OWN date
         # of birth (namesakes); the typed one never filters an out-of-scope
         # row (test_adversarial_review_1022 AR-S2).
-        self.assertEqual(row.xpath('.//*[@data-sc-check-dob]//text()')[-1].strip(), 'Feb 3, 2010')  # task 1807: the kit's medium date
+        # Task 1673: Élodie (PC Team B) is not openable by the user: no date
+        # of birth shown (her teams are).
+        self.assertFalse(row.xpath('.//*[@data-sc-check-dob]'))
+        self.assertIn('PC Team B', row.text_content())
         self.assertEqual(tree.xpath('//*[@data-sc-check-results]/@data-sc-exact'), ['0'])
         # DOB refines + the exact twin. Task 1716 (DOB-oracle concern
         # waived): also for Élodie (PC Team B, outside the user's teams) —

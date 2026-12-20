@@ -10,7 +10,7 @@
 #
 {
     'name': 'Sports Clinic Management',
-    'version': "19.0.2.6.1",
+    'version': "19.0.2.13.0",
     'summary': 'Comprehensive sports medicine clinic management with portal access and activity tracking.',
     'description': """
 Sports Clinic Management System
@@ -31,6 +31,21 @@ Key Features:
 - Clinic worklist for therapists and a self-service sign-in kiosk for patients
 
 This module provides a complete sports medicine clinic management solution with robust portal access, activity tracking, and team collaboration features while maintaining strict security and data privacy controls.
+
+Signed treatment notes, archived injuries (task 1815)
+-----------------------------------------------------
+Clinical entries follow the professional orders' record-keeping rules
+(CTSQ « tenue de dossier » art. 4, OPPQ « dossier client numérique »). A
+treatment note is a draft for 2 minutes after it is written (its author
+fixes it, « Sign now » or « Discard »); then it is signed — the author's
+initials, professional title (« My account ») and the date signed are
+stamped — and nobody can change or delete it any more (model guards, every
+user and path). « Correct » adds a dated, signed correction under the
+original; « Strike out » marks it entered in error (still legible, with
+who / when / why). Injuries are archived (« Restore »), never deleted once
+they hold notes, documents, history or activities; a clinic admin moves a
+wrong-player injury (logged on both players). A player with injuries or
+notes is archived, not deleted. The injury note history is append-only.
 
 To-dos on the kit (task 1804)
 -----------------------------
@@ -208,7 +223,6 @@ nothing; PDF reports never carry it.
         "security/critical_item_rules.xml",
         "security/mail_activity_portal_rules.xml",
         "security/sports_event_rules.xml",
-        "security/partner_access.xml",
         "security/sports_event_timesheet_rules.xml",
         "security/team_digest_rules.xml",
         "security/sports_quick_note_rules.xml",
@@ -227,6 +241,8 @@ nothing; PDF reports never carry it.
         # %(action_team_player_removal)d at parse time.
         "views/team_player_removal_wizard_views.xml",
         "views/sports_team_views.xml",
+        # Task 1815: the record-integrity dialogs (used by the injury / note forms).
+        "views/record_integrity_wizard_views.xml",
         "views/sports_patient_injury_views.xml",
         "views/sports_clinic_menus.xml",
         "data/sc_guide_video_assets.xml",
@@ -276,6 +292,8 @@ nothing; PDF reports never carry it.
         # Task 1538: the portal app shell (behind the kit's enabled
         # switch) — components, layout, then the pages that t-call them.
         "views/sc_components.xml",
+        # Task 1815: the professional title on « My account ».
+        "views/sc_account_title.xml",
         "views/sc_app_layout.xml",
         # Task 1795: the client app's home (on sc_client_layout).
         "views/sc_client_app.xml",

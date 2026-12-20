@@ -99,7 +99,7 @@
                         </t>
                         <!-- Task 1582: a note is ONE « current state » text —
                              its change reads as the new text alone. -->
-                        <span t-if="it.get('category') == 'note'" class="badge text-bg-light border ms-1 fw-normal dashboard-digest-new-note">New note</span>
+                        <span t-if="it.get('category') == 'note'" class="badge bg-warning text-dark ms-1 dashboard-digest-new-note">New note</span>
                     </div>
                     <t t-if="it.get('sub_items')">
                         <ul class="list-unstyled ms-1 mb-0">

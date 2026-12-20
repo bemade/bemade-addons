@@ -47,11 +47,32 @@ class Partner(models.Model):
         string="Temporary Access",
     )
     
+    # Task 1813: the events this partner is the organization of
+    # (sports.event.partner_id). Exists so the portal partner read rule can
+    # join « organization of an event the user covers » on user.id in SQL.
+    sc_organization_event_ids = fields.One2many(
+        comodel_name="sports.event",
+        inverse_name="partner_id",
+        string="Events (as organization)",
+        context={"active_test": False},
+        groups="base.group_user",
+    )
+
     # Boolean field to identify venues
     is_venue = fields.Boolean(
         string='Is Venue',
         default=False,
         help='Check this box if this contact represents a venue/location'
+    )
+
+    # Task 1815: the professional title printed after a therapist's initials
+    # on every signed treatment note and correction (« T.S. », « pht »,
+    # « T.R.P. »…). Free text; stamped on the note when it is signed, so a
+    # later change never rewrites a signed note.
+    sc_professional_title = fields.Char(
+        string='Professional title',
+        help="Printed after your initials on the treatment notes you sign "
+             "(e.g. T.S., pht, T.R.P.).",
     )
 
     def _sc_patient_company_message(self):

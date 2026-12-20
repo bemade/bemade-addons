@@ -8,7 +8,7 @@ from odoo.exceptions import AccessError, MissingError, UserError, ValidationErro
 from odoo.http import request
 from odoo.addons.portal.controllers.portal import CustomerPortal, pager
 from .access_control_mixin import AccessControlMixin, parse_portal_date
-from .app_shell import AppShellMixin, sc_app_page
+from .app_shell import AppShellMixin, sc_app_page, sc_note_flash
 from datetime import datetime, time, timedelta
 
 import pytz
@@ -318,7 +318,11 @@ class PatientInjuryPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
         if not allowed:
             _logger.info("Undo of injury %s refused for user %s", injury.id, request.env.user.id)
             return request.redirect(self._url_with_query(url, 'error=undo_expired'))
-        record.unlink()
+        try:
+            record.unlink()
+        except UserError:
+            # Task 1815: it carries history or activities by now — archive.
+            return request.redirect(self._url_with_query(url, 'error=undo_expired'))
         patient._compute_is_injured()
         patient._compute_stage()
         return request.redirect(self._url_with_query(url, 'success=injury_undone'))
@@ -538,6 +542,8 @@ class PatientInjuryPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             [('patient_id', '=', int(patient_id))],
             order='date desc, id desc',
         )
+        # Task 1815: what the page shows past its grace is signed now.
+        notes._sc_sign_due()
 
         team = None
         team_context_id = None
@@ -591,6 +597,7 @@ class PatientInjuryPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             note.id: self._sc_note_edit_props(note)
             for note in notes if note._can_portal_edit(user)
         }
+        note_success, note_error = sc_note_flash(env, post)
         return {
             'sc_note_props': note_props,
             # Task 1665: the same list as the note edit picker.
@@ -600,13 +607,13 @@ class PatientInjuryPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
                 'success': {
                     'note_added': env._("Treatment note added successfully."),
                     'note_updated': env._("Treatment note updated."),
-                }.get(post.get('success')),
+                }.get(post.get('success')) or note_success,
                 'error': {
                     'permission_denied': env._("You do not have permission to add treatment notes."),
                     'empty_note': env._("Please enter a treatment note."),
                     'invalid_injury': env._("The selected injury does not belong to this patient."),
                     'note_failed': env._("The treatment note could not be saved."),
-                }.get(post.get('error')),
+                }.get(post.get('error')) or note_error,
             },
         }
         
@@ -719,6 +726,9 @@ class PatientInjuryPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             return request.redirect(self._url_with_query(
                 return_url, 'error=%s&note_id=%s' % (error, note.id)))
 
+        # Task 1815: a signed note (or one past its grace) is permanent.
+        if note._sc_is_locked():
+            return _bounce('note_signed')
         if not note._can_portal_edit(user):
             return _bounce('not_author')
 
@@ -753,7 +763,84 @@ class PatientInjuryPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             return _bounce('not_author')
         except ValidationError:
             return _bounce('invalid_injury')
+        except UserError:
+            return _bounce('note_signed')
         return request.redirect(self._url_with_query(return_url, 'success=note_updated'))
+
+    # ------------------------------------------------------------------
+    # Task 1815: the note cards' « Sign now », « Discard » (a draft, its
+    # author, within 2 minutes), « Correct » and « Strike out » (a signed
+    # note, its author or a clinic admin). The model enforces the same
+    # rules; these routes add the role + patient access checks.
+    # ------------------------------------------------------------------
+    def _sc_note_action_target(self, note_id, post):
+        """(note sudo, return_url) or (None, response)."""
+        note = request.env['sports.treatment.note'].sudo().browse(note_id).exists()
+        if not note:
+            return None, request.not_found()
+        user = request.env.user
+        if not (self._is_treatment_professional()
+                or user.has_group('bemade_sports_clinic.group_sports_clinic_admin')
+                or user.has_group('base.group_system')):
+            return None, self._forbidden(_('Only treatment professionals can change treatment notes.'))
+        try:
+            patient = self._check_access_to_patient(note.patient_id.id)
+        except UserError as error:
+            return None, self._forbidden(error)
+        return_url = self._local_return_url(
+            post.get('return_url'), '/my/patient/notes?patient_id=%s' % patient.id)
+        return note, return_url
+
+    def _sc_note_action(self, note_id, post, action, success):
+        note, return_url = self._sc_note_action_target(note_id, post)
+        if note is None:
+            return return_url
+        # sudo keeps the uid: the model checks the author / admin rule.
+        note = note.with_user(request.env.user).sudo()
+        try:
+            action(note)
+        except AccessError:
+            return request.redirect(self._url_with_query(return_url, 'error=note_denied'))
+        except UserError as error:
+            code = getattr(error, 'sc_code', None) or 'note_signed'
+            return request.redirect(self._url_with_query(return_url, 'error=%s' % code))
+        return request.redirect(self._url_with_query(return_url, 'success=%s' % success))
+
+    @http.route(['/my/injury/note/<int:note_id>/sign'], type='http', auth='user',
+                website=True, methods=['POST'])
+    def sign_treatment_note(self, note_id, **post):
+        return self._sc_note_action(note_id, post, lambda n: n.action_sign_now(), 'note_signed')
+
+    @http.route(['/my/injury/note/<int:note_id>/discard'], type='http', auth='user',
+                website=True, methods=['POST'])
+    def discard_treatment_note(self, note_id, **post):
+        return self._sc_note_action(note_id, post, lambda n: n.action_discard(), 'note_discarded')
+
+    @http.route(['/my/injury/note/<int:note_id>/correct'], type='http', auth='user',
+                website=True, methods=['POST'])
+    def correct_treatment_note(self, note_id, **post):
+        text = (post.get('text') or '').strip()
+
+        def _correct(note):
+            if not text:
+                error = UserError(_('Please enter the correction.'))
+                error.sc_code = 'correction_empty'
+                raise error
+            note.action_correct(text, reason=post.get('reason'))
+        return self._sc_note_action(note_id, post, _correct, 'note_corrected')
+
+    @http.route(['/my/injury/note/<int:note_id>/strike'], type='http', auth='user',
+                website=True, methods=['POST'])
+    def strike_treatment_note(self, note_id, **post):
+        reason = (post.get('reason') or '').strip()
+
+        def _strike(note):
+            if not reason:
+                error = UserError(_('Please say why the note is struck out.'))
+                error.sc_code = 'strike_reason'
+                raise error
+            note.action_strike(reason)
+        return self._sc_note_action(note_id, post, _strike, 'note_struck')
 
     @http.route(['/my/injury/<int:injury_id>/notes/history'], type='http', auth='user', website=True)
     @sc_app_page
@@ -802,6 +889,7 @@ class PatientInjuryPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
         Note = request.env['sports.treatment.note']
         notes = Note.search([('injury_id', '=', injury.id)])
         label = request.env._("Follow-up note")
+        struck_label = request.env._("Follow-up note (struck out)")
         tz = pytz.timezone(request.env.user.tz or request.env.context.get('tz') or 'UTC')
         keyed = []
         for note in notes:
@@ -811,8 +899,11 @@ class PatientInjuryPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             else:
                 moment = tz.localize(datetime.combine(note.date, time.max)).astimezone(
                     pytz.utc).replace(tzinfo=None)
+            # Task 1815: a struck-out note stays in the history, marked.
             entry = self._sc_history_entry(
-                None, note.user_id.name, note.note, action=label, tone='green', scope='internal')
+                None, note.user_id.name, note.note,
+                action=struck_label if note.struck else label,
+                tone='secondary' if note.struck else 'green', scope='internal')
             entry['when'] = note.portal_when_label or ''
             keyed.append(((moment, 0, note.id), entry))
         return keyed
@@ -950,6 +1041,12 @@ class PatientInjuryPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             # Access check based on patient (primary link)
             self._check_access_to_patient(document.patient_id.id)
         except UserError:
+            raise request.not_found()
+        # Task 1813: a document of an injury hidden from coaches is for the
+        # therapists (and clinic administrators) only — the same 404 as the
+        # sibling injury route, whose record rule hides the injury.
+        if (document.injury_id.hidden_from_coaches
+                and not (self._is_treatment_professional() or self._is_clinic_admin())):
             raise request.not_found()
         safe_name = self._sanitize_filename(document.file_name)
         return request.make_response(
@@ -1205,37 +1302,47 @@ class PatientInjuryPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             
     @http.route(['/my/injury/delete'], type='http', auth='user', website=True, methods=['POST'])
     def delete_injury(self, **post):
-        """Delete an injury record (only for treatment professionals)"""
+        """Task 1815: « Delete injury » ARCHIVES it (treatment professionals
+        only) — hidden from the lists and dashboards, everything kept,
+        « Restore » from the player's archived injuries. The route keeps its
+        address (old pages, cached app shells)."""
         injury_id = post.get('injury_id')
         return_url = self._local_return_url(post.get('return_url'), '/my/players')
-        
+
         if not injury_id:
             return request.redirect(return_url)
-            
+
         injury = self._check_access_to_injury(injury_id)
         # Keep the team/clinic nav context on the way back (task 1410).
         ctx_qs = _nav_ctx_qs(post, self._clinic_context(post))
-            
-        # Check if user is a treatment professional (only they can delete injuries)
-        is_treatment_prof = self._is_treatment_professional()
-        if not is_treatment_prof:
-            return request.redirect(f'{return_url}?error=permission_denied')
-            
-        # Get patient info before deletion for redirect
+
+        if not self._is_treatment_professional():
+            return request.redirect(self._url_with_query(return_url, 'error=permission_denied'))
+
         patient_id = injury.patient_id.id
-        
+        injury.with_user(request.env.user).sudo().action_sc_archive()
+        _logger.info("Injury %s archived by user %s", injury_id, request.env.user.id)
+        # Task 1616: from the injury card — back to the list it was in
+        # (the player's Injuries tab or the clinic dossier).
+        if post.get('sc_card') and post.get('return_url'):
+            return request.redirect(self._url_with_query(return_url, 'success=injury_archived'))
+        return request.redirect(f'/my/player?player_id={patient_id}{ctx_qs}&success=injury_archived')
+
+    @http.route(['/my/injury/<int:injury_id>/restore'], type='http', auth='user',
+                website=True, methods=['POST'])
+    def restore_injury(self, injury_id, **post):
+        """Task 1815: « Restore » an archived injury (treatment professionals,
+        on a player they may see)."""
+        injury = request.env['sports.patient.injury'].sudo().with_context(
+            active_test=False).browse(injury_id).exists()
+        return_url = self._local_return_url(post.get('return_url'), '/my/players')
+        if not injury:
+            return request.not_found()
+        if not self._is_treatment_professional():
+            return request.redirect(self._url_with_query(return_url, 'error=permission_denied'))
         try:
-            # Delete the injury record (this will cascade delete related records)
-            injury.sudo().unlink()
-            _logger.info(f"Injury {injury_id} deleted by user {request.env.user.id}")
-            
-            # Task 1616: from the injury card — back to the list it was in
-            # (the player's Injuries tab or the clinic dossier).
-            if post.get('sc_card') and post.get('return_url'):
-                return request.redirect(self._url_with_query(return_url, 'success=injury_deleted'))
-            # Redirect back to player page with success message
-            return request.redirect(f'/my/player?player_id={patient_id}{ctx_qs}&success=injury_deleted')
-            
-        except Exception as e:
-            _logger.error(f"Error deleting injury {injury_id}: {str(e)}")
-            return request.redirect(f'{return_url}?error=delete_failed')
+            self._check_access_to_patient(injury.patient_id.id)
+        except UserError as error:
+            return self._forbidden(error)
+        injury.with_user(request.env.user).sudo().action_sc_restore()
+        return request.redirect(self._url_with_query(return_url, 'success=injury_restored'))

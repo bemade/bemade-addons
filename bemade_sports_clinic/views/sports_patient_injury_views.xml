@@ -104,8 +104,22 @@
                             invisible="stage != 'active'"
                             groups="bemade_sports_clinic.group_sports_clinic_treatment_professional"
                             string="Mark as Resolved"/>
+                    <!-- Task 1815: archived, never deleted; a wrong-player
+                         injury is moved by a clinic admin. -->
+                    <button name="action_sc_archive" type="object" string="Archive"
+                            invisible="not active"
+                            groups="bemade_sports_clinic.group_sports_clinic_treatment_professional"/>
+                    <button name="action_sc_restore" type="object" string="Restore"
+                            invisible="active"
+                            groups="bemade_sports_clinic.group_sports_clinic_treatment_professional"/>
+                    <button name="%(action_sports_injury_move_wizard)d" type="action"
+                            string="Move to another player"
+                            context="{'default_injury_id': id}"
+                            groups="bemade_sports_clinic.group_sports_clinic_admin"/>
                 </header>
                 <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
                     <div class="oe_title">
                         <h1>
                             Injury Details for
@@ -263,6 +277,8 @@
                 <filter string="Unverified" name="stage_unverified" domain="[('stage', '=', 'unverified')]"/>
                 <filter string="Active" name="stage_active" domain="[('stage', '=', 'active')]"/>
                 <filter string="Resolved" name="stage_resolved" domain="[('stage', '=', 'resolved')]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
             </search>
         </field>
     </record>

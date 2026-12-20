@@ -2,6 +2,7 @@ from . import data_recycle_model
 from . import data_recycle_record
 from . import mail_followers
 from . import mail_activity
+from . import sc_record_scope
 from . import sc_phone
 from . import patient
 from . import patient_injury
@@ -17,6 +18,7 @@ from . import sc_activity_scope
 from . import res_users
 from . import res_groups
 from . import sports_team
+from . import sc_team_attach
 from . import sports_organization_staff
 from . import sports_staff_grant
 from . import team_org_staff_promote_wizard
@@ -24,6 +26,7 @@ from . import sports_team_user_rank
 from . import sports_team_note_history
 from . import sports_team_digest
 from . import treatment_note
+from . import record_integrity_wizards
 from . import sports_quick_note
 from . import injury_document
 from . import sports_event
