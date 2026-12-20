@@ -777,7 +777,7 @@ class TeamStaffPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             return response
         # Task 1581: the shared history entry (the standard the other
         # histories now follow). Task 1816: none for a coach of a « name
-        # only » player (no valid care consent after the deadline).
+        # only » player (care refused / withdrawn, or none valid after the deadline).
         rows = [] if player._sc_coach_name_only() else player._training_recommendation_history()
         return http.request.render('bemade_sports_clinic.sc_training_history_list', {
             'entries': [

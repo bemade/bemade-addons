@@ -2526,13 +2526,16 @@ msgid ""
 "the team and the Fit Crew office). Includes sharing with the team's coaching"
 " staff the athlete's availability (match and practice), training "
 "recommendation, predicted or actual return date and medical alerts, without "
-"injury details."
+"injury details. If it is refused or withdrawn, coaches see only the "
+"athlete's name."
 msgstr ""
 "Évaluer et traiter l'athlète, et tenir le dossier clinique (les thérapeutes "
 "de l'équipe et le bureau du Fit Crew). Comprend la communication au "
 "personnel d'entraîneurs de l'équipe de la disponibilité de l'athlète (match "
 "et pratique), de sa recommandation d'entraînement, de sa date de retour "
-"prévue ou réelle et de ses alertes médicales, sans détail des blessures."
+"prévue ou réelle et de ses alertes médicales, sans détail des blessures. "
+"S'il est refusé ou retiré, les entraîneurs ne voient que le nom de "
+"l'athlète."
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_role_mass_assign_line__selected
@@ -3152,12 +3155,13 @@ msgstr ""
 #: model:ir.model.fields,help:bemade_sports_clinic.field_sports_patient__sc_coach_name_only
 msgid ""
 "Coaches see only this player's name (and Info's identity, teams and "
-"emergency contacts): no valid consent to care after the organization's "
-"deadline."
+"emergency contacts): the consent to care is refused or withdrawn, or "
+"missing after the organization's deadline."
 msgstr ""
 "Les entraîneurs ne voient que le nom de ce joueur (et l'identité, les "
-"équipes et les contacts d'urgence de l'onglet Infos) : aucun consentement "
-"valide aux soins après la date limite de l'organisation."
+"équipes et les contacts d'urgence de l'onglet Infos) : le consentement aux "
+"soins est refusé ou retiré, ou manquant après la date limite de "
+"l'organisation."
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_purpose__code

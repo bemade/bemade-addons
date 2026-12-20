@@ -456,7 +456,7 @@ class AccessControlMixin:
                 pill['fallback'] = '/my/player?player_id=%s&tab=info' % player_id
         extras = {}
         # Task 1816 (owner 2026-12-19): a coach sees only the NAME of a
-        # player without a valid care consent after the deadline.
+        # player (care refused / withdrawn, or no valid care consent after the deadline).
         name_only = set()
         if not self._is_treatment_professional():
             if sc_viewer_is_limited(env):

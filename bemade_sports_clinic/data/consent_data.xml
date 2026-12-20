@@ -12,7 +12,7 @@
             <field name="code">care</field>
             <field name="sequence">10</field>
             <field name="name">Care and clinical file</field>
-            <field name="description">Assess and treat the athlete, and keep the clinical file (the therapists of the team and the Fit Crew office). Includes sharing with the team's coaching staff the athlete's availability (match and practice), training recommendation, predicted or actual return date and medical alerts, without injury details.</field>
+            <field name="description">Assess and treat the athlete, and keep the clinical file (the therapists of the team and the Fit Crew office). Includes sharing with the team's coaching staff the athlete's availability (match and practice), training recommendation, predicted or actual return date and medical alerts, without injury details. If it is refused or withdrawn, coaches see only the athlete's name.</field>
         </record>
         <record id="consent_purpose_coaches" model="sports.consent.purpose">
             <field name="code">coaches</field>
@@ -43,7 +43,7 @@
 <p><strong>Consentement à l'ouverture du dossier — Le Fit Crew</strong></p>
 <p>Les thérapeutes du Fit Crew recueillent des renseignements de santé pour évaluer et soigner l'athlète. Ces renseignements sont confidentiels. Nous vous demandons votre accord <strong>séparément pour chaque usage</strong> ci-dessous ; vous pouvez refuser un usage sans que les soins soient refusés.</p>
 <p>Ce consentement vaut pour la saison en cours. Vous pouvez le retirer en tout temps, pour un usage ou pour tous, en le disant à un thérapeute du Fit Crew : le retrait prend effet immédiatement, sans annuler ce qui a déjà été communiqué.</p>
-<p><strong>Ce que voient les entraîneurs.</strong> En consentant aux soins (l'application du Fit Crew), vous acceptez que la disponibilité de l'athlète (match et pratique), sa recommandation d'entraînement, sa date de retour prévue ou réelle et ses alertes médicales (allergies et conditions à connaître en cas d'urgence) soient communiquées au personnel d'entraîneurs de l'équipe. La case « Entraîneurs et personnel de l'équipe » porte seulement sur le détail des blessures (blessures et diagnostic, notes et documents).</p>
+<p><strong>Ce que voient les entraîneurs.</strong> En consentant aux soins (l'application du Fit Crew), vous acceptez que la disponibilité de l'athlète (match et pratique), sa recommandation d'entraînement, sa date de retour prévue ou réelle et ses alertes médicales (allergies et conditions à connaître en cas d'urgence) soient communiquées au personnel d'entraîneurs de l'équipe. La case « Entraîneurs et personnel de l'équipe » porte seulement sur le détail des blessures (blessures et diagnostic, notes et documents). Si vous refusez ou retirez le consentement aux soins, les entraîneurs ne voient que le nom de l'athlète.</p>
 <p>Toute communication à une autre personne (médecin, psychologue ou autre professionnel) fera l'objet d'un consentement distinct, au moment requis.</p>
 <p><em>Version préliminaire : texte à faire valider avant le lancement.</em></p>
 ]]></field>
@@ -51,7 +51,7 @@
 <p><strong>File-opening consent — Le Fit Crew</strong></p>
 <p>Fit Crew therapists collect health information to assess and treat the athlete. This information is confidential. We ask for your agreement <strong>separately for each use</strong> below; you may refuse a use and still receive care.</p>
 <p>This consent is valid for the current season. You may withdraw it at any time, for one use or for all, by telling a Fit Crew therapist: the withdrawal takes effect immediately, without undoing what was already shared.</p>
-<p><strong>What coaches see.</strong> By consenting to care (the Fit Crew app), you agree that the athlete's availability (match and practice), training recommendation, predicted or actual return date and medical alerts (allergies and conditions to know in an emergency) are shared with the team's coaching staff. The « Coaches and team staff » box governs injury details only (injuries and diagnosis, notes and documents).</p>
+<p><strong>What coaches see.</strong> By consenting to care (the Fit Crew app), you agree that the athlete's availability (match and practice), training recommendation, predicted or actual return date and medical alerts (allergies and conditions to know in an emergency) are shared with the team's coaching staff. The « Coaches and team staff » box governs injury details only (injuries and diagnosis, notes and documents). If you refuse or withdraw the consent to care, coaches see only the athlete's name.</p>
 <p>Any disclosure to another person (doctor, psychologist or other professional) will be the subject of a separate consent, when needed.</p>
 <p><em>Draft version: text to be validated before launch.</em></p>
 ]]></field>

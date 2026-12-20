@@ -47,12 +47,14 @@ Rules (``sports.patient``)
   line: global record rules on injuries, injury note history and injury
   documents (``sc_coach_consent_ok``, a viewer-aware searchable field) and
   the app's coach views (``_sc_coach_limited``).
-* After the deadline, a player WITHOUT a valid ``care`` consent (none
-  recorded, refused, withdrawn or expired) is « name only » for coaches
-  (``sc_coach_name_only``): no availability, training text, return date or
-  medical alert either (``_sc_coach_name_only``, a global rule on the
-  critical medical items); Info's identity, teams and emergency contacts
-  stay. Before the deadline nothing changes for want of a consent.
+* A player whose ``care`` consent is refused or withdrawn (at once, even
+  before the deadline — owner decision 2026-12-20), or, after the deadline,
+  who has no valid ``care`` consent (none recorded or expired), is « name
+  only » for coaches (``sc_coach_name_only``): no availability, training
+  text, return date or medical alert either (``_sc_coach_name_only``, a
+  global rule on the critical medical items); Info's identity, teams and
+  emergency contacts stay. Before the deadline nothing changes for want of
+  a consent.
 """
 import calendar
 from datetime import date, datetime, time, timedelta
@@ -455,7 +457,8 @@ class SportsPatient(models.Model):
         string='Name only for coaches', compute='_compute_sc_coach_name_only',
         search='_search_sc_coach_name_only', compute_sudo=True,
         help="Coaches see only this player's name (and Info's identity, teams and emergency "
-             "contacts): no valid consent to care after the organization's deadline.")
+             "contacts): the consent to care is refused or withdrawn, or missing after the "
+             "organization's deadline.")
 
     # ------------------------------------------------------------------
     # Holder, season, organization settings
@@ -658,11 +661,9 @@ class SportsPatient(models.Model):
             pid for pid, status in statuses.items()
             if status in ('refused', 'withdrawn') or (pid in passed and status != 'given')
         }
-        # A « name only » player (no valid care consent after the deadline)
-        # shows no injury detail either.
-        if passed:
-            care = self._sc_consent_statuses(passed, CARE, on_date)
-            restricted |= {pid for pid, status in care.items() if status != 'given'}
+        # A « name only » player (care refused / withdrawn, or no valid care
+        # consent after the deadline) shows no injury detail either.
+        restricted |= self._sc_coach_name_only_ids(patient_ids, on_date)
         return restricted
 
     def _compute_sc_coach_restricted(self):
@@ -680,16 +681,35 @@ class SportsPatient(models.Model):
     @api.model
     def _sc_coach_name_only_ids(self, patient_ids=None, on_date=None):
         """The ids of the players coaches see by name only at ``on_date``
-        (among ``patient_ids``, default all): the organization's deadline
-        passed and no valid ``care`` consent. Cheap while no deadline has
-        passed."""
+        (among ``patient_ids``, default all): ``care`` explicitly refused or
+        withdrawn (at once, whatever the deadline — owner decision
+        2026-12-20), or the organization's deadline passed and no valid
+        ``care`` consent. Cheap while no deadline has passed and nobody
+        refused."""
         on_date = on_date or fields.Date.context_today(self)
+        cr = self.env.cr
+        for model in ('sports.consent.record.line', 'sports.consent.withdrawal'):
+            self.env[model].flush_model()
+        cr.execute("""
+            SELECT DISTINCT patient_id FROM sports_consent_record_line line
+              JOIN sports_consent_purpose purpose ON purpose.id = line.purpose_id
+             WHERE purpose.code = %s
+             UNION
+            SELECT DISTINCT patient_id FROM sports_consent_withdrawal
+        """, [CARE])
+        candidates = {row[0] for row in cr.fetchall()}
         deadlines = self._sc_coach_deadlines(patient_ids)
         passed = {pid for pid, deadline in deadlines.items() if deadline <= on_date}
-        if not passed:
+        candidates |= passed
+        if patient_ids is not None:
+            candidates &= set(patient_ids)
+        if not candidates:
             return set()
-        statuses = self._sc_consent_statuses(passed, CARE, on_date)
-        return {pid for pid, status in statuses.items() if status != 'given'}
+        statuses = self._sc_consent_statuses(candidates, CARE, on_date)
+        return {
+            pid for pid, status in statuses.items()
+            if status in ('refused', 'withdrawn') or (pid in passed and status != 'given')
+        }
 
     def _compute_sc_coach_name_only(self):
         name_only = self._sc_coach_name_only_ids([p.id for p in self if p.id])

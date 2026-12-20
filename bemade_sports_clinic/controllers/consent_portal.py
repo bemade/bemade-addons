@@ -7,7 +7,7 @@
   the history, the withdrawals and the third-party consents, with the
   actions below. Every viewer gets ``sc_coach_limited`` (a coach of a player
   restricted for coaches sees no injury detail) and ``sc_coach_name_only``
-  (no valid care consent after the deadline: the name only).
+  (care refused or withdrawn, or no valid care consent after the deadline: the name only).
 * ``/my/player/<id>/consent/collect`` — the hand-over view: full screen, no
   other player data, French first (English toggle), one box per purpose,
   the holder for the athlete's age, an on-screen signature. It posts with
@@ -84,7 +84,7 @@ class ConsentPortal(TeamStaffPortal):
         result = super()._sc_player_values(player, values, kw)
         env = request.env
         result['sc_coach_limited'] = player._sc_coach_limited()
-        # Owner rule 2026-12-19: no valid care consent after the deadline →
+        # Owner rules 2026-12-19 / 12-20: care refused or withdrawn, or no valid care consent after the deadline →
         # the coach sees the name only (no status, training, return, alerts).
         result['sc_coach_name_only'] = player._sc_coach_name_only()
         result['sc_consent_badge'] = False

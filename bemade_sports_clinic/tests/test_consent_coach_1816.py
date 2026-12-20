@@ -23,6 +23,11 @@ Acceptance criteria:
   and emergency contacts stay. The therapist's page is unchanged.
 * UC-5 A coach may still report an injury for a restricted player (care is
   never blocked).
+* UC-6 (owner decision 2026-12-20) « Care » explicitly REFUSED or WITHDRAWN
+  restricts the coach exactly like the deadline passing, at once, even
+  BEFORE the deadline: name only (UC-4), on the ORM, RPC and page paths.
+  Before the deadline, « Care » simply not recorded keeps the normal view.
+  « Coaches » refused / withdrawn hides the injury detail at once (UC-2).
 """
 from datetime import date, datetime, timedelta
 
@@ -232,6 +237,77 @@ class TestConsentCoach1816(Consent1816Common):
         page = self.url_open('/my/player?player_id=%s' % self.player.id).text
         self.assertIn(TRAINING, page)
         self.assertIn('data-pk-pill-key="match"', page)
+
+    # -- UC-6 ---------------------------------------------------------------
+    def _future_deadline(self):
+        self.org.consent_coach_deadline = date.today() + timedelta(days=30)
+        self.env.invalidate_all()
+
+    def test_care_refused_before_deadline_name_only(self):
+        self._future_deadline()
+        self._consent(self.player, datetime.now(), {'care': 'refused', 'coaches': 'given'})
+        self.env.invalidate_all()
+        self.assertTrue(self.player.sc_coach_restricted)
+        self.assertIn(self.player.id, self.env['sports.patient']._sc_coach_restricted_ids())
+        self._assert_name_only()
+
+    def test_care_refused_before_deadline_rpc(self):
+        self._future_deadline()
+        self._consent(self.player, datetime.now(), {'care': 'refused', 'coaches': 'given'})
+        row = self._rpc_read(['name', 'training_recommendation', 'predicted_return_date',
+                              'match_status', 'practice_status', 'medical_alert_level', 'injury_ids'])
+        self.assertTrue(row['name'])
+        for fname in ('training_recommendation', 'predicted_return_date', 'match_status',
+                      'practice_status', 'medical_alert_level'):
+            self.assertFalse(row[fname], fname)
+        self.assertEqual(row['injury_ids'], [])
+        found = self._jsonrpc('/web/dataset/call_kw/sports.patient.injury/search_count',
+                              model='sports.patient.injury', method='search_count',
+                              args=[[('patient_id', '=', self.player.id)]], kwargs={})
+        self.assertEqual(found, 0)
+
+    def test_care_refused_before_deadline_page(self):
+        self._future_deadline()
+        self._consent(self.player, datetime.now(), {'care': 'refused', 'coaches': 'given'})
+        self._login_coach()
+        page = self.url_open('/my/player?player_id=%s' % self.player.id).text
+        self.assertIn('Pat', page)
+        self.assertNotIn(TRAINING, page)
+        self.assertNotIn('data-pk-pill-key="match"', page)
+        self.assertNotIn('data-sc-return-kind', page)
+        self.assertIn('data-pk-section="player.info.teams"', page)
+        detail = self.url_open('/my/player/%s/row-detail' % self.player.id).text
+        self.assertNotIn(TRAINING, detail)
+
+    def test_care_withdrawn_before_deadline_name_only(self):
+        self._future_deadline()
+        rec = self._consent(self.player, datetime.now() - timedelta(days=1),
+                            {'care': 'given', 'coaches': 'given'})
+        self.assertFalse(self.player.sc_coach_name_only)
+        self.assertTrue(self._coach_sees()['injury'])
+        self.env['sports.consent.withdrawal'].create({
+            'record_id': rec.id, 'purpose_id': self.purposes['care'].id})
+        self.env.invalidate_all()
+        self._assert_name_only()
+
+    def test_care_not_recorded_before_deadline_normal(self):
+        self._future_deadline()
+        # A record holding only « coaches »: « care » has no decision yet.
+        self._consent(self.player, datetime.now(), {'coaches': 'given'})
+        self.env.invalidate_all()
+        self.assertFalse(self.player.sc_coach_name_only)
+        self.assertFalse(self.player.sc_coach_restricted)
+        self.assertEqual(self._coach_sees(), {'injury': True, 'document': True, 'history': True})
+        self._assert_basics()
+
+    def test_coaches_refused_before_deadline_at_once(self):
+        self._future_deadline()
+        self._consent(self.player, datetime.now(), {'care': 'given', 'coaches': 'refused'})
+        self.env.invalidate_all()
+        self.assertTrue(self.player.sc_coach_restricted)
+        self.assertFalse(self.player.sc_coach_name_only)
+        self._assert_no_detail()
+        self._assert_basics()
 
     # -- UC-5 ---------------------------------------------------------------
     def test_coach_still_reports(self):
