@@ -139,7 +139,8 @@ msgstr "%(count)s joueurs"
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/patient.py:0
 msgid "%(count)s players removed from team %(team)s by %(user)s on %(date)s:"
-msgstr "%(count)s joueurs retirés de l'équipe %(team)s par %(user)s le %(date)s :"
+msgstr ""
+"%(count)s joueurs retirés de l'équipe %(team)s par %(user)s le %(date)s :"
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -224,7 +225,9 @@ msgstr "%(player)s retiré de %(team)s"
 msgid ""
 "%(players)s player(s) with changes · %(new)s new injury/injuries · %(notes)s"
 " note update(s)"
-msgstr "%(players)s joueur(s) avec changements · %(new)s nouvelle(s) blessure(s) · %(notes)s mise(s) à jour de note"
+msgstr ""
+"%(players)s joueur(s) avec changements · %(new)s nouvelle(s) blessure(s) · "
+"%(notes)s mise(s) à jour de note"
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -977,7 +980,11 @@ msgid ""
 "injuries, treatment notes, documents, team links and history were moved "
 "here. Notes and allergies from the merged records were combined into this "
 "one &mdash; please review them.</p>"
-msgstr "<p>Fusionné dans ce joueur par %(user)s :</p><ul>%(rows)s</ul><p>Ses blessures, notes de traitement, documents, liens d'équipe et son historique ont été déplacés ici. Les notes et les allergies des dossiers fusionnés ont été combinées dans celui-ci &mdash; veuillez les revoir.</p>"
+msgstr ""
+"<p>Fusionné dans ce joueur par %(user)s :</p><ul>%(rows)s</ul><p>Ses "
+"blessures, notes de traitement, documents, liens d'équipe et son historique "
+"ont été déplacés ici. Les notes et les allergies des dossiers fusionnés ont "
+"été combinées dans celui-ci &mdash; veuillez les revoir.</p>"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_document_upload_form
@@ -1043,7 +1050,9 @@ msgstr "<span class=\"fw-bold\">Notes internes :</span>"
 msgid ""
 "<span class=\"fw-bold\">Organization staff</span>\n"
 "                        <span class=\"text-muted small\">Defined once here, propagated to every team of the organization (a manual row on a team wins).</span>"
-msgstr "<span class=\"fw-bold\">Personnel de l'organisation</span>\n                        <span class=\"text-muted small\">Défini une seule fois ici, propagé à chaque équipe de l'organisation (une ligne manuelle sur une équipe a priorité).</span>"
+msgstr ""
+"<span class=\"fw-bold\">Personnel de l'organisation</span>\n"
+"                        <span class=\"text-muted small\">Défini une seule fois ici, propagé à chaque équipe de l'organisation (une ligne manuelle sur une équipe a priorité).</span>"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_team_view_form
@@ -7837,7 +7846,9 @@ msgstr "Ordre personnel des équipes (portail)"
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/patient.py:0
 msgid "Personal data anonymized under the Law 25 retention policy on %s."
-msgstr "Données personnelles anonymisées selon la politique de conservation de la Loi 25 le %s."
+msgstr ""
+"Données personnelles anonymisées selon la politique de conservation de la "
+"Loi 25 le %s."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -11393,8 +11404,12 @@ msgstr "Cette personne figure déjà dans le personnel de l'organisation."
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_pk_activity_page_new
-msgid "This person is not on the staff of this team and may not be able to open the to-do."
-msgstr "Cette personne ne fait pas partie du personnel de cette équipe et pourrait ne pas pouvoir ouvrir la tâche."
+msgid ""
+"This person is not on the staff of this team and may not be able to open the"
+" to-do."
+msgstr ""
+"Cette personne ne fait pas partie du personnel de cette équipe et pourrait "
+"ne pas pouvoir ouvrir la tâche."
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_add_panel
@@ -13122,7 +13137,9 @@ msgstr "Vous suivez ce joueur"
 msgid ""
 "You need a connection to use Le Fit Crew. Your drafts are kept on this "
 "device and come back when you open the page again."
-msgstr "Une connexion est nécessaire pour utiliser Le Fit Crew. Vos brouillons sont conservés sur cet appareil et reviennent quand vous rouvrez la page."
+msgstr ""
+"Une connexion est nécessaire pour utiliser Le Fit Crew. Vos brouillons sont "
+"conservés sur cet appareil et reviennent quand vous rouvrez la page."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -13497,13 +13514,18 @@ msgstr "%(player)s ajouté à l'équipe par %(user)s (%(how)s)."
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
 msgid "%(user)s asked to add %(player)s to the team (request #%(id)s)."
-msgstr "%(user)s a demandé d'ajouter %(player)s à l'équipe (demande n° %(id)s)."
+msgstr ""
+"%(user)s a demandé d'ajouter %(player)s à l'équipe (demande n° %(id)s)."
 
 #. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
-msgid "%(user)s asks to add this player to team %(team)s. Approve or refuse it from « To do » on the home page."
-msgstr "%(user)s demande d'ajouter ce joueur à l'équipe %(team)s. Approuvez ou refusez la demande dans « À faire » de l'accueil."
+msgid ""
+"%(user)s asks to add this player to team %(team)s. Approve or refuse it from"
+" « To do » on the home page."
+msgstr ""
+"%(user)s demande d'ajouter ce joueur à l'équipe %(team)s. Approuvez ou "
+"refusez la demande dans « À faire » de l'accueil."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -13524,8 +13546,11 @@ msgstr "<span>Équipes actuelles :</span>"
 #. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
-msgid "A player can only be added to a team from the app's « Add a player » panel."
-msgstr "Un joueur ne peut être ajouté à une équipe que depuis le panneau « Ajouter un joueur » de l'application."
+msgid ""
+"A player can only be added to a team from the app's « Add a player » panel."
+msgstr ""
+"Un joueur ne peut être ajouté à une équipe que depuis le panneau « Ajouter "
+"un joueur » de l'application."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -13570,6 +13595,188 @@ msgstr "Décidée le"
 msgid "Decided by"
 msgstr "Décidée par"
 
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
+#: code:addons/bemade_sports_clinic/controllers/player_management_portal.py:0
+#: code:addons/bemade_sports_clinic/controllers/team_management_portal.py:0
+msgid "Only the team's therapists can add players to this team."
+msgstr "Seuls les thérapeutes de l'équipe peuvent y ajouter des joueurs."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_team_attach_request__state__pending
+msgid "Pending"
+msgstr "En attente"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/team_management_portal.py:0
+msgid ""
+"Players with this name already exist. Pick the player in the « Add a player "
+"» list, or create a new player."
+msgstr ""
+"Des joueurs portent déjà ce nom. Choisissez le joueur dans la liste « "
+"Ajouter un joueur », ou créez un nouveau joueur."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_attach_request_card
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
+msgid "Reason (optional)"
+msgstr "Raison (facultative)"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "Reason: %s"
+msgstr "Raison : %s"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_team_attach_request__refusal_reason
+msgid "Refusal Reason"
+msgstr "Raison du refus"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_attach_request_card
+msgid "Refuse"
+msgstr "Refuser"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_attach_request_card
+msgid "Refuse the request"
+msgstr "Refuser la demande"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_team_attach_request__state__refused
+msgid "Refused"
+msgstr "Refusée"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "Refused."
+msgstr "Refusée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
+msgid "Request approved: the player is on the team."
+msgstr "Demande approuvée : le joueur fait partie de l'équipe."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
+msgid "Request refused. The requester is notified."
+msgstr "Demande refusée. Le demandeur en est avisé."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_check_results
+msgid "Request sent"
+msgstr "Demande envoyée"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/team_management_portal.py:0
+msgid ""
+"Request sent: a therapist of the player's team will approve it. You will be "
+"notified."
+msgstr ""
+"Demande envoyée : un thérapeute de l'équipe du joueur l'approuvera. Vous "
+"serez avisé."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_check_results
+msgid "Request to add"
+msgstr "Demander l'ajout"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_team_attach_request__requested_by_id
+msgid "Requested by"
+msgstr "Demandée par"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+#: model:ir.model,name:bemade_sports_clinic.model_sports_team_attach_request
+msgid "Team addition request"
+msgstr "Demande d'ajout à une équipe"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
+#: code:addons/bemade_sports_clinic/models/sc_dashboard.py:0
+msgid "Team addition requests"
+msgstr "Demandes d'ajout à une équipe"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "This request was already answered."
+msgstr "Cette demande a déjà reçu une réponse."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "You can't answer this request."
+msgstr "Vous ne pouvez pas répondre à cette demande."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid ""
+"Your request to add %(player)s to %(team)s was approved. The player is now "
+"on the team."
+msgstr ""
+"Votre demande d'ajout de %(player)s à %(team)s a été approuvée. Le joueur "
+"fait maintenant partie de l'équipe."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "Your request to add %(player)s to %(team)s was refused."
+msgstr "Votre demande d'ajout de %(player)s à %(team)s a été refusée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "already on a team of the same organization"
+msgstr "déjà dans une équipe de la même organisation"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "already one of this user's players"
+msgstr "déjà un joueur de cet utilisateur"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "back office"
+msgstr "back-office"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "clinic administrator"
+msgstr "administrateur de la clinique"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "player created by this user"
+msgstr "joueur créé par cet utilisateur"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
+msgid "request #%(id)s from %(user)s, approved"
+msgstr "demande n° %(id)s de %(user)s, approuvée"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_attach_request_card
+msgid "· <span>for</span>"
+msgstr "· <span>pour</span>"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
 msgid "<span>Archived injuries</span> ("
 msgstr "<span>Blessures archivées</span> ("
@@ -13601,7 +13808,9 @@ msgstr "Une correction reste sur sa note."
 msgid ""
 "A draft can be changed by its author for 2 minutes; then it is signed and "
 "can never be changed or deleted."
-msgstr "Un brouillon peut être modifié par son auteur pendant 2 minutes ; il est ensuite signé et ne peut plus jamais être modifié ni supprimé."
+msgstr ""
+"Un brouillon peut être modifié par son auteur pendant 2 minutes ; il est "
+"ensuite signé et ne peut plus jamais être modifié ni supprimé."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -13609,7 +13818,9 @@ msgstr "Un brouillon peut être modifié par son auteur pendant 2 minutes ; il e
 msgid ""
 "A player with injuries or treatment notes cannot be deleted. Archive the "
 "player instead."
-msgstr "Un joueur qui a des blessures ou des notes de traitement ne peut pas être supprimé. Archivez plutôt le joueur."
+msgstr ""
+"Un joueur qui a des blessures ou des notes de traitement ne peut pas être "
+"supprimé. Archivez plutôt le joueur."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -13633,34 +13844,19 @@ msgstr "Ajouter la correction"
 msgid ""
 "Add your professional title: it is printed after your initials on the "
 "treatment notes you sign."
-msgstr "Ajoutez votre titre professionnel : il est imprimé après vos initiales sur les notes de traitement que vous signez."
+msgstr ""
+"Ajoutez votre titre professionnel : il est imprimé après vos initiales sur "
+"les notes de traitement que vous signez."
 
 #. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
-#: code:addons/bemade_sports_clinic/controllers/player_management_portal.py:0
-#: code:addons/bemade_sports_clinic/controllers/team_management_portal.py:0
-msgid "Only the team's therapists can add players to this team."
-msgstr "Seuls les thérapeutes de l'équipe peuvent y ajouter des joueurs."
-
-#. module: bemade_sports_clinic
-#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_team_attach_request__state__pending
-msgid "Pending"
-msgstr "En attente"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/controllers/team_management_portal.py:0
-msgid "Players with this name already exist. Pick the player in the « Add a player » list, or create a new player."
-msgstr "Des joueurs portent déjà ce nom. Choisissez le joueur dans la liste « Ajouter un joueur », ou créez un nouveau joueur."
-
-#. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_attach_request_card
-
 msgid ""
 "An injury with notes, documents or history cannot be deleted. Archive it "
 "instead."
-msgstr "Une blessure qui a des notes, des documents ou un historique ne peut pas être supprimée. Archivez-la plutôt."
+msgstr ""
+"Une blessure qui a des notes, des documents ou un historique ne peut pas "
+"être supprimée. Archivez-la plutôt."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -13668,7 +13864,9 @@ msgstr "Une blessure qui a des notes, des documents ou un historique ne peut pas
 msgid ""
 "An injury with treatment notes, documents, note history or activities cannot"
 " be deleted. Archive it instead."
-msgstr "Une blessure qui a des notes de traitement, des documents, un historique de notes ou des activités ne peut pas être supprimée. Archivez-la plutôt."
+msgstr ""
+"Une blessure qui a des notes de traitement, des documents, un historique de "
+"notes ou des activités ne peut pas être supprimée. Archivez-la plutôt."
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
@@ -13799,13 +13997,15 @@ msgstr "Blessure restaurée."
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/patient_injury.py:0
 msgid "Injury « %(diagnosis)s » moved from %(player)s by %(name)s%(why)s"
-msgstr "Blessure « %(diagnosis)s » déplacée depuis %(player)s par %(name)s%(why)s"
+msgstr ""
+"Blessure « %(diagnosis)s » déplacée depuis %(player)s par %(name)s%(why)s"
 
 #. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/patient_injury.py:0
 msgid "Injury « %(diagnosis)s » moved to %(player)s by %(name)s%(why)s"
-msgstr "Blessure « %(diagnosis)s » déplacée vers %(player)s par %(name)s%(why)s"
+msgstr ""
+"Blessure « %(diagnosis)s » déplacée vers %(player)s par %(name)s%(why)s"
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note_amend_wizard__mode
@@ -13842,7 +14042,9 @@ msgstr "Aucune blessure archivée"
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/patient_injury.py:0
 msgid "Only a clinic administrator can move an injury to another player."
-msgstr "Seul un administrateur de la clinique peut déplacer une blessure vers un autre joueur."
+msgstr ""
+"Seul un administrateur de la clinique peut déplacer une blessure vers un "
+"autre joueur."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -13879,7 +14081,9 @@ msgstr "Seul l'auteur de la note (ou un administrateur) peut faire cela."
 #. odoo-python
 #: code:addons/bemade_sports_clinic/controllers/patient_injury_portal.py:0
 msgid "Only treatment professionals can change treatment notes."
-msgstr "Seuls les professionnels de la santé peuvent modifier les notes de traitement."
+msgstr ""
+"Seuls les professionnels de la santé peuvent modifier les notes de "
+"traitement."
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note_amend_wizard__original
@@ -13908,7 +14112,9 @@ msgstr "Veuillez indiquer pourquoi la note est biffée."
 msgid ""
 "Printed after your initials on the treatment notes you sign (e.g. T.S., pht,"
 " T.R.P.)."
-msgstr "Imprimé après vos initiales sur les notes de traitement que vous signez (p. ex. T.S., pht, T.R.P.)."
+msgstr ""
+"Imprimé après vos initiales sur les notes de traitement que vous signez (p. "
+"ex. T.S., pht, T.R.P.)."
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_res_partner__sc_professional_title
@@ -13925,154 +14131,6 @@ msgid "Professional title (e.g. T.S., pht, T.R.P.)"
 msgstr "Titre professionnel (p. ex. T.S., pht, T.R.P.)"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
-msgid "Reason (optional)"
-msgstr "Raison (facultative)"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
-msgid "Reason: %s"
-msgstr "Raison : %s"
-
-#. module: bemade_sports_clinic
-#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_team_attach_request__refusal_reason
-msgid "Refusal Reason"
-msgstr "Raison du refus"
-
-#. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_attach_request_card
-msgid "Refuse"
-msgstr "Refuser"
-
-#. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_attach_request_card
-msgid "Refuse the request"
-msgstr "Refuser la demande"
-
-#. module: bemade_sports_clinic
-#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_team_attach_request__state__refused
-msgid "Refused"
-msgstr "Refusée"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
-msgid "Refused."
-msgstr "Refusée."
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
-msgid "Request approved: the player is on the team."
-msgstr "Demande approuvée : le joueur fait partie de l'équipe."
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
-msgid "Request refused. The requester is notified."
-msgstr "Demande refusée. Le demandeur en est avisé."
-
-#. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_check_results
-msgid "Request sent"
-msgstr "Demande envoyée"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/controllers/team_management_portal.py:0
-msgid "Request sent: a therapist of the player's team will approve it. You will be notified."
-msgstr "Demande envoyée : un thérapeute de l'équipe du joueur l'approuvera. Vous serez avisé."
-
-#. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_check_results
-msgid "Request to add"
-msgstr "Demander l'ajout"
-
-#. module: bemade_sports_clinic
-#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_team_attach_request__requested_by_id
-msgid "Requested by"
-msgstr "Demandée par"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
-#: model:ir.model,name:bemade_sports_clinic.model_sports_team_attach_request
-msgid "Team addition request"
-msgstr "Demande d'ajout à une équipe"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
-#: code:addons/bemade_sports_clinic/models/sc_dashboard.py:0
-msgid "Team addition requests"
-msgstr "Demandes d'ajout à une équipe"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
-msgid "This request was already answered."
-msgstr "Cette demande a déjà reçu une réponse."
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
-msgid "You can't answer this request."
-msgstr "Vous ne pouvez pas répondre à cette demande."
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
-msgid "Your request to add %(player)s to %(team)s was approved. The player is now on the team."
-msgstr "Votre demande d'ajout de %(player)s à %(team)s a été approuvée. Le joueur fait maintenant partie de l'équipe."
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
-msgid "Your request to add %(player)s to %(team)s was refused."
-msgstr "Votre demande d'ajout de %(player)s à %(team)s a été refusée."
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
-msgid "already on a team of the same organization"
-msgstr "déjà dans une équipe de la même organisation"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
-msgid "already one of this user's players"
-msgstr "déjà un joueur de cet utilisateur"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
-msgid "back office"
-msgstr "back-office"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
-msgid "clinic administrator"
-msgstr "administrateur de la clinique"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
-msgid "player created by this user"
-msgstr "joueur créé par cet utilisateur"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/sc_team_attach.py:0
-msgid "request #%(id)s from %(user)s, approved"
-msgstr "demande n° %(id)s de %(user)s, approuvée"
-
-#. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_attach_request_card
-msgid "· <span>for</span>"
-msgstr "· <span>pour</span>"
-
 #: model:ir.actions.server,name:bemade_sports_clinic.ir_cron_sign_treatment_notes_ir_actions_server
 msgid "Sign Treatment Notes After Their Grace"
 msgstr "Signer les notes de traitement après leur délai de grâce"
@@ -14188,26 +14246,35 @@ msgid ""
 "The injury leaves the lists and dashboards. Its treatment notes, documents "
 "and history are kept; you can restore it from the player's archived "
 "injuries."
-msgstr "La blessure quitte les listes et les tableaux de bord. Ses notes de traitement, ses documents et son historique sont conservés ; vous pouvez la restaurer depuis les blessures archivées du joueur."
+msgstr ""
+"La blessure quitte les listes et les tableaux de bord. Ses notes de "
+"traitement, ses documents et son historique sont conservés ; vous pouvez la "
+"restaurer depuis les blessures archivées du joueur."
 
 #. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/injury_note_history.py:0
 msgid "The note history is append-only: a row cannot be changed."
-msgstr "L'historique des notes est en ajout seulement : une ligne ne peut pas être modifiée."
+msgstr ""
+"L'historique des notes est en ajout seulement : une ligne ne peut pas être "
+"modifiée."
 
 #. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/injury_note_history.py:0
 msgid "The note history is append-only: a row cannot be deleted."
-msgstr "L'historique des notes est en ajout seulement : une ligne ne peut pas être supprimée."
+msgstr ""
+"L'historique des notes est en ajout seulement : une ligne ne peut pas être "
+"supprimée."
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
 msgid ""
 "The original note stays as it is; your correction is added under it, dated "
 "and signed."
-msgstr "La note originale reste telle quelle ; votre correction est ajoutée en dessous, datée et signée."
+msgstr ""
+"La note originale reste telle quelle ; votre correction est ajoutée en "
+"dessous, datée et signée."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -14220,7 +14287,8 @@ msgstr "Cette correction est signée et ne peut plus être modifiée."
 #: code:addons/bemade_sports_clinic/controllers/clinic_portal.py:0
 #: code:addons/bemade_sports_clinic/controllers/team_staff_portal.py:0
 msgid "This injury can no longer be undone; archive it from its card."
-msgstr "Cette blessure ne peut plus être annulée ; archivez-la depuis sa fiche."
+msgstr ""
+"Cette blessure ne peut plus être annulée ; archivez-la depuis sa fiche."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -14228,7 +14296,9 @@ msgstr "Cette blessure ne peut plus être annulée ; archivez-la depuis sa fiche
 msgid ""
 "This note is signed: it can no longer be changed. Use « Correct » or « "
 "Strike out »."
-msgstr "Cette note est signée : elle ne peut plus être modifiée. Utilisez « Corriger » ou « Biffer »."
+msgstr ""
+"Cette note est signée : elle ne peut plus être modifiée. Utilisez « Corriger"
+" » ou « Biffer »."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -14254,7 +14324,10 @@ msgstr "Cette note est biffée."
 msgid ""
 "This treatment note is signed and can no longer be changed. Use « Correct » "
 "to add a correction, or « Strike out » if it was entered in error."
-msgstr "Cette note de traitement est signée et ne peut plus être modifiée. Utilisez « Corriger » pour ajouter une correction, ou « Biffer » si elle a été saisie par erreur."
+msgstr ""
+"Cette note de traitement est signée et ne peut plus être modifiée. Utilisez "
+"« Corriger » pour ajouter une correction, ou « Biffer » si elle a été saisie"
+" par erreur."
 
 #. module: bemade_sports_clinic
 #: model:ir.model,name:bemade_sports_clinic.model_sports_treatment_note_correction
@@ -14289,7 +14362,9 @@ msgstr "Note de traitement biffée."
 msgid ""
 "Use this when the note was entered in error (wrong player, wrong visit). It "
 "stays legible, struck through, with your name, the date and the reason."
-msgstr "À utiliser quand la note a été saisie par erreur (mauvais joueur, mauvaise visite). Elle reste lisible, biffée, avec votre nom, la date et la raison."
+msgstr ""
+"À utiliser quand la note a été saisie par erreur (mauvais joueur, mauvaise "
+"visite). Elle reste lisible, biffée, avec votre nom, la date et la raison."
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note_correction__when_label
