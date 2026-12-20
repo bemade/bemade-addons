@@ -1748,6 +1748,7 @@ msgstr "Retour réel : non défini"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_notepad
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheets
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_medical_sheet_body
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_add_form
 msgid "Add"
 msgstr "Ajouter"
 
@@ -1773,11 +1774,6 @@ msgstr "Ajouter Le Fit Crew à l'écran d'accueil"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_event
 msgid "Add My Timesheet"
 msgstr "Ajouter ma feuille de temps"
-
-#. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_add_form
-msgid "Add Note"
-msgstr "Ajouter une note"
 
 #. module: bemade_sports_clinic
 #. odoo-python
