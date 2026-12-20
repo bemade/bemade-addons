@@ -519,9 +519,12 @@
             <!-- ================================ Info ================================= -->
             <section class="o_pk_tab_panel" data-pk-tab-panel="info" role="tabpanel"
                      t-att-hidden="None if sc_player_active_tab == 'info' else 'hidden'">
-                <!-- Task 1816: the consent card (therapists,
-                     ConsentPortal._sc_player_values), first on Info. -->
-                <t t-if="sc_consent" t-call="bemade_sports_clinic.sc_player_consent_panel"/>
+                <!-- Task 1816 (owner review 2026-12-19): only while a consent
+                     is to collect does its status card lead Info; the rest of
+                     the consent cards close the tab. -->
+                <t t-if="sc_consent and sc_consent['to_collect']" t-call="bemade_sports_clinic.sc_player_consent_panel">
+                    <t t-set="sc_consent_part" t-value="'head'"/>
+                </t>
                 <div class="o_pk_grid2">
                     <!-- Owner review 2026-10-10: the « Edit Player » page is retired —
                          every field is edited here, one pencil per card. -->
@@ -785,6 +788,9 @@
                         </section>
                     </div>
                 </div>
+                <t t-if="sc_consent" t-call="bemade_sports_clinic.sc_player_consent_panel">
+                    <t t-set="sc_consent_part" t-value="'rest' if sc_consent['to_collect'] else 'all'"/>
+                </t>
             </section>
 
             <!-- ============================= Documents =============================== -->

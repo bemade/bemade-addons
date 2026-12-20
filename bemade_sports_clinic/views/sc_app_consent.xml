@@ -2,8 +2,11 @@
 <!--
     Task 1816: the player's consent in the app (therapists).
 
-    * sc_player_consent_panel — the « Consent » card at the top of the
-      player page's « Info » tab (a sixth tab does not fit a phone).
+    * sc_player_consent_panel — the « Consent » cards of the player page's
+      « Info » tab (a sixth tab does not fit a phone). Owner review
+      2026-12-19: at the bottom of Info; only while a consent is to collect
+      does the status card (sc_consent_part = 'head') sit at the top, the
+      rest (sc_consent_part = 'rest') staying at the bottom.
     * sc_consent_handover — the hand-over view (full screen, the kit's slim
       layout, no navigation and no other player data): French first, an
       English toggle, one box per purpose, the holder for the athlete's age,
@@ -15,8 +18,10 @@
 
     <!-- Variable: sc_consent (ConsentPortal._sc_consent_values). -->
     <template id="sc_player_consent_panel" name="Sports Clinic App: player consent tab">
-        <div class="o_pk_section o_sc_consent" id="consent" data-pk-section="player.consent">
-            <div class="o_pk_card">
+        <t t-set="sc_part" t-value="sc_consent_part or 'all'"/>
+        <div class="o_pk_section o_sc_consent" t-att-id="None if sc_part == 'rest' else 'consent'"
+             data-pk-section="player.consent" t-att-data-sc-consent-part="sc_part">
+            <div t-if="sc_part != 'rest'" class="o_pk_card">
                 <div class="o_sc_consent_head">
                     <h3 class="o_pk_edit_card_title">File-opening consent</h3>
                     <span t-attf-class="o_pk_chip o_pk_chip_#{sc_consent['state_tone']}"
@@ -47,6 +52,7 @@
                 </div>
             </div>
 
+            <t t-if="sc_part != 'head'">
             <!-- Withdrawal (the newest consent). -->
             <details t-if="sc_consent['withdraw_options']" class="o_pk_card o_pk_disclosure o_sc_consent_withdraw">
                 <summary class="o_pk_disclosure_summary" data-sc-action="consent.withdraw.open">Withdrawal</summary>
@@ -128,6 +134,7 @@
                     <t t-set="message">No consent recorded</t>
                 </t>
             </div>
+            </t>
         </div>
     </template>
 
