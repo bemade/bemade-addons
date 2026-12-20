@@ -2523,10 +2523,16 @@ msgstr "Demandée seulement jusqu'à cet âge inclus (0 : sans limite)."
 #: model:sports.consent.purpose,description:bemade_sports_clinic.consent_purpose_care
 msgid ""
 "Assess and treat the athlete, and keep the clinical file (the therapists of "
-"the team and the Fit Crew office)."
+"the team and the Fit Crew office). Includes sharing with the team's coaching"
+" staff the athlete's availability (match and practice), training "
+"recommendation, predicted or actual return date and medical alerts, without "
+"injury details."
 msgstr ""
 "Évaluer et traiter l'athlète, et tenir le dossier clinique (les thérapeutes "
-"de l'équipe et le bureau du Fit Crew)."
+"de l'équipe et le bureau du Fit Crew). Comprend la communication au "
+"personnel d'entraîneurs de l'équipe de la disponibilité de l'athlète (match "
+"et pratique), de sa recommandation d'entraînement, de sa date de retour "
+"prévue ou réelle et de ses alertes médicales, sans détail des blessures."
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_role_mass_assign_line__selected
@@ -2663,12 +2669,6 @@ msgstr "Créé automatiquement"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_dw_indicators
 msgid "Available"
 msgstr "Disponibles"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/consent.py:0
-msgid "Available to play"
-msgstr "Disponible"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_event
@@ -3138,13 +3138,26 @@ msgstr "Entraîneurs et personnel de l'équipe"
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,help:bemade_sports_clinic.field_sports_patient__sc_coach_restricted
 msgid ""
-"Coaches see only « Available » / « Unavailable » for this player: the "
-"consent to share with coaches is refused or withdrawn, or missing after the "
-"organization's deadline."
+"Coaches see no injury detail for this player: the consent to share it with "
+"coaches is refused or withdrawn, or missing after the organization's "
+"deadline. They still see the availability, training recommendation, return "
+"dates and medical alerts, but no injury detail."
 msgstr ""
-"Les entraîneurs ne voient que « Disponible » / « Indisponible » pour ce "
-"joueur : le consentement aux entraîneurs est refusé ou retiré, ou absent "
-"après la date limite de l'organisation."
+"Les entraîneurs ne voient aucun détail des blessures de ce joueur : le "
+"consentement aux entraîneurs est refusé ou retiré, ou absent après la date "
+"limite de l'organisation. Ils voient quand même la disponibilité, la "
+"recommandation d'entraînement, les dates de retour et les alertes médicales."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,help:bemade_sports_clinic.field_sports_patient__sc_coach_name_only
+msgid ""
+"Coaches see only this player's name (and Info's identity, teams and "
+"emergency contacts): no valid consent to care after the organization's "
+"deadline."
+msgstr ""
+"Les entraîneurs ne voient que le nom de ce joueur (et l'identité, les "
+"équipes et les contacts d'urgence de l'onglet Infos) : aucun consentement "
+"valide aux soins après la date limite de l'organisation."
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_purpose__code
@@ -3398,13 +3411,16 @@ msgstr "À partir de l'âge"
 #: model:ir.model.fields,help:bemade_sports_clinic.field_res_partner__consent_coach_deadline
 #: model:ir.model.fields,help:bemade_sports_clinic.field_res_users__consent_coach_deadline
 msgid ""
-"From this date, coaches see only « Available » / « Unavailable » for a "
-"player without a valid consent to share with coaches. A refusal or a "
-"withdrawal applies at once, whatever this date."
+"From this date, coaches see no injury detail of a player without a valid "
+"consent to share with coaches, and only the name of a player without a valid"
+" consent to care. A refusal or a withdrawal of the coaches' consent applies "
+"at once, whatever this date."
 msgstr ""
-"À partir de cette date, les entraîneurs ne voient que « Disponible » / « "
-"Indisponible » pour un joueur sans consentement valide aux entraîneurs. Un "
-"refus ou un retrait s'applique immédiatement, quelle que soit cette date."
+"À partir de cette date, les entraîneurs ne voient aucun détail des blessures"
+" d'un joueur sans consentement valide aux entraîneurs, et seulement le nom "
+"d'un joueur sans consentement valide aux soins. Un refus ou un retrait du "
+"consentement aux entraîneurs s'applique aussitôt, quelle que soit cette "
+"date."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -3520,6 +3536,11 @@ msgstr "Mes tâches : %(count)s (%(overdue)s en retard)"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_form_fields
 msgid "Name of the person who consents"
 msgstr "Nom de la personne qui consent"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient__sc_coach_name_only
+msgid "Name only for coaches"
+msgstr "Nom seulement pour les entraîneurs"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
@@ -3681,6 +3702,11 @@ msgstr "Destinataire"
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_third_party__recipient_partner_id
 msgid "Recipient contact"
 msgstr "Contact du destinataire"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record_line__record_id
+msgid "Record"
+msgstr "Consentement"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_capture
@@ -10527,14 +10553,18 @@ msgstr "Sévérité"
 #. module: bemade_sports_clinic
 #: model:sports.consent.purpose,description:bemade_sports_clinic.consent_purpose_coaches
 msgid ""
-"Share with the coaches and team staff the availability, the functional "
-"restrictions and the « in concussion protocol » status, without clinical "
-"details. Without it, coaches see only « Available » or « Unavailable »."
+"Share with the coaches and team staff the injury details: the injuries and "
+"their diagnosis, the notes and documents shared with the team, and their "
+"follow-up. Without it, coaches still see the availability, the training "
+"recommendation, the return date and the medical alerts (shared under the "
+"care consent), but no injury details."
 msgstr ""
-"Communiquer aux entraîneurs et au personnel de l'équipe la disponibilité, "
-"les restrictions fonctionnelles et le statut « en protocole commotion », "
-"sans détail clinique. Sans ce consentement, les entraîneurs ne voient que « "
-"Disponible » ou « Indisponible »."
+"Communiquer aux entraîneurs et au personnel de l'équipe le détail des "
+"blessures : les blessures et leur diagnostic, les notes et documents "
+"partagés avec l'équipe, et leur suivi. Sans ce consentement, les entraîneurs"
+" voient quand même la disponibilité, la recommandation d'entraînement, la "
+"date de retour et les alertes médicales (communiquées avec le consentement "
+"aux soins), mais aucun détail des blessures."
 
 #. module: bemade_sports_clinic
 #: model:sports.consent.purpose,description:bemade_sports_clinic.consent_purpose_school
@@ -12968,12 +12998,6 @@ msgstr ""
 #: code:addons/bemade_sports_clinic/controllers/events_portal.py:0
 msgid "Unassigned"
 msgstr "Non assigné"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/consent.py:0
-msgid "Unavailable to play"
-msgstr "Indisponible"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_sports_clinic_kiosk_device_form

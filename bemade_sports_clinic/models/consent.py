@@ -37,13 +37,22 @@ Rules (``sports.patient``)
   day (``consent_renewal_month`` / ``consent_renewal_day``, default 1 August)
   after the capture; a capture within 60 days of that day runs to the
   following one.
-* Coaches: a player is « restricted » for coaches when the ``coaches``
-  purpose is refused or withdrawn, or — once the organization's
-  ``consent_coach_deadline`` has passed — when it is not given. Restricted
-  players show coaches only « Available » / « Unavailable »: global record
-  rules on injuries, injury note history and injury documents
-  (``sc_coach_consent_ok``, a viewer-aware searchable field) and the app's
-  coach views (``_sc_coach_limited``).
+* Coaches (owner rule 2026-12-19): the ``coaches`` purpose gates INJURY
+  DETAIL only. A player is « restricted » for coaches
+  (``sc_coach_restricted``) when ``coaches`` is refused or withdrawn, or —
+  once the organization's ``consent_coach_deadline`` has passed — not
+  given: coaches still see the basics (Match / Practice, the training
+  recommendation and its stamp, the return dates, the medical alerts) but
+  no injury, diagnosis, note, document, note history, change feed or digest
+  line: global record rules on injuries, injury note history and injury
+  documents (``sc_coach_consent_ok``, a viewer-aware searchable field) and
+  the app's coach views (``_sc_coach_limited``).
+* After the deadline, a player WITHOUT a valid ``care`` consent (none
+  recorded, refused, withdrawn or expired) is « name only » for coaches
+  (``sc_coach_name_only``): no availability, training text, return date or
+  medical alert either (``_sc_coach_name_only``, a global rule on the
+  critical medical items); Info's identity, teams and emergency contacts
+  stay. Before the deadline nothing changes for want of a consent.
 """
 import calendar
 from datetime import date, datetime, time, timedelta
@@ -77,6 +86,7 @@ CHANNELS = [
 ]
 # Purposes whose statuses the coaches' visibility follows.
 COACHES = 'coaches'
+CARE = 'care'
 PARENTS = 'parents'
 
 
@@ -124,9 +134,10 @@ class ResPartner(models.Model):
         string='Consent renewal day', default=DEFAULT_RENEWAL_DAY)
     consent_coach_deadline = fields.Date(
         string='Coach consent deadline', default=DEFAULT_COACH_DEADLINE,
-        help="From this date, coaches see only « Available » / « Unavailable » for a "
-             "player without a valid consent to share with coaches. A refusal or a "
-             "withdrawal applies at once, whatever this date.")
+        help="From this date, coaches see no injury detail of a player without a valid "
+             "consent to share with coaches, and only the name of a player without a "
+             "valid consent to care. A refusal or a withdrawal of the coaches' consent "
+             "applies at once, whatever this date.")
 
     @api.constrains('consent_renewal_month', 'consent_renewal_day')
     def _check_consent_renewal(self):
@@ -237,7 +248,7 @@ class SportsConsentRecord(models.Model):
             vals['valid_until'] = patient._sc_consent_valid_until(on_date)
         records = super().create(vals_list)
         records._sc_check_lines()
-        records.patient_id.invalidate_recordset(['sc_coach_restricted', 'consent_state'])
+        records.patient_id.invalidate_recordset(['sc_coach_restricted', 'sc_coach_name_only', 'consent_state'])
         return records
 
     def _sc_check_lines(self):
@@ -312,7 +323,7 @@ class SportsConsentWithdrawal(models.Model):
         for withdrawal in records:
             if withdrawal.purpose_id and withdrawal.purpose_id not in withdrawal.record_id.line_ids.purpose_id:
                 raise ValidationError(self.env._("This purpose is not part of that consent."))
-        records.patient_id.invalidate_recordset(['sc_coach_restricted', 'consent_state'])
+        records.patient_id.invalidate_recordset(['sc_coach_restricted', 'sc_coach_name_only', 'consent_state'])
         return records
 
     def write(self, vals):
@@ -436,9 +447,15 @@ class SportsPatient(models.Model):
     sc_coach_restricted = fields.Boolean(
         string='Restricted for coaches', compute='_compute_sc_coach_restricted',
         search='_search_sc_coach_restricted', compute_sudo=True,
-        help="Coaches see only « Available » / « Unavailable » for this player: the consent "
-             "to share with coaches is refused or withdrawn, or missing after the "
-             "organization's deadline.")
+        help="Coaches see no injury detail for this player: the consent to share it with "
+             "coaches is refused or withdrawn, or missing after the organization's "
+             "deadline. They still see the availability, training recommendation, "
+             "return dates and medical alerts, but no injury detail.")
+    sc_coach_name_only = fields.Boolean(
+        string='Name only for coaches', compute='_compute_sc_coach_name_only',
+        search='_search_sc_coach_name_only', compute_sudo=True,
+        help="Coaches see only this player's name (and Info's identity, teams and emergency "
+             "contacts): no valid consent to care after the organization's deadline.")
 
     # ------------------------------------------------------------------
     # Holder, season, organization settings
@@ -637,10 +654,16 @@ class SportsPatient(models.Model):
         if not candidates:
             return set()
         statuses = self._sc_consent_statuses(candidates, COACHES, on_date)
-        return {
+        restricted = {
             pid for pid, status in statuses.items()
             if status in ('refused', 'withdrawn') or (pid in passed and status != 'given')
         }
+        # A « name only » player (no valid care consent after the deadline)
+        # shows no injury detail either.
+        if passed:
+            care = self._sc_consent_statuses(passed, CARE, on_date)
+            restricted |= {pid for pid, status in care.items() if status != 'given'}
+        return restricted
 
     def _compute_sc_coach_restricted(self):
         restricted = self._sc_coach_restricted_ids([p.id for p in self if p.id])
@@ -654,40 +677,77 @@ class SportsPatient(models.Model):
         ids = list(self._sc_coach_restricted_ids())
         return Domain('id', 'in' if positive else 'not in', ids)
 
+    @api.model
+    def _sc_coach_name_only_ids(self, patient_ids=None, on_date=None):
+        """The ids of the players coaches see by name only at ``on_date``
+        (among ``patient_ids``, default all): the organization's deadline
+        passed and no valid ``care`` consent. Cheap while no deadline has
+        passed."""
+        on_date = on_date or fields.Date.context_today(self)
+        deadlines = self._sc_coach_deadlines(patient_ids)
+        passed = {pid for pid, deadline in deadlines.items() if deadline <= on_date}
+        if not passed:
+            return set()
+        statuses = self._sc_consent_statuses(passed, CARE, on_date)
+        return {pid for pid, status in statuses.items() if status != 'given'}
+
+    def _compute_sc_coach_name_only(self):
+        name_only = self._sc_coach_name_only_ids([p.id for p in self if p.id])
+        for patient in self:
+            patient.sc_coach_name_only = patient.id in name_only
+
+    def _search_sc_coach_name_only(self, operator, value):
+        positive = _sc_bool_positive(operator, value)
+        if positive is None:
+            return NotImplemented
+        ids = list(self._sc_coach_name_only_ids())
+        return Domain('id', 'in' if positive else 'not in', ids)
+
     def _sc_coach_limited(self):
-        """The CURRENT viewer sees only the availability of this player:
-        a viewer outside the therapists and the internal users, and the
-        player restricted for coaches."""
+        """The CURRENT viewer sees no injury detail of this player: a
+        viewer outside the therapists and the internal users, and the player
+        restricted for coaches (name only included)."""
         self.ensure_one()
         return bool(sc_viewer_is_limited(self.env) and self.sc_coach_restricted)
 
-    def _sc_availability_label(self):
-        """« Available » (Match: Yes) / « Unavailable » (anything else)."""
+    def _sc_coach_name_only(self):
+        """The CURRENT viewer sees only this player's name (no
+        availability, training text, return date or medical alert)."""
         self.ensure_one()
-        if self.sudo().match_status == 'yes':
-            return self.env._("Available to play")
-        return self.env._("Unavailable to play")
+        return bool(sc_viewer_is_limited(self.env) and self.sc_coach_name_only)
 
-    # Patient fields a limited viewer never reads (the restrictions text, the
-    # return dates, the team notes): blanked in every read over RPC.
-    _SC_COACH_HIDDEN_FIELDS = (
-        'training_recommendation', 'last_training_recommendation_info',
-        'predicted_return_date', 'return_date', 'last_consultation_date',
-        'active_injury_count', 'injury_ids',
+    # Patient fields a limited viewer never reads over RPC: the injury
+    # detail (player restricted for coaches) ...
+    _SC_COACH_DETAIL_FIELDS = (
+        'last_consultation_date', 'active_injury_count', 'injury_ids',
+    )
+    # ... and, for a « name only » player, the basics too.
+    _SC_COACH_BASICS_FIELDS = _SC_COACH_DETAIL_FIELDS + (
+        'training_recommendation', 'last_training_recommendation_info', 'training_history_ids',
+        'predicted_return_date', 'predicted_return_overdue', 'return_date',
+        'match_status', 'practice_status', 'stage',
+        'allergies', 'allergy_level', 'allergy_details', 'allergy_epipen_state', 'allergy_epipen',
+        'allergy_epipen_note', 'allergy_none_confirmed', 'medical_none_confirmed',
+        'medical_alert_level', 'medical_alert_details', 'medical_history_other',
+        'critical_item_ids',
     )
 
     def _read_format(self, fnames, load='_classic_read'):
         result = super()._read_format(fnames, load=load)
-        hidden = [f for f in fnames if f in self._SC_COACH_HIDDEN_FIELDS]
-        if not hidden or not result or not sc_viewer_is_limited(self.env):
+        basics = [f for f in fnames if f in self._SC_COACH_BASICS_FIELDS]
+        if not basics or not result or not sc_viewer_is_limited(self.env):
             return result
-        restricted = self._sc_coach_restricted_ids([row['id'] for row in result])
+        ids = [row['id'] for row in result]
+        name_only = self._sc_coach_name_only_ids(ids)
+        restricted = self._sc_coach_restricted_ids(ids)
+        detail = [f for f in basics if f in self._SC_COACH_DETAIL_FIELDS]
         for row in result:
-            if row['id'] in restricted:
-                for fname in hidden:
-                    if fname in row:
-                        field = self._fields[fname]
-                        row[fname] = [] if field.type in ('one2many', 'many2many') else False
+            if row['id'] not in restricted:
+                continue
+            for fname in (basics if row['id'] in name_only else detail):
+                if fname in row:
+                    field = self._fields[fname]
+                    row[fname] = [] if field.type in ('one2many', 'many2many') else False
         return result
 
 
@@ -759,10 +819,20 @@ class ScCoachConsentMixin(models.AbstractModel):
     _description = 'Sports clinic: coach consent gate'
 
     _sc_consent_patient_path = 'patient_id'
+    # 'detail': hidden from coaches when the player is restricted (or name
+    # only); 'basics': hidden only when the player is name only.
+    _sc_consent_gate = 'detail'
 
     sc_coach_consent_ok = fields.Boolean(
         string='Shown to coaches (consent)', compute='_compute_sc_coach_consent_ok',
         search='_search_sc_coach_consent_ok')
+
+    def _sc_consent_hidden_ids(self, patient_ids=None):
+        """The players whose rows the gate hides from a limited viewer."""
+        Patient = self.env['sports.patient']
+        if self._sc_consent_gate == 'detail':
+            return Patient._sc_coach_restricted_ids(patient_ids)
+        return Patient._sc_coach_name_only_ids(patient_ids)
 
     def _compute_sc_coach_consent_ok(self):
         if not sc_viewer_is_limited(self.env):
@@ -771,8 +841,7 @@ class ScCoachConsentMixin(models.AbstractModel):
             return
         rows = self.sudo()
         patient_of = {row.id: row.mapped(self._sc_consent_patient_path)[:1].id for row in rows}
-        restricted = self.env['sports.patient']._sc_coach_restricted_ids(
-            {pid for pid in patient_of.values() if pid})
+        restricted = self._sc_consent_hidden_ids({pid for pid in patient_of.values() if pid})
         for row in self:
             row.sc_coach_consent_ok = patient_of.get(row.id) not in restricted
 
@@ -782,7 +851,7 @@ class ScCoachConsentMixin(models.AbstractModel):
             return NotImplemented
         if not sc_viewer_is_limited(self.env):
             return Domain.TRUE if positive else Domain.FALSE
-        restricted = list(self.env['sports.patient']._sc_coach_restricted_ids())
+        restricted = list(self._sc_consent_hidden_ids())
         return Domain(self._sc_consent_patient_path, 'not in' if positive else 'in', restricted)
 
 
@@ -805,3 +874,12 @@ class SportsInjuryNoteHistory(models.Model):
 class SportsInjuryDocument(models.Model):
     _name = 'sports.injury.document'
     _inherit = ['sports.injury.document', 'sc.coach.consent.mixin']
+
+
+class SportsPatientCriticalItem(models.Model):
+    """Task 1816: a « name only » player's medical alerts are hidden from
+    coaches (shown with the care consent)."""
+    _name = 'sports.patient.critical.item'
+    _inherit = ['sports.patient.critical.item', 'sc.coach.consent.mixin']
+
+    _sc_consent_gate = 'basics'

@@ -776,11 +776,13 @@ class TeamStaffPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             response.status_code = 403
             return response
         # Task 1581: the shared history entry (the standard the other
-        # histories now follow).
+        # histories now follow). Task 1816: none for a coach of a « name
+        # only » player (no valid care consent after the deadline).
+        rows = [] if player._sc_coach_name_only() else player._training_recommendation_history()
         return http.request.render('bemade_sports_clinic.sc_training_history_list', {
             'entries': [
                 self._sc_history_entry(row['when'], row['author'], row['body'])
-                for row in player._training_recommendation_history()
+                for row in rows
             ],
         })
 

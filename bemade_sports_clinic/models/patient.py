@@ -1480,7 +1480,7 @@ class Patient(models.Model):
         if role not in ("coach", "tp"):
             return []
         # Task 1816: a player restricted for coaches has no change feed for
-        # them (availability only).
+        # them (no injury detail, owner rule 2026-12-19).
         if role == "coach" and self.sudo().sc_coach_restricted:
             return []
         if cutoff is None:
@@ -1795,7 +1795,7 @@ class Patient(models.Model):
 
         if role == "coach":
             # Task 1816: no « recent changes » for a player restricted for
-            # coaches (they see the availability only).
+            # coaches (no injury detail, owner rule 2026-12-19).
             changed_players -= self._sc_coach_restricted_ids(patients.ids)
         return {
             "players": changed_players,
@@ -2748,9 +2748,10 @@ class Patient(models.Model):
         whole list)."""
         self.ensure_one()
         env = self.env
-        if self._sc_coach_limited():
-            # Task 1816: availability only (no Match / Practice detail).
-            return {"pills": [self._sc_availability_pill()], "injuries": 0}
+        if self._sc_coach_name_only():
+            # Task 1816 (owner 2026-12-19): no valid care consent after the
+            # deadline — the coach sees the name only.
+            return {"pills": [], "injuries": 0}
         labels_of = labels or self._sc_status_labels()
 
         def pill(field_name, label, tones):
@@ -2770,17 +2771,9 @@ class Patient(models.Model):
                 pill("match_status", env._("Match"), self._SC_MATCH_PILLS),
                 pill("practice_status", env._("Practice"), self._SC_PRACTICE_PILLS),
             ],
-            "injuries": self.active_injury_count,
+            # Task 1816: no injury count without the coaches' consent.
+            "injuries": 0 if self._sc_coach_limited() else self.active_injury_count,
         }
-
-    def _sc_availability_pill(self):
-        """Task 1816: the one pill a viewer limited by the consent sees:
-        « Available » / « Unavailable », no reason."""
-        self.ensure_one()
-        available = self.sudo().match_status == "yes"
-        label = self._sc_availability_label()
-        tone, icon = self._SC_MATCH_PILLS["yes" if available else "no"]
-        return {"label": label, "tone": tone, "icon": icon, "title": label}
 
     # Task 1627: the match / practice pairs the constraint allows.
     _SC_VALID_STATUS_PAIRS = frozenset(
@@ -2803,16 +2796,9 @@ class Patient(models.Model):
         whole list of player cards)."""
         self.ensure_one()
         env = self.env
-        if self._sc_coach_limited():
-            # Task 1816: availability only, read-only.
-            pill = self._sc_availability_pill()
-            pill.update({
-                "key": "availability", "menu_label": pill["label"], "value": "",
-                "text": pill["label"], "options": [],
-                "target": {"model": self._name, "id": self.id, "field": "sc_status",
-                           "write_date": "", "old_value": ""},
-            })
-            return [pill]
+        if self._sc_coach_name_only():
+            # Task 1816 (owner 2026-12-19): name only, no availability.
+            return []
         labels_of = labels or self._sc_status_labels()
         match, practice = self.match_status, self.practice_status
         pair = "%s:%s" % (match, practice)
@@ -2925,6 +2911,10 @@ class Patient(models.Model):
             # Neither therapist nor coach (e.g. a system administrator
             # without a clinic role): nothing to show, never an AccessError.
             return []
+        if self._sc_coach_name_only():
+            # Task 1816: no valid care consent after the deadline — no
+            # medical alert for the coach.
+            return []
         specs = (
             ("allergy", env._("Allergies"), "allergy_level", "allergy_none_confirmed"),
             ("medical_alert", env._("Medical alert"), "medical_alert_level", "medical_none_confirmed"),
@@ -3009,6 +2999,12 @@ class Patient(models.Model):
             records.fetch(list(self._SC_CARD_MEDICAL_FIELDS))
         except AccessError:
             return {}
+        # Task 1816: no medical alert on a « name only » player's card for a
+        # coach (no valid care consent after the deadline).
+        from .consent import sc_viewer_is_limited  # noqa: PLC0415 (defined after this model)
+        if sc_viewer_is_limited(self.env):
+            name_only = self._sc_coach_name_only_ids(records.ids)
+            records = records.filtered(lambda p: p.id not in name_only)
         if tp is None:
             tp = self._sc_viewer_is_tp()
         env = self.env

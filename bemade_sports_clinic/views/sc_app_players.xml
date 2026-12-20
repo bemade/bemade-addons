@@ -315,7 +315,10 @@
                      read-only. Inside the « status » read fragment, so a
                      change recolours them in place and the next change
                      posts fresh values. -->
-                <div class="o_sc_hero_status" data-pk-section="player.status">
+                <!-- Task 1816 (owner 2026-12-19): a coach of a « name only »
+                     player (no valid care consent after the deadline) sees
+                     no status and no medical alert. -->
+                <div t-if="not sc_coach_name_only" class="o_sc_hero_status" data-pk-section="player.status">
                     <t t-set="sc_status_undo">Status changed</t>
                     <div class="o_pk_chips" data-pk-section="player.status.readonly"
                          t-att-data-pk-fragment="pk_fragment_key(player, 'status')">
@@ -347,10 +350,11 @@
                          edit view below; the value has no label row. -->
                     <t t-set="sc_training_label">Training Recommendation</t>
                     <t t-set="sc_training_history_label">History</t>
-                    <!-- Task 1816: a viewer limited by the consent (coaches of a
-                         player without consent to share with them) sees the
-                         availability only: no restrictions text, no return date. -->
-                    <div t-if="not sc_coach_limited" class="o_sc_hero_training" data-pk-section="player.training"
+                    <!-- Task 1816 (owner 2026-12-19): the « coaches » consent
+                         gates injury detail only; the training recommendation
+                         and the return date go only for a « name only »
+                         player (no valid care consent after the deadline). -->
+                    <div t-if="not sc_coach_name_only" class="o_sc_hero_training" data-pk-section="player.training"
                          t-att-data-pk-fragment="pk_fragment_key(player, 'training')">
                         <t t-call="bemade_sports_clinic.sc_training_title"/>
                         <t t-call="bemade_portal_kit.pk_field_static">
@@ -368,7 +372,7 @@
                          (review fixes 2026-10-18, 1018c). -->
                     <t t-set="sc_hero_injured" t-value="(player.stage or 'healthy') != 'healthy'"/>
                     <t t-set="sc_hero_return_field" t-value="'predicted_return_date' if sc_hero_injured else 'return_date'"/>
-                    <div t-if="not sc_coach_limited" class="o_sc_hero_return" data-pk-section="player.return"
+                    <div t-if="not sc_coach_name_only" class="o_sc_hero_return" data-pk-section="player.return"
                          t-att-data-sc-return-kind="'predicted' if sc_hero_injured else 'actual'"
                          t-att-data-pk-fragment="pk_fragment_key(player, 'predicted-return')">
                         <t t-if="player[sc_hero_return_field]" t-call="bemade_portal_kit.pk_field_static">
@@ -451,7 +455,7 @@
             </div>
             <!-- Task 1630: the pills' popups — outside the header card (its
                  edit card) and every read fragment (they hold islands). -->
-            <t t-if="sc_hero_medical" t-call="bemade_sports_clinic.sc_medical_sheets">
+            <t t-if="sc_hero_medical and not sc_coach_name_only" t-call="bemade_sports_clinic.sc_medical_sheets">
                 <t t-set="patient" t-value="player"/>
                 <t t-set="scope" t-value="'player'"/>
                 <t t-set="tp" t-value="sc_hero_medical_tp"/>

@@ -14,6 +14,8 @@ from odoo.exceptions import UserError, AccessError, MissingError, ValidationErro
 from odoo.http import request
 
 from odoo.addons.bemade_portal_kit.tools import pk_form_props, pk_format_date, pk_safe_return_url
+
+from ..models.consent import sc_viewer_is_limited
 from datetime import datetime, time
 import time as systime
 import logging
@@ -453,7 +455,25 @@ class AccessControlMixin:
                 pill['body_url'] = '/my/player/%s/medical/%s/body' % (player_id, pill['key'])
                 pill['fallback'] = '/my/player?player_id=%s&tab=info' % player_id
         extras = {}
+        # Task 1816 (owner 2026-12-19): a coach sees only the NAME of a
+        # player without a valid care consent after the deadline.
+        name_only = set()
+        if not self._is_treatment_professional():
+            if sc_viewer_is_limited(env):
+                name_only = env['sports.patient']._sc_coach_name_only_ids(players.ids)
         for player in players:
+            if player.id in name_only:
+                extras[player.id] = {
+                    'training': '', 'injured': False, 'return_label': False,
+                    'return_overdue': False,
+                    'team_links': [links[t.id] for t in player.sudo().team_ids if t.id in links],
+                    'detail_url': '/my/player/%s/row-detail%s' % (
+                        player.id, '?team_id=%s' % team.id if team else ''),
+                    'clock': clocks.get(player.id),
+                    'status': {'pills': [], 'injuries': 0, 'medical': []},
+                    'pills': None,
+                }
+                continue
             injured = (player.stage or 'healthy') != 'healthy'
             text = ' '.join((player.training_recommendation or '').split())
             return_label = False
