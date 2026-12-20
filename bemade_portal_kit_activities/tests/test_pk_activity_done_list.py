@@ -6,11 +6,12 @@ done to-dos.
 
 Acceptance criteria:
 
-* UC-T1 A to-do marked done leaves the open list and shows in the
-  « Completed » tab (``?tab=done``), newest done first: its summary, its
+* UC-T1 A to-do marked done leaves the open list and shows in
+  « Completed » (``?tab=done``, a link under the four open tabs, which stay
+  as they are), newest done first: its summary, its
   done date (the user's language), who completed it, the record it was on
-  and its files (those Odoo moved to the done message). The tab carries no
-  count badge; the open tabs keep theirs.
+  and its files (those Odoo moved to the done message). « Completed »
+  carries no count badge; the open tabs keep theirs.
 * UC-T2 « Done » records who completed the to-do and the message it
   posted (``pk_done_user_id`` / ``pk_done_message_id``), also from the
   backend (core ``_action_done``).
@@ -92,9 +93,11 @@ class TestPkActivityDoneList(HttpCase):
         open_page = self._get('/my/app/activities').text
         self.assertNotIn('Synthetic file the form', open_page)
         self.assertIn('Synthetic still open', open_page)
-        self.assertIn('data-pk-tab="done"', open_page)
+        self.assertIn('data-pk-activity-done-link="1"', open_page)
+        self.assertNotIn('data-pk-tab="done"', open_page, 'the open tabs stay four')
         self.assertNotIn('data-pk-activity-tab-count="done"', open_page, 'no badge on Completed')
         page = self._get(DONE_URL).text
+        self.assertRegex(page, r'data-pk-activity-done-link="1"[^>]*aria-current="page"|aria-current="page"[^>]*data-pk-activity-done-link')
         self.assertNotIn('Synthetic still open', page)
         row = self._row(page, todo)
         self.assertTrue(row, page)
