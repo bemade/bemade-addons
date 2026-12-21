@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="vendor_price_increase_view_list" model="ir.ui.view">
+        <field name="name">vendor.price.increase.list</field>
+        <field name="model">vendor.price.increase</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="partner_id" />
+                <field name="percent" />
+                <field name="date_start" />
+                <field name="categ_ids" widget="many2many_tags" optional="show" />
+                <field name="create_uid" string="By" optional="show" />
+                <field name="create_date" string="Created on" optional="hide" />
+                <field name="state" widget="badge" />
+            </list>
+        </field>
+    </record>
+
+    <record id="vendor_price_increase_view_form" model="ir.ui.view">
+        <field name="name">vendor.price.increase.form</field>
+        <field name="model">vendor.price.increase</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button
+            name="action_preview"
+            type="object"
+            string="Preview"
+            class="btn-primary"
+            invisible="state != 'draft'"
+          />
+                    <button
+            name="action_confirm"
+            type="object"
+            string="Confirm"
+            class="btn-primary"
+            invisible="state != 'previewed'"
+            confirm="Raise these vendor prices? The prices in force end the day before the start date."
+          />
+                    <button
+            name="action_preview"
+            type="object"
+            string="Preview Again"
+            invisible="state != 'previewed'"
+          />
+                    <button
+            name="action_reset_draft"
+            type="object"
+            string="Reset to Draft"
+            invisible="state != 'previewed'"
+          />
+                    <field name="state" widget="statusbar" />
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="state == 'done'" />
+                            <field name="percent" readonly="state == 'done'" />
+                            <field name="date_start" readonly="state == 'done'" />
+                            <field
+                name="categ_ids"
+                widget="many2many_tags"
+                placeholder="All categories"
+                readonly="state == 'done'"
+              />
+                        </group>
+                        <group>
+                            <field name="skip_undated" readonly="state == 'done'" />
+                            <field name="skip_old" readonly="state == 'done'" />
+                            <field
+                name="company_id"
+                groups="base.group_multi_company"
+                readonly="state == 'done'"
+              />
+                        </group>
+                    </group>
+                    <group invisible="state == 'draft'">
+                        <group>
+                            <field name="count_raise" />
+                            <field name="count_end" />
+                            <field name="count_skip" />
+                        </group>
+                        <group>
+                            <field name="count_undated" />
+                            <field name="count_old" />
+                        </group>
+                    </group>
+                    <notebook invisible="state == 'draft'">
+                        <page string="Prices" name="prices">
+                            <field name="line_ids" readonly="1">
+                                <list
+                  decoration-muted="action == 'skip'"
+                  decoration-info="action == 'end'"
+                  decoration-success="action == 'raise'"
+                >
+                                    <field name="product_tmpl_id" />
+                                    <field name="product_id" optional="hide" />
+                                    <field name="min_qty" />
+                                    <field name="price" />
+                                    <field name="discount" optional="show" />
+                                    <field name="currency_id" optional="show" />
+                                    <field name="date_start" />
+                                    <field name="date_end" optional="hide" />
+                                    <field name="action" />
+                                    <field
+                    name="new_price"
+                    invisible="action != 'raise'"
+                  />
+                                    <field name="reason" />
+                                    <field
+                    name="newer_date"
+                    invisible="not newer_date"
+                  />
+                                    <field name="is_undated" optional="show" />
+                                    <field name="is_old" optional="show" />
+                                    <field name="new_supplierinfo_id" optional="hide" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="vendor_price_increase_action" model="ir.actions.act_window">
+        <field name="name">Vendor Price Increases</field>
+        <field name="res_model">vendor.price.increase</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Raise a vendor's prices by a percentage
+            </p>
+            <p>
+                When a vendor announces an increase without a new price list,
+                choose the vendor, the percentage and the start date, check the
+                preview, then confirm.
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+    id="vendor_price_increase_menu"
+    name="Vendor Price Increases"
+    parent="purchase.menu_purchase_config"
+    action="vendor_price_increase_action"
+    sequence="62"
+    groups="purchase.group_purchase_manager"
+  />
+</odoo>

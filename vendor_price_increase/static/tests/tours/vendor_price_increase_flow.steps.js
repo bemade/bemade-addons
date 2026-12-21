@@ -1,0 +1,81 @@
+export default [
+  {
+    id: "new_increase",
+    title: "Create a vendor price increase",
+    narration: "In Purchase, Configuration, Vendor Price Increases, click New.",
+    selector: ".o_list_button_add",
+    action: "click",
+  },
+  {
+    id: "fill_vendor",
+    title: "Choose the vendor",
+    narration: "Choose the vendor that announced the increase.",
+    selector: ".o_field_widget[name='partner_id'] input",
+    action: "fill",
+    value: "VPI Tour Vendor",
+  },
+  {
+    id: "pick_vendor",
+    title: "Pick the vendor in the list",
+    narration: "Pick it in the list.",
+    selector: ".o-autocomplete--dropdown-item a",
+    action: "click",
+    containsText: "VPI Tour Vendor",
+  },
+  {
+    id: "fill_percent",
+    title: "Enter the percentage",
+    narration: "Enter the percentage. The start date is today unless you change it.",
+    selector: ".o_field_widget[name='percent'] input",
+    action: "fill",
+    value: "5",
+  },
+  {
+    id: "click_preview",
+    title: "Click Preview",
+    narration:
+      "Click Preview to see each price and its new value, without changing anything.",
+    selector: ".o_form_statusbar button[name='action_preview']",
+    action: "click",
+  },
+  {
+    id: "see_line",
+    title: "Read the preview",
+    narration:
+      "The preview lists each price of the vendor: raised, ended, or left out with the reason.",
+    selector: ".o_field_widget[name='line_ids'] .o_data_row",
+    action: "assert",
+    containsText: "VPI Tour Product",
+  },
+  {
+    id: "see_count",
+    title: "Check the count of raised prices",
+    narration: "One price will be raised.",
+    selector: ".o_field_widget[name='count_raise']",
+    action: "assert",
+    containsText: "1",
+  },
+  {
+    id: "click_confirm",
+    title: "Click Confirm",
+    narration: "If the preview is right, click Confirm.",
+    selector: ".o_form_statusbar button[name='action_confirm']",
+    action: "click",
+  },
+  {
+    id: "accept_dialog",
+    title: "Accept the confirmation",
+    narration:
+      "Accept: the prices in force end the day before the start date, and the raised prices start on it.",
+    selector: ".modal-footer button.btn-primary",
+    action: "click",
+  },
+  {
+    id: "see_done",
+    title: "Check that the increase is done",
+    narration: "The increase is done and stays in the list for reference.",
+    selector: ".o_form_view .o_statusbar_status .o_arrow_button_current",
+    action: "assert",
+    containsText: "Done",
+  },
+];
