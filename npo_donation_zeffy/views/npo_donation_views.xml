@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Bemade Inc. (https://www.bemade.org) -->
+<!-- License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0). -->
+<odoo>
+    <record id="view_npo_donation_list_zeffy" model="ir.ui.view">
+        <field name="name">npo.donation.list.zeffy</field>
+        <field name="model">npo.donation</field>
+        <field name="inherit_id" ref="npo_donation.view_npo_donation_list" />
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-muted">zeffy_deleted or zeffy_refund_status == 'full'</attribute>
+                <attribute name="decoration-danger">zeffy_payment_status == 'failed'</attribute>
+            </xpath>
+            <field name="payment_method" position="after">
+                <field name="zeffy_is_recurring" optional="show" />
+                <field name="zeffy_refund_status" optional="hide" />
+                <field name="zeffy_receipt_url" widget="url" text="PDF" optional="show" invisible="not zeffy_receipt_url" />
+                <field name="zeffy_deleted" column_invisible="1" />
+                <field name="zeffy_payment_status" column_invisible="1" />
+            </field>
+        </field>
+    </record>
+
+    <record id="view_npo_donation_form_zeffy" model="ir.ui.view">
+        <field name="name">npo.donation.form.zeffy</field>
+        <field name="model">npo.donation</field>
+        <field name="inherit_id" ref="npo_donation.view_npo_donation_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0" role="alert" invisible="not zeffy_deleted">
+                    This donation's Zeffy payment was deleted in Zeffy.
+                </div>
+                <div class="alert alert-danger mb-0" role="alert" invisible="zeffy_payment_status != 'failed'">
+                    This donation's Zeffy payment failed: the donation was never collected.
+                </div>
+            </xpath>
+            <field name="donation_date" position="after">
+                <field name="payment_time" invisible="source != 'zeffy'" />
+            </field>
+            <field name="payment_method" position="after">
+                <field name="zeffy_payment_id" invisible="source != 'zeffy'" />
+                <field name="zeffy_part" invisible="zeffy_part in (False, 'whole')" />
+                <field name="zeffy_receipt_url" widget="url" invisible="not zeffy_receipt_url" />
+                <field name="zeffy_is_recurring" invisible="not zeffy_payment_id" />
+                <field name="zeffy_refund_status" invisible="not zeffy_payment_id" />
+                <field name="zeffy_payment_status" invisible="not zeffy_payment_id" />
+                <field name="zeffy_hash" readonly="1" groups="base.group_no_one" />
+            </field>
+        </field>
+    </record>
+
+    <record id="view_npo_donation_search_zeffy" model="ir.ui.view">
+        <field name="name">npo.donation.search.zeffy</field>
+        <field name="model">npo.donation</field>
+        <field name="inherit_id" ref="npo_donation.view_npo_donation_search" />
+        <field name="arch" type="xml">
+            <filter name="source_manual" position="after">
+                <filter string="Zeffy" name="source_zeffy" domain="[('source', '=', 'zeffy')]" />
+                <separator />
+                <filter string="Monthly Giving" name="zeffy_recurring" domain="[('zeffy_is_recurring', '=', True)]" />
+                <filter string="Refunded" name="zeffy_refunded" domain="[('zeffy_refund_status', 'in', ('partial', 'full'))]" />
+                <filter string="Zeffy, Not Linked to a Payment" name="zeffy_unlinked" domain="[('source', '=', 'zeffy'), ('zeffy_payment_id', '=', False)]" />
+                <filter string="Deleted in Zeffy" name="zeffy_deleted" domain="[('zeffy_deleted', '=', True)]" />
+                <filter string="Zeffy Payment Failed" name="zeffy_failed" domain="[('zeffy_payment_status', '=', 'failed')]" />
+            </filter>
+        </field>
+    </record>
+
+    <record id="view_npo_donation_zeffy_import_form" model="ir.ui.view">
+        <field name="name">npo.donation.zeffy.import.form</field>
+        <field name="model">npo.donation.zeffy.import</field>
+        <field name="arch" type="xml">
+            <form string="Import Zeffy Donations">
+                <group>
+                    <field name="file" filename="filename" />
+                    <field name="filename" invisible="1" />
+                    <field name="sheet_name" />
+                    <field name="create_missing_partners" />
+                    <field name="skip_duplicates" />
+                </group>
+                <footer>
+                    <button string="Import" name="action_import" type="object" class="btn-primary" />
+                    <button string="Cancel" class="btn-secondary" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_npo_donation_zeffy_import" model="ir.actions.act_window">
+        <field name="name">Import Zeffy Donations (.xlsx)</field>
+        <field name="res_model">npo.donation.zeffy.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- A fallback to the synchronization, in developer mode only. -->
+    <menuitem id="menu_npo_donation_zeffy_import"
+              name="Import Zeffy Donations (.xlsx)"
+              parent="npo_donation.menu_npo_donation_root"
+              action="action_npo_donation_zeffy_import"
+              groups="base.group_no_one"
+              sequence="90" />
+</odoo>
