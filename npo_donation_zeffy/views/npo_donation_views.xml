@@ -8,13 +8,23 @@
         <field name="inherit_id" ref="npo_donation.view_npo_donation_list" />
         <field name="arch" type="xml">
             <xpath expr="//list" position="attributes">
-                <attribute name="decoration-muted">zeffy_deleted or zeffy_refund_status == 'full'</attribute>
-                <attribute name="decoration-danger">zeffy_payment_status == 'failed'</attribute>
+                <attribute
+          name="decoration-muted"
+        >zeffy_deleted or zeffy_refund_status == 'full'</attribute>
+                <attribute
+          name="decoration-danger"
+        >zeffy_payment_status == 'failed'</attribute>
             </xpath>
             <field name="payment_method" position="after">
                 <field name="zeffy_is_recurring" optional="show" />
                 <field name="zeffy_refund_status" optional="hide" />
-                <field name="zeffy_receipt_url" widget="url" text="PDF" optional="show" invisible="not zeffy_receipt_url" />
+                <field
+          name="zeffy_receipt_url"
+          widget="url"
+          text="PDF"
+          optional="show"
+          invisible="not zeffy_receipt_url"
+        />
                 <field name="zeffy_deleted" column_invisible="1" />
                 <field name="zeffy_payment_status" column_invisible="1" />
             </field>
@@ -27,10 +37,18 @@
         <field name="inherit_id" ref="npo_donation.view_npo_donation_form" />
         <field name="arch" type="xml">
             <xpath expr="//sheet" position="before">
-                <div class="alert alert-warning mb-0" role="alert" invisible="not zeffy_deleted">
+                <div
+          class="alert alert-warning mb-0"
+          role="alert"
+          invisible="not zeffy_deleted"
+        >
                     This donation's Zeffy payment was deleted in Zeffy.
                 </div>
-                <div class="alert alert-danger mb-0" role="alert" invisible="zeffy_payment_status != 'failed'">
+                <div
+          class="alert alert-danger mb-0"
+          role="alert"
+          invisible="zeffy_payment_status != 'failed'"
+        >
                     This donation's Zeffy payment failed: the donation was never collected.
                 </div>
             </xpath>
@@ -40,7 +58,11 @@
             <field name="payment_method" position="after">
                 <field name="zeffy_payment_id" invisible="source != 'zeffy'" />
                 <field name="zeffy_part" invisible="zeffy_part in (False, 'whole')" />
-                <field name="zeffy_receipt_url" widget="url" invisible="not zeffy_receipt_url" />
+                <field
+          name="zeffy_receipt_url"
+          widget="url"
+          invisible="not zeffy_receipt_url"
+        />
                 <field name="zeffy_is_recurring" invisible="not zeffy_payment_id" />
                 <field name="zeffy_refund_status" invisible="not zeffy_payment_id" />
                 <field name="zeffy_payment_status" invisible="not zeffy_payment_id" />
@@ -55,13 +77,37 @@
         <field name="inherit_id" ref="npo_donation.view_npo_donation_search" />
         <field name="arch" type="xml">
             <filter name="source_manual" position="after">
-                <filter string="Zeffy" name="source_zeffy" domain="[('source', '=', 'zeffy')]" />
+                <filter
+          string="Zeffy"
+          name="source_zeffy"
+          domain="[('source', '=', 'zeffy')]"
+        />
                 <separator />
-                <filter string="Monthly Giving" name="zeffy_recurring" domain="[('zeffy_is_recurring', '=', True)]" />
-                <filter string="Refunded" name="zeffy_refunded" domain="[('zeffy_refund_status', 'in', ('partial', 'full'))]" />
-                <filter string="Zeffy, Not Linked to a Payment" name="zeffy_unlinked" domain="[('source', '=', 'zeffy'), ('zeffy_payment_id', '=', False)]" />
-                <filter string="Deleted in Zeffy" name="zeffy_deleted" domain="[('zeffy_deleted', '=', True)]" />
-                <filter string="Zeffy Payment Failed" name="zeffy_failed" domain="[('zeffy_payment_status', '=', 'failed')]" />
+                <filter
+          string="Monthly Giving"
+          name="zeffy_recurring"
+          domain="[('zeffy_is_recurring', '=', True)]"
+        />
+                <filter
+          string="Refunded"
+          name="zeffy_refunded"
+          domain="[('zeffy_refund_status', 'in', ('partial', 'full'))]"
+        />
+                <filter
+          string="Zeffy, Not Linked to a Payment"
+          name="zeffy_unlinked"
+          domain="[('source', '=', 'zeffy'), ('zeffy_payment_id', '=', False)]"
+        />
+                <filter
+          string="Deleted in Zeffy"
+          name="zeffy_deleted"
+          domain="[('zeffy_deleted', '=', True)]"
+        />
+                <filter
+          string="Zeffy Payment Failed"
+          name="zeffy_failed"
+          domain="[('zeffy_payment_status', '=', 'failed')]"
+        />
             </filter>
         </field>
     </record>
@@ -79,7 +125,12 @@
                     <field name="skip_duplicates" />
                 </group>
                 <footer>
-                    <button string="Import" name="action_import" type="object" class="btn-primary" />
+                    <button
+            string="Import"
+            name="action_import"
+            type="object"
+            class="btn-primary"
+          />
                     <button string="Cancel" class="btn-secondary" special="cancel" />
                 </footer>
             </form>
@@ -94,10 +145,12 @@
     </record>
 
     <!-- A fallback to the synchronization, in developer mode only. -->
-    <menuitem id="menu_npo_donation_zeffy_import"
-              name="Import Zeffy Donations (.xlsx)"
-              parent="npo_donation.menu_npo_donation_root"
-              action="action_npo_donation_zeffy_import"
-              groups="base.group_no_one"
-              sequence="90" />
+    <menuitem
+    id="menu_npo_donation_zeffy_import"
+    name="Import Zeffy Donations (.xlsx)"
+    parent="npo_donation.menu_npo_donation_root"
+    action="action_npo_donation_zeffy_import"
+    groups="base.group_no_one"
+    sequence="90"
+  />
 </odoo>

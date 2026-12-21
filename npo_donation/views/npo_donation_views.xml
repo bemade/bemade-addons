@@ -14,7 +14,11 @@
                 <field name="source" optional="show" />
                 <field name="amount" widget="monetary" sum="Total" />
                 <field name="currency_id" column_invisible="1" />
-                <field name="company_id" groups="base.group_multi_company" optional="hide" />
+                <field
+          name="company_id"
+          groups="base.group_multi_company"
+          optional="hide"
+        />
                 <field name="payment_method" optional="hide" />
                 <field name="tribute_type" optional="hide" />
                 <field name="tribute_name" optional="hide" />
@@ -42,9 +46,15 @@
                         </group>
                         <group name="payment">
                             <field name="amount" widget="monetary" />
-                            <field name="currency_id" groups="base.group_multi_currency" />
+                            <field
+                name="currency_id"
+                groups="base.group_multi_currency"
+              />
                             <field name="donation_date" />
-                            <field name="company_id" groups="base.group_multi_company" />
+                            <field
+                name="company_id"
+                groups="base.group_multi_company"
+              />
                         </group>
                     </group>
                     <group name="details">
@@ -65,21 +75,64 @@
             <search string="Donations">
                 <field name="partner_id" />
                 <field name="campaign_id" />
-                <filter string="This Month" name="this_month"
-                        domain="[('donation_date', '&gt;=', (context_today() - relativedelta(day=1)).strftime('%Y-%m-%d'))]" />
+                <filter
+          string="This Month"
+          name="this_month"
+          domain="[('donation_date', '&gt;=', (context_today() - relativedelta(day=1)).strftime('%Y-%m-%d'))]"
+        />
                 <separator />
-                <filter string="Receipt-eligible Gifts" name="kind_gift" domain="[('kind', '=', 'gift')]" />
-                <filter string="Tickets" name="kind_ticket" domain="[('kind', '=', 'ticket')]" />
-                <filter string="Gifts Added to a Ticket" name="kind_ticket_gift" domain="[('kind', '=', 'ticket_gift')]" />
-                <filter string="Kind to Set" name="kind_unset" domain="[('kind', '=', False)]" />
+                <filter
+          string="Receipt-eligible Gifts"
+          name="kind_gift"
+          domain="[('kind', '=', 'gift')]"
+        />
+                <filter
+          string="Tickets"
+          name="kind_ticket"
+          domain="[('kind', '=', 'ticket')]"
+        />
+                <filter
+          string="Gifts Added to a Ticket"
+          name="kind_ticket_gift"
+          domain="[('kind', '=', 'ticket_gift')]"
+        />
+                <filter
+          string="Kind to Set"
+          name="kind_unset"
+          domain="[('kind', '=', False)]"
+        />
                 <separator />
-                <filter string="Entered in Odoo" name="source_manual" domain="[('source', '=', 'manual')]" />
+                <filter
+          string="Entered in Odoo"
+          name="source_manual"
+          domain="[('source', '=', 'manual')]"
+        />
                 <group>
-                    <filter string="Kind" name="group_by_kind" context="{'group_by': 'kind'}" />
-                    <filter string="Source" name="group_by_source" context="{'group_by': 'source'}" />
-                    <filter string="Campaign" name="group_by_campaign" context="{'group_by': 'campaign_id'}" />
-                    <filter string="Donor" name="group_by_partner" context="{'group_by': 'partner_id'}" />
-                    <filter string="Date" name="group_by_date" context="{'group_by': 'donation_date'}" />
+                    <filter
+            string="Kind"
+            name="group_by_kind"
+            context="{'group_by': 'kind'}"
+          />
+                    <filter
+            string="Source"
+            name="group_by_source"
+            context="{'group_by': 'source'}"
+          />
+                    <filter
+            string="Campaign"
+            name="group_by_campaign"
+            context="{'group_by': 'campaign_id'}"
+          />
+                    <filter
+            string="Donor"
+            name="group_by_partner"
+            context="{'group_by': 'partner_id'}"
+          />
+                    <filter
+            string="Date"
+            name="group_by_date"
+            context="{'group_by': 'donation_date'}"
+          />
                 </group>
             </search>
         </field>
@@ -106,17 +159,21 @@
 
     <!-- A standalone home under Contacts; an app that groups donations with
          other fundraising records moves this menu under its own root. -->
-    <menuitem id="menu_npo_donation_root"
-              name="Donations"
-              parent="contacts.menu_contacts"
-              groups="group_user"
-              sequence="5" />
+    <menuitem
+    id="menu_npo_donation_root"
+    name="Donations"
+    parent="contacts.menu_contacts"
+    groups="group_user"
+    sequence="5"
+  />
 
-    <menuitem id="menu_npo_donation"
-              name="Donations"
-              parent="menu_npo_donation_root"
-              action="action_npo_donation"
-              sequence="10" />
+    <menuitem
+    id="menu_npo_donation"
+    name="Donations"
+    parent="menu_npo_donation_root"
+    action="action_npo_donation"
+    sequence="10"
+  />
 
     <record id="view_partner_form_npo_donation" model="ir.ui.view">
         <field name="name">res.partner.form.npo.donation</field>
@@ -124,11 +181,13 @@
         <field name="inherit_id" ref="base.view_partner_form" />
         <field name="arch" type="xml">
             <div name="button_box" position="inside">
-                <button name="action_view_donations"
-                        type="object"
-                        class="oe_stat_button"
-                        icon="fa-heart"
-                        groups="npo_donation.group_user">
+                <button
+          name="action_view_donations"
+          type="object"
+          class="oe_stat_button"
+          icon="fa-heart"
+          groups="npo_donation.group_user"
+        >
                     <field name="donation_count" widget="statinfo" string="Donations" />
                 </button>
             </div>

@@ -20,7 +20,6 @@ class NpoDonation(models.Model):
     source = fields.Selection(selection_add=[("zeffy", "Zeffy")], ondelete={"zeffy": "set default"})
     zeffy_payment_id = fields.Many2one(
         "zeffy.payment",
-        string="Zeffy Payment",
         index=True,
         copy=False,
         ondelete="set null",

@@ -14,7 +14,10 @@
         <field name="name">Manager</field>
         <field name="privilege_id" ref="privilege_donation" />
         <field name="implied_ids" eval="[Command.link(ref('group_user'))]" />
-        <field name="user_ids" eval="[Command.link(ref('base.user_root')), Command.link(ref('base.user_admin'))]" />
+        <field
+      name="user_ids"
+      eval="[Command.link(ref('base.user_root')), Command.link(ref('base.user_admin'))]"
+    />
     </record>
     <record id="rule_donation_company" model="ir.rule">
         <field name="name">Donations: allowed organizations</field>

@@ -45,9 +45,9 @@ class NpoDonationZeffyImport(models.TransientModel):
 
     file = fields.Binary(string="Zeffy File (.xlsx)", required=True)
     filename = fields.Char(string="File Name")
-    sheet_name = fields.Char(string="Sheet Name", default=DEFAULT_SHEET_NAME, required=True)
-    create_missing_partners = fields.Boolean(string="Create Missing Donors", default=True)
-    skip_duplicates = fields.Boolean(string="Skip Duplicates", default=True)
+    sheet_name = fields.Char(default=DEFAULT_SHEET_NAME, required=True)
+    create_missing_partners = fields.Boolean(default=True)
+    skip_duplicates = fields.Boolean(default=True)
 
     def _parse_date(self, value):
         """Return a datetime.date from either a native datetime cell or a

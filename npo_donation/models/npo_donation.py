@@ -24,11 +24,10 @@ class NpoDonation(models.Model):
         index=True,
         ondelete="restrict",
     )
-    campaign_id = fields.Many2one("utm.campaign", string="Campaign")
+    campaign_id = fields.Many2one("utm.campaign")
     amount = fields.Monetary(required=True)
     currency_id = fields.Many2one(
         "res.currency",
-        string="Currency",
         required=True,
         default=lambda self: self.env.company.currency_id,
     )

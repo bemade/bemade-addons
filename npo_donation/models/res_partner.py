@@ -7,7 +7,7 @@ class ResPartner(models.Model):
     _inherit = "res.partner"
 
     donation_ids = fields.One2many("npo.donation", "partner_id", string="Donations")
-    donation_count = fields.Integer(compute="_compute_donation_count", string="Donation Count")
+    donation_count = fields.Integer(compute="_compute_donation_count")
 
     @api.depends("donation_ids")
     def _compute_donation_count(self):

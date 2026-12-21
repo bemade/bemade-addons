@@ -4,6 +4,9 @@
 <odoo>
     <!-- Donation users also consult the synchronized Zeffy data their donations link to. -->
     <record id="npo_donation.group_user" model="res.groups">
-        <field name="implied_ids" eval="[Command.link(ref('zeffy_connector.group_zeffy_user'))]" />
+        <field
+      name="implied_ids"
+      eval="[Command.link(ref('zeffy_connector.group_zeffy_user'))]"
+    />
     </record>
 </odoo>
