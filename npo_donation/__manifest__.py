@@ -2,7 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0).
 {
     "name": "Donations",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Fundraising",
     "summary": "Record the donations a non-profit receives, whatever their source, "
     "with their kind (gift, ticket, gift added to a ticket).",

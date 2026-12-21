@@ -5,6 +5,8 @@
 Acceptance criteria
 - From the donation's form, choosing « In honour of » shows the honoured
   person's field; saving keeps both values.
+- The tour does not depend on the database's language (the option is picked
+  by its position in the field's selection, not by its label).
 """
 
 from odoo.tests import HttpCase, tagged
