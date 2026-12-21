@@ -1,0 +1,418 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* vendor_price_increase
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 15:19+0000\n"
+"PO-Revision-Date: 2026-12-21 15:19+0000\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: vendor_price_increase
+#. odoo-python
+#: code:addons/vendor_price_increase/models/vendor_price_increase.py:0
+msgid "A confirmed increase cannot be previewed again."
+msgstr "Une hausse confirmée ne peut pas être prévisualisée de nouveau."
+
+#. module: vendor_price_increase
+#. odoo-python
+#: code:addons/vendor_price_increase/models/vendor_price_increase.py:0
+msgid "A confirmed increase cannot be reset."
+msgstr "Une hausse confirmée ne peut pas être remise au brouillon."
+
+#. module: vendor_price_increase
+#: model:ir.model.fields.selection,name:vendor_price_increase.selection__vendor_price_increase_line__reason__newer
+msgid "A newer price exists"
+msgstr "Un prix plus récent existe"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__action
+msgid "Action"
+msgstr ""
+
+#. module: vendor_price_increase
+#: model_terms:ir.ui.view,arch_db:vendor_price_increase.vendor_price_increase_view_form
+msgid "All categories"
+msgstr "Toutes les catégories"
+
+#. module: vendor_price_increase
+#: model_terms:ir.ui.view,arch_db:vendor_price_increase.vendor_price_increase_view_list
+msgid "By"
+msgstr "Par"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: vendor_price_increase
+#: model_terms:ir.ui.view,arch_db:vendor_price_increase.vendor_price_increase_view_form
+msgid "Confirm"
+msgstr "Confirmer"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__create_uid
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__create_date
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__create_date
+#: model_terms:ir.ui.view,arch_db:vendor_price_increase.vendor_price_increase_view_list
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__date_end
+msgid "Current End"
+msgstr "Fin actuelle"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__price
+msgid "Current Price"
+msgstr "Prix actuel"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__date_start
+msgid "Current Start"
+msgstr "Début actuel"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__discount
+msgid "Discount (%)"
+msgstr "Remise (%)"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__display_name
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,help:vendor_price_increase.field_vendor_price_increase__skip_undated
+msgid "Do not change a price that has no start date."
+msgstr "Ne pas changer un prix qui n'a pas de date de début."
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,help:vendor_price_increase.field_vendor_price_increase__skip_old
+msgid ""
+"Do not change a price that started more than a year before the start date."
+msgstr ""
+"Ne pas changer un prix qui a commencé plus d'un an avant la date de début."
+
+#. module: vendor_price_increase
+#: model:ir.model.fields.selection,name:vendor_price_increase.selection__vendor_price_increase__state__done
+msgid "Done"
+msgstr "Terminée"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields.selection,name:vendor_price_increase.selection__vendor_price_increase__state__draft
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,help:vendor_price_increase.field_vendor_price_increase__percent
+msgid ""
+"Each price is multiplied by 1 + this percentage, then rounded to the Product"
+" Price precision."
+msgstr ""
+"Chaque prix est multiplié par 1 + ce pourcentage, puis arrondi à la "
+"précision « Prix de l'article »."
+
+#. module: vendor_price_increase
+#: model:ir.model.fields.selection,name:vendor_price_increase.selection__vendor_price_increase_line__action__end
+msgid "Ended"
+msgstr "Terminé"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__id
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__id
+msgid "ID"
+msgstr ""
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__increase_id
+msgid "Increase"
+msgstr "Hausse"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__percent
+msgid "Increase (%)"
+msgstr "Hausse (%)"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__write_uid
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__write_date
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__skip_old
+msgid "Leave Out Old Prices"
+msgstr "Exclure les prix anciens"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__skip_undated
+msgid "Leave Out Undated Prices"
+msgstr "Exclure les prix sans date"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields.selection,name:vendor_price_increase.selection__vendor_price_increase_line__action__skip
+msgid "Left out"
+msgstr "Exclu"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__new_price
+msgid "New Price"
+msgstr "Nouveau prix"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__new_supplierinfo_id
+msgid "New Vendor Price"
+msgstr "Nouveau prix fournisseur"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__newer_date
+msgid "Newer Price From"
+msgstr "Prix plus récent dès le"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields.selection,name:vendor_price_increase.selection__vendor_price_increase_line__reason__undated
+msgid "No start date"
+msgstr "Pas de date de début"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields.selection,name:vendor_price_increase.selection__vendor_price_increase_line__reason__other_left_out
+msgid "Odoo buys at another price that is left out"
+msgstr "Odoo achète à un autre prix, qui est exclu"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__is_old
+msgid "Old"
+msgstr "Ancien"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__count_old
+msgid "Old Prices"
+msgstr "Prix anciens"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,help:vendor_price_increase.field_vendor_price_increase__categ_ids
+msgid ""
+"Only products in these categories or their child categories. Leave empty for"
+" every price of the vendor."
+msgstr ""
+"Seulement les produits de ces catégories ou de leurs sous-catégories. "
+"Laissez vide pour tous les prix du fournisseur."
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,help:vendor_price_increase.field_vendor_price_increase__partner_id
+msgid ""
+"Only the prices recorded on this partner change, not those of its contacts "
+"or of a company under it."
+msgstr ""
+"Seuls les prix enregistrés sur ce partenaire changent, pas ceux de ses "
+"contacts ni d'une société qui en dépend."
+
+#. module: vendor_price_increase
+#: model_terms:ir.ui.view,arch_db:vendor_price_increase.vendor_price_increase_view_form
+msgid "Preview"
+msgstr "Aperçu"
+
+#. module: vendor_price_increase
+#: model_terms:ir.ui.view,arch_db:vendor_price_increase.vendor_price_increase_view_form
+msgid "Preview Again"
+msgstr "Refaire l'aperçu"
+
+#. module: vendor_price_increase
+#. odoo-python
+#: code:addons/vendor_price_increase/models/vendor_price_increase.py:0
+msgid "Preview the increase before confirming it."
+msgstr "Faites l'aperçu de la hausse avant de la confirmer."
+
+#. module: vendor_price_increase
+#: model:ir.model.fields.selection,name:vendor_price_increase.selection__vendor_price_increase__state__previewed
+msgid "Previewed"
+msgstr "Aperçu fait"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__line_ids
+#: model_terms:ir.ui.view,arch_db:vendor_price_increase.vendor_price_increase_view_form
+msgid "Prices"
+msgstr "Prix"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__count_end
+msgid "Prices Ended"
+msgstr "Prix terminés"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__count_skip
+msgid "Prices Left Out"
+msgstr "Prix exclus"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__count_raise
+msgid "Prices Raised"
+msgstr "Prix haussés"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__product_tmpl_id
+msgid "Product"
+msgstr "Produit"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__categ_ids
+msgid "Product Categories"
+msgstr "Catégories de produits"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__product_id
+msgid "Product Variant"
+msgstr "Variante de produit"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__min_qty
+msgid "Quantity"
+msgstr "Quantité"
+
+#. module: vendor_price_increase
+#: model_terms:ir.actions.act_window,help:vendor_price_increase.vendor_price_increase_action
+msgid "Raise a vendor's prices by a percentage"
+msgstr "Hausser les prix d'un fournisseur d'un pourcentage"
+
+#. module: vendor_price_increase
+#: model_terms:ir.ui.view,arch_db:vendor_price_increase.vendor_price_increase_view_form
+msgid ""
+"Raise these vendor prices? The prices in force end the day before the start "
+"date."
+msgstr ""
+"Hausser ces prix fournisseur ? Les prix en vigueur se terminent la veille de"
+" la date de début."
+
+#. module: vendor_price_increase
+#: model:ir.model.fields.selection,name:vendor_price_increase.selection__vendor_price_increase_line__action__raise
+msgid "Raised"
+msgstr "Haussé"
+
+#. module: vendor_price_increase
+#: model_terms:ir.ui.view,arch_db:vendor_price_increase.vendor_price_increase_view_form
+msgid "Reset to Draft"
+msgstr "Remettre au brouillon"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__date_start
+msgid "Start Date"
+msgstr "Date de début"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields.selection,name:vendor_price_increase.selection__vendor_price_increase_line__reason__old
+msgid "Started more than a year earlier"
+msgstr "Commencé plus d'un an avant"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__state
+msgid "State"
+msgstr "État"
+
+#. module: vendor_price_increase
+#. odoo-python
+#: code:addons/vendor_price_increase/models/vendor_price_increase.py:0
+msgid "The increase must be above 0 %."
+msgstr "La hausse doit être supérieure à 0 %."
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,help:vendor_price_increase.field_vendor_price_increase__date_start
+msgid ""
+"The raised prices start on this date; the prices they replace end the day "
+"before."
+msgstr ""
+"Les prix haussés commencent à cette date ; les prix qu'ils remplacent se "
+"terminent la veille."
+
+#. module: vendor_price_increase
+#: model:ir.model.fields.selection,name:vendor_price_increase.selection__vendor_price_increase_line__reason__rounding
+msgid "Too small to change after rounding"
+msgstr "Trop petite pour changer après l'arrondi"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__is_undated
+msgid "Undated"
+msgstr "Sans date"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__count_undated
+msgid "Undated Prices"
+msgstr "Prix sans date"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase__partner_id
+msgid "Vendor"
+msgstr "Fournisseur"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__supplierinfo_id
+msgid "Vendor Price"
+msgstr "Prix fournisseur"
+
+#. module: vendor_price_increase
+#: model:ir.model,name:vendor_price_increase.model_vendor_price_increase
+msgid "Vendor Price Increase"
+msgstr "Hausse des prix fournisseur"
+
+#. module: vendor_price_increase
+#: model:ir.model,name:vendor_price_increase.model_vendor_price_increase_line
+msgid "Vendor Price Increase Line"
+msgstr "Ligne de hausse des prix fournisseur"
+
+#. module: vendor_price_increase
+#: model:ir.actions.act_window,name:vendor_price_increase.vendor_price_increase_action
+#: model:ir.ui.menu,name:vendor_price_increase.vendor_price_increase_menu
+msgid "Vendor Price Increases"
+msgstr "Hausses des prix fournisseur"
+
+#. module: vendor_price_increase
+#: model_terms:ir.actions.act_window,help:vendor_price_increase.vendor_price_increase_action
+msgid ""
+"When a vendor announces an increase without a new price list,\n"
+"                choose the vendor, the percentage and the start date, check the\n"
+"                preview, then confirm."
+msgstr ""
+"Quand un fournisseur annonce une hausse sans nouvelle liste de prix,\n"
+"                choisissez le fournisseur, le pourcentage et la date de début, vérifiez\n"
+"                l'aperçu, puis confirmez."
+
+#. module: vendor_price_increase
+#: model:ir.model.fields,field_description:vendor_price_increase.field_vendor_price_increase_line__reason
+msgid "Why Left Out"
+msgstr "Raison de l'exclusion"
+
+#. module: vendor_price_increase
+#: model:ir.model.fields.selection,name:vendor_price_increase.selection__vendor_price_increase_line__reason__zero
+msgid "Zero price"
+msgstr "Prix à zéro"
