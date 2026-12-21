@@ -13,7 +13,9 @@ registry.category("web_tour.tours").add("npo_donation_tribute_tour", {
       run: "click",
     },
     {
-      trigger: ".o_select_menu_menu .o_select_menu_item:contains(honour)",
+      // By position, not label, so it runs in any language: the field's
+      // selection is (in_memory_of, in_honour_of).
+      trigger: ".o_select_menu_menu .o_select_menu_item[data-choice-index='1']",
       content: "Choose « In honour of »",
       run: "click",
     },
