@@ -1,0 +1,372 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* npo_donation_zeffy
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 16:16+0000\n"
+"PO-Revision-Date: 2026-12-21 16:16+0000\n"
+"Last-Translator: \n"
+"Language-Team: none\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,help:npo_donation_zeffy.field_npo_donation__zeffy_part
+msgid ""
+"A Zeffy payment mixing a ticket and a receipt-eligible gift gives two "
+"donations, one per part."
+msgstr ""
+"Un paiement Zeffy qui combine un billet et un don admissible au reçu donne "
+"deux dons, un par partie."
+
+#. module: npo_donation_zeffy
+#: model_terms:ir.ui.view,arch_db:npo_donation_zeffy.view_npo_donation_zeffy_import_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: npo_donation_zeffy
+#. odoo-python
+#: code:addons/npo_donation_zeffy/wizard/zeffy_import.py:0
+msgid "Could not read the file as an Excel (.xlsx) workbook: %s"
+msgstr "Impossible de lire le fichier comme un classeur Excel (.xlsx) : %s"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation_zeffy_import__create_missing_partners
+msgid "Create Missing Donors"
+msgstr "Créer les donateurs manquants"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation_zeffy_import__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation_zeffy_import__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: npo_donation_zeffy
+#. odoo-python
+#: code:addons/npo_donation_zeffy/wizard/zeffy_import.py:0
+msgid "Created: %s"
+msgstr "Créés : %s"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,help:npo_donation_zeffy.field_npo_donation__zeffy_hash
+msgid ""
+"Deduplication fingerprint computed from the email, date, time, total amount "
+"and campaign of the Zeffy payment."
+msgstr ""
+"Empreinte de déduplication calculée à partir du courriel, de la date, de "
+"l'heure, du montant total et de la campagne du paiement Zeffy."
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation__zeffy_deleted
+#: model_terms:ir.ui.view,arch_db:npo_donation_zeffy.view_npo_donation_search_zeffy
+msgid "Deleted in Zeffy"
+msgstr "Supprimé dans Zeffy"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation__display_name
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation_zeffy_import__display_name
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_zeffy_payment__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: npo_donation_zeffy
+#: model:ir.model,name:npo_donation_zeffy.model_npo_donation
+msgid "Donation"
+msgstr "Don"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_zeffy_payment__donation_ids
+msgid "Donations"
+msgstr "Dons"
+
+#. module: npo_donation_zeffy
+#. odoo-python
+#: code:addons/npo_donation_zeffy/wizard/zeffy_import.py:0
+msgid "Duplicates skipped: %s"
+msgstr "Doublons ignorés : %s"
+
+#. module: npo_donation_zeffy
+#. odoo-python
+#: code:addons/npo_donation_zeffy/wizard/zeffy_import.py:0
+msgid "Errors: %s"
+msgstr "Erreurs : %s"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation_zeffy_import__filename
+msgid "File Name"
+msgstr "Nom du fichier"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields.selection,name:npo_donation_zeffy.selection__npo_donation__zeffy_part__gift
+msgid "Gift part"
+msgstr "Partie don"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation__id
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation_zeffy_import__id
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_zeffy_payment__id
+msgid "ID"
+msgstr ""
+
+#. module: npo_donation_zeffy
+#: model_terms:ir.ui.view,arch_db:npo_donation_zeffy.view_npo_donation_zeffy_import_form
+msgid "Import"
+msgstr "Importer"
+
+#. module: npo_donation_zeffy
+#: model_terms:ir.ui.view,arch_db:npo_donation_zeffy.view_npo_donation_zeffy_import_form
+msgid "Import Zeffy Donations"
+msgstr "Importer les dons Zeffy"
+
+#. module: npo_donation_zeffy
+#: model:ir.actions.act_window,name:npo_donation_zeffy.action_npo_donation_zeffy_import
+#: model:ir.model,name:npo_donation_zeffy.model_npo_donation_zeffy_import
+#: model:ir.ui.menu,name:npo_donation_zeffy.menu_npo_donation_zeffy_import
+msgid "Import Zeffy Donations (.xlsx)"
+msgstr "Importer les dons Zeffy (.xlsx)"
+
+#. module: npo_donation_zeffy
+#. odoo-python
+#: code:addons/npo_donation_zeffy/wizard/zeffy_import.py:0
+msgid "Import complete."
+msgstr "Importation terminée."
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation_zeffy_import__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation_zeffy_import__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation__zeffy_is_recurring
+#: model_terms:ir.ui.view,arch_db:npo_donation_zeffy.view_npo_donation_search_zeffy
+msgid "Monthly Giving"
+msgstr "Don mensuel"
+
+#. module: npo_donation_zeffy
+#: model_terms:ir.ui.view,arch_db:npo_donation_zeffy.view_npo_donation_list_zeffy
+msgid "PDF"
+msgstr ""
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation__zeffy_part
+msgid "Part of the Zeffy Payment"
+msgstr "Partie du paiement Zeffy"
+
+#. module: npo_donation_zeffy
+#. odoo-python
+#: code:addons/npo_donation_zeffy/wizard/zeffy_import.py:0
+msgid "Please select a file to import."
+msgstr "Veuillez choisir un fichier à importer."
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation__zeffy_refund_status
+msgid "Refund"
+msgstr "Remboursement"
+
+#. module: npo_donation_zeffy
+#: model_terms:ir.ui.view,arch_db:npo_donation_zeffy.view_npo_donation_search_zeffy
+msgid "Refunded"
+msgstr "Remboursés"
+
+#. module: npo_donation_zeffy
+#. odoo-python
+#: code:addons/npo_donation_zeffy/wizard/zeffy_import.py:0
+msgid "Row %(row)s: could not parse date '%(value)s'."
+msgstr "Ligne %(row)s : date illisible « %(value)s »."
+
+#. module: npo_donation_zeffy
+#. odoo-python
+#: code:addons/npo_donation_zeffy/wizard/zeffy_import.py:0
+msgid "Row %(row)s: duplicate donation (already imported)."
+msgstr "Ligne %(row)s : don en double (déjà importé)."
+
+#. module: npo_donation_zeffy
+#. odoo-python
+#: code:addons/npo_donation_zeffy/wizard/zeffy_import.py:0
+msgid "Row %(row)s: missing or invalid amount '%(value)s'."
+msgstr "Ligne %(row)s : montant manquant ou invalide « %(value)s »."
+
+#. module: npo_donation_zeffy
+#. odoo-python
+#: code:addons/npo_donation_zeffy/wizard/zeffy_import.py:0
+msgid ""
+"Row %(row)s: no matching donor for email '%(email)s' and partner creation is"
+" disabled."
+msgstr ""
+"Ligne %(row)s : aucun donateur pour le courriel « %(email)s » et la création"
+" de contacts est désactivée."
+
+#. module: npo_donation_zeffy
+#. odoo-python
+#: code:addons/npo_donation_zeffy/wizard/zeffy_import.py:0
+msgid ""
+"Sheet '%(sheet)s' was not found in the file. Available sheets: %(available)s"
+msgstr ""
+"La feuille « %(sheet)s » est introuvable dans le fichier. Feuilles "
+"disponibles : %(available)s"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation_zeffy_import__sheet_name
+msgid "Sheet Name"
+msgstr "Nom de la feuille"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation_zeffy_import__skip_duplicates
+msgid "Skip Duplicates"
+msgstr "Ignorer les doublons"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation__source
+msgid "Source"
+msgstr "Provenance"
+
+#. module: npo_donation_zeffy
+#. odoo-python
+#: code:addons/npo_donation_zeffy/wizard/zeffy_import.py:0
+msgid "The file is missing required column(s): %s"
+msgstr "Colonne(s) obligatoire(s) absente(s) du fichier : %s"
+
+#. module: npo_donation_zeffy
+#. odoo-python
+#: code:addons/npo_donation_zeffy/wizard/zeffy_import.py:0
+msgid ""
+"The openpyxl Python library is required to import Zeffy files. Please "
+"install it on the server."
+msgstr ""
+"La bibliothèque Python openpyxl est nécessaire pour importer les fichiers "
+"Zeffy. Installez-la sur le serveur."
+
+#. module: npo_donation_zeffy
+#. odoo-python
+#: code:addons/npo_donation_zeffy/wizard/zeffy_import.py:0
+msgid "The sheet is empty."
+msgstr "La feuille est vide."
+
+#. module: npo_donation_zeffy
+#: model:ir.model.constraint,message:npo_donation_zeffy.constraint_npo_donation_unique_zeffy_hash
+msgid "This Zeffy donation was already imported."
+msgstr "Ce don Zeffy a déjà été importé."
+
+#. module: npo_donation_zeffy
+#: model_terms:ir.ui.view,arch_db:npo_donation_zeffy.view_npo_donation_form_zeffy
+msgid ""
+"This donation's Zeffy payment failed: the donation was never collected."
+msgstr ""
+"Le paiement Zeffy de ce don a échoué : le don n'a jamais été encaissé."
+
+#. module: npo_donation_zeffy
+#: model_terms:ir.ui.view,arch_db:npo_donation_zeffy.view_npo_donation_form_zeffy
+msgid "This donation's Zeffy payment was deleted in Zeffy."
+msgstr "Le paiement Zeffy de ce don a été supprimé dans Zeffy."
+
+#. module: npo_donation_zeffy
+#: model:ir.model.constraint,message:npo_donation_zeffy.constraint_npo_donation_unique_zeffy_payment_part
+msgid "This part of the Zeffy payment is already linked to a donation."
+msgstr "Cette partie du paiement Zeffy est déjà rattachée à un don."
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields.selection,name:npo_donation_zeffy.selection__npo_donation__zeffy_part__ticket
+msgid "Ticket part"
+msgstr "Partie billet"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,help:npo_donation_zeffy.field_npo_donation__payment_time
+msgid ""
+"Time of the payment as Zeffy gives it (e.g. 12:08), kept for the "
+"deduplication fingerprint."
+msgstr ""
+"Heure du paiement telle que Zeffy la fournit (ex. 12:08), conservée pour "
+"l'empreinte de déduplication."
+
+#. module: npo_donation_zeffy
+#. odoo-python
+#: code:addons/npo_donation_zeffy/wizard/zeffy_import.py:0
+msgid "Unknown Zeffy donor"
+msgstr "Donateur Zeffy inconnu"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,help:npo_donation_zeffy.field_npo_donation__source
+msgid ""
+"Where the donation was recorded first. Modules that bring donations in from "
+"another platform add their own source."
+msgstr ""
+"Où le don a d'abord été enregistré. Les modules qui importent des dons d'une"
+" autre plateforme ajoutent leur propre provenance."
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields.selection,name:npo_donation_zeffy.selection__npo_donation__zeffy_part__whole
+msgid "Whole payment"
+msgstr "Paiement entier"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields.selection,name:npo_donation_zeffy.selection__npo_donation__source__zeffy
+#: model_terms:ir.ui.view,arch_db:npo_donation_zeffy.view_npo_donation_search_zeffy
+msgid "Zeffy"
+msgstr ""
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation_zeffy_import__file
+msgid "Zeffy File (.xlsx)"
+msgstr "Fichier Zeffy (.xlsx)"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation__zeffy_hash
+msgid "Zeffy Fingerprint"
+msgstr "Empreinte Zeffy"
+
+#. module: npo_donation_zeffy
+#: model:ir.model,name:npo_donation_zeffy.model_zeffy_payment
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation__zeffy_payment_id
+msgid "Zeffy Payment"
+msgstr "Paiement Zeffy"
+
+#. module: npo_donation_zeffy
+#: model_terms:ir.ui.view,arch_db:npo_donation_zeffy.view_npo_donation_search_zeffy
+msgid "Zeffy Payment Failed"
+msgstr "Paiement Zeffy échoué"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation__zeffy_payment_status
+msgid "Zeffy Payment Status"
+msgstr "État du paiement Zeffy"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation__payment_time
+msgid "Zeffy Payment Time"
+msgstr "Heure du paiement Zeffy"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,field_description:npo_donation_zeffy.field_npo_donation__zeffy_receipt_url
+msgid "Zeffy Tax Receipt"
+msgstr "Reçu fiscal Zeffy"
+
+#. module: npo_donation_zeffy
+#. odoo-python
+#: code:addons/npo_donation_zeffy/wizard/zeffy_import.py:0
+msgid "Zeffy import"
+msgstr "Import Zeffy"
+
+#. module: npo_donation_zeffy
+#: model:ir.model.fields,help:npo_donation_zeffy.field_npo_donation__zeffy_deleted
+msgid "Zeffy no longer returns this payment."
+msgstr "Zeffy ne renvoie plus ce paiement."
+
+#. module: npo_donation_zeffy
+#: model_terms:ir.ui.view,arch_db:npo_donation_zeffy.view_npo_donation_search_zeffy
+msgid "Zeffy, Not Linked to a Payment"
+msgstr "Zeffy, non rattachés à un paiement"
