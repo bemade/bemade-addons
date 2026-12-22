@@ -135,9 +135,11 @@
         </t>
     </template>
 
-    <!-- The « Send the form » card on the player's consent card. -->
+    <!-- The « Send the form » card on the player's consent card. A read
+         fragment: its recipients follow a contact save (#1231). -->
     <template id="sc_player_consent_links" name="Sports Clinic App: player consent links">
-        <div class="o_pk_card" data-pk-section="player.consent.links">
+        <div class="o_pk_card" data-pk-section="player.consent.links"
+             t-att-data-pk-fragment="pk_fragment_key(player, 'consent-links')">
             <h3 class="o_pk_edit_card_title">Send the form</h3>
             <t t-if="sc_consent['link_recipients']">
                 <form t-att-action="sc_consent['link_url']" method="post" class="o_pk_form">

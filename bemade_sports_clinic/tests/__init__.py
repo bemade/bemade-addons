@@ -375,6 +375,7 @@ from . import test_family_access_1231
 from . import test_family_security_1231
 from . import test_family_staff_parent_1231
 from . import test_family_guardian_1231
+from . import test_family_portal_refresh_1231
 from . import test_family_pages_1231
 from . import test_family_chat_1231
 from . import test_family_invite_1231

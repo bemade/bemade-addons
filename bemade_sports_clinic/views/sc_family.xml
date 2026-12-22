@@ -198,7 +198,10 @@
     <!-- The therapist's « Accès au portail » card. Variable: sc_family_portal
          (FamilyInvitePortal._sc_family_portal_values). -->
     <template id="sc_player_family_portal" name="Sports Clinic App: player portal access">
-        <div class="o_pk_section" id="family-portal" data-pk-section="player.family_portal">
+        <!-- A read fragment (pk_fragments): a contact save (name, relationship,
+             e-mail) refreshes it at once (owner UAT 2026-12-22). -->
+        <div class="o_pk_section" id="family-portal" data-pk-section="player.family_portal"
+             t-att-data-pk-fragment="pk_fragment_key(player, 'family-portal')">
             <div class="o_pk_card">
                 <h3 class="o_pk_edit_card_title">Portal access</h3>
                 <p class="o_pk_muted">The athlete (14 and over) and the parents (under 14; from 14 to 17 only with the athlete's consent) can have a Fit Crew account: status, to-dos, consents and messages. Never the clinical notes.</p>

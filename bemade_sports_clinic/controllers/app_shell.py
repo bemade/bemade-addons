@@ -866,6 +866,15 @@ def _timesheet_event_fragments(timesheet):
     return ['sports.event:%s:*' % timesheet.event_id.id] if timesheet.event_id else []
 
 
+def _contact_patient_fragments(contact):
+    """A contact's player page: the cards built from the parent contacts
+    (#1231 « Portal access », the recipients of #1836 « Send the form »)."""
+    patient = contact.patient_id
+    if not patient:
+        return []
+    return ['sports.patient:%s:family-portal' % patient.id, 'sports.patient:%s:consent-links' % patient.id]
+
+
 def sc_save_specs():
     """The clinic's save specs ``{model: spec}`` (a fresh dict on each call:
     ``portal.kit._pk_save_specs()`` caches the merged result per database)."""
@@ -1003,7 +1012,9 @@ def sc_save_specs():
         },
         'check': _contact_check,
         'write': _contact_write,
-        'refresh': {'*': ['*']},
+        # Task 1231 (owner UAT 2026-12-22): the relationship / name / e-mail
+        # decide who is offered portal access and the consent form.
+        'refresh': {'*': ['*', _contact_patient_fragments]},
     },
     # Task 1616: a document of an injury card — re-filed after a multi-file
     # upload (one category / description applied to all of them).
