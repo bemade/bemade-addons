@@ -30,12 +30,14 @@ SC_STALE_PROJECT_RULE_XMLIDS = (
     'project_task_portal_tp_rule',
     'project_project_portal_tp_rule',
     'project_task_stage_portal_tp_rule',
+    'project_tags_portal_tp_rule',
 )
 
 
 def sc_drop_stale_project_rules(env):
-    """Task 1873 (19.0.2.16.1): delete the three stale portal-therapist
-    project ``ir.rule`` records and their xmlids. Only these three; a
+    """Task 1873 (19.0.2.16.1): delete the four stale portal-therapist
+    project ``ir.rule`` records (task, project, task stage, tags) and their
+    xmlids. Only these four; a
     database without them is left as it is. Returns how many xmlids went."""
     Data = env['ir.model.data'].sudo()
     rows = Data.search([

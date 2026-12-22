@@ -5,11 +5,12 @@
 
 Acceptance criteria:
 
-* Older databases still hold three noupdate ``ir.rule`` records left over
+* Older databases still hold four noupdate ``ir.rule`` records left over
   from the clinic's old project integration:
   ``bemade_sports_clinic.project_task_portal_tp_rule``,
-  ``bemade_sports_clinic.project_project_portal_tp_rule`` and
-  ``bemade_sports_clinic.project_task_stage_portal_tp_rule``. The upgrade
+  ``bemade_sports_clinic.project_project_portal_tp_rule``,
+  ``bemade_sports_clinic.project_task_stage_portal_tp_rule`` and
+  ``bemade_sports_clinic.project_tags_portal_tp_rule``. The upgrade
   deletes the rules and their xmlids.
 * Nothing else is touched: other rules on the same models stay.
 * Run again on a database without them, it does nothing (idempotent).
@@ -35,6 +36,7 @@ class TestStaleProjectRules1873(TransactionCase):
             'project_task_portal_tp_rule': 'project.task',
             'project_project_portal_tp_rule': 'project.project',
             'project_task_stage_portal_tp_rule': 'project.task.type',
+            'project_tags_portal_tp_rule': 'project.tags',
         }
         cls.rules = cls.env['ir.rule']
         for name, model in cls.models.items():
@@ -70,9 +72,9 @@ class TestStaleProjectRules1873(TransactionCase):
         self.assertEqual(set(SC_STALE_PROJECT_RULE_XMLIDS), set(self.models))
 
     def test_drops_rules_and_xmlids(self):
-        self.assertEqual(self._xmlid_count(), 3)
+        self.assertEqual(self._xmlid_count(), 4)
         dropped = sc_drop_stale_project_rules(self.env)
-        self.assertEqual(dropped, 3)
+        self.assertEqual(dropped, 4)
         self.assertEqual(self._xmlid_count(), 0)
         self.assertFalse(self.rules.exists())
         for name in self.models:
