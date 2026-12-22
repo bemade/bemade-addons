@@ -80,24 +80,6 @@
         }
     }
 
-    // Task 1874: the « Completed » link under the tabs.
-    .o_pk_activity_done_switch {
-        display: flex;
-        justify-content: flex-end;
-        margin-top: var(--pk-space-2, 8px);
-
-        a {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            min-height: var(--pk-tap, 44px);
-        }
-
-        a[aria-current="page"] {
-            font-weight: 700;
-        }
-    }
-
     // Task 1874: « Completed », read-only rows.
     .o_pk_activity_done {
         .o_pk_row_lead {

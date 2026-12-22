@@ -283,27 +283,23 @@
         <t t-call="{{ pk_layout }}">
             <t t-set="pk_title">To-dos</t>
             <t t-set="pk_active_nav" t-value="'pk_activities'"/>
-            <nav class="o_pk_segmented o_pk_segmented_full o_pk_page_tabs" role="tablist" data-pk-tabs="1"
-                 data-pk-section="activities.tabs">
+            <!-- Task 1874: five tabs in French overflow a phone: the kit's
+                 sideways scroll (like the player page), full labels. -->
+            <nav class="o_pk_segmented o_pk_segmented_full o_pk_page_tabs o_pk_page_tabs_scroll" role="tablist"
+                 data-pk-tabs="1" data-pk-section="activities.tabs">
                 <t t-foreach="pk_activity_tabs" t-as="tab">
                     <a t-att-href="tab[2]" role="tab" t-att-data-pk-tab="tab[0]"
                        t-att-aria-selected="'true' if tab[0] == pk_activity_tab else 'false'">
                         <span class="o_pk_tab_label" t-out="tab[1]"/>
-                        <span t-attf-class="o_pk_tab_badge o_pk_tab_badge_#{'red' if tab[0] == 'overdue' and pk_activity_counts[tab[0]] else 'neutral'}"
+                        <!-- Task 1874: « Completed » (the fifth tab) carries no count. -->
+                        <span t-if="tab[0] in pk_activity_counts"
+                              t-attf-class="o_pk_tab_badge o_pk_tab_badge_#{'red' if tab[0] == 'overdue' and pk_activity_counts[tab[0]] else 'neutral'}"
                               t-att-data-pk-activity-tab-count="tab[0]" t-out="pk_activity_counts[tab[0]]"/>
                     </a>
                 </t>
             </nav>
-            <!-- Task 1874: « Completed » (the done to-dos), under the tabs:
-                 no count; current on its page (no tab selected there). -->
-            <div t-if="pk_activity_done_url" class="o_pk_activity_done_switch">
-                <a t-att-href="pk_activity_done_url" class="o_pk_link_btn" data-pk-activity-done-link="1"
-                   t-att-aria-current="'page' if pk_activity_tab == 'done' else None">
-                    <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'check'"/></t>
-                    <span t-out="pk_activity_done_label"/>
-                </a>
-            </div>
-            <t t-call="bemade_portal_kit.pk_list_header">
+            <!-- Task 1874: no « Add » on « Completed » (read-only). -->
+            <t t-if="pk_activity_new_url" t-call="bemade_portal_kit.pk_list_header">
                 <t t-set="header_section" t-value="'activities.header'"/>
                 <t t-set="add_label">New to-do</t>
                 <t t-set="add_url" t-value="pk_activity_new_url"/>

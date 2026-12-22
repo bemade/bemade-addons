@@ -6,7 +6,7 @@ while the to-dos are off for the viewer's app,
 ``portal.kit._pk_activities_active()``).
 
 * ``GET  /my/app/activities?tab=``            the list (All / Overdue / Today / Upcoming;
-  task 1874: ``done`` = « Completed », the link under the tabs, read-only,
+  task 1874: ``done`` = « Completed », the fifth tab, read-only (no « Add »),
   ``more=<n>``: n pages of ``DONE_PAGE``)
 * ``GET  /my/app/activities/<id>``            the card (the e-mail's link)
 * ``GET  /my/app/activities/new``             the create form (``model``, ``res_id``, ``return_url``)
@@ -239,16 +239,15 @@ class PortalKitActivities(PortalKitShell):
             })
         values.update({
             'pk_activity_tab': tab,
-            'pk_activity_tabs': [(key, labels[key], '%s?tab=%s' % (LIST_URL, key)) for key in TABS],
-            # Task 1874: « Completed », a link under the tabs (no count; the
-            # open tabs stay four, as consumers expect).
-            'pk_activity_done_url': '%s?tab=%s' % (LIST_URL, DONE_TAB),
-            'pk_activity_done_label': labels[DONE_TAB],
+            # Task 1874 (owner review 2026-12-22): « Completed » is the fifth
+            # tab, without a count (pk_activity_counts has no key for it).
+            'pk_activity_tabs': [(key, labels[key], '%s?tab=%s' % (LIST_URL, key)) for key in TABS + (DONE_TAB,)],
             'pk_activity_counts': {key: len(groups[key]) for key in TABS},
             'pk_activities': groups[tab] if tab in TABS else groups['all'].browse(),
             'pk_activity_return_url': '%s?tab=%s' % (LIST_URL, tab),
             # Task 5695: no return_url, so a create from the list opens the new card.
-            'pk_activity_new_url': '/my/app/activities/new',
+            # Task 1874: none on « Completed » (read-only, no « Add »).
+            'pk_activity_new_url': '/my/app/activities/new' if tab != DONE_TAB else None,
         })
         return self._pk_page('bemade_portal_kit_activities.pk_activity_page_list', self._pk_activity_common(values))
 

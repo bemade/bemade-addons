@@ -6,12 +6,13 @@ done to-dos.
 
 Acceptance criteria:
 
-* UC-T1 A to-do marked done leaves the open list and shows in
-  « Completed » (``?tab=done``, a link under the four open tabs, which stay
-  as they are), newest done first: its summary, its
+* UC-T1 A to-do marked done leaves the open list and shows in the
+  « Completed » tab (``?tab=done``, the fifth tab, after Upcoming, selected
+  like the others), newest done first: its summary, its
   done date (the user's language), who completed it, the record it was on
   and its files (those Odoo moved to the done message). « Completed »
-  carries no count badge; the open tabs keep theirs.
+  carries no count badge; the open tabs keep theirs. The « Completed » tab
+  has no « Add » (owner review 2026-12-22): read-only.
 * UC-T2 « Done » records who completed the to-do and the message it
   posted (``pk_done_user_id`` / ``pk_done_message_id``), also from the
   backend (core ``_action_done``).
@@ -29,6 +30,9 @@ Acceptance criteria:
 * UC-T7 Paged: 30 rows, newest first, « Show more » (``?tab=done&more=2``)
   for the next 30.
 * UC-T9 In French: the tab « Terminées », « Terminée le », « Voir plus ».
+* UC-T10 The « Completed » tab has no « Add » (no list-header add, no
+  create link, also with no done to-do: the empty state); the open tabs
+  keep theirs.
 * UC-T8 The upgrade backfills who completed and the done message of the
   to-dos done before 1.9 (``mail.activity._pk_done_backfill``): the
   message's author; an ambiguous message (two to-dos of the same type on
@@ -40,6 +44,8 @@ import re
 import time
 from datetime import timedelta
 from unittest.mock import patch
+
+from lxml import html as lxml_html
 
 from odoo import fields
 from odoo.tests import HttpCase, tagged
@@ -73,6 +79,14 @@ class TestPkActivityDoneList(HttpCase):
         self.assertEqual(res.status_code, 303, res.text)
         return res
 
+    @staticmethod
+    def _tabs(page):
+        return lxml_html.fromstring(page).xpath('//nav[@data-pk-tabs]/a/@data-pk-tab')
+
+    @staticmethod
+    def _selected_tabs(page):
+        return lxml_html.fromstring(page).xpath('//nav[@data-pk-tabs]/a[@role="tab"][@aria-selected="true"]/@data-pk-tab')
+
     def _row(self, page, todo):
         match = re.search(r'<article[^>]*data-pk-activity-done-row="%s".*?</article>' % todo.id, page, re.S)
         return match and match.group(0)
@@ -93,11 +107,14 @@ class TestPkActivityDoneList(HttpCase):
         open_page = self._get('/my/app/activities').text
         self.assertNotIn('Synthetic file the form', open_page)
         self.assertIn('Synthetic still open', open_page)
-        self.assertIn('data-pk-activity-done-link="1"', open_page)
-        self.assertNotIn('data-pk-tab="done"', open_page, 'the open tabs stay four')
+        self.assertEqual(self._tabs(open_page), ['all', 'overdue', 'today', 'upcoming', 'done'])
+        self.assertNotIn('data-pk-activity-done-link', open_page, 'a tab, not a link under the tabs')
         self.assertNotIn('data-pk-activity-tab-count="done"', open_page, 'no badge on Completed')
+        self.assertEqual(self._selected_tabs(open_page), ['all'])
         page = self._get(DONE_URL).text
-        self.assertRegex(page, r'data-pk-activity-done-link="1"[^>]*aria-current="page"|aria-current="page"[^>]*data-pk-activity-done-link')
+        self.assertEqual(self._tabs(page), ['all', 'overdue', 'today', 'upcoming', 'done'])
+        self.assertEqual(self._selected_tabs(page), ['done'])
+        self.assertNotIn('data-pk-activity-tab-count="done"', page, 'no badge on Completed')
         self.assertNotIn('Synthetic still open', page)
         row = self._row(page, todo)
         self.assertTrue(row, page)
@@ -108,6 +125,22 @@ class TestPkActivityDoneList(HttpCase):
         self.assertIn('/my/app/attachment/mail.activity/%s/%s' % (todo.id, att.id), row)
         # Newest done first.
         self.assertTrue(other)
+
+    # UC-T10
+    def test_completed_tab_has_no_add(self):
+        enter(self, pk_activity_shell(self.env))
+        for tab in ('all', 'overdue', 'today', 'upcoming'):
+            page = self._get('/my/app/activities?tab=%s' % tab).text
+            self.assertIn('data-pk-action="activity.new"', page, tab)
+        empty = self._get(DONE_URL).text
+        self.assertIn('No completed to-dos yet.', empty)
+        todo = make_todo(self.env, self.avery, 1, 'Synthetic done no add')
+        self._done(todo)
+        for page in (empty, self._get(DONE_URL).text):
+            doc = lxml_html.fromstring(page)
+            self.assertFalse(doc.xpath('//*[@data-pk-action="activity.new"]'), 'no « Add » on Completed')
+            self.assertFalse(doc.xpath('//*[contains(@class, "o_pk_list_add")]'), 'no « Add » on Completed')
+            self.assertFalse(doc.xpath('//a[contains(@href, "/my/app/activities/new")]'), 'no create link on Completed')
 
     # UC-T2: the backend's « Done » records it too.
     def test_backend_done_records_who_and_message(self):
@@ -246,7 +279,8 @@ class TestPkActivityDoneList(HttpCase):
         self.authenticate('pka_avery', 'pka_avery')
         self.url_open('/fr/my/app/more')
         page = self.url_open('/fr' + DONE_URL).text
-        self.assertIn('Terminées', page)
+        done_tab = lxml_html.fromstring(page).xpath('//nav[@data-pk-tabs]/a[@data-pk-tab="done"]')
+        self.assertEqual([tab.text_content().strip() for tab in done_tab], ['Terminées'])
         self.assertIn('Terminée le', page)
         self.assertIn('Voir plus', page)
 

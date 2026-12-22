@@ -43,8 +43,9 @@ quick edit (a row's pencil) has the same files block for an actor; its
 forms come back to the list with ``pk_activity_open=<id>``, that row's
 quick edit open again and its chip up to date.
 
-Completed (task 1874, 1.9): « Completed », a link under the four tabs
-(no count), lists the user's done to-dos, the newest done first, 30 at a time
+Completed (task 1874, 1.9): a « Completed » tab after Upcoming (no
+count, no « Add »; the five tabs scroll sideways on a phone, the selected
+one in view) lists the user's done to-dos, the newest done first, 30 at a time
 (« Show more »): the done date, who completed it, the record it was on,
 the comment and the files (those Odoo moved to the done message). Read-only;
 « Undo » while the « Done » toast's undo lives. Never wider than before: in
