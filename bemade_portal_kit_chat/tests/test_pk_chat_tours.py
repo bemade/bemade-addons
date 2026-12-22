@@ -139,12 +139,18 @@ class TestPkChatTours(HttpCase):
             res = original(member, last_message_id)
             # The reader's open thread is on screen (it marks it read): the
             # coach posts and another reader replies, in another « session ».
+            # Posted through the request's env, never the test's own cursor:
+            # that cursor's now() is the class transaction's start, so its
+            # bus.bus rows carry an old create_date and the websocket's first
+            # poll (last=0: create_date within bus TIMEOUT, 50 s) skips them
+            # once the class has run longer than that (CI, 2026-12-22).
             if member.partner_id == self.avery.partner_id and not done:
                 done.append(True)
-                group.with_user(self.dana).message_post(
+                live = group.with_env(member.env)
+                live.with_user(self.dana).message_post(
                     body='Live announcement from the coach', message_type='comment',
                     subtype_xmlid='mail.mt_comment')
-                group.with_user(self.blake).sudo().message_post(
+                live.with_user(self.blake).sudo().message_post(
                     body='Live reply from a reader', message_type='comment', subtype_xmlid='mail.mt_comment',
                     parent_id=news.id)
             return res
