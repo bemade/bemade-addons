@@ -83,6 +83,12 @@ msgstr "%(count)s fichier(s) choisi(s)"
 
 #. module: bemade_sports_clinic
 #. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
+msgid "%(count)s form(s) to match with a player"
+msgstr "%(count)s formulaire(s) à rapprocher d'un joueur"
+
+#. module: bemade_sports_clinic
+#. odoo-python
 #: code:addons/bemade_sports_clinic/models/sports_team_digest.py:0
 msgid "%(count)s new injuries"
 msgstr "%(count)s nouvelles blessures"
@@ -128,6 +134,12 @@ msgstr "%(count)s joueur(s) avec une demande de retrait en attente."
 #: code:addons/bemade_sports_clinic/models/res_users.py:0
 msgid "%(count)s player(s) with changes (%(hours)s h)"
 msgstr ""
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
+msgid "%(count)s player(s) without a valid consent"
+msgstr "%(count)s joueur(s) sans consentement valide"
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -473,6 +485,15 @@ msgstr "+%s autres changements"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
 msgid "-- None --"
 msgstr "-- Aucune --"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_link_created
+msgid ""
+". <span>The athlete's date of birth is asked first; the link works "
+"once.</span>"
+msgstr ""
+". <span>La date de naissance de l'athlète est demandée d'abord ; le lien ne "
+"fonctionne qu'une fois.</span>"
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -854,9 +875,19 @@ msgid "<option value=\"\">All teams</option>"
 msgstr "<option value=\"\">Toutes les équipes</option>"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid "<option value=\"\">Choose a player</option>"
+msgstr "<option value=\"\">Choisir un joueur</option>"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
 msgid "<option value=\"\">Choose a team…</option>"
 msgstr "<option value=\"\">Choisissez une équipe…</option>"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
+msgid "<option value=\"\">No case</option>"
+msgstr "<option value=\"\">Aucun dossier</option>"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_contact_fields
@@ -1082,6 +1113,11 @@ msgstr ""
 "                    <span class=\"o_pk_btn_busy\" hidden=\"hidden\"><span class=\"o_pk_spinner\" aria-hidden=\"true\"/>Téléversement…</span>"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_home_cards
+msgid "<span class=\"o_pk_chip o_pk_chip_red\">Overdue</span>"
+msgstr "<span class=\"o_pk_chip o_pk_chip_red\">En retard</span>"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_document_upload_form
 msgid ""
 "<span class=\"o_pk_dropzone_text\">Choose files or drop them here</span>\n"
@@ -1089,6 +1125,13 @@ msgid ""
 msgstr ""
 "<span class=\"o_pk_dropzone_text\">Choisissez des fichiers ou déposez-les ici</span>\n"
 "                    <span class=\"o_pk_dropzone_text_touch\">Ajouter des fichiers</span>"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_handover
+msgid "<span class=\"o_pk_field_label\" id=\"sc_consent_sign_label\">Signature</span>"
+msgstr ""
+"<span class=\"o_pk_field_label\" "
+"id=\"sc_consent_sign_label\">Signature</span>"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_document_upload_form
@@ -1101,9 +1144,28 @@ msgid "<span class=\"o_pk_field_label\">Description</span>"
 msgstr "<span class=\"o_pk_field_label\">Description</span>"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_form_fields
+msgid "<span class=\"o_pk_field_label\">Given by</span>"
+msgstr "<span class=\"o_pk_field_label\">Donné par</span>"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_document_upload_form
 msgid "<span class=\"o_pk_field_label\">Name</span>"
 msgstr "<span class=\"o_pk_field_label\">Nom</span>"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team
+msgid ""
+"<span class=\"o_pk_row_text\">\n"
+"                            <span class=\"o_pk_row_title\">Consent link and forms to match</span>\n"
+"                            <span class=\"o_pk_row_subtitle\">QR code for the families, send the form by e-mail</span>\n"
+"                        </span>"
+msgstr ""
+"<span class=\"o_pk_row_text\">\n"
+"                            <span class=\"o_pk_row_title\">Lien de consentement et formulaires à rapprocher</span>\n"
+"                            <span class=\"o_pk_row_subtitle\">Code QR pour les familles, envoi du formulaire par courriel</span>\n"
+"                        </span>"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
@@ -1244,6 +1306,11 @@ msgstr ""
 "ne peut pas être dans le futur.</span>"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.res_partner_view_form_consent
+msgid "<span>/</span>"
+msgstr "<span>/</span>"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_check_accepted
 msgid "<span>Accepted by the user</span>"
 msgstr "<span>Accepté par l'usager</span>"
@@ -1272,6 +1339,11 @@ msgstr "<span>Ajouter une note de traitement</span>"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_notepad
 msgid "<span>Archived notes</span>"
 msgstr "<span>Notes archivées</span>"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_handover
+msgid "<span>Athlete:</span>"
+msgstr "<span>Athlète :</span>"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_check_results
@@ -1309,6 +1381,11 @@ msgid "<span>Done</span>"
 msgstr "<span>Terminé</span>"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_home_cards
+msgid "<span>Due</span>"
+msgstr "<span>Échéance</span>"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_add_panel
 msgid "<span>Emergency contact (optional)</span>"
 msgstr "<span>Contact d'urgence (facultatif)</span>"
@@ -1327,9 +1404,33 @@ msgid "<span>Followed</span>"
 msgstr "<span>Suivis</span>"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+msgid "<span>Form version</span>"
+msgstr "<span>Version du formulaire</span>"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
 msgid "<span>General note</span>"
 msgstr "<span>Note générale</span>"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid "<span>Given:</span>"
+msgstr "<span>Donné :</span>"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_capture
+msgid ""
+"<span>I attest that the person named above gave this consent verbally, after"
+" the form was read to them.</span>"
+msgstr ""
+"<span>J'atteste que la personne nommée ci-dessus a donné ce consentement "
+"verbalement, après lecture du formulaire.</span>"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_consents
+msgid "<span>I confirm the withdrawal. It applies at once.</span>"
+msgstr "<span>Je confirme le retrait. Il s'applique tout de suite.</span>"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.portal_card_injury_detail
@@ -1387,9 +1488,45 @@ msgid "<span>Valid until:</span>"
 msgstr "<span>Valide jusqu'au :</span>"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_link_created
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_consents
+msgid "<span>Valid until</span>"
+msgstr "<span>Valide jusqu'au</span>"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+msgid "<span>Withdrawn:</span>"
+msgstr "<span>Retiré :</span>"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_add_card
 msgid "<span>Yes</span>"
 msgstr "<span>Oui</span>"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid ""
+"<span>of them can receive a personal link (an e-mail on file, no link "
+"already active).</span>"
+msgstr ""
+"<span>peuvent recevoir un lien personnel (courriel au dossier, aucun lien "
+"déjà actif).</span>"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team
+msgid ""
+"<span>player(s) without a valid consent this season. Open a player › Consent"
+" tab.</span>"
+msgstr ""
+"<span>joueur(s) sans consentement valide cette saison. Ouvrez un joueur › "
+"onglet Consentement.</span>"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid "<span>player(s) without a valid consent.</span>"
+msgstr "<span>joueur(s) sans consentement valide.</span>"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
@@ -1438,7 +1575,18 @@ msgid "<strong>Team announcement</strong>"
 msgstr "<strong>Annonce d'équipe</strong>"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_done
+msgid "<strong>Thank you, it is received.</strong>"
+msgstr "<strong>Merci, c'est reçu.</strong>"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_invalid
+msgid "<strong>This link is not valid.</strong>"
+msgstr "<strong>Ce lien n'est pas valide.</strong>"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.clinic_kiosk_result
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_done
 msgid "<strong>Too many attempts.</strong>"
 msgstr "<strong>Trop de tentatives.</strong>"
 
@@ -1466,6 +1614,33 @@ msgstr "<strong>Bienvenue !</strong>"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.clinic_kiosk_result
 msgid "<strong>You are already signed in.</strong>"
 msgstr "<strong>Vous êtes déjà inscrit(e).</strong>"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent.py:0
+msgid ""
+"A consent cannot be changed. Record a new consent or a withdrawal instead."
+msgstr ""
+"Un consentement ne peut pas être modifié. Enregistrez plutôt un nouveau "
+"consentement ou un retrait."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent.py:0
+msgid "A consent cannot be deleted: it is part of the file."
+msgstr ""
+"Un consentement ne peut pas être supprimé : il fait partie du dossier."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent.py:0
+msgid "A consent needs a player."
+msgstr "Un consentement doit viser un joueur."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.constraint,message:bemade_sports_clinic.constraint_sports_consent_purpose_code_unique
+msgid "A consent purpose code must be unique."
+msgstr "Le code d'une finalité de consentement doit être unique."
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.actions.act_window,help:bemade_sports_clinic.action_sports_clinic_kiosk_device
@@ -1509,6 +1684,33 @@ msgstr ""
 "Une note visible par tout le personnel de l'équipe (entraîneurs inclus) sur "
 "le tableau de bord et dans le courriel de briefing matinal. N'incluez AUCUN "
 "renseignement médical confidentiel au sujet d'un joueur."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,help:bemade_sports_clinic.field_res_config_settings__sc_consent_link_days
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_res_config_settings_bemade_sports_clinic
+msgid ""
+"A personal consent link (e-mail or copied) works once, within this many "
+"days."
+msgstr ""
+"Un lien de consentement personnel (courriel ou copié) fonctionne une seule "
+"fois, pendant ce nombre de jours."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_links
+msgid "A personal link, single use, valid"
+msgstr "Un lien personnel, à usage unique, valide"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent.py:0
+msgid "A purpose can be answered only once per consent."
+msgstr "Une finalité ne peut recevoir qu'une seule réponse par consentement."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent.py:0
+msgid "A purpose is not on this form version."
+msgstr "Une finalité ne figure pas dans cette version du formulaire."
 
 #. module: bemade_sports_clinic
 #: model:ir.model.constraint,message:bemade_sports_clinic.constraint_sports_patient_pending_removal_has_team
@@ -1602,6 +1804,18 @@ msgstr "Un accès temporaire est accordé à une personne, pas à une société.
 
 #. module: bemade_sports_clinic
 #. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent.py:0
+msgid "A withdrawal cannot be changed."
+msgstr "Un retrait ne peut pas être modifié."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent.py:0
+msgid "A withdrawal cannot be deleted: it is part of the file."
+msgstr "Un retrait ne peut pas être supprimé : il fait partie du dossier."
+
+#. module: bemade_sports_clinic
+#. odoo-python
 #: code:addons/bemade_sports_clinic/models/sports_clinic_attendance.py:0
 msgid ""
 "A worklist row needs a patient, unless it is a kiosk sign-in carrying the "
@@ -1622,9 +1836,30 @@ msgid "Access Denied"
 msgstr "Accès refusé"
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__access_ids
+msgid "Access log"
+msgstr "Journal d'accès"
+
+#. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_res_users__accessible_team_ids
 msgid "Accessible Team"
 msgstr "Équipes accessibles"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/family_invite_portal.py:0
+msgid "Account active"
+msgstr "Compte actif"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link_access__event__claimed
+msgid "Account claimed"
+msgstr "Compte créé"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__claim_used_at
+msgid "Account claimed on"
+msgstr "Compte créé le"
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_team_note_history__action
@@ -1655,6 +1890,11 @@ msgstr "Action requise"
 #: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_staff_grant__state__active
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_patient_injury_view_search_audit
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_staff_grant_view_search
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_form_version__active
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_purpose__active
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_third_party__state__active
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_team_link__active
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link__state__active
 msgid "Active"
 msgstr "Active"
 
@@ -1947,6 +2187,11 @@ msgstr ""
 "supprimées automatiquement. Une valeur nulle ou négative revient à 365."
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record__age_at_capture
+msgid "Age At Capture"
+msgstr "Âge au recueil"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_res_config_settings_bemade_sports_clinic
 msgid ""
 "Age in days after which an undismissed quick note raises a reminder for its "
@@ -2104,12 +2349,39 @@ msgstr ""
 
 #. module: bemade_sports_clinic
 #. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid ""
+"An account already exists for this person: sign in, or reset its password."
+msgstr ""
+"Un compte existe déjà pour cette personne : connectez-vous ou réinitialisez "
+"son mot de passe."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid ""
+"An account already uses this e-mail address: sign in, or reset its password."
+msgstr ""
+"Un compte utilise déjà cette adresse courriel : connectez-vous ou "
+"réinitialisez son mot de passe."
+
+#. module: bemade_sports_clinic
+#. odoo-python
 #: code:addons/bemade_sports_clinic/controllers/team_management_portal.py:0
 msgid ""
 "An archived player was found and reactivated, and has been added to this "
 "team."
 msgstr ""
 "Un joueur archivé a été trouvé et réactivé, et a été ajouté à cette équipe."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
+msgid ""
+"An athlete 14 or over consents themselves. Under 14, a parent or guardian "
+"consents."
+msgstr ""
+"Un athlète de 14 ans et plus consent lui-même. Avant 14 ans, un parent ou "
+"tuteur consent."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -2375,6 +2647,43 @@ msgid "Ask your therapist to activate this kiosk."
 msgstr "Demandez à votre thérapeute d'activer cette borne."
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields,help:bemade_sports_clinic.field_sports_consent_purpose__on_form
+msgid ""
+"Asked on the file-opening form. Third parties are per-case consents, not "
+"purposes."
+msgstr ""
+"Demandée dans le formulaire d'ouverture du dossier. Les tiers font l'objet "
+"de consentements au cas par cas, pas de finalités."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,help:bemade_sports_clinic.field_sports_consent_purpose__age_min
+msgid "Asked only from this age (0: no limit)."
+msgstr "Demandée seulement à partir de cet âge (0 : sans limite)."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,help:bemade_sports_clinic.field_sports_consent_purpose__age_max
+msgid "Asked only up to this age, included (0: no limit)."
+msgstr "Demandée seulement jusqu'à cet âge inclus (0 : sans limite)."
+
+#. module: bemade_sports_clinic
+#: model:sports.consent.purpose,description:bemade_sports_clinic.consent_purpose_care
+msgid ""
+"Assess and treat the athlete, and keep the clinical file (the therapists of "
+"the team and the Fit Crew office). Includes sharing with the team's coaching"
+" staff the athlete's availability (match and practice), training "
+"recommendation, predicted or actual return date and medical alerts, without "
+"injury details. If it is refused or withdrawn, coaches see only the "
+"athlete's name."
+msgstr ""
+"Évaluer et traiter l'athlète, et tenir le dossier clinique (les thérapeutes "
+"de l'équipe et le bureau du Fit Crew). Comprend la communication au "
+"personnel d'entraîneurs de l'équipe de la disponibilité de l'athlète (match "
+"et pratique), de sa recommandation d'entraînement, de sa date de retour "
+"prévue ou réelle et de ses alertes médicales, sans détail des blessures. "
+"S'il est refusé ou retiré, les entraîneurs ne voient que le nom de "
+"l'athlète."
+
+#. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_role_mass_assign_line__selected
 msgid "Assign"
 msgstr "Assigner"
@@ -2427,10 +2736,42 @@ msgid "Assigned to me"
 msgstr "Qui me sont assignées"
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link_access__at
+msgid "At"
+msgstr "Le"
+
+#. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/controllers/events_portal.py:0
 msgid "At least one team is required."
 msgstr "Au moins une équipe est requise."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_record__holder_type__athlete
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_third_party__holder_type__athlete
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link__recipient_type__athlete
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_submission__holder_type__athlete
+#: code:addons/bemade_sports_clinic/controllers/family_invite_portal.py:0
+msgid "Athlete"
+msgstr "Athlète"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_check
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_account
+msgid "Athlete's date of birth"
+msgstr "Date de naissance de l'athlète"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
+msgid "Athlete's first name"
+msgstr "Prénom de l'athlète"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
+msgid "Athlete's last name"
+msgstr "Nom de famille de l'athlète"
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_event__message_attachment_count
@@ -2477,6 +2818,11 @@ msgid "Attendance: %s"
 msgstr "Présences : %s"
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record__attestation
+msgid "Attestation"
+msgstr "Attestation"
+
+#. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_injury_note_history__author_id
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient_training_history__author_id
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_team_note_history__author_id
@@ -2500,6 +2846,12 @@ msgid "Available"
 msgstr "Disponibles"
 
 #. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "Available to play"
+msgstr "Disponible"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_event
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_refused
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_sports_event_cancel_wizard_form
@@ -2507,9 +2859,20 @@ msgid "Back"
 msgstr "Retour"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_handover
+msgid "Back to my consents"
+msgstr "Retour à mes consentements"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_knowledge_public_back_to_app
 msgid "Back to the app"
 msgstr "Retour à l'application"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_link_created
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_invite_link
+msgid "Back to the player"
+msgstr "Retour au joueur"
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -2645,6 +3008,9 @@ msgstr "Les entraîneurs peuvent-ils voir cette blessure ?"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_team_role_mass_assign_wizard_form
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_injury_move_wizard_form
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_treatment_note_amend_wizard_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_capture
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_handover
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -2681,6 +3047,17 @@ msgstr "Capturé le (UTC)"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_team_digest_view_form
 msgid "Captured Changes (internal view)"
 msgstr "Changements capturés (vue interne)"
+
+#. module: bemade_sports_clinic
+#: model:sports.consent.purpose,name:bemade_sports_clinic.consent_purpose_care
+msgid "Care and clinical file"
+msgstr "Soins et dossier clinique"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_third_party__injury_id
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
+msgid "Case"
+msgstr "Dossier"
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_injury_document__category
@@ -2734,6 +3111,14 @@ msgstr ""
 "Changer d'organisation retire les équipes de l'autre organisation : %s."
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record__channel
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_third_party__channel
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_withdrawal__channel
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__channel
+msgid "Channel"
+msgstr "Moyen"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_add_panel
 msgid "Check the similar players above before creating"
 msgstr "Vérifiez les joueurs similaires ci-dessus avant de créer"
@@ -2751,11 +3136,40 @@ msgid "Checking for existing players…"
 msgstr "Vérification des joueurs existants…"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_switcher
+msgid "Children"
+msgstr "Enfants"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_links_portal.py:0
+#: code:addons/bemade_sports_clinic/models/consent_link.py:0
+msgid "Choose a player of this team."
+msgstr "Choisissez un joueur de cette équipe."
+
+#. module: bemade_sports_clinic
 #: model:ir.model.fields,help:bemade_sports_clinic.field_sports_event_vendor_po_wizard__purchase_order_id
 msgid "Choose an open (draft) vendor purchase order for the therapist."
 msgstr ""
 "Choisir un bon de commande fournisseur ouvert (brouillon) pour le "
 "thérapeute."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent_link.py:0
+msgid "Choose how to send the form."
+msgstr "Choisissez comment envoyer le formulaire."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "Choose how to send the invitation."
+msgstr "Choisissez comment envoyer l'invitation."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_capture
+msgid "Circumstances (optional)"
+msgstr "Circonstances (facultatif)"
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient__city
@@ -2765,9 +3179,20 @@ msgid "City"
 msgstr "Ville"
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__claim_hash
+msgid "Claim Hash"
+msgstr "Empreinte de réclamation"
+
+#. module: bemade_sports_clinic
 #: model:ir.actions.server,name:bemade_sports_clinic.server_action_cleanup_injury_notes_strip_html
 msgid "Cleanup Injury Notes (Strip HTML)"
 msgstr "Nettoyer les notes de blessure (retirer le HTML)"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_handover
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
+msgid "Clear"
+msgstr "Effacer"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_players
@@ -2875,6 +3300,13 @@ msgstr ""
 "Le début du déplacement doit égaler le début de la couverture."
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_record__channel__kiosk
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_third_party__channel__kiosk
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_withdrawal__channel__kiosk
+msgid "Clinic kiosk"
+msgstr "Kiosque de la clinique"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.clinic_kiosk_layout
 msgid "Clinic sign-in"
 msgstr "Inscription à la clinique"
@@ -2916,6 +3348,729 @@ msgid "Close results"
 msgstr "Résultats approchants"
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_res_partner__consent_coach_deadline
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_res_users__consent_coach_deadline
+msgid "Coach consent deadline"
+msgstr "Date limite du consentement entraîneurs"
+
+#. module: bemade_sports_clinic
+#: model:sports.consent.purpose,name:bemade_sports_clinic.consent_purpose_coaches
+msgid "Coaches and team staff"
+msgstr "Entraîneurs et personnel de l'équipe"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,help:bemade_sports_clinic.field_sports_patient__sc_coach_restricted
+msgid ""
+"Coaches see no injury detail for this player: the consent to share it with "
+"coaches is refused or withdrawn, or missing after the organization's "
+"deadline. They still see the availability, training recommendation, return "
+"dates and medical alerts, but no injury detail."
+msgstr ""
+"Les entraîneurs ne voient aucun détail des blessures de ce joueur : le "
+"consentement aux entraîneurs est refusé ou retiré, ou absent après la date "
+"limite de l'organisation. Ils voient quand même la disponibilité, la "
+"recommandation d'entraînement, les dates de retour et les alertes médicales."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,help:bemade_sports_clinic.field_sports_patient__sc_coach_name_only
+msgid ""
+"Coaches see only this player's name (and Info's identity, teams and "
+"emergency contacts): the consent to care is refused or withdrawn, or "
+"missing after the organization's deadline."
+msgstr ""
+"Les entraîneurs ne voient que le nom de ce joueur (et l'identité, les "
+"équipes et les contacts d'urgence de l'onglet Infos) : le consentement aux "
+"soins est refusé ou retiré, ou manquant après la date limite de "
+"l'organisation."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_purpose__code
+msgid "Code"
+msgstr "Code"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+msgid "Collect the consent"
+msgstr "Recueillir le consentement"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_withdrawal__record_id
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_handover
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__record_id
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__record_id
+msgid "Consent"
+msgstr "Consentement"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient__consent_state
+msgid "Consent State"
+msgstr "État du consentement"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_check
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_layout
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_team_poster
+msgid "Consent form"
+msgstr "Formulaire de consentement"
+
+#. module: bemade_sports_clinic
+#: model:ir.model,name:bemade_sports_clinic.model_sports_consent_submission
+msgid "Consent form to match"
+msgstr "Formulaire de consentement à rapprocher"
+
+#. module: bemade_sports_clinic
+#: model:ir.model,name:bemade_sports_clinic.model_sports_consent_form_version
+msgid "Consent form version"
+msgstr "Version du formulaire de consentement"
+
+#. module: bemade_sports_clinic
+#: model:ir.actions.act_window,name:bemade_sports_clinic.action_sports_consent_form_version
+msgid "Consent form versions"
+msgstr "Versions du formulaire de consentement"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_team_poster
+msgid "Consent form — season"
+msgstr "Formulaire de consentement — saison"
+
+#. module: bemade_sports_clinic
+#: model:ir.actions.act_window,name:bemade_sports_clinic.action_sports_consent_submission
+#: model:ir.ui.menu,name:bemade_sports_clinic.sports_clinic_consent_submissions
+msgid "Consent forms to match"
+msgstr "Formulaires de consentement à rapprocher"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_app_nav.py:0
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid "Consent link"
+msgstr "Lien de consentement"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_res_config_settings__sc_consent_link_days
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_res_config_settings_bemade_sports_clinic
+msgid "Consent link validity (days)"
+msgstr "Validité du lien de consentement (jours)"
+
+#. module: bemade_sports_clinic
+#: model:ir.model,name:bemade_sports_clinic.model_sports_consent_purpose
+msgid "Consent purpose"
+msgstr "Finalité de consentement"
+
+#. module: bemade_sports_clinic
+#: model:ir.actions.act_window,name:bemade_sports_clinic.action_sports_consent_purpose
+msgid "Consent purposes"
+msgstr "Finalités de consentement"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_links_portal.py:0
+msgid "Consent recorded for %(name)s."
+msgstr "Consentement enregistré pour %(name)s."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+#: code:addons/bemade_sports_clinic/controllers/app_family.py:0
+msgid "Consent recorded. Thank you."
+msgstr "Consentement enregistré. Merci."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_res_partner__consent_renewal_day
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_res_users__consent_renewal_day
+msgid "Consent renewal day"
+msgstr "Jour de renouvellement des consentements"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_res_partner__consent_renewal_month
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_res_users__consent_renewal_month
+msgid "Consent renewal month"
+msgstr "Mois de renouvellement des consentements"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link_access__event__submitted
+msgid "Consent submitted"
+msgstr "Consentement soumis"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+msgid "Consent to a third party"
+msgstr "Consentement à un tiers"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
+msgid "Consent to collect"
+msgstr "Consentement à recueillir"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+msgid "Consent to collect. Care is never blocked."
+msgstr "Consentement à recueillir. Les soins ne sont jamais bloqués."
+
+#. module: bemade_sports_clinic
+#: model:ir.model,name:bemade_sports_clinic.model_sports_consent_third_party
+msgid "Consent to share with a third party"
+msgstr "Consentement à communiquer à un tiers"
+
+#. module: bemade_sports_clinic
+#: model:ir.model,name:bemade_sports_clinic.model_sports_consent_withdrawal
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+msgid "Consent withdrawal"
+msgstr "Retrait de consentement"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient__consent_withdrawal_ids
+msgid "Consent withdrawals"
+msgstr "Retraits de consentement"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: model:ir.actions.act_window,name:bemade_sports_clinic.action_sports_consent_record
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient__consent_record_ids
+#: model:ir.ui.menu,name:bemade_sports_clinic.sports_clinic_consent_menu
+#: model:ir.ui.menu,name:bemade_sports_clinic.sports_clinic_consent_records
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.res_partner_view_form_consent
+#: code:addons/bemade_sports_clinic/models/sc_client_app.py:0
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_home_cards
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_consents
+msgid "Consents"
+msgstr "Consentements"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
+#: code:addons/bemade_sports_clinic/models/sc_dashboard.py:0
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team
+msgid "Consents to collect"
+msgstr "Consentements à recueillir"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
+#: code:addons/bemade_sports_clinic/models/sc_dashboard.py:0
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid "Consents to match"
+msgstr "Consentements à rapprocher"
+
+#. module: bemade_sports_clinic
+#: model:ir.actions.server,name:bemade_sports_clinic.ir_cron_consent_reminders_ir_actions_server
+msgid "Consents: head therapist reminders (renewal, coach deadline)"
+msgstr ""
+"Consentements : rappels au thérapeute-chef (renouvellement, date limite des "
+"entraîneurs)"
+
+#. module: bemade_sports_clinic
+#: model:ir.actions.server,name:bemade_sports_clinic.ir_cron_consent_submission_purge_ir_actions_server
+msgid "Consents: purge the forms not matched after 60 days"
+msgstr ""
+"Consentements : supprimer les formulaires non rapprochés après 60 jours"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_check
+msgid "Continue"
+msgstr "Continuer"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link__channel__copy
+msgid "Copied link"
+msgstr "Lien copié"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_links
+msgid "Copy the link"
+msgstr "Copier le lien"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_family_portal
+msgid "Copy the sign-up link"
+msgstr "Copier le lien d'inscription"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_link_created
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_invite_link
+msgid "Copy this link and send it to"
+msgstr "Copiez ce lien et envoyez-le vous-même à"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_done
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_account
+msgid "Create my account"
+msgstr "Créer mon compte"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid "Create the team link"
+msgstr "Créer le lien de l'équipe"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_home_cards
+msgid "Current step"
+msgstr "Étape en cours"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__date_of_birth
+msgid "Date of birth (typed)"
+msgstr "Date de naissance (saisie)"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link_access__event__dob_ok
+msgid "Date of birth checked"
+msgstr "Date de naissance vérifiée"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record_line__decision
+msgid "Decision"
+msgstr "Décision"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record__line_ids
+msgid "Decisions"
+msgstr "Décisions"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+#: code:addons/bemade_sports_clinic/controllers/app_family.py:0
+msgid "Declined"
+msgstr "Refusé"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid "Disable"
+msgstr "Désactiver"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_team_link__disabled_by_id
+msgid "Disabled by"
+msgstr "Désactivé par"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_team_link__disabled_at
+msgid "Disabled on"
+msgstr "Désactivé le"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record__document_name
+msgid "Document Name"
+msgstr "Nom du document"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link__channel__email
+msgid "E-mail"
+msgstr "Courriel"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_form_version__effective_date
+msgid "Effective Date"
+msgstr "Date d'entrée en vigueur"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,help:bemade_sports_clinic.field_sports_consent_withdrawal__purpose_id
+msgid "Empty: every purpose of the consent."
+msgstr "Vide : toutes les finalités du consentement."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+msgid "End of the case: %(case)s"
+msgstr "Fin du dossier : %(case)s"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_third_party__expires_on
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
+msgid "Ends on"
+msgstr "Prend fin le"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_handover
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_consent_form_version_view_form
+msgid "English"
+msgstr "English"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "Enter a valid e-mail address."
+msgstr "Entrez une adresse courriel valide."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
+#: code:addons/bemade_sports_clinic/controllers/app_family.py:0
+msgid "Enter the name of the person who consents (and their relationship)."
+msgstr ""
+"Entrez le nom de la personne qui consent (et son lien avec l'athlète)."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+msgid ""
+"Enter the player's date of birth (Info tab) before recording a consent: it "
+"decides who gives it."
+msgstr ""
+"Entrez la date de naissance du joueur (onglet Infos) avant d'enregistrer un "
+"consentement : elle détermine qui le donne."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+#: code:addons/bemade_sports_clinic/models/consent.py:0
+msgid ""
+"Enter the player's date of birth before recording a consent: it decides who "
+"gives it."
+msgstr ""
+"Entrez la date de naissance du joueur avant d'enregistrer un consentement : "
+"elle détermine qui le donne."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent.py:0
+msgid "Enter the relationship of the parent or guardian."
+msgstr "Entrez le lien du parent ou du tuteur."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+#: code:addons/bemade_sports_clinic/controllers/app_family.py:0
+msgid "Every purpose"
+msgstr "Toutes les finalités"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__expires_at
+msgid "Expires on"
+msgstr "Expire le"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+msgid "File-opening consent"
+msgstr "Consentement à l'ouverture du dossier"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_done
+msgid "Fill in a form for another athlete"
+msgstr "Remplir un formulaire pour un autre athlète"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__first_name
+msgid "First name (typed)"
+msgstr "Prénom (saisi)"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_done
+msgid "Follow your athlete's care in the Fit Crew app."
+msgstr "Suivez les soins de votre athlète dans l'application Fit Crew."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_account
+msgid ""
+"Follow your athlete's care in the Fit Crew app: status, to-dos, consents and"
+" messages with the therapists."
+msgstr ""
+"Suivez les soins de votre athlète dans l'application Fit Crew : statut, "
+"tâches, consentements et messages avec les thérapeutes."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_form_fields
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
+msgid "For each use, check if you agree"
+msgstr "Pour chaque usage, cochez si vous êtes d'accord"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_links_portal.py:0
+msgid "Form not found."
+msgstr "Formulaire introuvable."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_links_portal.py:0
+msgid "Form rejected."
+msgstr "Formulaire rejeté."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_links_portal.py:0
+msgid "Form sent to %(count)s player(s)."
+msgstr "Formulaire envoyé à %(count)s joueur(s)."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_links_portal.py:0
+msgid "Form sent to %(name)s."
+msgstr "Formulaire envoyé à %(name)s."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record__form_version_id
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__form_version_id
+msgid "Form version"
+msgstr "Version du formulaire"
+
+#. module: bemade_sports_clinic
+#: model:ir.ui.menu,name:bemade_sports_clinic.sports_clinic_consent_versions
+msgid "Form versions"
+msgstr "Versions du formulaire"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/patient_injury.py:0
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient_injury__parental_consent
+msgid "Former parent consent"
+msgstr "Ancien consentement (parent)"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/patient_injury.py:0
+msgid "Former parent consent: %(value)s"
+msgstr "Ancien consentement (parent) : %(value)s"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid ""
+"Forms received through the team link that matched no player exactly (name "
+"and date of birth). Forms not handled within 60 days are deleted."
+msgstr ""
+"Formulaires reçus par le lien de l'équipe qui ne correspondent exactement à "
+"aucun joueur (nom et date de naissance). Les formulaires non traités après "
+"60 jours sont supprimés."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_handover
+msgid "Français"
+msgstr "Français"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_consent_form_version_view_form
+msgid "French"
+msgstr "Français"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_purpose__age_min
+msgid "From age"
+msgstr "À partir de l'âge"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,help:bemade_sports_clinic.field_res_partner__consent_coach_deadline
+#: model:ir.model.fields,help:bemade_sports_clinic.field_res_users__consent_coach_deadline
+msgid ""
+"From this date, coaches see no injury detail of a player without a valid "
+"consent to share with coaches, and only the name of a player without a valid"
+" consent to care. A refusal or a withdrawal of the coaches' consent applies "
+"at once, whatever this date."
+msgstr ""
+"À partir de cette date, les entraîneurs ne voient aucun détail des blessures"
+" d'un joueur sans consentement valide aux entraîneurs, et seulement le nom "
+"d'un joueur sans consentement valide aux soins. Un refus ou un retrait du "
+"consentement aux entraîneurs s'applique aussitôt, quelle que soit cette "
+"date."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_consents
+msgid "Give my consent"
+msgstr "Donner mon consentement"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_record_line__decision__given
+#: code:addons/bemade_sports_clinic/controllers/app_family.py:0
+msgid "Given"
+msgstr "Donné"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record__holder_type
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_third_party__holder_type
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__holder_type
+msgid "Given by"
+msgstr "Donné par"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record__given_at
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_third_party__given_at
+msgid "Given on"
+msgstr "Donné le"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_handover
+msgid "Hand back to the therapist"
+msgstr "Rendre l'appareil au thérapeute"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__resolved_by_id
+msgid "Handled by"
+msgstr "Traité par"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__resolved_at
+msgid "Handled on"
+msgstr "Traité le"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+msgid "How"
+msgstr "Moyen"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_handover
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
+msgid "I consent and sign"
+msgstr "Je consens et je signe"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link_access__ip_hash
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__ip_hash
+msgid "IP (hash)"
+msgstr "IP (empreinte)"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_record__channel__individual_link
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_third_party__channel__individual_link
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_withdrawal__channel__individual_link
+msgid "Individual link"
+msgstr "Lien individuel"
+
+#. module: bemade_sports_clinic
+#: model:sports.consent.purpose,description:bemade_sports_clinic.consent_purpose_parents
+msgid ""
+"Inform the parents or guardian of injuries and their follow-up (athletes "
+"aged 14 to 17; ends at 18)."
+msgstr ""
+"Informer les parents ou le tuteur des blessures et de leur suivi (athlètes "
+"de 14 à 17 ans ; prend fin à 18 ans)."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/family_invite_portal.py:0
+msgid "Invitation sent to %(name)s."
+msgstr "Invitation envoyée à %(name)s."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_family_portal
+msgid "Invite by e-mail"
+msgstr "Inviter par courriel"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/family_invite_portal.py:0
+msgid "Invited"
+msgstr "Invité"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link_access__event__issued
+msgid "Issued"
+msgstr "Émis"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+msgid "It applies at once; what was already shared is not undone."
+msgstr ""
+"Il s'applique immédiatement ; ce qui a déjà été communiqué n'est pas annulé."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_invalid
+msgid ""
+"It may have expired or already been used. Please contact your team's "
+"therapist."
+msgstr ""
+"Il est peut-être expiré ou déjà utilisé. Communiquez avec le thérapeute de "
+"votre équipe."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+#: code:addons/bemade_sports_clinic/controllers/app_family.py:0
+msgid "Lapsed"
+msgstr "Expiré"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__last_name
+msgid "Last name (typed)"
+msgstr "Nom de famille (saisi)"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_patient_contact__contact_type__guardian
+msgid "Legal guardian"
+msgstr "Tuteur / tutrice légal(e)"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_links_portal.py:0
+msgid "Link revoked and reported as sent by mistake (privacy incident)."
+msgstr ""
+"Lien révoqué et signalé comme envoyé par erreur (incident de "
+"confidentialité)."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_links_portal.py:0
+msgid "Link revoked."
+msgstr "Lien révoqué."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link__state__locked
+msgid "Locked"
+msgstr "Verrouillé"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link_access__event__dob_locked
+msgid "Locked (date of birth)"
+msgstr "Verrouillé (date de naissance)"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__locked_at
+msgid "Locked on"
+msgstr "Verrouillé le"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid "Match with"
+msgstr "Associer à"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_submission__state__matched
+msgid "Matched"
+msgstr "Rapproché"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_patient__consent_state__missing
+msgid "Missing"
+msgstr "Manquant"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,help:bemade_sports_clinic.field_sports_patient__consent_state
+msgid "Missing / To renew: the consent is to collect (it never blocks care)."
+msgstr ""
+"Manquant / À renouveler : le consentement est à recueillir (il ne bloque "
+"jamais les soins)."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,help:bemade_sports_clinic.field_res_partner__consent_renewal_month
+#: model:ir.model.fields,help:bemade_sports_clinic.field_res_users__consent_renewal_month
+msgid ""
+"Month of the organization's season start: consents are renewed every season."
+msgstr ""
+"Mois du début de saison de l'organisation : les consentements sont "
+"renouvelés à chaque saison."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_client_app.py:0
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_staff_home
+msgid "My family"
+msgstr "Ma famille"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_home_cards
+msgid "My status"
+msgstr "Mon statut"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_layout
 msgid "My to-dos"
 msgstr "Mes tâches"
@@ -2939,6 +4094,97 @@ msgid "My to-dos: %(count)s (%(overdue)s overdue)"
 msgstr "Mes tâches : %(count)s (%(overdue)s en retard)"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
+msgid "Name of the parent or guardian (athlete under 14)"
+msgstr "Nom du parent ou tuteur (athlète de moins de 14 ans)"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record__holder_name
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_third_party__holder_name
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_form_fields
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__holder_name
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
+msgid "Name of the person who consents"
+msgstr "Nom de la personne qui consent"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient__sc_coach_name_only
+msgid "Name only for coaches"
+msgstr "Nom seulement pour les entraîneurs"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
+msgid ""
+"Name the recipient, what is shared and why. The consent ends with the case, "
+"or on the date you set."
+msgstr ""
+"Nommez le destinataire, ce qui est communiqué et pourquoi. Le consentement "
+"prend fin avec le dossier, ou à la date indiquée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_links_portal.py:0
+msgid "New team link created. The previous one no longer works."
+msgstr "Nouveau lien d'équipe créé. L'ancien ne fonctionne plus."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/family_invite_portal.py:0
+msgid "No account"
+msgstr "Aucun compte"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_consents
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_staff_home
+msgid "No athlete is linked to your account today."
+msgstr "Aucun athlète n'est lié à votre compte aujourd'hui."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_handover
+msgid ""
+"No connection: the consent is kept on this device and will be sent as soon "
+"as the connection is back. Keep this page open."
+msgstr ""
+"Pas de connexion : le consentement est gardé sur cet appareil et sera envoyé"
+" dès le retour de la connexion. Gardez cette page ouverte."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+msgid "No consent recorded"
+msgstr "Aucun consentement enregistré"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_family_portal
+msgid "No e-mail address"
+msgstr "Aucune adresse courriel"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid "No form to match"
+msgstr "Aucun formulaire à rapprocher"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_links
+msgid ""
+"No one can receive the form: under 14, add a parent contact (mother, father "
+"or legal guardian); 14 and over, the athlete."
+msgstr ""
+"Personne ne peut recevoir le formulaire : avant 14 ans, ajoutez un contact "
+"parent (mère, père ou tuteur / tutrice légal(e)) ; à 14 ans et plus, "
+"l'athlète."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_home_cards
+msgid "No step in progress."
+msgstr "Aucune étape en cours."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+msgid "No third-party consent"
+msgstr "Aucun consentement à un tiers"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_event_activities
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team
 msgid "No to-dos found"
@@ -2950,10 +4196,357 @@ msgid "No to-dos recorded"
 msgstr "Aucune tâche enregistrée"
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_team_link__nonce
+msgid "Nonce"
+msgstr "Nonce"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_family_portal
+msgid "Not allowed today (age or consent rule)"
+msgstr "Pas permis aujourd'hui (règle d'âge ou de consentement)"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+#: code:addons/bemade_sports_clinic/controllers/app_family.py:0
+msgid "Not collected"
+msgstr "Non recueilli"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_home_cards
+msgid "Nothing to do."
+msgstr "Rien à faire."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
+msgid ""
+"Nothing you type is shown back on this page. The form goes to the athlete's "
+"therapy team only."
+msgstr ""
+"Rien de ce que vous saisissez n'est réaffiché sur cette page. Le formulaire "
+"va seulement à l'équipe de thérapie de l'athlète."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_purpose__on_form
+msgid "On the form"
+msgstr "Dans le formulaire"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_family.py:0
+msgid "Only the person who gives the consent can do this."
+msgstr "Seule la personne qui donne le consentement peut le faire."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/family_invite_portal.py:0
+msgid "Only therapists give portal access."
+msgstr "Seuls les thérapeutes donnent l'accès au portail."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+#: code:addons/bemade_sports_clinic/controllers/consent_links_portal.py:0
+msgid "Only therapists record consents."
+msgstr "Seuls les thérapeutes enregistrent les consentements."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link_access__event__open
+msgid "Opened"
+msgstr "Ouvert"
+
+#. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
 msgid "Overdue to-dos"
 msgstr "Tâches en retard"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_capture
+msgid "Paper consent form"
+msgstr "Formulaire de consentement papier"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+msgid "Paper form"
+msgstr "Formulaire papier"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_record__channel__paper_scan
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_third_party__channel__paper_scan
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_withdrawal__channel__paper_scan
+msgid "Paper form (scan)"
+msgstr "Formulaire papier (numérisé)"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link__recipient_type__contact
+msgid "Parent contact"
+msgstr "Contact parent"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_record__holder_type__parent_guardian
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_third_party__holder_type__parent_guardian
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_submission__holder_type__parent_guardian
+msgid "Parent or guardian"
+msgstr "Parent ou tuteur"
+
+#. module: bemade_sports_clinic
+#: model:sports.consent.purpose,name:bemade_sports_clinic.consent_purpose_parents
+msgid "Parents"
+msgstr "Parents"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_team_poster
+msgid ""
+"Parents and athletes: scan the code with your phone's camera and fill in the"
+" form for your athlete. No account needed."
+msgstr ""
+"Parents et athlètes : balayez le code avec l'appareil photo de votre "
+"téléphone et remplissez le formulaire de votre athlète. Aucun compte requis."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_patient__consent_state__partial
+msgid "Partial"
+msgstr "Partiel"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_account
+msgid "Password (8 characters or more)"
+msgstr "Mot de passe (8 caractères ou plus)"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_account
+msgid "Password again"
+msgstr "Mot de passe (encore)"
+
+#. module: bemade_sports_clinic
+#: model:ir.model,name:bemade_sports_clinic.model_sports_consent_link
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_link_created
+msgid "Personal consent link"
+msgstr "Lien de consentement personnel"
+
+#. module: bemade_sports_clinic
+#: model:ir.model,name:bemade_sports_clinic.model_sports_consent_link_access
+msgid "Personal consent link: access log"
+msgstr "Lien de consentement personnel : journal d'accès"
+
+#. module: bemade_sports_clinic
+#: model:ir.actions.act_window,name:bemade_sports_clinic.action_sports_consent_link
+#: model:ir.ui.menu,name:bemade_sports_clinic.sports_clinic_consent_links
+msgid "Personal consent links"
+msgstr "Liens de consentement personnels"
+
+#. module: bemade_sports_clinic
+#: model:ir.model,name:bemade_sports_clinic.model_sports_consent_record
+msgid "Player consent"
+msgstr "Consentement du joueur"
+
+#. module: bemade_sports_clinic
+#: model:ir.model,name:bemade_sports_clinic.model_sports_consent_record_line
+msgid "Player consent: decision for one purpose"
+msgstr "Consentement du joueur : décision pour une finalité"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+msgid "Please confirm the attestation."
+msgstr "Veuillez confirmer l'attestation."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/app_family.py:0
+msgid "Please confirm the withdrawal."
+msgstr "Veuillez confirmer le retrait."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_handover
+msgid "Please hand the device back to the therapist."
+msgstr "Veuillez rendre l'appareil au thérapeute."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_handover
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
+#: code:addons/bemade_sports_clinic/controllers/app_family.py:0
+msgid "Please sign in the box."
+msgstr "Veuillez signer dans le cadre."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_done
+msgid "Please try again in a few minutes, or contact your team's therapist."
+msgstr ""
+"Réessayez dans quelques minutes ou communiquez avec le thérapeute de votre "
+"équipe."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_record__channel__portal
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_third_party__channel__portal
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_withdrawal__channel__portal
+msgid "Portal"
+msgstr "Portail"
+
+#. module: bemade_sports_clinic
+#: model:res.groups,name:bemade_sports_clinic.group_portal_parent
+msgid "Portal Parent"
+msgstr "Parent (portail)"
+
+#. module: bemade_sports_clinic
+#: model:res.groups,name:bemade_sports_clinic.group_portal_player
+msgid "Portal Player"
+msgstr "Joueur (portail)"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_family_portal
+msgid "Portal access"
+msgstr "Accès au portail"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "Portal access (%(kind)s) of %(name)s revoked by %(by)s."
+msgstr "Accès au portail (%(kind)s) de %(name)s révoqué par %(by)s."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/family_invite_portal.py:0
+msgid "Portal access revoked."
+msgstr "Accès au portail révoqué."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "Portal account (%(kind)s) created by %(name)s after a consent link."
+msgstr ""
+"Compte du portail (%(kind)s) créé par %(name)s après un lien de "
+"consentement."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_invite_link
+msgid "Portal invitation"
+msgstr "Invitation au portail"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "Portal invitation (%(kind)s) for %(name)s by %(by)s (%(how)s)."
+msgstr "Invitation au portail (%(kind)s) pour %(name)s par %(by)s (%(how)s)."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_team_poster
+msgid "Print"
+msgstr "Imprimer"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid "Print the poster"
+msgstr "Imprimer l'affiche"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_third_party__recipient_profession
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
+msgid "Profession"
+msgstr "Profession"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record_line__purpose_id
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_third_party__purpose
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_withdrawal__purpose_id
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
+msgid "Purpose"
+msgstr "Finalité"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_form_version__purpose_ids
+#: model:ir.ui.menu,name:bemade_sports_clinic.sports_clinic_consent_purposes
+msgid "Purposes"
+msgstr "Finalités"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__asked_purpose_ids
+msgid "Purposes asked"
+msgstr "Usages demandés"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__given_purpose_ids
+msgid "Purposes given"
+msgstr "Usages consentis"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_team_poster
+msgid "QR code"
+msgstr "Code QR"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_third_party__recipient_name
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__recipient_type
+msgid "Recipient"
+msgstr "Destinataire"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_third_party__recipient_partner_id
+msgid "Recipient contact"
+msgstr "Contact du destinataire"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__recipient_email
+msgid "Recipient e-mail"
+msgstr "Courriel du destinataire"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__recipient_name
+msgid "Recipient name"
+msgstr "Nom du destinataire"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record_line__record_id
+msgid "Record"
+msgstr "Consentement"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_capture
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
+msgid "Record the consent"
+msgstr "Enregistrer le consentement"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+msgid "Record the withdrawal"
+msgstr "Enregistrer le retrait"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record__recorded_by_id
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_third_party__recorded_by_id
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_withdrawal__recorded_by_id
+msgid "Recorded by"
+msgstr "Consigné par"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid "Reject"
+msgstr "Rejeter"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid "Reject the form"
+msgstr "Rejeter le formulaire"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_submission__state__rejected
+msgid "Rejected"
+msgstr "Rejeté"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record__holder_relationship
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_third_party__holder_relationship
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_form_fields
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__holder_relationship
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
+msgid "Relationship to the athlete"
+msgstr "Lien avec l'athlète"
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -3082,11 +4675,6 @@ msgstr "Confirmé"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
 msgid "Consent changed"
 msgstr "Consentement modifié"
-
-#. module: bemade_sports_clinic
-#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient_injury__parental_consent
-msgid "Consent for Disclosure to Parent"
-msgstr "Consentement pour divulgation au parent"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
@@ -3370,6 +4958,11 @@ msgstr "Créé automatiquement"
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_org_staff_promote_wizard_line__create_uid
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_role_mass_assign_line__create_uid
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_role_mass_assign_wizard__create_uid
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__create_uid
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link_access__create_uid
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__create_uid
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_team_link__create_uid
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_team_link__created_by_id
 msgid "Created by"
 msgstr "Créé par"
 
@@ -3415,6 +5008,11 @@ msgstr "Créé par (libellé)"
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_org_staff_promote_wizard_line__create_date
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_role_mass_assign_line__create_date
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_role_mass_assign_wizard__create_date
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__create_date
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link_access__create_date
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__create_date
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_team_link__create_date
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_consent_team_link_view_list
 msgid "Created on"
 msgstr "Créé le"
 
@@ -3904,6 +5502,11 @@ msgstr "Traitées"
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_org_staff_promote_wizard_line__display_name
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_role_mass_assign_line__display_name
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_role_mass_assign_wizard__display_name
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__display_name
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link_access__display_name
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__display_name
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_team_link__display_name
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sc_family_portal__display_name
 msgid "Display Name"
 msgstr "Nom affiché"
 
@@ -4257,6 +5860,7 @@ msgstr "Escalader les notes rapides en souffrance"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_quick_note_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_event_timesheet_search
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_treatment_note_search
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link_access__event
 msgid "Event"
 msgstr "Événement"
 
@@ -4542,6 +6146,7 @@ msgstr "Attendu"
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.team_digest_render
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link__state__expired
 msgid "Expired"
 msgstr "Expirée"
 
@@ -5054,6 +6659,8 @@ msgstr "Cacher aux entraîneurs"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_team_view_form
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_card_body
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_consents
 msgid "History"
 msgstr "Historique"
 
@@ -5172,6 +6779,11 @@ msgstr "Je suis arrivé(e)"
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_org_staff_promote_wizard_line__id
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_role_mass_assign_line__id
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_role_mass_assign_wizard__id
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__id
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link_access__id
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__id
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_team_link__id
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sc_family_portal__id
 msgid "ID"
 msgstr "Identifiant"
 
@@ -5816,6 +7428,10 @@ msgstr "Dernière activité de joueur visible par le professionnel de la santé"
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_org_staff_promote_wizard_line__write_uid
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_role_mass_assign_line__write_uid
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_role_mass_assign_wizard__write_uid
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__write_uid
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link_access__write_uid
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__write_uid
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_team_link__write_uid
 msgid "Last Updated by"
 msgstr "Dernière mise à jour par"
 
@@ -5857,6 +7473,10 @@ msgstr "Dernière mise à jour par"
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_org_staff_promote_wizard_line__write_date
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_role_mass_assign_line__write_date
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_role_mass_assign_wizard__write_date
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__write_date
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link_access__write_date
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__write_date
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_team_link__write_date
 msgid "Last Updated on"
 msgstr "Dernière mise à jour le"
 
@@ -5915,6 +7535,8 @@ msgstr ""
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.clinic_kiosk_layout
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_more_footnote
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_layout
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_team_poster
 msgid "Le Fit Crew"
 msgstr "Le Fit Crew"
 
@@ -5993,6 +7615,10 @@ msgstr "Ligne"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link_access__link_id
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_link_created
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_invite_link
 msgid "Link"
 msgstr "Lier"
 
@@ -6077,6 +7703,7 @@ msgstr ""
 #: code:addons/bemade_sports_clinic/models/patient.py:0
 #: code:addons/bemade_sports_clinic/models/patient_return_proposal.py:0
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_players
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
 msgid "Match"
 msgstr "Match"
 
@@ -6940,6 +8567,7 @@ msgstr "Non urgente"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_activity_detail
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_quick_note_card
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_sports_quick_note_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
 msgid "Note"
 msgstr "Note"
 
@@ -7637,17 +9265,6 @@ msgid "Parent organization (computed from teams)"
 msgstr "Organisation parente (calculée basé sur l'équipe)"
 
 #. module: bemade_sports_clinic
-#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_new_form
-msgid "Parental Consent"
-msgstr "Consentement parental"
-
-#. module: bemade_sports_clinic
-#. odoo-python
-#: code:addons/bemade_sports_clinic/models/patient_injury.py:0
-msgid "Parental consent"
-msgstr "Consentement parental"
-
-#. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/patient_injury.py:0
 msgid "Parental consent: %(value)s"
@@ -7975,6 +9592,8 @@ msgstr "Matchs autorisés"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_notepad_links
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_quick_note_card
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__patient_id
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__patient_id
 msgid "Player"
 msgstr "Joueur"
 
@@ -8261,6 +9880,7 @@ msgstr "Veuillez remplir tous les champs obligatoires."
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.clinic_kiosk_form
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
 msgid "Please fill in every field."
 msgstr "Veuillez remplir tous les champs."
 
@@ -8759,6 +10379,8 @@ msgstr "Prêt à facturer (client)"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_player
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_note_card
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__reject_reason
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
 msgid "Reason"
 msgstr "Raison"
 
@@ -9107,6 +10729,25 @@ msgstr ""
 "Vue de l'instantané stocké, limitée au professionnel (formulaire dorsal)."
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid ""
+"Renew it if it was shared where it should not be: the previous link stops "
+"working."
+msgstr ""
+"Renouvelez-le s'il a été partagé là où il ne devait pas l'être : l'ancien "
+"lien cesse de fonctionner."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_consents
+msgid "Renew or change my consent"
+msgstr "Renouveler ou modifier mon consentement"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid "Renew the link"
+msgstr "Renouveler le lien"
+
+#. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_event_recurrence_wizard__interval_weeks
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_sports_event_recurrence_wizard
 msgid "Repeat every (weeks)"
@@ -9129,9 +10770,19 @@ msgid "Report Injury"
 msgstr "Signaler une blessure"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_links
+msgid "Report a link sent by mistake"
+msgstr "Signaler un lien envoyé par erreur"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_event
 msgid "Report material used"
 msgstr "Signaler du matériel utilisé"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link_access__event__misdirected
+msgid "Reported as sent by mistake"
+msgstr "Signalé comme envoyé par erreur"
 
 #. module: bemade_sports_clinic
 #: model:ir.ui.menu,name:bemade_sports_clinic.sports_clinic_reports_menu
@@ -9299,6 +10950,11 @@ msgid "Restored"
 msgstr "Restaurée"
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient__sc_coach_restricted
+msgid "Restricted for coaches"
+msgstr "Restreint pour les entraîneurs"
+
+#. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient__return_date
 msgid "Return Date"
 msgstr "Date de retour"
@@ -9319,6 +10975,17 @@ msgstr "En reprise"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_event_view_form
 msgid "Revive"
 msgstr "Réactiver"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__revoke_reason
+msgid "Revocation"
+msgstr "Révocation"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_links
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_family_portal
+msgid "Revoke"
+msgstr "Révoquer"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_team_view_form
@@ -9362,6 +11029,9 @@ msgstr "Révoquer le jeton"
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_staff_grant__state__revoked
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link__revoke_reason__revoked
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link__state__revoked
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link_access__event__revoked
 msgid "Revoked"
 msgstr "Révoqué"
 
@@ -9373,6 +11043,16 @@ msgstr "Révoqué par"
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_staff_grant__revoked_on
 msgid "Revoked On"
+msgstr "Révoqué le"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__revoked_by_id
+msgid "Revoked by"
+msgstr "Révoqué par"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__revoked_at
+msgid "Revoked on"
 msgstr "Révoqué le"
 
 #. module: bemade_sports_clinic
@@ -9522,6 +11202,11 @@ msgid "Save Venue"
 msgstr "Enregistrer le lieu"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_capture
+msgid "Scan of the signed form"
+msgstr "Numérisation du formulaire signé"
+
+#. module: bemade_sports_clinic
 #: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_staff_grant__state__scheduled
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_staff_grant_view_search
 msgid "Scheduled"
@@ -9542,6 +11227,11 @@ msgstr ""
 "Planifié : la fenêtre n'est pas encore ouverte. Actif : les lignes de "
 "personnel temporaire existent. Expiré : la fenêtre est terminée, lignes "
 "retirées. Révoqué : terminé manuellement avant la date de fin."
+
+#. module: bemade_sports_clinic
+#: model:sports.consent.purpose,name:bemade_sports_clinic.consent_purpose_school
+msgid "School"
+msgstr "École"
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_injury_note_history__scope
@@ -9570,6 +11260,11 @@ msgstr "Rechercher des notes de traitement"
 #: code:addons/bemade_sports_clinic/controllers/team_management_portal.py:0
 msgid "Search failed. Please try again."
 msgstr "Échec de la recherche. Veuillez réessayer."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.res_partner_view_form_consent
+msgid "Season renewal (day / month)"
+msgstr "Renouvellement de saison (jour / mois)"
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,help:bemade_sports_clinic.field_res_config_settings__kiosk_idle_seconds
@@ -9618,6 +11313,11 @@ msgstr "Voir plus"
 #: code:addons/bemade_sports_clinic/controllers/app_dashboard.py:0
 msgid "See the %(count)s others"
 msgstr "Voir les %(count)s autres"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_home_cards
+msgid "See, give or withdraw a consent"
+msgstr "Voir, donner ou retirer un consentement"
 
 #. module: bemade_sports_clinic
 #. odoo-javascript
@@ -9696,6 +11396,22 @@ msgid "Send Urgent Aggregated Notifications"
 msgstr "Envoyer les notifications urgentes agrégées"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_links
+msgid "Send by e-mail"
+msgstr "Envoyer par courriel"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_links
+msgid "Send the form"
+msgstr "Envoyer le formulaire"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid "Send the form by e-mail"
+msgstr "Envoyer le formulaire par courriel"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team
 msgid "Send the request"
 msgstr "Envoyer la demande"
@@ -9704,6 +11420,27 @@ msgstr "Envoyer la demande"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_timesheet_card
 msgid "Sent"
 msgstr "Envoyée"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__created_by_id
+msgid "Sent by"
+msgstr "Envoyé par"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_links_portal.py:0
+msgid "Sent by mistake"
+msgstr "Envoyé par erreur"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link__revoke_reason__misdirected
+msgid "Sent by mistake (incident)"
+msgstr "Envoyé par erreur (incident)"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_consent_link_view_list
+msgid "Sent on"
+msgstr "Envoyé le"
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_clinic_attendance__sequence
@@ -9766,6 +11503,31 @@ msgid "Severity"
 msgstr "Sévérité"
 
 #. module: bemade_sports_clinic
+#: model:sports.consent.purpose,description:bemade_sports_clinic.consent_purpose_coaches
+msgid ""
+"Share with the coaches and team staff the injury details: the injuries and "
+"their diagnosis, the notes and documents shared with the team, and their "
+"follow-up. Without it, coaches still see the availability, the training "
+"recommendation, the return date and the medical alerts (shared under the "
+"care consent), but no injury details."
+msgstr ""
+"Communiquer aux entraîneurs et au personnel de l'équipe le détail des "
+"blessures : les blessures et leur diagnostic, les notes et documents "
+"partagés avec l'équipe, et leur suivi. Sans ce consentement, les entraîneurs"
+" voient quand même la disponibilité, la recommandation d'entraînement, la "
+"date de retour et les alertes médicales (communiquées avec le consentement "
+"aux soins), mais aucun détail des blessures."
+
+#. module: bemade_sports_clinic
+#: model:sports.consent.purpose,description:bemade_sports_clinic.consent_purpose_school
+msgid ""
+"Share with the school's named contact what is needed for school "
+"accommodations (return to learning)."
+msgstr ""
+"Communiquer au répondant nommé de l'école ce qui est nécessaire aux "
+"aménagements scolaires (retour à l'apprentissage)."
+
+#. module: bemade_sports_clinic
 #: model:ir.model.fields,help:bemade_sports_clinic.field_sports_team_digest__synopsis
 msgid "Short team-level summary of the captured day (audit convenience)."
 msgstr ""
@@ -9823,6 +11585,14 @@ msgstr ""
 " Les changements sont enregistrés au fur et à mesure."
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sc_coach_consent_mixin__sc_coach_consent_ok
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_injury_document__sc_coach_consent_ok
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_injury_note_history__sc_coach_consent_ok
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient_injury__sc_coach_consent_ok
+msgid "Shown to coaches (consent)"
+msgstr "Visible aux entraîneurs (consentement)"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.clinic_kiosk_form
 msgid "Sign in for your visit"
 msgstr "Inscrivez-vous pour votre visite"
@@ -9857,6 +11627,16 @@ msgstr "Borne d'inscription #%(device)s dissociée (clinique #%(clinic)s)."
 #: code:addons/bemade_sports_clinic/controllers/clinic_portal.py:0
 msgid "Sign-in linked to the patient's file."
 msgstr "Inscription liée au dossier du patient."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_invite_link
+msgid "Sign-up link"
+msgstr "Lien d'inscription"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record__document
+msgid "Signed form"
+msgstr "Formulaire signé"
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_patient_duplicate__kind__near
@@ -10031,9 +11811,19 @@ msgid "Sports Teams"
 msgstr "Équipes sportives"
 
 #. module: bemade_sports_clinic
+#: model:ir.model,name:bemade_sports_clinic.model_sc_coach_consent_mixin
+msgid "Sports clinic: coach consent gate"
+msgstr "Clinique sportive : filtre du consentement entraîneurs"
+
+#. module: bemade_sports_clinic
 #: model:ir.model,name:bemade_sports_clinic.model_sc_phone_mixin
 msgid "Sports clinic: phone normalization"
 msgstr "Clinique sportive : normalisation des numéros de téléphone"
+
+#. module: bemade_sports_clinic
+#: model:ir.model,name:bemade_sports_clinic.model_sc_family_portal
+msgid "Sports clinic: player and parent accounts"
+msgstr "Clinique sportive : comptes des joueurs et des parents"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.actions.act_window,help:bemade_sports_clinic.sports_event_action
@@ -10111,6 +11901,8 @@ msgstr "Début"
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_organization_staff_team__state
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient__state_id
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_staff_grant__state
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__state
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__state
 msgid "State"
 msgstr "Statut"
 
@@ -10228,6 +12020,11 @@ msgid "Submitted"
 msgstr "Soumis"
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__submitted_at
+msgid "Submitted on"
+msgstr "Soumis le"
+
+#. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
 msgid "Submitted ✓"
@@ -10275,6 +12072,20 @@ msgid "Tap again to remove"
 msgstr "Touchez de nouveau pour retirer"
 
 #. module: bemade_sports_clinic
+#: model:res.groups,comment:bemade_sports_clinic.group_portal_parent
+msgid ""
+"Task 1231: a parent's portal account (client app), linked to player "
+"contacts."
+msgstr ""
+"Tâche 1231 : compte du portail d'un parent (application client), lié aux "
+"contacts des joueurs."
+
+#. module: bemade_sports_clinic
+#: model:res.groups,comment:bemade_sports_clinic.group_portal_player
+msgid "Task 1231: an athlete's own portal account (client app)."
+msgstr "Tâche 1231 : compte du portail de l'athlète (application client)."
+
+#. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/sports_team_digest.py:0
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_clinic_attendance__team_id
@@ -10300,6 +12111,8 @@ msgstr "Touchez de nouveau pour retirer"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_clinic_attendance_view_search
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_staff_grant_view_search
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_team_digest_view_search
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__team_id
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_team_link__team_id
 msgid "Team"
 msgstr "Équipe"
 
@@ -10356,6 +12169,13 @@ msgid "Team Notes"
 msgstr "Notes d'équipe"
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_record__channel__team_qr
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_third_party__channel__team_qr
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_withdrawal__channel__team_qr
+msgid "Team QR code"
+msgstr "Code QR d'équipe"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_users_form_inherit
 msgid "Team Roles"
 msgstr "Rôles d'équipe"
@@ -10372,6 +12192,22 @@ msgid "Team announcement / Annonce d'équipe:"
 msgstr ""
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid "Team consent link"
+msgstr "Lien de consentement de l'équipe"
+
+#. module: bemade_sports_clinic
+#: model:ir.model,name:bemade_sports_clinic.model_sports_consent_team_link
+msgid "Team consent link (QR code)"
+msgstr "Lien de consentement d'équipe (code QR)"
+
+#. module: bemade_sports_clinic
+#: model:ir.actions.act_window,name:bemade_sports_clinic.action_sports_consent_team_link
+#: model:ir.ui.menu,name:bemade_sports_clinic.sports_clinic_consent_team_links
+msgid "Team consent links"
+msgstr "Liens de consentement d'équipe"
+
+#. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/patient.py:0
 #: code:addons/bemade_sports_clinic/models/res_users.py:0
@@ -10379,8 +12215,26 @@ msgid "Team dashboard / Tableau de bord"
 msgstr ""
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__team_link_id
+msgid "Team link"
+msgstr "Lien d'équipe"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_links_portal.py:0
+msgid "Team link created."
+msgstr "Lien d'équipe créé."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_links_portal.py:0
+msgid "Team link disabled."
+msgstr "Lien d'équipe désactivé."
+
+#. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/controllers/access_control_mixin.py:0
+#: code:addons/bemade_sports_clinic/controllers/consent_links_portal.py:0
 msgid "Team not found"
 msgstr "Équipe non trouvée"
 
@@ -10658,6 +12512,16 @@ msgid "Temporary · until %s"
 msgstr "Temporaire · jusqu'au %s"
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_form_version__text_en
+msgid "Text (English)"
+msgstr "Texte (anglais)"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_form_version__text_fr
+msgid "Text (French)"
+msgstr "Texte (français)"
+
+#. module: bemade_sports_clinic
 #: model:ir.model.fields,help:bemade_sports_clinic.field_res_config_settings__sc_instance_banner
 msgid ""
 "Text of a red strip shown at the top of every page (backend, portal, app "
@@ -10676,6 +12540,22 @@ msgid ""
 msgstr ""
 "Texte d'un bandeau rouge affiché en haut de chaque page pour signaler une "
 "instance hors production (p. ex. « DÉMO »). Laisser vide en production."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_capture
+msgid "Text of the form (version"
+msgstr "Texte du formulaire (version"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_consent_handover
+msgid "Thank you. The consent is recorded."
+msgstr "Merci. Le consentement est enregistré."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent.py:0
+msgid "That case is not this player's."
+msgstr "Ce dossier n'est pas celui de ce joueur."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -10710,6 +12590,31 @@ msgstr ""
 "Le degré de sévérité de la blessure (gardé pour une utilisation future)"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
+msgid "The athlete"
+msgstr "L'athlète"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_family_portal
+msgid ""
+"The athlete (14 and over) and the parents (under 14; from 14 to 17 only with"
+" the athlete's consent) can have a Fit Crew account: status, to-dos, "
+"consents and messages. Never the clinical notes."
+msgstr ""
+"L'athlète (14 ans et plus) et les parents (moins de 14 ans; de 14 à 17 ans "
+"seulement avec le consentement de l'athlète) peuvent avoir un compte Fit "
+"Crew : statut, tâches, consentements et messages. Jamais les notes "
+"cliniques."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_consents
+msgid ""
+"The athlete (14 and over) gives or withdraws this consent; you can see it."
+msgstr ""
+"L'athlète (14 ans et plus) donne ou retire ce consentement; vous pouvez le "
+"consulter."
+
+#. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/res_users.py:0
 msgid "The calendar colour must be a hexadecimal colour like #ef5350."
@@ -10740,14 +12645,51 @@ msgstr ""
 "La clinique pour laquelle ce patient est inscrit à la liste de travail."
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_team_consent
+msgid ""
+"The coach shares it with the families (poster, team group, text). Each "
+"family enters the athlete's name and date of birth, checks and signs. The "
+"page never shows any player."
+msgstr ""
+"L'entraîneur le partage aux familles (affiche, groupe de l'équipe, texto). "
+"Chaque famille entre le nom et la date de naissance de l'athlète, coche et "
+"signe. La page ne montre jamais aucun joueur."
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.clinic_kiosk_pairing
 msgid "The code renews every few minutes."
 msgstr "Le code se renouvelle de lui-même après quelques minutes."
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields,help:bemade_sports_clinic.field_sports_consent_third_party__injury_id
+msgid "The consent ends with this case unless an end date is set."
+msgstr ""
+"Le consentement prend fin avec ce dossier, sauf si une date de fin est "
+"indiquée."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent.py:0
+msgid "The consent renewal day is not a valid date."
+msgstr ""
+"Le jour de renouvellement des consentements n'est pas une date valide."
+
+#. module: bemade_sports_clinic
 #: model:ir.model.fields,help:bemade_sports_clinic.field_sports_patient__sc_followed_by_me
 msgid "The current user follows this player (their own dashboard)."
 msgstr "L'utilisateur courant suit ce joueur (son propre tableau de bord)."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_check
+msgid "The date does not match. After three tries, the link is locked."
+msgstr ""
+"La date ne correspond pas. Après trois essais, le lien est verrouillé."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_account
+msgid "The date does not match. After three tries, this link no longer works."
+msgstr ""
+"La date ne correspond pas. Après trois essais, ce lien ne fonctionne plus."
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_check_results
@@ -10820,6 +12762,11 @@ msgid "The following information is missing from this player's file:"
 msgstr "Il manque les renseignements suivants à la fiche du joueur :"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_form
+msgid "The form"
+msgstr "Le formulaire"
+
+#. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/sc_app_roles.py:0
 msgid "The full Odoo application"
@@ -10880,6 +12827,12 @@ msgstr ""
 "l'organisation."
 
 #. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "The password must have at least 8 characters."
+msgstr "Le mot de passe doit avoir au moins 8 caractères."
+
+#. module: bemade_sports_clinic
 #: model:ir.model.fields,help:bemade_sports_clinic.field_sports_clinic_attendance__team_id
 msgid ""
 "The patient's team for this clinic: defaults to the patient's team among the"
@@ -10889,6 +12842,13 @@ msgstr ""
 "L'équipe du patient pour cette clinique : par défaut, l'équipe du patient "
 "parmi celles de la clinique, sinon sa première équipe. Modifiable si la "
 "valeur par défaut se trompe."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_invite_link
+msgid "The person chooses a password, then lands in the Fit Crew app."
+msgstr ""
+"La personne choisit un mot de passe, puis arrive dans l'application Fit "
+"Crew."
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,help:bemade_sports_clinic.field_sports_quick_note__user_id
@@ -11034,6 +12994,16 @@ msgstr ""
 "Accès temporaire)."
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields,help:bemade_sports_clinic.field_sports_consent_record__attestation
+msgid "The therapist's attestation of a verbal consent."
+msgstr "L'attestation du thérapeute pour un consentement verbal."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_done
+msgid "The therapy team will add it to the athlete's file."
+msgstr "L'équipe de thérapie l'ajoutera au dossier de l'athlète."
+
+#. module: bemade_sports_clinic
 #: model:ir.model.fields,help:bemade_sports_clinic.field_sports_team_digest__timezone
 msgid ""
 "The timezone actually used to resolve the local capture date — recorded for "
@@ -11048,6 +13018,11 @@ msgstr ""
 #: code:addons/bemade_sports_clinic/controllers/team_staff_portal.py:0
 msgid "The treatment note could not be saved."
 msgstr "La note de traitement n'a pas pu être enregistrée."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_account
+msgid "The two passwords are different."
+msgstr "Les deux mots de passe sont différents."
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,help:bemade_sports_clinic.field_sports_patient_injury__injury_type
@@ -11190,6 +13165,13 @@ msgid "Therapist partner inferred from selected timesheets."
 msgstr "Partenaire thérapeute déduit des feuilles de temps sélectionnées."
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_record__channel__therapist_device
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_third_party__channel__therapist_device
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_withdrawal__channel__therapist_device
+msgid "Therapist's device"
+msgstr "Appareil du thérapeute"
+
+#. module: bemade_sports_clinic
 #: model:ir.model.fields,help:bemade_sports_clinic.field_sports_clinic_attendance__source
 msgid ""
 "Therapist: put on the worklist from the clinic page. Kiosk: the patient "
@@ -11211,6 +13193,13 @@ msgstr "Thérapeutes"
 #: code:addons/bemade_sports_clinic/models/event_invoicing_wizard.py:0
 msgid "Therapists: %s"
 msgstr "Thérapeutes: %s"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+#: code:addons/bemade_sports_clinic/controllers/app_family.py:0
+msgid "There is no consent to withdraw."
+msgstr "Il n'y a aucun consentement à retirer."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -11277,9 +13266,30 @@ msgstr ""
 "Leurs données identifiantes ont été effacées volontairement; fusionner l'un d'eux relierait des données effacées à une personne identifiée."
 
 #. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+msgid "Third-party consent recorded."
+msgstr "Consentement à un tiers enregistré."
+
+#. module: bemade_sports_clinic
+#: model:ir.actions.act_window,name:bemade_sports_clinic.action_sports_consent_third_party
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_patient__consent_third_party_ids
+#: model:ir.ui.menu,name:bemade_sports_clinic.sports_clinic_consent_third_parties
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+msgid "Third-party consents"
+msgstr "Consentements à des tiers"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_event_view_search
 msgid "This Week"
 msgstr "Cette semaine"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/family_invite_portal.py:0
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "This account is not linked to this player."
+msgstr "Ce compte n'est pas lié à ce joueur."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -11298,6 +13308,26 @@ msgstr "Cette annonce ne peut plus être restaurée."
 #: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
 msgid "This change cannot be applied here."
 msgstr "Cette modification ne peut pas être appliquée ici."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent.py:0
+msgid "This consent is already withdrawn."
+msgstr "Ce consentement est déjà retiré."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent.py:0
+msgid "This consent must be given by a parent or guardian (athlete under 14)."
+msgstr ""
+"Ce consentement doit être donné par un parent ou un tuteur (athlète de moins"
+" de 14 ans)."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent.py:0
+msgid "This consent must be given by the athlete (14 and over)."
+msgstr "Ce consentement doit être donné par l'athlète (14 ans et plus)."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -11340,6 +13370,12 @@ msgstr "Ce sommaire n'existe pas."
 
 #. module: bemade_sports_clinic
 #. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "This e-mail address is already used by another account."
+msgstr "Cette adresse courriel est déjà utilisée par un autre compte."
+
+#. module: bemade_sports_clinic
+#. odoo-python
 #: code:addons/bemade_sports_clinic/models/event_cancel_wizard.py:0
 msgid "This event cannot be cancelled."
 msgstr "Cet événement ne peut pas être annulé."
@@ -11368,11 +13404,41 @@ msgstr "Ce formulaire ne peut être ouvert qu'à partir d'une clinique."
 
 #. module: bemade_sports_clinic
 #. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent_link.py:0
+msgid "This form was already handled."
+msgstr "Ce formulaire a déjà été traité."
+
+#. module: bemade_sports_clinic
+#. odoo-python
 #: code:addons/bemade_sports_clinic/controllers/clinic_portal.py:0
 #: code:addons/bemade_sports_clinic/controllers/team_staff_portal.py:0
 msgid "This injury can no longer be undone; delete it from its card."
 msgstr ""
 "Cette blessure ne peut plus être annulée ; supprimez-la depuis sa fiche."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_link_created
+msgid ""
+"This link is no longer shown. If it was not sent, revoke it and create a new"
+" one."
+msgstr ""
+"Ce lien n'est plus affiché. S'il n'a pas été envoyé, révoquez-le et créez-en"
+" un nouveau."
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_invite_link
+msgid ""
+"This link is no longer shown. Invite the person again to get a new one."
+msgstr ""
+"Ce lien n'est plus affiché. Invitez la personne de nouveau pour en obtenir "
+"un autre."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent_link.py:0
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "This link is no longer valid."
+msgstr "Ce lien n'est plus valide."
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_no_access
@@ -11396,6 +13462,40 @@ msgstr "Ce patient est déjà dans la liste de travail de cette clinique."
 #: code:addons/bemade_sports_clinic/controllers/clinic_portal.py:0
 msgid "This patient is not on this clinic's worklist."
 msgstr "Ce patient n'est pas dans la liste de travail de cette clinique."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "This person already has a staff account in the app."
+msgstr "Cette personne a déjà un compte du personnel dans l'application."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "This person cannot get an account for this player."
+msgstr "Cette personne ne peut pas avoir de compte pour ce joueur."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent_link.py:0
+msgid "This person cannot receive the form of this athlete."
+msgstr "Cette personne ne peut pas recevoir le formulaire de cet athlète."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid ""
+"This person has a back-office account: give access from the back office."
+msgstr ""
+"Cette personne a un compte d'administration : donnez l'accès depuis "
+"l'administration."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent_link.py:0
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "This person has no e-mail address."
+msgstr "Cette personne n'a pas d'adresse courriel."
 
 #. module: bemade_sports_clinic
 #: model:ir.model.constraint,message:bemade_sports_clinic.constraint_sports_organization_staff_org_partner_unique
@@ -11434,6 +13534,12 @@ msgstr ""
 #: code:addons/bemade_sports_clinic/controllers/app_shell.py:0
 msgid "This province does not belong to the player's country."
 msgstr "Cette province n'appartient pas au pays du joueur."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent.py:0
+msgid "This purpose is not part of that consent."
+msgstr "Cette finalité ne fait pas partie de ce consentement."
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -11638,6 +13744,7 @@ msgstr ""
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_timesheets
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_event_filter_bar
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_links
 msgid "To"
 msgstr "Au"
 
@@ -11694,8 +13801,26 @@ msgstr "À confirmer"
 #. module: bemade_sports_clinic
 #. odoo-python
 #: code:addons/bemade_sports_clinic/models/sc_dashboard.py:0
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_home_cards
 msgid "To do"
 msgstr "À faire"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_submission__state__pending
+msgid "To match"
+msgstr "À rapprocher"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_check
+msgid "To protect the athlete's information, first enter their date of birth."
+msgstr ""
+"Pour protéger les renseignements de l'athlète, entrez d'abord sa date de "
+"naissance."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_patient__consent_state__to_renew
+msgid "To renew"
+msgstr "À renouveler"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_patient_duplicate_view_search
@@ -11778,6 +13903,8 @@ msgstr "Aujourd'hui (%(count)s)"
 
 #. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_clinic_kiosk_device__token_hash
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__token_hash
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_team_link__token_hash
 msgid "Token Hash"
 msgstr "Empreinte du jeton"
 
@@ -12062,6 +14189,12 @@ msgid "Unassigned"
 msgstr "Non assigné"
 
 #. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "Unavailable to play"
+msgstr "Indisponible"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_sports_clinic_kiosk_device_form
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.view_sports_clinic_kiosk_device_list
 msgid "Unbind"
@@ -12101,6 +14234,11 @@ msgstr ""
 #: code:addons/bemade_sports_clinic/controllers/clinic_portal.py:0
 msgid "Unknown status."
 msgstr "Statut inconnu."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_team_link__submission_ids
+msgid "Unmatched forms"
+msgstr "Formulaires non rapprochés"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_clinic
@@ -12179,6 +14317,11 @@ msgstr "Jusqu'au %(date)s"
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sports_patient_injury_view_search_audit
 msgid "Unverified"
 msgstr "Non vérifiée"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_purpose__age_max
+msgid "Up to age"
+msgstr "Jusqu'à l'âge"
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -12282,9 +14425,20 @@ msgstr ""
 "fois."
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link__state__used
+msgid "Used"
+msgstr "Utilisé"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__used_at
+msgid "Used on"
+msgstr "Utilisé le"
+
+#. module: bemade_sports_clinic
 #: model:ir.model,name:bemade_sports_clinic.model_res_users
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_team_user_rank__user_id
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_team_role_mass_assign_wizard__user_id
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link_access__user_id
 msgid "User"
 msgstr "Utilisateur"
 
@@ -12322,8 +14476,19 @@ msgid "Users"
 msgstr "Utilisateurs"
 
 #. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_patient__consent_state__valid
+msgid "Valid"
+msgstr "Valide"
+
+#. module: bemade_sports_clinic
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_team__announcement_deadline
 msgid "Valid Until"
+msgstr "Valide jusqu'au"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_team_link__valid_until
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_team_poster
+msgid "Valid until"
 msgstr "Valide jusqu'au"
 
 #. module: bemade_sports_clinic
@@ -12376,6 +14541,25 @@ msgid "Venue/location where the event takes place"
 msgstr "Lieu où se déroule l'événement"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_capture
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+msgid "Verbal consent"
+msgstr "Consentement verbal"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+msgid "Verbal consent attested by %(user)s."
+msgstr "Consentement verbal attesté par %(user)s."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_record__channel__verbal_attested
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_third_party__channel__verbal_attested
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_withdrawal__channel__verbal_attested
+msgid "Verbal, attested by the therapist"
+msgstr "Verbal, attesté par le thérapeute"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_injury_quick_button
 msgid "Verify"
 msgstr "Vérifier"
@@ -12390,6 +14574,11 @@ msgstr "Confirmer la blessure"
 #: code:addons/bemade_sports_clinic/models/patient_injury.py:0
 msgid "Verify injury"
 msgstr "Vérifier la blessure"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_form_version__name
+msgid "Version"
+msgstr "Version"
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -12497,6 +14686,18 @@ msgstr "Semaine"
 #: code:addons/bemade_sports_clinic/controllers/events_portal.py:0
 msgid "Week %(w)s, %(y)s"
 msgstr "Semaine %(w)s, %(y)s"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_third_party__shared_info
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_third_party
+msgid "What is shared"
+msgstr "Ce qui est communiqué"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_consents
+msgid "What is withdrawn"
+msgstr "Ce qui est retiré"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_injury_new
@@ -12676,6 +14877,47 @@ msgid "Will create"
 msgstr "Créera"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_consents
+msgid "Withdraw"
+msgstr "Retirer"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_consents
+msgid "Withdraw a consent"
+msgstr "Retirer un consentement"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_third_party__withdrawn_by_id
+msgid "Withdrawal recorded by"
+msgstr "Retrait consigné par"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+#: code:addons/bemade_sports_clinic/controllers/app_family.py:0
+msgid "Withdrawal recorded. It applies at once."
+msgstr "Retrait enregistré. Il s'applique immédiatement."
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record__withdrawal_ids
+msgid "Withdrawals"
+msgstr "Retraits"
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/controllers/consent_portal.py:0
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_third_party__state__withdrawn
+#: code:addons/bemade_sports_clinic/controllers/app_family.py:0
+msgid "Withdrawn"
+msgstr "Retiré"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_third_party__withdrawal_date
+msgid "Withdrawn on"
+msgstr "Retiré le"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_pwa_install_texts
 msgid ""
 "Without a connection the app only shows an offline page: no team or player "
@@ -12715,6 +14957,16 @@ msgstr "Écrire l'état actuel de la blessure — remplace le texte précédent"
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note__portal_when_label
 msgid "Written On"
 msgstr "Rédigée le"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields.selection,name:bemade_sports_clinic.selection__sports_consent_link_access__event__dob_failed
+msgid "Wrong date of birth"
+msgstr "Mauvaise date de naissance"
+
+#. module: bemade_sports_clinic
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_link__dob_failures
+msgid "Wrong dates of birth"
+msgstr "Mauvaises dates de naissance"
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -13167,6 +15419,11 @@ msgid "Your daily team briefing / Votre sommaire quotidien d'équipe:"
 msgstr ""
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.consent_public_account
+msgid "Your e-mail"
+msgstr "Votre courriel"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.clinic_kiosk_form
 msgid ""
 "Your first name, last name and date of birth are collected only to signal "
@@ -13265,9 +15522,30 @@ msgid "changed"
 msgstr "modifié"
 
 #. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "copied link"
+msgstr "lien copié"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_add_panel
 msgid "date of birth"
 msgstr "date de naissance"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_links
+msgid ""
+"days; the athlete's date of birth is asked first. The e-mail has no clinical"
+" content."
+msgstr ""
+"jours ; la date de naissance de l'athlète est demandée d'abord. Le courriel "
+"ne contient aucun renseignement clinique."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "e-mail"
+msgstr "courriel"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_add_panel
@@ -13324,9 +15602,21 @@ msgstr ""
 
 #. module: bemade_sports_clinic
 #. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "parent"
+msgstr "parent"
+
+#. module: bemade_sports_clinic
+#. odoo-python
 #: code:addons/bemade_sports_clinic/models/patient.py:0
 msgid "patient_id"
 msgstr ""
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/sc_family.py:0
+msgid "player"
+msgstr "joueur"
 
 #. module: bemade_sports_clinic
 #. odoo-python
@@ -13358,9 +15648,26 @@ msgid "team_id"
 msgstr ""
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_app_consent_link_created
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_family_invite_link
+msgid "yourself (text message). It is shown only once."
+msgstr "(par texto). Il n'est affiché qu'une seule fois."
+
+#. module: bemade_sports_clinic
+#. odoo-python
+#: code:addons/bemade_sports_clinic/models/consent.py:0
+msgid "« %(purpose)s » is not asked at this age."
+msgstr "« %(purpose)s » n'est pas demandé à cet âge."
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.portal_card_injury_detail
 msgid "· <span>Predicted resolution:</span>"
 msgstr "· <span>Résolution prévue :</span>"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+msgid "· <span>Recorded by</span>"
+msgstr "· <span>Consigné par</span>"
 
 #. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.portal_card_injury_detail
@@ -13772,6 +16079,16 @@ msgid "request #%(id)s from %(user)s, approved"
 msgstr "demande n° %(id)s de %(user)s, approuvée"
 
 #. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_panel
+msgid "· <span>Valid until</span>"
+msgstr "· <span>Valide jusqu'au</span>"
+
+#. module: bemade_sports_clinic
+#: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_player_consent_links
+msgid "· <span>expires</span>"
+msgstr "· <span>expire le</span>"
+
+#. module: bemade_sports_clinic
 #: model_terms:ir.ui.view,arch_db:bemade_sports_clinic.sc_attach_request_card
 msgid "· <span>for</span>"
 msgstr "· <span>pour</span>"
@@ -14148,6 +16465,8 @@ msgstr "Signer maintenant"
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note__state
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note_correction__signature_label
 #: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_treatment_note_correction__state
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_record__signature
+#: model:ir.model.fields,field_description:bemade_sports_clinic.field_sports_consent_submission__signature
 msgid "Signature"
 msgstr "Signature"
 

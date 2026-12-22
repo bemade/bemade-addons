@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Task 1231: player and parent accounts (models/sc_family.py).
+
+    * sc_family_home_cards — the family home's cards (child switcher,
+      « Mon statut », « Étape en cours », « À faire », consents). Values:
+      sc_family (controllers/app_family.py, AppFamilyPortal._sc_family_home);
+      drawn by sc_client_home_family (the client home) and
+      sc_family_staff_home (« Ma famille », the staff app, a staff member
+      who is also a parent).
+    * sc_family_consents — « Consentements » (/my/family/consents).
+    * sc_player_family_portal — the therapist's « Accès au portail » card on
+      the player's Infos tab (controllers/family_invite_portal.py).
+    * sc_family_invite_link — the copied sign-up link (shown once).
+    * consent_public_account — « Créer mon compte » after a consent link.
+    No inline script / style in the sc_* views (the #1542 shell lint).
+-->
+<odoo>
+
+    <!-- A child switcher (a parent of several children). Variable: children. -->
+    <template id="sc_family_switcher" name="Sports Clinic App: family child switcher">
+        <nav t-if="children" class="o_pk_actions_row o_sc_family_switcher" data-pk-section="family.switcher"
+             aria-label="Children">
+            <a t-foreach="children" t-as="child" t-att-href="child['url']"
+               t-attf-class="o_pk_btn o_pk_btn_sm #{'o_pk_btn_primary' if child['current'] else 'o_pk_btn_ghost'}"
+               t-att-aria-current="'page' if child['current'] else None"
+               t-att-data-sc-family-child="child['id']" t-out="child['name']"/>
+        </nav>
+    </template>
+
+    <!-- The family home's cards (child switcher, « Mon statut », « Étape en
+         cours », « À faire », consents). Variable: sc_family
+         (AppFamilyPortal._sc_family_home). Drawn on the client home and, for a
+         staff member who is also a parent, on the staff app's « Ma famille »
+         (owner review 2026-12-19). -->
+    <template id="sc_family_home_cards" name="Sports Clinic App: family home cards">
+        <t t-call="bemade_sports_clinic.sc_family_switcher">
+            <t t-set="children" t-value="sc_family['children']"/>
+        </t>
+        <section class="o_pk_section" data-pk-section="family.status">
+            <t t-call="bemade_portal_kit.pk_section_header">
+                <t t-set="title">My status</t>
+            </t>
+            <div class="o_pk_card">
+                <p class="o_pk_row_title" t-out="sc_family['name']"/>
+                <span t-attf-class="o_pk_chip o_pk_chip_#{'green' if sc_family['available'] else 'red'}"
+                      data-sc-family-availability="1" t-out="sc_family['availability']"/>
+            </div>
+        </section>
+        <section class="o_pk_section" data-pk-section="family.step">
+            <t t-call="bemade_portal_kit.pk_section_header">
+                <t t-set="title">Current step</t>
+            </t>
+            <div class="o_pk_card">
+                <t t-if="sc_family['step']">
+                    <p class="o_pk_row_title" t-out="sc_family['step'].get('name')"/>
+                    <p class="o_pk_muted" t-out="sc_family['step'].get('instructions')"/>
+                </t>
+                <t t-else="" t-call="bemade_portal_kit.pk_empty_state">
+                    <t t-set="message">No step in progress.</t>
+                </t>
+            </div>
+        </section>
+        <section class="o_pk_section" data-pk-section="family.todo">
+            <t t-call="bemade_portal_kit.pk_section_header">
+                <t t-set="title">To do</t>
+            </t>
+            <div t-if="sc_family['todos']" class="o_pk_list">
+                <div t-foreach="sc_family['todos']" t-as="todo" class="o_pk_entity_row o_pk_entity_row_static"
+                     data-sc-family-todo="1">
+                    <span class="o_pk_row_text">
+                        <span class="o_pk_row_title" t-out="todo['summary']"/>
+                        <span t-if="todo['due']" class="o_pk_row_subtitle"><span>Due</span> <t t-out="todo['due']"/></span>
+                    </span>
+                    <span t-if="todo['overdue']" class="o_pk_row_trailing"><span class="o_pk_chip o_pk_chip_red">Overdue</span></span>
+                </div>
+            </div>
+            <t t-else="" t-call="bemade_portal_kit.pk_empty_state">
+                <t t-set="message">Nothing to do.</t>
+            </t>
+        </section>
+        <section class="o_pk_section" data-pk-section="family.consent">
+            <t t-call="bemade_portal_kit.pk_section_header">
+                <t t-set="title">Consents</t>
+            </t>
+            <div class="o_pk_list">
+                <t t-call="bemade_portal_kit.pk_entity_row">
+                    <t t-set="href" t-value="sc_family['consents_url']"/>
+                    <t t-set="lead_icon" t-value="'check'"/>
+                    <t t-set="title" t-value="sc_family['consent_label']"/>
+                    <t t-set="subtitle">See, give or withdraw a consent</t>
+                    <t t-set="row_attrs" t-value="{'data-sc-action': 'family.consents', 'data-sc-family-consent': sc_family['consent_state']}"/>
+                </t>
+            </div>
+        </section>
+    </template>
+
+    <template id="sc_client_home_family" name="Sports Clinic App: client home, family"
+              inherit_id="bemade_sports_clinic.sc_client_home">
+        <xpath expr="//section[@data-pk-section='client.greeting']" position="after">
+            <t t-if="sc_family" t-call="bemade_sports_clinic.sc_family_home_cards"/>
+        </xpath>
+    </template>
+
+    <!-- « Ma famille » in the STAFF app (a staff member who is also a parent,
+         owner review 2026-12-19): the same cards, read through the family
+         allowlist (never the staff access). -->
+    <template id="sc_family_staff_home" name="Sports Clinic App: my family (staff app)">
+        <t t-call="bemade_sports_clinic.sc_app_layout">
+            <t t-set="pk_title">My family</t>
+            <t t-set="pk_active_nav" t-value="'family'"/>
+            <t t-call="bemade_portal_kit.pk_flash_banners"/>
+            <div class="o_sc_family_home" data-pk-section="family.home">
+                <t t-if="sc_family" t-call="bemade_sports_clinic.sc_family_home_cards"/>
+                <t t-else="" t-call="bemade_portal_kit.pk_empty_state">
+                    <t t-set="message">No athlete is linked to your account today.</t>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- « Consentements ». Values: sc_family_children, sc_family_consent
+         (AppFamilyPortal._sc_family_consent_values) or False. -->
+    <template id="sc_family_consents" name="Sports Clinic App: family consents">
+        <!-- The client app's layout; for a staff-parent, the staff app's
+             (pk_layout, the current app's) under « Ma famille ». -->
+        <t t-call="{{ pk_layout or 'bemade_sports_clinic.sc_client_layout' }}">
+            <t t-set="pk_title">Consents</t>
+            <t t-set="pk_active_nav" t-value="sc_family_nav or 'family_consents'"/>
+            <t t-call="bemade_portal_kit.pk_flash_banners"/>
+            <t t-call="bemade_sports_clinic.sc_family_switcher">
+                <t t-set="children" t-value="sc_family_children"/>
+            </t>
+            <t t-if="not sc_family_consent" t-call="bemade_portal_kit.pk_empty_state">
+                <t t-set="message">No athlete is linked to your account today.</t>
+            </t>
+            <t t-else="">
+                <t t-set="fc" t-value="sc_family_consent"/>
+                <section class="o_pk_section" data-pk-section="family.consents" t-att-data-sc-family-player="fc['player_id']">
+                    <div class="o_pk_card">
+                        <div class="o_sc_consent_head">
+                            <h3 class="o_pk_edit_card_title" t-out="fc['name']"/>
+                            <span t-attf-class="o_pk_chip o_pk_chip_#{fc['state_tone']}" data-sc-consent-state="1"
+                                  t-att-data-sc-consent-value="fc['state']" t-out="fc['state_label']"/>
+                        </div>
+                        <p t-if="fc['valid_until']" class="o_pk_muted"><span>Valid until</span> <t t-out="fc['valid_until']"/></p>
+                        <ul class="o_sc_consent_purposes">
+                            <li t-foreach="fc['purposes']" t-as="purpose" t-att-data-sc-consent-purpose="purpose['status']">
+                                <span class="o_sc_consent_purpose_name" t-out="purpose['name']"/>
+                                <span t-attf-class="o_pk_chip o_pk_chip_#{purpose['tone']}" t-out="purpose['label']"/>
+                            </li>
+                        </ul>
+                        <div t-if="fc['can_act'] and fc['has_form']" class="o_pk_actions_row">
+                            <a t-att-href="fc['give_url']" class="o_pk_btn o_pk_btn_primary" data-sc-action="family.consent.give">
+                                <t t-if="fc['state'] == 'missing'">Give my consent</t>
+                                <t t-else="">Renew or change my consent</t>
+                            </a>
+                        </div>
+                        <p t-elif="not fc['can_act']" class="o_pk_muted" data-sc-family-view-only="1">The athlete (14 and over) gives or withdraws this consent; you can see it.</p>
+                    </div>
+                </section>
+                <details t-if="fc['withdraw_options']" class="o_pk_card o_pk_disclosure" data-pk-section="family.withdraw">
+                    <summary class="o_pk_disclosure_summary" data-sc-action="family.withdraw.open">Withdraw a consent</summary>
+                    <form t-att-action="fc['withdraw_url']" method="post" class="o_pk_form">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="o_pk_field">
+                            <label for="sc_family_withdraw_purpose" class="o_pk_field_label">What is withdrawn</label>
+                            <select id="sc_family_withdraw_purpose" name="purpose_id" class="o_pk_input o_pk_select">
+                                <option t-foreach="fc['withdraw_options']" t-as="opt" t-att-value="opt[0]" t-out="opt[1]"/>
+                            </select>
+                        </div>
+                        <label class="o_sc_consent_box" for="sc_family_withdraw_confirm">
+                            <input type="checkbox" id="sc_family_withdraw_confirm" name="confirm" value="1" required="required"/>
+                            <span>I confirm the withdrawal. It applies at once.</span>
+                        </label>
+                        <div class="o_pk_form_actions">
+                            <button type="submit" class="o_pk_btn o_pk_btn_danger" data-sc-action="family.withdraw">Withdraw</button>
+                        </div>
+                    </form>
+                </details>
+                <section t-if="fc['history']" class="o_pk_section" data-pk-section="family.history">
+                    <t t-call="bemade_portal_kit.pk_section_header">
+                        <t t-set="title">History</t>
+                    </t>
+                    <div class="o_pk_list">
+                        <div t-foreach="fc['history']" t-as="h" class="o_pk_entity_row o_pk_entity_row_static">
+                            <span class="o_pk_row_text">
+                                <span class="o_pk_row_title"><t t-out="h['when']"/> · <t t-out="h['channel']"/></span>
+                                <span class="o_pk_row_subtitle" t-out="h['holder']"/>
+                            </span>
+                        </div>
+                    </div>
+                </section>
+            </t>
+        </t>
+    </template>
+
+    <!-- The therapist's « Accès au portail » card. Variable: sc_family_portal
+         (FamilyInvitePortal._sc_family_portal_values). -->
+    <template id="sc_player_family_portal" name="Sports Clinic App: player portal access">
+        <!-- A read fragment (pk_fragments): a contact save (name, relationship,
+             e-mail) refreshes it at once (owner UAT 2026-12-22). -->
+        <div class="o_pk_section" id="family-portal" data-pk-section="player.family_portal"
+             t-att-data-pk-fragment="pk_fragment_key(player, 'family-portal')">
+            <div class="o_pk_card">
+                <h3 class="o_pk_edit_card_title">Portal access</h3>
+                <p class="o_pk_muted">The athlete (14 and over) and the parents (under 14; from 14 to 17 only with the athlete's consent) can have a Fit Crew account: status, to-dos, consents and messages. Never the clinical notes.</p>
+                <div class="o_pk_list">
+                    <div t-foreach="sc_family_portal['rows']" t-as="row" class="o_pk_entity_row o_pk_entity_row_static"
+                         t-att-data-sc-family-candidate="row['key']" t-att-data-sc-family-state="row['state']">
+                        <span class="o_pk_row_text">
+                            <span class="o_pk_row_title"><t t-out="row['name']"/> · <t t-out="row['kind_label']"/></span>
+                            <span t-if="not row['allowed']" class="o_pk_row_subtitle">Not allowed today (age or consent rule)</span>
+                            <span t-elif="not row['has_email']" class="o_pk_row_subtitle">No e-mail address</span>
+                            <span class="o_pk_actions_row">
+                                <form t-if="row['allowed'] and row['has_email'] and row['state'] != 'active'"
+                                      t-att-action="sc_family_portal['invite_url']" method="post" class="d-inline">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="key" t-att-value="row['key']"/>
+                                    <button type="submit" name="channel" value="email" class="o_pk_btn o_pk_btn_primary o_pk_btn_sm"
+                                            data-sc-action="family.invite.email">Invite by e-mail</button>
+                                    <button type="submit" name="channel" value="copy" class="o_pk_btn o_pk_btn_ghost o_pk_btn_sm"
+                                            data-sc-action="family.invite.copy">Copy the sign-up link</button>
+                                </form>
+                                <form t-if="row['user_id']" t-att-action="sc_family_portal['revoke_url']" method="post" class="d-inline">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="user_id" t-att-value="row['user_id']"/>
+                                    <button type="submit" class="o_pk_btn o_pk_btn_ghost o_pk_btn_sm"
+                                            data-sc-action="family.revoke">Revoke</button>
+                                </form>
+                            </span>
+                        </span>
+                        <span class="o_pk_row_trailing">
+                            <span t-attf-class="o_pk_chip o_pk_chip_#{'green' if row['state'] == 'active' else ('yellow' if row['state'] == 'invited' else 'ghost')}"
+                                  t-out="row['state_label']"/>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="sc_family_invite_link" name="Sports Clinic App: portal sign-up link">
+        <t t-call="bemade_sports_clinic.sc_app_layout">
+            <t t-set="pk_title">Portal invitation</t>
+            <t t-set="pk_active_nav" t-value="'players'"/>
+            <div class="o_pk_card">
+                <t t-if="invite_url">
+                    <p>Copy this link and send it to <strong t-out="recipient"/> yourself (text message). It is shown only once.</p>
+                    <div class="o_pk_field">
+                        <label for="sc_family_invite_url" class="o_pk_field_label">Sign-up link</label>
+                        <input id="sc_family_invite_url" class="o_pk_input" readonly="readonly" t-att-value="invite_url"
+                               data-sc-family-invite-url="1"/>
+                    </div>
+                    <p class="o_pk_muted">The person chooses a password, then lands in the Fit Crew app.</p>
+                </t>
+                <p t-else="" class="o_pk_muted">This link is no longer shown. Invite the person again to get a new one.</p>
+                <div class="o_pk_form_actions">
+                    <a t-att-href="back_url" class="o_pk_btn o_pk_btn_primary">Back to the player</a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- « Créer mon compte » after a personal consent link (#1836 hook). -->
+    <template id="consent_public_account" name="Consent: create my account">
+        <t t-call="bemade_sports_clinic.consent_public_layout">
+            <h1 class="h3 text-center mb-3">Create my account</h1>
+            <p class="text-center mb-4">Follow your athlete's care in the Fit Crew app: status, to-dos, consents and messages with the therapists.</p>
+            <div t-if="error" class="alert alert-warning" role="alert" data-sc-family-claim-error="1">
+                <t t-if="error == 'dob'">The date does not match. After three tries, this link no longer works.</t>
+                <t t-elif="error == 'password_match'">The two passwords are different.</t>
+                <t t-else="" t-out="error"/>
+            </div>
+            <form t-att-action="action" method="post" autocomplete="off">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="claim" t-att-value="claim"/>
+                <input t-if="lang_en" type="hidden" name="lang" value="en"/>
+                <div class="mb-3">
+                    <label class="form-label" for="sc_fa_dob">Athlete's date of birth</label>
+                    <input type="date" class="form-control" id="sc_fa_dob" name="date_of_birth"
+                           autocomplete="off" required="required" min="1900-01-01"/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="sc_fa_email">Your e-mail</label>
+                    <input type="email" class="form-control" id="sc_fa_email" name="email" required="required"
+                           autocomplete="email" t-att-value="email"/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="sc_fa_password">Password (8 characters or more)</label>
+                    <input type="password" class="form-control" id="sc_fa_password" name="password" required="required"
+                           minlength="8" autocomplete="new-password"/>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="sc_fa_password2">Password again</label>
+                    <input type="password" class="form-control" id="sc_fa_password2" name="confirm_password"
+                           required="required" minlength="8" autocomplete="new-password"/>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100" data-sc-action="family.claim">Create my account</button>
+            </form>
+        </t>
+    </template>
+
+</odoo>

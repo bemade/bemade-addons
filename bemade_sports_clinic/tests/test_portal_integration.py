@@ -147,7 +147,8 @@ class TestPortalIntegration(HttpCase):
         injury_form_response = self.url_open(f'/my/patient/injury/new?patient_id={self.patient1.id}')
         self.assertEqual(injury_form_response.status_code, 200)
         self.assertIn('internal_notes', injury_form_response.text)
-        self.assertIn('parental_consent', injury_form_response.text)
+        # Task 1816: the per-injury parental consent is retired.
+        self.assertNotIn('parental_consent', injury_form_response.text)
     def test_02_coach_portal_access(self):
         """Test that coaches can access the portal but with limited information"""
         # Login as coach
@@ -255,7 +256,8 @@ class TestPortalIntegration(HttpCase):
         
         self.assertTrue(therapist_injury, "Therapist should be able to create an injury")
         self.assertEqual(therapist_injury.stage, 'active', "Therapist-created injury should be active")
-        self.assertEqual(therapist_injury.parental_consent, 'yes', "Therapist should be able to set parental consent")
+        # Task 1816: the per-injury parental consent is retired (ignored).
+        self.assertFalse(therapist_injury.parental_consent, "The former parent consent is no longer set")
         self.assertEqual(therapist_injury.internal_notes, 'Internal note from therapist test', "Internal notes should be saved")
     def test_04_injury_verification_workflow(self):
         """Test that coaches create unverified injuries and therapists can verify them"""

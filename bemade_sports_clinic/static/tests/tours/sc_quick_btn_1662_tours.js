@@ -59,7 +59,8 @@ tours.add("sc_1662_quick_btn_height", {
                 const verify = document.querySelectorAll('[data-sc-injury-quick="verify"]');
                 assert(resolve.length && verify.length, "both quick buttons expected");
                 const chips = resolve[0].closest(".o_sc_injury_head").querySelectorAll(".o_pk_chip");
-                assert(chips.length >= 2, "the active injury should carry its two chips");
+                // Task 1816: one chip now (« Hidden from coaches »; the consent chip is retired).
+                assert(chips.length >= 1, "the active injury should carry its chip");
                 [...resolve, ...verify].forEach(checkRow);
             },
         },

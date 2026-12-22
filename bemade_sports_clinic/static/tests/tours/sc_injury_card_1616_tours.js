@@ -96,7 +96,8 @@ tours.add("sc_1616_card_sections", {
                 // as pills in Details (outside the pencil).
                 assert(el(`${DETAILS} .o_pk_autosave[data-pk-autosave-field="predicted_resolution_date"]`), "dates in Details");
                 assert(!el(`${DETAILS} .o_pk_autosave[data-pk-autosave-field="stage"]`), "status still in Details");
-                assert(el(`${DETAILS} .o_sc_injury_flags [data-pk-pill-key="consent"]`), "no consent pill");
+                // Task 1816: the visibility pill (the consent one is retired).
+                assert(el(`${DETAILS} .o_sc_injury_flags [data-pk-pill-key="visibility"]`), "no visibility pill");
                 assert(!el(`${DETAILS} .o_pk_autosave[data-pk-autosave-field="external_notes"]`), "notes in Details");
             },
         },

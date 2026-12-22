@@ -344,23 +344,17 @@ class TestInjuryCard1631(InjuryCard1631Mixin, FragmentsCommon):
         self.assertEqual(len(row), 1)
         row = row[0]
         self.assertEqual(row.get('data-pk-fragment'), 'sports.patient.injury:%s:flags' % self.injury.id)
+        # Task 1816: the per-injury consent is retired — no pill while it
+        # was never answered; a read-only one where it was.
         self.assertEqual([p.get('data-pk-pill-key') for p in row.xpath('.//*[@data-pk-pill-key]')],
-                         ['consent', 'visibility'])
-        consent = self._pill(row, 'consent')
-        self.assertEqual(consent.get('data-pk-field'), 'parental_consent')
-        self.assertEqual(consent.get('data-pk-old-value'), '')
-        toggle = consent.xpath('.//button')[0]
-        self.assertIn('o_pk_chip_yellow', toggle.get('class'))
-        self.assertIn('To be specified', ' '.join(toggle.itertext()))
-        items = self._items(tree, consent)
-        self.assertEqual(list(items), ['yes', 'no', 'na', ''])
-        swatch = {k: v.xpath('.//span[contains(@class, "o_pk_pill_swatch")]')[0].get('class')
-                  for k, v in items.items()}
-        self.assertIn('o_pk_chip_green', swatch['yes'])
-        self.assertIn('o_pk_chip_red', swatch['no'])
-        self.assertIn('o_pk_chip_ghost', swatch['na'])
-        self.assertIn('o_pk_chip_yellow', swatch[''])
-        self.assertEqual(items[''].get('data-pk-pill-post'), '', 'blank is pickable')
+                         ['visibility'])
+        self.injury.sudo().write({'parental_consent': 'no'})
+        _text, tree2 = self._get(self._url())
+        consent = self._pill(self._card(tree2), 'consent')
+        self.assertEqual(consent.get('data-pk-pill-readonly'), '1')
+        self.assertIn('Former parent consent: No', ' '.join(consent.itertext()))
+        self.assertIn('o_pk_chip_red', consent.get('class'))
+        self.injury.sudo().write({'parental_consent': False})
         visibility = self._pill(row, 'visibility')
         self.assertEqual(visibility.get('data-pk-field'), 'hidden_from_coaches')
         self.assertEqual(visibility.get('data-pk-old-value'), '0')
@@ -376,20 +370,17 @@ class TestInjuryCard1631(InjuryCard1631Mixin, FragmentsCommon):
     def test_pill_saves_refresh_the_flags(self):
         self._login_tp()
         key = 'sports.patient.injury:%s:flags' % self.injury.id
-        payload = self._saved(self.injury, 'parental_consent', 'no', old_value='')
-        self.assertRefreshes(payload, key)
+        # Task 1816: the former per-injury consent is no longer saved.
+        resp = self._save(self.injury, 'parental_consent', 'no', old_value='')
+        self.assertEqual(resp.status_code, 403)
         payload = self._saved(self.injury, 'hidden_from_coaches', '1', old_value='0')
         self.assertRefreshes(payload, key)
         node = self._fragment(self._url(), key)
-        consent = self._pill(node, 'consent')
-        self.assertIn('o_pk_chip_red', consent.xpath('.//button')[0].get('class'))
-        self.assertEqual(consent.get('data-pk-old-value'), 'no')
+        self.assertIsNone(self._pill(node, 'consent'))
         visibility = self._pill(node, 'visibility')
         self.assertIn('o_pk_chip_yellow', visibility.xpath('.//button')[0].get('class'))
         self.assertEqual(visibility.get('data-pk-old-value'), '1')
         self.assertFragmentMatchesPage(self._url(), key)
-        # Back to blank.
-        self._saved(self.injury, 'parental_consent', '', old_value='no')
         self.injury.invalidate_recordset()
         self.assertFalse(self.injury.parental_consent)
 
@@ -439,12 +430,13 @@ class TestInjuryCardFrench1631(InjuryCard1631Mixin, FragmentsCommon):
     def test_french_pills(self):
         self._login_tp()
         text = self._fr(self._url())
-        for term in ('Consentement parental : À préciser', 'Visibilité : Entraîneurs',
-                     'Statut de la blessure'):
+        for term in ('Visibilité : Entraîneurs', 'Statut de la blessure'):
             self.assertIn(term, text)
+        # Task 1816: the former per-injury consent shows only where answered.
+        self.assertNotIn('Consentement parental', text)
         self.injury.sudo().write({'parental_consent': 'na', 'hidden_from_coaches': True})
         text = self._fr(self._url())
-        self.assertIn('Consentement parental : S/O', text)
+        self.assertIn('Ancien consentement (parent) : S/O', text)
         self.assertIn('Visibilité : Masquée', text)
 
     def test_french_backward_popup_and_chatter(self):
@@ -479,7 +471,7 @@ class TestInjuryCardTours1631(InjuryCard1631Mixin, FragmentsCommon):
         self.assertFalse(self.injury.resolution_date)
         self.assertEqual(self.injury.predicted_resolution_date,
                          fields.Date.today() + timedelta(days=20))
-        self.assertEqual(self.injury.parental_consent, 'yes')
+        self.assertFalse(self.injury.parental_consent)  # task 1816: retired, never picked
         self.assertTrue(self.injury.hidden_from_coaches)
         self.assertEqual(self.injury.external_notes, 'Synthetic rewritten 1631')
         rows = self.env['sports.injury.note.history'].search(

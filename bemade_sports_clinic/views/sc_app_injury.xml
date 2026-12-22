@@ -49,10 +49,8 @@
                         <t t-call="bemade_portal_kit.pk_field_autosave">
                             <t t-set="props" t-value="pk_draft_props(sc_draft_prefix + 'predicted_resolution_date', 'predicted_resolution_date', lbl, 'date')"/>
                         </t>
-                        <t t-set="lbl">Parental Consent</t>
-                        <t t-call="bemade_portal_kit.pk_field_autosave">
-                            <t t-set="props" t-value="pk_draft_props(sc_draft_prefix + 'parental_consent', 'parental_consent', lbl, 'select', options=sc_consent_options, required=True)"/>
-                        </t>
+                        <!-- Task 1816: no per-injury parental consent any more
+                             (the player-level consent replaces it). -->
                         <t t-call="bemade_portal_kit.pk_switch">
                             <t t-set="sw_name" t-value="'hidden_from_coaches'"/>
                             <t t-set="sw_value" t-value="'1'"/>

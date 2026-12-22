@@ -79,9 +79,7 @@ class TestFragmentsInjury1611(FragmentsCommon):
         summary = self._fragment(self._url(), self._ikey(self.injury, 'summary'))
         self.assertIn('Synthetic wrist', self._text(summary))
         self.assertIn('2026', self._text(summary))
-        self.assertIn('Consent to complete', self._text(summary))
-        self._saved(self.injury, 'parental_consent', 'yes')
-        summary = self._fragment(self._url(), self._ikey(self.injury, 'summary'))
+        # Task 1816: the « Consent to complete » chip is retired.
         self.assertNotIn('Consent to complete', self._text(summary))
         self.assertFragmentMatchesPage(self._url(), self._ikey(self.injury, 'summary'))
 

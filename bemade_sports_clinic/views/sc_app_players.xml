@@ -315,7 +315,10 @@
                      read-only. Inside the « status » read fragment, so a
                      change recolours them in place and the next change
                      posts fresh values. -->
-                <div class="o_sc_hero_status" data-pk-section="player.status">
+                <!-- Task 1816 (owner 2026-12-19): a coach of a « name only »
+                     player (no valid care consent after the deadline) sees
+                     no status and no medical alert. -->
+                <div t-if="not sc_coach_name_only" class="o_sc_hero_status" data-pk-section="player.status">
                     <t t-set="sc_status_undo">Status changed</t>
                     <div class="o_pk_chips" data-pk-section="player.status.readonly"
                          t-att-data-pk-fragment="pk_fragment_key(player, 'status')">
@@ -347,7 +350,11 @@
                          edit view below; the value has no label row. -->
                     <t t-set="sc_training_label">Training Recommendation</t>
                     <t t-set="sc_training_history_label">History</t>
-                    <div class="o_sc_hero_training" data-pk-section="player.training"
+                    <!-- Task 1816 (owner 2026-12-19): the « coaches » consent
+                         gates injury detail only; the training recommendation
+                         and the return date go only for a « name only »
+                         player (no valid care consent after the deadline). -->
+                    <div t-if="not sc_coach_name_only" class="o_sc_hero_training" data-pk-section="player.training"
                          t-att-data-pk-fragment="pk_fragment_key(player, 'training')">
                         <t t-call="bemade_sports_clinic.sc_training_title"/>
                         <t t-call="bemade_portal_kit.pk_field_static">
@@ -365,7 +372,7 @@
                          (review fixes 2026-10-18, 1018c). -->
                     <t t-set="sc_hero_injured" t-value="(player.stage or 'healthy') != 'healthy'"/>
                     <t t-set="sc_hero_return_field" t-value="'predicted_return_date' if sc_hero_injured else 'return_date'"/>
-                    <div class="o_sc_hero_return" data-pk-section="player.return"
+                    <div t-if="not sc_coach_name_only" class="o_sc_hero_return" data-pk-section="player.return"
                          t-att-data-sc-return-kind="'predicted' if sc_hero_injured else 'actual'"
                          t-att-data-pk-fragment="pk_fragment_key(player, 'predicted-return')">
                         <t t-if="player[sc_hero_return_field]" t-call="bemade_portal_kit.pk_field_static">
@@ -428,6 +435,9 @@
                 </t>
                 <div class="o_pk_chips" t-att-data-pk-fragment="pk_fragment_key(player, 'hero-chips')">
                     <span t-if="player.pending_removal" class="o_pk_chip o_pk_chip_ghost">Removal pending</span>
+                    <!-- Task 1816: the consent badge (therapists; never blocks care). -->
+                    <a t-if="sc_consent_badge" t-att-href="'%s&amp;tab=info#consent' % sc_player_url"
+                       class="o_pk_chip o_pk_chip_yellow o_sc_consent_badge" data-sc-consent-badge="1">Consent to collect</a>
                     <!-- Review fixes 2026-10-18: the actual return date moved to
                          the read view's one return date (above). -->
                 </div>
@@ -445,7 +455,7 @@
             </div>
             <!-- Task 1630: the pills' popups — outside the header card (its
                  edit card) and every read fragment (they hold islands). -->
-            <t t-if="sc_hero_medical" t-call="bemade_sports_clinic.sc_medical_sheets">
+            <t t-if="sc_hero_medical and not sc_coach_name_only" t-call="bemade_sports_clinic.sc_medical_sheets">
                 <t t-set="patient" t-value="player"/>
                 <t t-set="scope" t-value="'player'"/>
                 <t t-set="tp" t-value="sc_hero_medical_tp"/>
@@ -513,6 +523,12 @@
             <!-- ================================ Info ================================= -->
             <section class="o_pk_tab_panel" data-pk-tab-panel="info" role="tabpanel"
                      t-att-hidden="None if sc_player_active_tab == 'info' else 'hidden'">
+                <!-- Task 1816 (owner review 2026-12-19): only while a consent
+                     is to collect does its status card lead Info; the rest of
+                     the consent cards close the tab. -->
+                <t t-if="sc_consent and sc_consent['to_collect']" t-call="bemade_sports_clinic.sc_player_consent_panel">
+                    <t t-set="sc_consent_part" t-value="'head'"/>
+                </t>
                 <div class="o_pk_grid2">
                     <!-- Owner review 2026-10-10: the « Edit Player » page is retired —
                          every field is edited here, one pencil per card. -->
@@ -776,6 +792,13 @@
                         </section>
                     </div>
                 </div>
+                <t t-if="sc_consent" t-call="bemade_sports_clinic.sc_player_consent_panel">
+                    <t t-set="sc_consent_part" t-value="'rest' if sc_consent['to_collect'] else 'all'"/>
+                </t>
+                <!-- Task 1231: player / parent accounts (therapists,
+                     FamilyInvitePortal._sc_player_values), at the bottom of Info
+                     (owner review 2026-12-19). -->
+                <t t-if="sc_family_portal" t-call="bemade_sports_clinic.sc_player_family_portal"/>
             </section>
 
             <!-- ============================= Documents =============================== -->
@@ -1199,8 +1222,7 @@
                 <span class="o_pk_row_text">
                     <span class="o_pk_row_title" t-out="row['title']"/>
                     <span t-if="row['subtitle']" class="o_pk_row_subtitle" t-out="row['subtitle']"/>
-                    <span t-if="row['consent_todo'] or row['hidden']" class="o_sc_row_status">
-                        <span t-if="row['consent_todo']" class="o_pk_chip o_pk_chip_yellow o_sc_consent_todo">Consent to complete</span>
+                    <span t-if="row['hidden']" class="o_sc_row_status">
                         <span t-if="row['hidden']" class="o_pk_chip o_pk_chip_secondary">Hidden from coaches</span>
                     </span>
                 </span>
@@ -1296,9 +1318,11 @@
                 <div t-if="sc_card_tp_fields or sc_card_visibility" class="o_sc_injury_flags"
                      data-pk-section="injury.flags" t-att-data-pk-fragment="pk_fragment_key(injury, 'flags')">
                     <t t-set="sc_flag_pills" t-value="injury._sc_flag_pills()"/>
-                    <t t-if="sc_card_tp_fields" t-call="bemade_portal_kit.pk_status_pill_select">
+                    <!-- Task 1816: the former per-injury consent, read-only
+                         history, shown only where it was answered. -->
+                    <t t-if="sc_card_tp_fields and injury.parental_consent" t-call="bemade_portal_kit.pk_status_pill_select">
                         <t t-set="pill" t-value="sc_flag_pills[0]"/>
-                        <t t-set="editable" t-value="sc_card_tp_fields"/>
+                        <t t-set="editable" t-value="False"/>
                         <t t-set="undo_message">Consent changed</t>
                     </t>
                     <t t-if="sc_card_visibility" t-call="bemade_portal_kit.pk_status_pill_select">

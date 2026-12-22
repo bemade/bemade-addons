@@ -23,7 +23,8 @@ from:
 
 Active today: coach, head_coach, therapist, head_therapist, doctor,
 clinic_admin, internal. RESERVED (declared, mapped to nothing yet): teacher,
-parent, player, secretary. **Adding a future role = give it a group mapping in
+secretary. Task 1231: ``player`` and ``parent`` are the CLIENT app's
+(``FAMILY_ROLES``, ``models/sc_client_app.py``), never the staff app's. **Adding a future role = give it a group mapping in
 ``_pk_roles`` + mention it in the registry entries that concern it. No
 template edit.** ``internal`` alone does not put a user in the app shell
 (``'app': False``, see ``portal.kit.pk_app_roles()``): an internal user
@@ -89,7 +90,9 @@ ACTIVE_ROLES = (
     'coach', 'head_coach', 'therapist', 'head_therapist', 'doctor',
     'clinic_admin', 'internal',
 )
-RESERVED_ROLES = ('teacher', 'parent', 'player', 'secretary')
+RESERVED_ROLES = ('teacher', 'secretary')
+# Task 1231: the client app's family roles (``models/sc_family.py``).
+FAMILY_ROLES = ('player', 'parent')
 ALL_ROLES = ACTIVE_ROLES + RESERVED_ROLES
 
 _TP_GROUPS = (
@@ -200,8 +203,6 @@ class SportsClinicPortalKit(models.AbstractModel):
             'internal': {'groups': ('base.group_user',), 'app': False},
             # Reserved: no group yet. A later task only fills the tuple.
             'teacher': {'groups': ()},
-            'parent': {'groups': ()},
-            'player': {'groups': ()},
             'secretary': {'groups': ()},
         }
         for spec in clinic.values():
@@ -338,6 +339,18 @@ class SportsClinicPortalKit(models.AbstractModel):
             # (their ACL / record rules already allowed it; deleting stays TP).
             'patient.contacts.tab': {'include': STAFF},
             'patient.notes.tab': {'include': TP},
+            # Task 1816: the player's consent (tab, hand-over, fallbacks) and
+            # the « consents to collect » counters (team page, home).
+            'patient.consent.tab': {'include': TP},
+            'team.consent_count': {'include': TP},
+            'dashboard.todo.consent': {'include': TP},
+            # Task 1836: the team's consent link page (QR code, bulk links,
+            # forms to match) and the home « Consents to match » line.
+            'team.consent_links': {'include': TP},
+            # Task 1231: the player page's « Portal access » card (invite /
+            # revoke a player or parent account).
+            'patient.family_portal': {'include': TP},
+            'dashboard.todo.consent_match': {'include': TP},
             'patient.activities.tab': {'include': STAFF},
             'patient.remove': {'include': TP, 'system': True},
             'patient.request_removal': {'include': STAFF},

@@ -168,7 +168,7 @@ class TestInjuryCard1616(InjuryCard1616Mixin, FragmentsMixin, AppShellCommon):
         self.assertEqual(self._fields(details.xpath('.//*[@data-pk-edit-view="edit"]')[0]), [
             'diagnosis', 'sc_injury_date', 'predicted_resolution_date', 'resolution_date'])
         self.assertEqual(details.xpath('.//*[contains(@class, "o_sc_injury_flags")]//@data-pk-pill-key'),
-                         ['consent', 'visibility'])
+                         ['visibility'])  # task 1816: the consent pill is retired
         self.assertEqual(self._fields(notes), ['external_notes', 'internal_notes'])
         import json
         ext = json.loads(notes.xpath('.//owl-component')[0].get('props'))

@@ -146,7 +146,8 @@
                             <field name="resolution_date"/>
                         </group>
                         <group>
-                            <field name="parental_consent"/>
+                            <!-- Task 1816: retired; read-only history, shown only when set. -->
+                            <field name="parental_consent" readonly="1" invisible="not parental_consent"/>
                             <!-- Task 1406: date + author of the last saved note of each scope
                                  (from the note history) right under the note, muted, hidden
                                  when there is none. label + div keeps the stamp in the value
@@ -233,7 +234,7 @@
                 <field name="resolution_date" widget="date"/>
                 <field name="activity_ids" widget="list_activity"/>
                 <field name="document_count"/>
-                <field name="parental_consent"/>
+                <field name="parental_consent" optional="hide"/>
                 <button name="action_view_injury_form" type="object"
                         title="Details" string="Details"
                         context="{'default_patient_id': patient_id}"/>

@@ -103,10 +103,12 @@ class TestAppShellPencil(AppShellCommon):
         names = {f['field'] for f in self._fields(edit)}
         for name in ('diagnosis', 'sc_injury_date', 'predicted_resolution_date', 'resolution_date'):
             self.assertIn(name, names)
-        # Task 1631: status, consent and visibility are pill dropdowns.
-        for name in ('stage', 'parental_consent', 'hidden_from_coaches'):
+        # Task 1631: status and visibility are pill dropdowns (task 1816: the
+        # former parent consent is read-only, shown only where answered).
+        for name in ('stage', 'hidden_from_coaches'):
             self.assertNotIn(name, names)
             self.assertTrue(tree.xpath('//*[@data-pk-pill-select][@data-pk-field="%s"]' % name), name)
+        self.assertNotIn('parental_consent', names)
         # Task 1675: one edit card per note.
         for scope, text_ in (('external', 'Synthetic ext'), ('internal', 'Synthetic int')):
             card, edit = self._card(tree, 'injury-notes-%s' % scope)

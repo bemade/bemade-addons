@@ -117,7 +117,8 @@ class TestPortalInjuryForm(HttpCase):
         # The label may still be present in translations, so we check for the specific form field
 
     def test_therapist_can_set_parental_consent(self):
-        """Test that therapists can set the parental consent field when creating an injury"""
+        """Task 1816: the per-injury parental consent is retired — a posted
+        value is ignored (the player-level consent replaces it)."""
         # Login as therapist
         self.authenticate('therapist@example.com', 'therapist')
         
@@ -144,8 +145,8 @@ class TestPortalInjuryForm(HttpCase):
         ], limit=1)
         
         self.assertTrue(injury, "Injury should have been created")
-        self.assertEqual(injury.parental_consent, 'yes', 
-                         "Parental consent should be set to 'yes' as specified by the therapist")
+        self.assertFalse(injury.parental_consent,
+                         "The former parent consent is no longer set from the form")
 
     def test_coach_creates_injury_without_parental_consent(self):
         """Test that when a coach creates an injury, parental consent is left unset.

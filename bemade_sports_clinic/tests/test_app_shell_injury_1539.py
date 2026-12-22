@@ -95,8 +95,10 @@ class TestAppShellInjury1539(AppShellCommon):
         self._login_tp()
         _text, tree = self._get(self.new_url)
         owl = self._owl(tree)
-        for name in ('external_notes', 'internal_notes', 'parental_consent', 'predicted_resolution_date'):
+        for name in ('external_notes', 'internal_notes', 'predicted_resolution_date'):
             self.assertIn(name, owl, name)
+        # Task 1816: no per-injury parental consent any more.
+        self.assertNotIn('parental_consent', owl)
         self.assertEqual(owl['external_notes']['draftKey'], prefix + 'external_notes')
         # Opening the page (twice) created nothing.
         self.assertEqual(self.env['sports.patient.injury'].search_count(
@@ -135,7 +137,8 @@ class TestAppShellInjury1539(AppShellCommon):
         for name in ('stage', 'parental_consent', 'hidden_from_coaches'):
             self.assertNotIn(name, owl)
         pills = {p.get('data-pk-field'): p for p in tree.xpath('.//*[@data-pk-pill-select]')}
-        self.assertEqual(set(pills), {'stage', 'parental_consent', 'hidden_from_coaches'})
+        # Task 1816: no consent pill while the former field is empty.
+        self.assertEqual(set(pills), {'stage', 'hidden_from_coaches'})
         self.assertEqual(pills['hidden_from_coaches'].get('data-pk-old-value'), '0')
         self.assertEqual(owl['sc_injury_date']['inputType'], 'date_na')
         for name in ('diagnosis', 'external_notes', 'internal_notes', 'predicted_resolution_date',

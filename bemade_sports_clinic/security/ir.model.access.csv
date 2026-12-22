@@ -150,3 +150,28 @@ access_treatment_note_correction_portal_tp,Portal Treatment Professional Read Ac
 access_treatment_note_correction_admin,Admin Access for Treatment Note Corrections,model_sports_treatment_note_correction,group_sports_clinic_admin,1,1,1,0
 access_treatment_note_amend_wizard,Treatment Note Amend Wizard,model_sports_treatment_note_amend_wizard,group_sports_clinic_treatment_professional,1,1,1,0
 access_injury_move_wizard,Injury Move Wizard,model_sports_injury_move_wizard,group_sports_clinic_admin,1,1,1,0
+access_consent_purpose_user,Consent purposes (clinic user),model_sports_consent_purpose,group_sports_clinic_user,1,0,0,0
+access_consent_purpose_admin,Consent purposes (clinic admin),model_sports_consent_purpose,group_sports_clinic_admin,1,1,1,1
+access_consent_purpose_portal_tp,Consent purposes (portal therapist),model_sports_consent_purpose,bemade_sports_clinic.group_portal_treatment_professional,1,0,0,0
+access_consent_form_version_user,Consent form versions (clinic user),model_sports_consent_form_version,group_sports_clinic_user,1,0,0,0
+access_consent_form_version_admin,Consent form versions (clinic admin),model_sports_consent_form_version,group_sports_clinic_admin,1,1,1,1
+access_consent_form_version_portal_tp,Consent form versions (portal therapist),model_sports_consent_form_version,bemade_sports_clinic.group_portal_treatment_professional,1,0,0,0
+access_consent_record_tp,Consents (therapist),model_sports_consent_record,group_sports_clinic_treatment_professional,1,0,1,0
+access_consent_record_admin,Consents (clinic admin),model_sports_consent_record,group_sports_clinic_admin,1,0,1,0
+access_consent_record_portal_tp,Consents (portal therapist),model_sports_consent_record,bemade_sports_clinic.group_portal_treatment_professional,1,0,1,0
+access_consent_record_line_tp,Consent decisions (therapist),model_sports_consent_record_line,group_sports_clinic_treatment_professional,1,0,1,0
+access_consent_record_line_admin,Consent decisions (clinic admin),model_sports_consent_record_line,group_sports_clinic_admin,1,0,1,0
+access_consent_record_line_portal_tp,Consent decisions (portal therapist),model_sports_consent_record_line,bemade_sports_clinic.group_portal_treatment_professional,1,0,1,0
+access_consent_withdrawal_tp,Consent withdrawals (therapist),model_sports_consent_withdrawal,group_sports_clinic_treatment_professional,1,0,1,0
+access_consent_withdrawal_admin,Consent withdrawals (clinic admin),model_sports_consent_withdrawal,group_sports_clinic_admin,1,0,1,0
+access_consent_withdrawal_portal_tp,Consent withdrawals (portal therapist),model_sports_consent_withdrawal,bemade_sports_clinic.group_portal_treatment_professional,1,0,1,0
+access_consent_third_party_tp,Third-party consents (therapist),model_sports_consent_third_party,group_sports_clinic_treatment_professional,1,1,1,0
+access_consent_third_party_admin,Third-party consents (clinic admin),model_sports_consent_third_party,group_sports_clinic_admin,1,1,1,0
+access_consent_third_party_portal_tp,Third-party consents (portal therapist),model_sports_consent_third_party,bemade_sports_clinic.group_portal_treatment_professional,1,1,1,0
+access_consent_team_link_tp,Team consent links (therapist),model_sports_consent_team_link,group_sports_clinic_treatment_professional,1,0,0,0
+access_consent_team_link_admin,Team consent links (clinic admin),model_sports_consent_team_link,group_sports_clinic_admin,1,0,0,0
+access_consent_link_tp,Personal consent links (therapist),model_sports_consent_link,group_sports_clinic_treatment_professional,1,0,0,0
+access_consent_link_admin,Personal consent links (clinic admin),model_sports_consent_link,group_sports_clinic_admin,1,0,0,0
+access_consent_link_access_admin,Consent link access log (clinic admin),model_sports_consent_link_access,group_sports_clinic_admin,1,0,0,0
+access_consent_submission_tp,Consent forms to match (therapist),model_sports_consent_submission,group_sports_clinic_treatment_professional,1,0,0,0
+access_consent_submission_admin,Consent forms to match (clinic admin),model_sports_consent_submission,group_sports_clinic_admin,1,0,0,0

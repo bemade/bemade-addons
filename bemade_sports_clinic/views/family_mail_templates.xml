@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Task 1231: the portal invitation e-mail (models/sc_family.py,
+    sc.family.portal._sc_send_invite). An e-mail body, not an app view: it
+    keeps its inline styles (outside the sc_* shell lint, like the #1836
+    consent e-mails).
+-->
+<odoo>
+
+    <!-- The invitation e-mail: bilingual (the standard), generic, no
+         clinical content, no image. -->
+    <template id="family_invite_email" name="Sports Clinic: portal invitation e-mail">
+        <div t-translation="off" style="font-family: Arial, sans-serif; font-size: 14px; color: #222;">
+            <p>Bonjour <t t-out="name"/>,</p>
+            <p>Votre thérapeute Le Fit Crew vous invite à créer votre compte dans l'application Fit Crew. Choisissez votre mot de passe avec le bouton ci-dessous.</p>
+            <p>Hello <t t-out="name"/>,</p>
+            <p>Your Le Fit Crew therapist invites you to create your account in the Fit Crew app. Choose your password with the button below.</p>
+            <p><a t-att-href="url" style="display: inline-block; padding: 10px 18px; background: #1f4d3a; color: #ffffff; text-decoration: none; border-radius: 6px;">Créer mon compte / Create my account</a></p>
+            <p style="color: #666;">Si vous n'attendiez pas ce courriel, ignorez-le. / If you did not expect this e-mail, ignore it.</p>
+            <p t-out="company.name"/>
+        </div>
+    </template>
+
+</odoo>
