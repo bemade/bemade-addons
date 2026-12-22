@@ -45,7 +45,8 @@ class TestAppShellActivities1539(AppShellCommon):
         self._login_tp()
         text, tree = self._get('/my/app/activities')
         self.assertIsNotNone(self._shell(tree))
-        self.assertEqual(tree.xpath('//nav[@data-pk-tabs]/a/@data-pk-tab'),
+        # The kit may add a 5th « done » tab after these (#1874).
+        self.assertEqual(tree.xpath('//nav[@data-pk-tabs]/a/@data-pk-tab')[:4],
                          ['all', 'overdue', 'today', 'upcoming'])
         states = tree.xpath('//article[@data-pk-activity="%s"]/@data-pk-activity-state' % self.act_team.id)
         self.assertEqual(states, ['today'])
