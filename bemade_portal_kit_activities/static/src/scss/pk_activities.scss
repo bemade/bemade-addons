@@ -79,4 +79,39 @@
             white-space: pre-line;
         }
     }
+
+    // Task 1874: « Completed », read-only rows.
+    .o_pk_activity_done {
+        .o_pk_row_lead {
+            color: var(--pk-good, var(--pk-fg-2));
+        }
+    }
+
+    .o_pk_activity_done_feedback {
+        margin: var(--pk-space-2, 8px) 0 0;
+        color: var(--pk-fg-2);
+    }
+
+    .o_pk_activity_done_files {
+        list-style: none;
+        margin: var(--pk-space-2, 8px) 0 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--pk-space-2, 8px);
+    }
+
+    .o_pk_activity_done_file {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .o_pk_activity_done_more {
+        display: flex;
+        justify-content: center;
+        margin-top: var(--pk-space-3, 12px);
+    }
 }

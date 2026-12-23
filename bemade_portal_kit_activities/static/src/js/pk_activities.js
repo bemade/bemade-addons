@@ -15,6 +15,10 @@
  * The click runs in the capture phase, before the kit's sheet opener
  * (pk_sheets), so the form is ready when the sheet shows. Inert outside
  * .o_pk_app.
+ *
+ * Task 1874: the list's five tabs scroll sideways on a phone (the kit's
+ * .o_pk_page_tabs_scroll); on load the selected one (« Completed », the
+ * last) is scrolled into view, so the current tab always shows.
  */
 
 const KINDS = {
@@ -52,3 +56,29 @@ export function onActivityClick(ev) {
 }
 
 document.addEventListener("click", onActivityClick, true);
+
+/** Scroll the list's selected tab into view inside its tab bar (task 1874). */
+export function revealSelectedTab(root) {
+    const nav = root && root.querySelector('[data-pk-section="activities.tabs"]');
+    const tab = nav && nav.querySelector('a[aria-selected="true"]');
+    if (!tab) {
+        return;
+    }
+    const navBox = nav.getBoundingClientRect();
+    const tabBox = tab.getBoundingClientRect();
+    if (tabBox.right > navBox.right) {
+        nav.scrollLeft += tabBox.right - navBox.right;
+    } else if (tabBox.left < navBox.left) {
+        nav.scrollLeft -= navBox.left - tabBox.left;
+    }
+}
+
+function bootActivityTabs() {
+    revealSelectedTab(document.querySelector(".o_pk_app"));
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootActivityTabs);
+} else {
+    bootActivityTabs();
+}

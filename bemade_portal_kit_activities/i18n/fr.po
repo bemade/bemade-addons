@@ -347,3 +347,54 @@ msgstr "Tâche reportée au %s."
 #: code:addons/bemade_portal_kit_activities/controllers/activities.py:0
 msgid "Due date restored."
 msgstr "Échéance rétablie."
+
+#. module: bemade_portal_kit_activities
+#. odoo-python
+#: code:addons/bemade_portal_kit_activities/controllers/activities.py:0
+msgid "Completed"
+msgstr "Terminées"
+
+#. module: bemade_portal_kit_activities
+#: model:ir.model.fields,field_description:bemade_portal_kit_activities.field_mail_activity__pk_done_user_id
+msgid "Completed by"
+msgstr "Terminée par"
+
+#. module: bemade_portal_kit_activities
+#: model:ir.model.fields,field_description:bemade_portal_kit_activities.field_mail_activity__pk_done_attachment_ids
+msgid "Done files"
+msgstr "Fichiers de la tâche terminée"
+
+#. module: bemade_portal_kit_activities
+#: model:ir.model.fields,field_description:bemade_portal_kit_activities.field_mail_activity__pk_done_message_id
+msgid "Done message"
+msgstr "Message de fin"
+
+#. module: bemade_portal_kit_activities
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_done_list
+msgid "Done on"
+msgstr "Terminée le"
+
+#. module: bemade_portal_kit_activities
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_done_list
+msgid "No completed to-dos yet."
+msgstr "Aucune tâche terminée pour l'instant."
+
+#. module: bemade_portal_kit_activities
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_done_list
+msgid "Show more"
+msgstr "Voir plus"
+
+#. module: bemade_portal_kit_activities
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_done_list
+msgid "<span>Undo</span>"
+msgstr "<span>Annuler</span>"
+
+#. module: bemade_portal_kit_activities
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_done_list
+msgid "assigned to"
+msgstr "assignée à"
+
+#. module: bemade_portal_kit_activities
+#: model_terms:ir.ui.view,arch_db:bemade_portal_kit_activities.pk_activity_done_list
+msgid "by"
+msgstr "par"
