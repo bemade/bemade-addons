@@ -43,3 +43,4 @@ from . import test_pk_attachments
 from . import test_pk_datetime
 from . import test_pk_account_provinces
 from . import test_pk_field_fallback
+from . import test_pk_websocket_session

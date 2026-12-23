@@ -3,7 +3,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     'name': 'Bemade Portal Kit',
-    'version': '19.0.1.30.0',
+    'version': '19.0.1.30.1',
     'category': 'Website/Portal',
     'summary': 'Reusable portal app shell toolkit: roles, navigation, visibility and page registries.',
     'description': """
@@ -40,7 +40,10 @@ reader's language (below, « Dates »); version 1.26 puts files on a record
 in French (below, « Provinces »); version 1.29 gives the nav's gates the
 viewing user (``ctx['pk_user']``, below, « Registries »); version 1.30
 draws the autosave fields' labels and values before the scripts load
-(below, « First view »).
+(below, « First view »); version 1.30.1 keeps the websocket's handshake
+from saving back a stale copy of the session, which lost what a concurrent
+POST stored there, e.g. an archive's « Undo » (fitcrew #1874,
+``controllers/pk_websocket.py``).
 
 Registries
 ----------
