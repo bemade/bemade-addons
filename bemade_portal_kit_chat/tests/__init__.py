@@ -21,3 +21,4 @@ from . import test_pk_chat_can_start
 from . import test_pk_chat_live_join
 from . import test_pk_chat_digest_hook
 from . import test_pk_chat_no_autojoin
+from . import test_pk_chat_alerts

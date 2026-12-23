@@ -10,3 +10,4 @@ from . import ir_websocket
 from . import res_partner
 from . import pk_chat_data
 from . import pk_chat_mail
+from . import res_users

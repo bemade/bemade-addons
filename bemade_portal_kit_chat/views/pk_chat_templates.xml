@@ -62,9 +62,14 @@
         <t t-set="pk_chat_pick">Choose a person</t>
         <t t-set="pk_chat_more_hint">More contacts exist: refine your search.</t>
         <t t-set="pk_chat_closed_section">Ended conversations</t>
+        <!-- Task 1839: the new-message toast (« %s »: the author) and its button. -->
+        <t t-set="pk_chat_new_from">New message from %s</t>
+        <t t-set="pk_chat_open_label">Open</t>
+        <t t-set="pk_chat_sound_on" t-value="request.env.user.sudo().pk_chat_sound"/>
         <div class="o_pk_chat_bubble" data-pk-chat-bubble="1" t-att-data-pk-chat-empty="pk_chat_none"
              t-att-data-pk-chat-pick-label="pk_chat_pick" t-att-data-pk-chat-closed-section="pk_chat_closed_section"
-             t-att-data-pk-chat-more-hint="pk_chat_more_hint">
+             t-att-data-pk-chat-more-hint="pk_chat_more_hint" t-att-data-pk-chat-new-from="pk_chat_new_from"
+             t-att-data-pk-chat-open-label="pk_chat_open_label" t-att-data-pk-chat-sound="'1' if pk_chat_sound_on else '0'">
             <button type="button" class="o_pk_icon_btn o_pk_chat_toggle" data-pk-chat-toggle="1"
                     aria-haspopup="menu" aria-expanded="false" t-att-aria-label="pk_chat_label" t-att-title="pk_chat_label">
                 <t t-call="bemade_portal_kit.pk_icon"><t t-set="icon" t-value="'pk_chat'"/></t>
@@ -79,6 +84,15 @@
                 <div class="o_pk_chat_picker" data-pk-chat-picker="1" data-pk-picker-scope="1" hidden="hidden"/>
                 <div class="o_pk_chat_list" data-pk-chat-list="1"/>
                 <a class="o_pk_chat_all" href="/my/app/conversations">All conversations</a>
+                <!-- Task 1839: the chime of a new message, on or off (saved
+                     on the user by pk_chat_bubble.js through /my/app/pref). -->
+                <div class="o_pk_chat_sound">
+                    <t t-call="bemade_portal_kit.pk_switch">
+                        <t t-set="sw_checked" t-value="pk_chat_sound_on"/>
+                        <t t-set="sw_attrs" t-value="{'data-pk-chat-sound-switch': '1'}"/>
+                        <t t-set="sw_label">New message sound</t>
+                    </t>
+                </div>
             </div>
         </div>
     </template>

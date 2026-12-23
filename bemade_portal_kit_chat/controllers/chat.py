@@ -21,7 +21,8 @@ the chat is off for the viewer's app (``portal.kit._pk_chat_active()``).
   ``{contacts, more}``, the first 30 matches (alphabetical); task 5606:
   ``more``, more contacts match (the picker asks to refine the search)
 * ``POST /my/app/chat/start``                   ``partner_id`` -> ``{id}`` (403: not a contact)
-* ``GET  /my/app/chat/unread``                  ``{count}``
+* ``GET  /my/app/chat/unread``                  ``{count, latest}`` (task 1839: ``latest``,
+  the newest unread message from someone else, or null)
 * ``GET  /my/app/chat/<id>/avatar[/<partner>]`` a member's / the channel's avatar
   (task 5520: never another reader's, for a reader)
 * pages ``/my/app/conversations`` and ``/my/app/conversations/<id>`` (the
@@ -81,7 +82,10 @@ class PortalKitChat(PortalKitShell):
                 sitemap=False, readonly=True)
     def pk_chat_unread(self, **kw):
         self._pk_chat_guard()
-        return _json({'count': request.env['portal.kit'].pk_chat_unread_count()})
+        kit = request.env['portal.kit']
+        # Task 1839: ``latest``, the newest unread message from someone else
+        # (the bubble's toast), or null.
+        return _json({'count': kit.pk_chat_unread_count(), 'latest': kit.pk_chat_latest_unread()})
 
     @http.route('/my/app/chat/<int:channel_id>/messages', type='http', auth='user', methods=['GET'],
                 multilang=False, sitemap=False, readonly=True)
