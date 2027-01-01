@@ -50,3 +50,5 @@ access_long_goal_achievement_portal,long goal achievement portal,model_homeschoo
 access_item_variant_manager,item variant manager,model_homeschool_practice_item_variant,homeschool.group_homeschool_manager,1,1,1,1
 access_item_variant_portal,item variant portal,model_homeschool_practice_item_variant,base.group_portal,1,0,0,0
 access_report_manager,report manager,model_homeschool_practice_report,homeschool.group_homeschool_manager,1,1,0,1
+access_deck_minimum_manager,deck minimum manager,model_homeschool_practice_deck_minimum,homeschool.group_homeschool_manager,1,1,1,1
+access_deck_minimum_portal,deck minimum portal,model_homeschool_practice_deck_minimum,base.group_portal,1,0,0,0

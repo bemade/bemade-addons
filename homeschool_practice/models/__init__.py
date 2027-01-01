@@ -6,6 +6,7 @@ from . import progress
 from . import session
 from . import xp
 from . import quest
+from . import deck_minimum
 from . import goal
 from . import reward
 from . import sitting

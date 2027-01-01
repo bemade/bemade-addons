@@ -47,6 +47,11 @@ class Student(models.Model):
         "Subject quests", help="A subject with two or more unlocked decks gets one quest « N sessions of <subject> » "
                                "(any of its decks counts) instead of a quest per deck.")
     practice_unit_access_ids = fields.One2many("homeschool.practice.unit.access", "student_id", string="Units")
+    # task 181: a parent-set floor of lessons (rounds) per day, per deck
+    practice_deck_minimum_ids = fields.One2many(
+        "homeschool.practice.deck.minimum", "student_id", string="Minimum lessons per day",
+        help="Decks the learner practises at least so many lessons (rounds) every practice day, spread over the "
+             "day's sessions. Ignored while no unit of the deck is unlocked for him.")
     practice_tips_seen = fields.Char(
         "Tips seen", help="The card types whose « Comment jouer » tip the learner was shown once "
                           "(« order », « match »): it is not shown again.")
@@ -176,6 +181,19 @@ class Student(models.Model):
 
     def _practice_is_practice_day(self, day):
         return str(day.isoweekday()) in (self.sudo().practice_weekdays or "")
+
+    def _practice_deck_minimums(self):
+        """``{deck: minimum}`` of the learner's minimum lessons per day (task 181): the rows
+        above 0 whose deck has at least one unit unlocked for him (locked or set aside
+        everywhere: ignored). Empty: the day's draw is the one without minimums."""
+        self.ensure_one()
+        rows = self.env["homeschool.practice.deck.minimum"].sudo().search(
+            [("student_id", "=", self.id), ("minimum", ">", 0)])
+        if not rows:
+            return {}
+        open_decks = self.env["homeschool.practice.unit.access"].sudo().search(
+            [("student_id", "=", self.id), ("state", "=", "unlocked"), ("deck_id", "in", rows.deck_id.ids)]).deck_id
+        return {row.deck_id: row.minimum for row in rows if row.deck_id in open_decks}
 
     def _practice_needs(self, day):
         """Unlocked units with what they need today, most first: ``[(unit, count, due_seen)]`` —

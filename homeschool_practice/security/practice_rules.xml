@@ -42,6 +42,12 @@
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         <field name="groups" eval="[Command.link(ref('homeschool.group_homeschool_manager'))]"/>
     </record>
+    <record id="rule_deck_minimum_company" model="ir.rule">
+        <field name="name">Practice deck_minimum: manager sees his companies</field>
+        <field name="model_id" ref="model_homeschool_practice_deck_minimum"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[Command.link(ref('homeschool.group_homeschool_manager'))]"/>
+    </record>
     <record id="rule_mastery_company" model="ir.rule">
         <field name="name">Practice mastery: manager sees his companies</field>
         <field name="model_id" ref="model_homeschool_practice_mastery"/>
@@ -219,6 +225,12 @@
     <record id="rule_unit_access_portal" model="ir.rule">
         <field name="name">Practice unit_access: educators only (resource users)</field>
         <field name="model_id" ref="model_homeschool_practice_unit_access"/>
+        <field name="domain_force">[('student_id.resource_user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[Command.link(ref('base.group_portal'))]"/>
+    </record>
+    <record id="rule_deck_minimum_portal" model="ir.rule">
+        <field name="name">Practice deck_minimum: educators only (resource users)</field>
+        <field name="model_id" ref="model_homeschool_practice_deck_minimum"/>
         <field name="domain_force">[('student_id.resource_user_ids', 'in', [user.id])]</field>
         <field name="groups" eval="[Command.link(ref('base.group_portal'))]"/>
     </record>

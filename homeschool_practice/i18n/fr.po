@@ -3916,3 +3916,46 @@ msgstr "Fermer"
 #: model_terms:ir.ui.view,arch_db:homeschool_practice.portal_practice_progress
 msgid "Not open yet"
 msgstr "Pas encore ouvertes"
+
+#. module: homeschool_practice
+#. odoo-python
+#: code:addons/homeschool_practice/models/deck_minimum.py:0
+msgid "A minimum of lessons per day cannot be negative."
+msgstr "Un minimum de leçons par jour ne peut pas être négatif."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_student__practice_deck_minimum_ids
+msgid ""
+"Decks the learner practises at least so many lessons (rounds) every practice"
+" day, spread over the day's sessions. Ignored while no unit of the deck is "
+"unlocked for him."
+msgstr ""
+"Paquets que l'élève pratique au moins un certain nombre de leçons (rondes) "
+"chaque jour de pratique, réparties sur les séances de la journée. Ignoré tant "
+"qu'aucune unité du paquet ne lui est ouverte."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,help:homeschool_practice.field_homeschool_practice_deck_minimum__minimum
+msgid ""
+"Lessons (rounds) of this deck the learner does at least every practice day, "
+"spread over the day's sessions. 0: no minimum."
+msgstr ""
+"Leçons (rondes) de ce paquet que l'élève fait au moins chaque jour de "
+"pratique, réparties sur les séances de la journée. 0 : aucun minimum."
+
+#. module: homeschool_practice
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_practice_deck_minimum__minimum
+msgid "Minimum"
+msgstr "Minimum"
+
+#. module: homeschool_practice
+#: model:ir.model,name:homeschool_practice.model_homeschool_practice_deck_minimum
+#: model:ir.model.fields,field_description:homeschool_practice.field_homeschool_student__practice_deck_minimum_ids
+#: model_terms:ir.ui.view,arch_db:homeschool_practice.view_student_form_practice
+msgid "Minimum lessons per day"
+msgstr "Minimum de leçons par jour"
+
+#. module: homeschool_practice
+#: model:ir.model.constraint,message:homeschool_practice.constraint_homeschool_practice_deck_minimum_student_deck_unique
+msgid "One minimum per learner and deck."
+msgstr "Un seul minimum par élève et par paquet."
