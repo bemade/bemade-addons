@@ -1,5 +1,6 @@
-from datetime import date
+from datetime import date, timedelta
 
+from odoo import fields
 from odoo.tests import tagged
 
 from .portal_cov_common import PortalCovCommon
@@ -36,7 +37,7 @@ class TestCovTaskManagementPortalPost(PortalCovCommon):
             'model': 'sports.patient', 'res_id': self.player.id,
             'activity_type_id': self.env.ref('mail.mail_activity_data_todo').id,
             'summary': 'Created Activity', 'user_id': self.tp.id,
-            'date_deadline': '2026-12-31',
+            'date_deadline': str(fields.Date.today() + timedelta(days=30)),  # always in the future
         })
         self.assertEqual(resp.status_code, 200)
         self.assertTrue(self.env['mail.activity'].search([

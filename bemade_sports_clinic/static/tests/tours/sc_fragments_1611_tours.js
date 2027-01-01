@@ -95,8 +95,13 @@ tours.add("sc_1611_player_fragments", {
             content: "Set the date of birth and leave it",
             trigger: `${IDENTITY} .o_pk_autosave[data-pk-autosave-field="date_of_birth"] input`,
             run() {
-                const year = new Date().getFullYear() - 16;
-                typeAndLeave(this.anchor, `${year}-01-02`);
+                // 16 years and ~2 months ago: the birthday has always passed, whatever
+                // today's date (a fixed « YYYY-01-02 » read 15 on New Year's Day).
+                const d = new Date();
+                d.setFullYear(d.getFullYear() - 16);
+                d.setDate(d.getDate() - 60);
+                const pad = (n) => String(n).padStart(2, "0");
+                typeAndLeave(this.anchor, `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
             },
         },
         {
