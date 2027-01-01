@@ -171,10 +171,12 @@ class PracticeQuest(models.Model):
                 decks.append(unit.deck_id)
         picks = []  # (template, deck, subject)
 
-        # 1. tables (daily decks) until mastered, those that need it most first
+        # 1. tables (daily decks) until mastered, those that need it most first; a deck with a
+        # minimum of lessons per day (task 181) too, mastered or not
+        mins = student._practice_deck_minimums()
         if deck_t:
             for deck in sorted(decks, key=lambda d: -due[d]):
-                if len(picks) < slots and deck.quest_daily and not deck._mastered_by(student):
+                if len(picks) < slots and ((deck.quest_daily and not deck._mastered_by(student)) or deck in mins):
                     picks.append((deck_t, deck, None))
         mandatory = [d for _t, d, _s in picks]
 
@@ -277,6 +279,11 @@ class PracticeQuest(models.Model):
             for i in range(len(picks)):
                 if i not in caps:  # a challenge: its own size, never more than the day
                     sessions[i] = rng.randint(1, max(1, min(MAX_SESSIONS.get(picks[i][0].kind, 1), day_total)))
+        # a deck with a minimum of lessons per day (task 181) asks for at least that many,
+        # whatever the caps (on top of the day's range)
+        for i, (t, deck, _s) in enumerate(picks):
+            if t.kind == "deck_session" and deck in mins:
+                sessions[i] = max(sessions[i], mins[deck])
         # a subject quest also counts its subject's deck quests (tables in math): it asks for
         # its own sessions beyond theirs
         overlap = defaultdict(int)
@@ -357,6 +364,11 @@ class PracticeQuest(models.Model):
            challenge;
         4. the sitting's rounds are spread over its round-carrying quests (each at least
            one; the daily decks' quests stay at one; a challenge is done in those rounds);
+           a deck with a minimum of lessons per day (task 181) joins the daily group (mastered
+           or not, daily or not) and asks for its share of the minimum in each sitting
+           (``share``: 5 over 3 sittings → 2, 2, 1; a share of 0 → no quest, except a
+           daily deck's one round); the other quests still get at least one round each, so a
+           sitting asks for max(its rounds, the shares + one per other quest);
         5. no practice-time quest in sitting mode."""
         Quest = self.sudo()
         me = student.sudo()
@@ -374,11 +386,23 @@ class PracticeQuest(models.Model):
             if unit.deck_id not in decks:
                 decks.append(unit.deck_id)
 
-        # 1. the daily decks (tables), in every sitting
+        # 1. the daily decks (tables), in every sitting; the decks with a minimum of lessons per
+        # day (task 181) in this group too, their minimum spread over the sittings
+        mins = student._practice_deck_minimums()
         daily = []
+        always = set()
         if deck_t:
-            daily = [d for d in sorted(decks, key=lambda d: -due[d])
-                     if d.quest_daily and not d._mastered_by(student)][:max(k - 1, 1)]
+            always = {d for d in decks if d.quest_daily and not d._mastered_by(student)}
+            daily = [d for d in sorted(decks, key=lambda d: -due[d]) if d in always or d in mins][:max(k - 1, 1)]
+
+        def share(deck, i):
+            """Sitting ``i``'s rounds of ``deck``'s minimum: m // n each, the first m % n one
+            more (5 over 3 → 2, 2, 1); 1 without a minimum."""
+            m = mins.get(deck, 0)
+            if not m:
+                return 1
+            return m // n + (1 if i < m % n else 0)
+
         # 2. the rotation
         rotation = self._rotation_order(student, day, [d for d in decks if d not in daily], due) if deck_t else []
         stale = student._practice_stale_units(day)
@@ -402,8 +426,11 @@ class PracticeQuest(models.Model):
         plan = []
         pointer = 0
         for i in range(n):
-            picks = [(deck_t, d) for d in daily]
-            for _slot in range(room - (1 if extra_at == i else 0)):
+            # a daily deck (tables) comes in every sitting; a deck with a minimum only while its
+            # share of the minimum is not used up
+            here = [d for d in daily if d in always or share(d, i) > 0]
+            picks = [(deck_t, d) for d in here]
+            for _slot in range(k - len(here) - (1 if extra_at == i else 0)):
                 taken = [d for _t, d in picks]
                 for step in range(len(rotation)):
                     deck = rotation[(pointer + step) % len(rotation)]
@@ -435,7 +462,8 @@ class PracticeQuest(models.Model):
             if not picks:
                 continue
             runs = self._sitting_runs(student, day, rng)
-            sessions = [0 if t.kind in CHALLENGE_KINDS else 1 for t, _d in picks]
+            sessions = [0 if t.kind in CHALLENGE_KINDS else (max(share(d, i), 1) if d in daily else 1)
+                        for t, d in picks]
             growable = [j for j, (t, d) in enumerate(picks) if sessions[j] and d not in daily]
             for j in range(max(runs - sum(sessions), 0)):
                 if not growable:

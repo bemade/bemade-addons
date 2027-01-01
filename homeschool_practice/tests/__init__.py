@@ -69,3 +69,4 @@ from . import test_uc64_tutor_open_close
 from . import test_uc65_tutor_open_close_refusals
 from . import test_uc66_tutor_progress_page
 from . import test_uc67_tutor_open_close_i18n
+from . import test_deck_minimum

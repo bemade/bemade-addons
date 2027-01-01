@@ -4,7 +4,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html).
 {
     "name": "Homeschool Practice",
-    "version": "19.0.3.9.0",
+    "version": "19.0.3.10.0",
     "category": "Education",
     "summary": "Short, frequent retrieval practice with game mechanics and family-defined rewards, "
     "touch-first (iPad).",
@@ -223,6 +223,15 @@ credit…) and what each goal pays. Rewards come from goals, not from XP. Earned
 rewards go to a ledger, never expire, and are spent through parent-recorded
 redemptions. Reward rates can change over time without rewriting history.
 The learner always sees what he has in the bank.
+
+Minimum lessons per day
+-----------------------
+On the learner's Practice tab, « Minimum lessons per day » lists decks with a floor of
+lessons (rounds) the day asks for (task 181; e.g. the times tables, 5 a day). In short
+sessions the minimum is spread over the day's sessions (5 over 3 → 2, 2, 1), on top of the
+sessions' other quests (each still at least one round); in the one-list day the deck's quest
+asks for at least the minimum. 0 or no row: the day as before. A deck with no unlocked unit
+(locked or set aside) is ignored. Per learner; the learner sees no new text.
 
 Learner preferences
 -------------------

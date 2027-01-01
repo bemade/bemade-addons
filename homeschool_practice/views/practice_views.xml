@@ -326,6 +326,11 @@
                             <button name="action_lock_row" type="object" string="Lock" invisible="state == 'locked'"/>
                         </list>
                     </field>
+                    <group string="Minimum lessons per day">
+                        <field name="practice_deck_minimum_ids" nolabel="1" colspan="2" context="{'default_student_id': id}">
+                            <list editable="bottom"><field name="deck_id"/><field name="minimum"/></list>
+                        </field>
+                    </group>
                     <group string="Rewards in the bank">
                         <field name="reward_balance_ids" nolabel="1" colspan="2"><list><field name="reward_type_id"/><field name="balance"/></list></field>
                     </group>
