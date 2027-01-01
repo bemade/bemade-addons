@@ -248,12 +248,18 @@
                                  </page>
                                  <page string="Treatment Notes">
                                     <field name="treatment_note_ids">
-                                        <list string="Treatment Notes" editable="bottom">
+                                        <!-- Task 1815: no inline edit / delete — a note
+                                             opens in its own form (a draft for 2 minutes,
+                                             then signed: « Correct » / « Strike out »). -->
+                                        <list string="Treatment Notes" delete="0"
+                                              decoration-muted="struck">
                                             <field name="date" width="100"/>
                                             <field name="author_initials" string="By" width="60"/>
-                                            <field name="injury_id" width="160" domain="[('patient_id', '=', parent.id)]"
-                                                   options="{'no_create': True, 'no_open': False}"/>
+                                            <field name="injury_id" width="160"/>
                                             <field name="note"/>
+                                            <field name="state" width="90" widget="badge"
+                                                   decoration-success="state == 'signed'"/>
+                                            <field name="struck" width="70" optional="show"/>
                                             <field name="user_id" column_invisible="1"/>
                                         </list>
                                     </field>

@@ -5,7 +5,7 @@
 import { describe, expect, getFixture, test } from "@odoo/hoot";
 import { click } from "@odoo/hoot-dom";
 
-import { pointActivityForm } from "@bemade_portal_kit_activities/js/pk_activities";
+import { pointActivityForm, revealSelectedTab } from "@bemade_portal_kit_activities/js/pk_activities";
 
 function mount(html) {
     getFixture().innerHTML = `<div class="o_pk_app" data-pk-app-shell="1">${html}</div>`;
@@ -72,5 +72,33 @@ describe("pk_activities", () => {
         expect(outside.querySelector('[data-pk-activity-form="done"]').getAttribute("action")).toBe(
             "/my/app/activities"
         );
+    });
+    // Task 1874: five tabs scroll sideways on a phone; the selected one
+    // (« Completed », the last) is scrolled into view on load.
+    const TABS = (selected) => `
+        <nav data-pk-tabs="1" data-pk-section="activities.tabs"
+             style="display:flex; width:120px; overflow-x:auto; position:relative">
+            ${["all", "overdue", "today", "upcoming", "done"]
+                .map((key) => `<a data-pk-tab="${key}" role="tab" aria-selected="${key === selected}"
+                    style="flex:0 0 80px; display:block">${key}</a>`)
+                .join("")}
+        </nav>`;
+
+    test("the selected tab is scrolled into view (task 1874)", () => {
+        const root = mount(TABS("done"));
+        const nav = root.querySelector("nav");
+        const tab = root.querySelector('[data-pk-tab="done"]');
+        expect(nav.scrollLeft).toBe(0);
+        revealSelectedTab(root);
+        const navBox = nav.getBoundingClientRect();
+        const tabBox = tab.getBoundingClientRect();
+        expect(tabBox.left >= navBox.left - 1).toBe(true);
+        expect(tabBox.right <= navBox.right + 1).toBe(true);
+    });
+
+    test("a selected tab already in view stays put (task 1874)", () => {
+        const root = mount(TABS("all"));
+        revealSelectedTab(root);
+        expect(root.querySelector("nav").scrollLeft).toBe(0);
     });
 });

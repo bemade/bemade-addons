@@ -109,14 +109,16 @@ class TestClinicNotesEdit1413(HttpCase):
             'patient_id': cls.patient.id, 'note': 'Synthetic note by TP two',
             'date': fields.Date.today() - timedelta(days=2), 'user_id': cls.tp2.id,
         })
-        # Notes « added yesterday »: cr.now() is cached per transaction, so
-        # without this a same-transaction edit would share the creation
+        # Notes « added a minute ago »: cr.now() is cached per transaction,
+        # so without this a same-transaction edit would share the creation
         # timestamp and never read as modified. Flush first: a pending
         # computed-field write after the UPDATE would re-stamp write_date.
+        # Task 1815: still inside the 2-minute grace (a note older than
+        # that is signed and can no longer be edited at all).
         env.flush_all()
         env.cr.execute(
-            "UPDATE sports_treatment_note SET create_date = create_date - interval '1 day', "
-            "write_date = write_date - interval '1 day' WHERE id IN %s",
+            "UPDATE sports_treatment_note SET create_date = create_date - interval '1 minute', "
+            "write_date = write_date - interval '1 minute' WHERE id IN %s",
             [tuple((cls.note_tp + cls.note_tp2).ids)])
         (cls.note_tp + cls.note_tp2).invalidate_recordset()
 

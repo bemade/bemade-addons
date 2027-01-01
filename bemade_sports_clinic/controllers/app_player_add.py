@@ -78,6 +78,10 @@ class AppPlayerAddPortal(TeamStaffPortal):
             # date refines / flags them all alike. A name alone never blocks.
             out = []
             exact_players = env['sports.patient'].sudo()
+            # Task 1673: the user's pending requests for the panel's team.
+            requested = set(env['sports.team.attach.request'].sudo().search([
+                ('team_id', 'in', values['sc_team'].ids or [0]), ('state', '=', 'pending'),
+                ('requested_by_id', '=', env.user.id)]).patient_id.ids)
             # Task 1674: the shared matcher — exact / prefix (#1650's rule)
             # first, then the near matches (accents, typos, inversions,
             # swapped names, compound names) as « Similar players ». Names
@@ -99,6 +103,9 @@ class AppPlayerAddPortal(TeamStaffPortal):
                 if exact:
                     exact_players |= player
                 team = values['sc_team']
+                # Task 1673: the attach gate decides the row's action (add /
+                # request / none) on the panel's team.
+                verdict = player._sc_may_attach(team)[0] if team else 'deny'
                 out.append({
                     'id': player.id,
                     'title': player._portal_list_name(),
@@ -107,7 +114,11 @@ class AppPlayerAddPortal(TeamStaffPortal):
                     # to tell namesakes apart — the row's data, never the
                     # typed date (S2: the answer stays the same whatever
                     # date is typed).
-                    'dob': pk_format_date(env, row['date_of_birth']) if row['date_of_birth'] else '',
+                    # Task 1673: only for a player the user may open.
+                    'dob': (pk_format_date(env, row['date_of_birth'])
+                            if row['date_of_birth'] and accessible else ''),
+                    'attach': verdict,
+                    'requested': bool(team and verdict == 'request' and player.id in requested),
                     'archived': not player.active,
                     'exact': exact,
                     'url': '/my/player?player_id=%s' % player.id if accessible else False,

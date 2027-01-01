@@ -62,6 +62,10 @@ def _sc_generated_colors():
 class User(models.Model):
     _inherit = "res.users"
 
+    # Task 1815: see res.partner.sc_professional_title.
+    sc_professional_title = fields.Char(
+        related='partner_id.sc_professional_title', readonly=False)
+
     accessible_team_ids = fields.Many2many(
         comodel_name="sports.team",
         compute="_compute_accessible_team_ids",
@@ -234,6 +238,7 @@ class User(models.Model):
             "teams_sort_mode",
             "roster_sort_mode",
             "players_sort_mode",
+            "sc_professional_title",
         ]
 
     @property
@@ -245,6 +250,7 @@ class User(models.Model):
             "teams_sort_mode",
             "roster_sort_mode",
             "players_sort_mode",
+            "sc_professional_title",
         ]
 
     def _sc_backend_link_recipient(self):

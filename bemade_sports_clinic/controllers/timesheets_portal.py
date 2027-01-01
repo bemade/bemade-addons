@@ -115,11 +115,15 @@ class TimesheetsPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
                     key = (fields.Date.to_string(fields.Datetime.context_timestamp(user, ts.coverage_start).date()) if ts.coverage_start else 'No Date')
                     label = key
                 elif group_by == 'organization':
-                    key = ts.event_id.partner_id.id or 0
-                    label = ts.event_id.partner_id.name or _('No Organization')
+                    # Task 1813: the organization's name with sudo (the
+                    # timesheet is the user's own, already searched as them).
+                    key = ts.event_id.sudo().partner_id.id or 0
+                    label = ts.event_id.sudo().partner_id.name or _('No Organization')
                 else:  # team -> fallback to organization since event has multiple teams
-                    key = ts.event_id.partner_id.id or 0
-                    label = ts.event_id.partner_id.name or _('No Organization')
+                    # Task 1813: the organization's name with sudo (the
+                    # timesheet is the user's own, already searched as them).
+                    key = ts.event_id.sudo().partner_id.id or 0
+                    label = ts.event_id.sudo().partner_id.name or _('No Organization')
                 if key not in grouped:
                     grouped[key] = {'label': label, 'items': []}
                 grouped[key]['items'].append(ts)

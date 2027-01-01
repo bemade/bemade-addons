@@ -18,3 +18,8 @@ from . import knowledge_public
 from . import app_dashboard
 from . import app_client
 from . import app_client_redirects
+from . import consent_portal
+from . import consent_public
+from . import consent_links_portal
+from . import app_family
+from . import family_invite_portal

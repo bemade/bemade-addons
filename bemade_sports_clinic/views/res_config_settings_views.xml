@@ -46,6 +46,11 @@
               </div>
             </setting>
 
+            <setting string="Consent link validity (days)" help="A personal consent link (e-mail or copied) works once, within this many days.">
+              <div class="content-group">
+                <field name="sc_consent_link_days"/>
+              </div>
+            </setting>
             <setting string="Digest Capture Time" help="Team-local clock time (HH:MM) at/after which each team's daily dashboard-digest snapshot is captured.">
               <div class="content-group">
                 <field name="digest_capture_time" placeholder="00:00"/>

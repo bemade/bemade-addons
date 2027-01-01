@@ -27,6 +27,12 @@ def pk_chat_shell(env, contacts=None, managed=None, chat=True, check_post=None, 
     with ExitStack() as stack:
         stack.enter_context(pk_kit_shell(env, roles=ROLES))
         stack.enter_context(pk_hook(env, '_pk_apps', lambda _orig: {APP: {'chat': chat}}))
+        # Task 1839: the kit's shell pins the kit's own pref fields; the
+        # chat's « New message sound » switch is added back (its override is
+        # asserted without the shell in test_pk_chat_alerts).
+        kit_prefs = kit_cls._pk_pref_fields
+        stack.enter_context(patch.object(
+            kit_cls, '_pk_pref_fields', lambda self: dict(kit_prefs(self), pk_chat_sound=('1', '0'))))
         stack.enter_context(patch.object(
             kit_cls, '_pk_chat_contacts',
             lambda self, user: contacts(self, user) if contacts else self.env['res.partner']))

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Task 1816: the consent records.
+
+    * Therapists (portal and internal) read and record the consents of the
+      players of the teams they staff; clinic administrators every one.
+      Coaches and plain portal users hold no ACL on these models at all.
+      Every condition joins on user.id in SQL (never a user.….mapped()
+      list: ir.rule caches the domain per user, #1810).
+    * Coaches' view of a player whose consent to share with coaches is
+      refused, withdrawn, or missing after the organization's deadline:
+      GLOBAL rules on injuries, injury note history and injury documents
+      read the viewer-aware sc_coach_consent_ok (always true for therapists
+      and internal users) — injury DETAIL only (owner rule 2026-12-19); the
+      critical medical items are hidden only for a « name only » player (no
+      valid care consent after the deadline). Read and delete only: a coach may still report an
+      injury (care is never blocked; the report's own create-then-write
+      must pass), and cannot read what they might write.
+    New records in a noupdate block are still created on upgrade; nothing
+    here edits an existing rule.
+-->
+<odoo>
+    <data noupdate="1">
+        <record id="consent_record_tp_rule" model="ir.rule">
+            <field name="name">Consents: therapists of the player's teams</field>
+            <field name="model_id" ref="model_sports_consent_record"/>
+            <field name="groups" eval="[(6, 0, [ref('bemade_sports_clinic.group_portal_treatment_professional'), ref('bemade_sports_clinic.group_sports_clinic_treatment_professional')])]"/>
+            <field name="domain_force">[('patient_id.team_ids.staff_ids.user_ids', 'in', user.id)]</field>
+        </record>
+        <record id="consent_record_line_tp_rule" model="ir.rule">
+            <field name="name">Consent decisions: therapists of the player's teams</field>
+            <field name="model_id" ref="model_sports_consent_record_line"/>
+            <field name="groups" eval="[(6, 0, [ref('bemade_sports_clinic.group_portal_treatment_professional'), ref('bemade_sports_clinic.group_sports_clinic_treatment_professional')])]"/>
+            <field name="domain_force">[('record_id.patient_id.team_ids.staff_ids.user_ids', 'in', user.id)]</field>
+        </record>
+        <record id="consent_withdrawal_tp_rule" model="ir.rule">
+            <field name="name">Consent withdrawals: therapists of the player's teams</field>
+            <field name="model_id" ref="model_sports_consent_withdrawal"/>
+            <field name="groups" eval="[(6, 0, [ref('bemade_sports_clinic.group_portal_treatment_professional'), ref('bemade_sports_clinic.group_sports_clinic_treatment_professional')])]"/>
+            <field name="domain_force">[('record_id.patient_id.team_ids.staff_ids.user_ids', 'in', user.id)]</field>
+        </record>
+        <record id="consent_third_party_tp_rule" model="ir.rule">
+            <field name="name">Third-party consents: therapists of the player's teams</field>
+            <field name="model_id" ref="model_sports_consent_third_party"/>
+            <field name="groups" eval="[(6, 0, [ref('bemade_sports_clinic.group_portal_treatment_professional'), ref('bemade_sports_clinic.group_sports_clinic_treatment_professional')])]"/>
+            <field name="domain_force">[('patient_id.team_ids.staff_ids.user_ids', 'in', user.id)]</field>
+        </record>
+
+        <record id="consent_record_admin_rule" model="ir.rule">
+            <field name="name">Consents: clinic administrators</field>
+            <field name="model_id" ref="model_sports_consent_record"/>
+            <field name="groups" eval="[(6, 0, [ref('bemade_sports_clinic.group_sports_clinic_admin')])]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="consent_record_line_admin_rule" model="ir.rule">
+            <field name="name">Consent decisions: clinic administrators</field>
+            <field name="model_id" ref="model_sports_consent_record_line"/>
+            <field name="groups" eval="[(6, 0, [ref('bemade_sports_clinic.group_sports_clinic_admin')])]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="consent_withdrawal_admin_rule" model="ir.rule">
+            <field name="name">Consent withdrawals: clinic administrators</field>
+            <field name="model_id" ref="model_sports_consent_withdrawal"/>
+            <field name="groups" eval="[(6, 0, [ref('bemade_sports_clinic.group_sports_clinic_admin')])]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="consent_third_party_admin_rule" model="ir.rule">
+            <field name="name">Third-party consents: clinic administrators</field>
+            <field name="model_id" ref="model_sports_consent_third_party"/>
+            <field name="groups" eval="[(6, 0, [ref('bemade_sports_clinic.group_sports_clinic_admin')])]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- Coaches: the consent gate (global, read / unlink). -->
+        <record id="injury_coach_consent_rule" model="ir.rule">
+            <field name="name">Injuries: hidden from coaches without consent</field>
+            <field name="model_id" ref="model_sports_patient_injury"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="domain_force">[('sc_coach_consent_ok', '=', True)]</field>
+        </record>
+        <record id="injury_note_history_coach_consent_rule" model="ir.rule">
+            <field name="name">Injury note history: hidden from coaches without consent</field>
+            <field name="model_id" ref="model_sports_injury_note_history"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="domain_force">[('sc_coach_consent_ok', '=', True)]</field>
+        </record>
+        <record id="injury_document_coach_consent_rule" model="ir.rule">
+            <field name="name">Injury documents: hidden from coaches without consent</field>
+            <field name="model_id" ref="model_sports_injury_document"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="domain_force">[('sc_coach_consent_ok', '=', True)]</field>
+        </record>
+        <!-- Owner rule 2026-12-19: the medical alerts go with the care
+             consent — hidden from coaches only for a « name only » player
+             (no valid care consent after the deadline). -->
+        <record id="critical_item_coach_consent_rule" model="ir.rule">
+            <field name="name">Critical medical items: hidden from coaches without care consent</field>
+            <field name="model_id" ref="model_sports_patient_critical_item"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="domain_force">[('sc_coach_consent_ok', '=', True)]</field>
+        </record>
+    </data>
+</odoo>

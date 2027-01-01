@@ -588,7 +588,9 @@ class TestMailActivityPortalIntegration(HttpCase):
             "result (task 640) - not just echo the query term",
         )
 
-        # 3) Linking the unteamed patient to the TP's team succeeds.
+        # 3) Task 1673: an unteamed patient is of no organization of the
+        # TP's team (nor created by them) — « linking » it sends a team
+        # addition request (to the clinic admin); approved, it is linked.
         team_page = self.url_open(f'/my/team?team_id={team.id}&tab=players&add=1', timeout=30)
         m = re.search(r'name="csrf_token"\s+value="([^"]+)"', team_page.text)
         self.assertTrue(m, "the team page should render a csrf_token in its forms")
@@ -598,9 +600,15 @@ class TestMailActivityPortalIntegration(HttpCase):
             timeout=30,
         )
         unteamed.invalidate_recordset(['team_ids'])
+        self.assertNotIn(team, unteamed.team_ids)
+        req = self.env['sports.team.attach.request'].search([
+            ('patient_id', '=', unteamed.id), ('team_id', '=', team.id), ('state', '=', 'pending')])
+        self.assertTrue(req, "the TP's link must create a team addition request")
+        req.action_sc_approve()
+        unteamed.invalidate_recordset(['team_ids'])
         self.assertIn(
             team, unteamed.team_ids,
-            "Linking an unteamed patient to a staffed team must attach the team",
+            "An approved request attaches the team",
         )
 
     def test_640_record_access_gates(self):

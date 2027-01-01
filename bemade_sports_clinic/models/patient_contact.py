@@ -3,6 +3,11 @@ from odoo.addons.phone_validation.tools import phone_validation
 from .sc_phone import sc_phone_is_valid
 from .sc_patient_owner_guard import sc_check_patient_unchanged
 
+# Task 1231 (owner review 2026-12-19): the contact types that count as a
+# parent — personal consent links (#1836), parent accounts and
+# ``sc_parent_access`` (#1231). « other » never does.
+PARENT_CONTACT_TYPES = ('mother', 'father', 'guardian')
+
 
 class PatientContact(models.Model):
     _name = 'sports.patient.contact'
@@ -21,6 +26,7 @@ class PatientContact(models.Model):
     contact_type = fields.Selection(selection=[
         ('mother', 'Mother'),
         ('father', 'Father'),
+        ('guardian', 'Legal guardian'),
         ('other', 'Other'),
     ], required=True)
     mobile = fields.Char(unaccent=False)

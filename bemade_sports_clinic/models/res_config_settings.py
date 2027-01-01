@@ -19,6 +19,12 @@ class ResConfigSettings(models.TransientModel):
         'product.product', string='Clinic Product (Vendor PO)',
         config_parameter='bemade_sports_clinic.product_event_clinic_vendor_id')
 
+    # Task 1836: the personal consent links' lifetime.
+    sc_consent_link_days = fields.Integer(
+        string='Consent link validity (days)',
+        config_parameter='bemade_sports_clinic.consent_link_days', default=7,
+        help="A personal consent link (e-mail or copied) works once, within this many days.")
+
     # Team dashboard daily-digest snapshot config (task 1267)
     digest_capture_time = fields.Char(
         string="Digest Capture Time",

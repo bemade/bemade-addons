@@ -24,6 +24,39 @@ def sc_ensure_kit_enabled(env):
     return True
 
 
+# Task 1873: noupdate leftovers of the clinic's old project integration (the
+# XML that created them is gone and the clinic no longer depends on project).
+SC_STALE_PROJECT_RULE_XMLIDS = (
+    'project_task_portal_tp_rule',
+    'project_project_portal_tp_rule',
+    'project_task_stage_portal_tp_rule',
+    'project_tags_portal_tp_rule',
+)
+
+
+def sc_drop_stale_project_rules(env):
+    """Task 1873 (19.0.2.16.1): delete the four stale portal-therapist
+    project ``ir.rule`` records (task, project, task stage, tags) and their
+    xmlids. Only these four; a
+    database without them is left as it is. Returns how many xmlids went."""
+    Data = env['ir.model.data'].sudo()
+    rows = Data.search([
+        ('module', '=', 'bemade_sports_clinic'),
+        ('name', 'in', list(SC_STALE_PROJECT_RULE_XMLIDS)),
+        ('model', '=', 'ir.rule'),
+    ])
+    if not rows:
+        return 0
+    count = len(rows)
+    rules = env['ir.rule'].sudo().browse(rows.mapped('res_id')).exists()
+    rule_ids = rules.ids
+    rules.unlink()  # also drops their ir.model.data rows
+    rows.exists().unlink()  # xmlids whose rule was already gone
+    _logger.info("Task 1873: dropped %s stale portal-therapist project rule xmlid(s) (rules %s)",
+                 count, rule_ids)
+    return count
+
+
 def post_init_hook(env):
     """Migrate legacy team_id to team_ids on sports.event and recompute partner_id.
 

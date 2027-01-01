@@ -19,7 +19,7 @@ restore) sends nothing at all.
 Task 5696: the due date in the assignee's language, « 4 déc. 2026 »
 (the kit's ``pk_format_date``, kit 1.25).
 """
-from odoo import models
+from odoo import SUPERUSER_ID, api, fields, models
 from odoo.tools import html2plaintext, is_html_empty
 from odoo.tools.misc import get_lang
 
@@ -34,6 +34,98 @@ PK_PUSH_ICON = '/my/app/icon/icon-192.png'
 
 class MailActivity(models.Model):
     _inherit = 'mail.activity'
+
+    # Task 1874: « Completed » (the user's done to-dos). Who completed the
+    # to-do and the « done » message Odoo posted (it holds the to-do's
+    # files once done). Set by ``_action_done``; backfilled at 1.9.
+    pk_done_user_id = fields.Many2one('res.users', string='Completed by', ondelete='set null', index=True,
+                                      readonly=True, copy=False)
+    pk_done_message_id = fields.Many2one('mail.message', string='Done message', ondelete='set null',
+                                         readonly=True, copy=False)
+    pk_done_attachment_ids = fields.Many2many('ir.attachment', string='Done files',
+                                              related='pk_done_message_id.attachment_ids', readonly=True)
+
+    def _action_done(self, feedback=False, attachment_ids=None):
+        """Task 1874: record who completed each to-do and its done message.
+        One activity at a time, so each message is known for sure."""
+        if len(self) > 1:
+            messages = self.env['mail.message']
+            next_activities = self.env['mail.activity']
+            for activity in self:
+                done, chained = activity._action_done(feedback=feedback, attachment_ids=attachment_ids)
+                messages |= done
+                next_activities |= chained
+            return messages, next_activities
+        messages, next_activities = super()._action_done(feedback=feedback, attachment_ids=attachment_ids)
+        done = self.sudo().with_context(active_test=False).exists()
+        if done:
+            done.with_context(mail_activity_quick_update=True).write({
+                'pk_done_user_id': self.env.uid,
+                'pk_done_message_id': messages[:1].id,
+            })
+        return messages, next_activities
+
+    @api.model
+    def _pk_done_backfill(self):
+        """Task 1874 (1.9 upgrade): the done message and who completed the
+        to-dos done before 1.9. Conservative: a mismatch could show a file
+        on the wrong to-do.
+
+        * The message: on the same record, of the same type, an « activity »
+          message posted within a day of the done date, the closest to the
+          last write; kept only when the to-do has ONE such candidate and the
+          message matches no other to-do.
+        * Who: that message's author (their user); without a message, the
+          last writer when that write was the done (same day) and was not
+          the superuser (a later upgrade rewrites old rows as it).
+        Idempotent; returns how many to-dos got a completer."""
+        cr = self.env.cr
+        subtype = self.env.ref('mail.mt_activities', raise_if_not_found=False)
+        cr.execute("""
+            WITH cand AS (
+                SELECT a.id AS activity_id, msg.id AS message_id
+                  FROM mail_activity a
+                  JOIN mail_message msg
+                    ON msg.model = a.res_model AND msg.res_id = a.res_id
+                   AND msg.mail_activity_type_id = a.activity_type_id
+                   AND (%(subtype)s IS NULL OR msg.subtype_id = %(subtype)s)
+                   AND msg.create_date::date BETWEEN a.date_done - 1 AND a.date_done + 1
+                 WHERE a.active IS NOT TRUE AND a.date_done IS NOT NULL AND a.pk_done_message_id IS NULL
+                   AND NOT EXISTS (SELECT 1 FROM mail_activity o WHERE o.pk_done_message_id = msg.id)
+            ), uniq AS (
+                SELECT activity_id, min(message_id) AS message_id
+                  FROM cand
+                 WHERE message_id IN (SELECT message_id FROM cand GROUP BY message_id HAVING count(*) = 1)
+                 GROUP BY activity_id
+                HAVING count(*) = 1
+            )
+            UPDATE mail_activity act
+               SET pk_done_message_id = uniq.message_id
+              FROM uniq
+             WHERE act.id = uniq.activity_id
+        """, {'subtype': subtype.id if subtype else None})
+        cr.execute("""
+            UPDATE mail_activity act
+               SET pk_done_user_id = (
+                   SELECT u.id FROM res_users u
+                    WHERE u.partner_id = msg.author_id
+                    ORDER BY u.active DESC, u.id LIMIT 1)
+              FROM mail_message msg
+             WHERE msg.id = act.pk_done_message_id
+               AND act.active IS NOT TRUE AND act.pk_done_user_id IS NULL
+        """)
+        count = cr.rowcount
+        cr.execute("""
+            UPDATE mail_activity
+               SET pk_done_user_id = write_uid
+             WHERE active IS NOT TRUE AND date_done IS NOT NULL
+               AND pk_done_user_id IS NULL AND pk_done_message_id IS NULL
+               AND write_uid IS NOT NULL AND write_uid != %s
+               AND write_date::date BETWEEN date_done - 1 AND date_done + 1
+        """, [SUPERUSER_ID])
+        count += cr.rowcount
+        self.invalidate_model(['pk_done_user_id', 'pk_done_message_id'])
+        return count
 
     def _pk_kit_notified(self):
         """The activities whose assignee the kit e-mails (or silences)."""

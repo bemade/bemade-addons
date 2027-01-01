@@ -138,7 +138,9 @@ class TestCovPatientInjuryPortalPost(PortalCovCommon):
             'csrf_token': self._csrf(), 'injury_id': injury.id,
         })
         self.assertEqual(resp.status_code, 200)
-        self.assertFalse(injury.exists(), "TP should be able to delete the injury")
+        # Task 1815: « delete » archives the injury (never unlinked).
+        self.assertTrue(injury.exists())
+        self.assertFalse(injury.active, "TP should be able to archive the injury")
 
     def test_delete_injury_denied_for_coach(self):
         injury = self._new_injury(stage='active')

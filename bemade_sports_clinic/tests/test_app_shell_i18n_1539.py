@@ -65,7 +65,7 @@ class TestAppShellI18n1539(TestAppShellI18n1538):
             self.assertIn(term, text, term)
         text = self._fr_text('/my/injury/edit?injury_id=%s' % self.injury.id)
         for term in ('Statut de la blessure', 'Visibilité', 'Entraîneurs', 'Masquée',
-                     'Historique des notes', 'Oui, supprimer la blessure', 'Supprimer'):
+                     'Historique des notes', 'Archiver la blessure', 'Archiver'):
             self.assertIn(term, text, term)
         text = self._fr_text('/my/injury/documents?injury_id=%s' % self.injury.id)
         # Review fixes 2026-10-18 b: the shared multi-file picker's hints.

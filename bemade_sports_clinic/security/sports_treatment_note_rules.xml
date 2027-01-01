@@ -25,4 +25,16 @@
         <field name="perm_unlink" eval="True"/>
         <field name="domain_force">[('patient_id.team_ids.staff_ids.user_ids', 'in', user.id)]</field>
     </record>
+
+    <!-- Task 1815: the corrections of those notes, same predicate. -->
+    <record id="portal_treatment_professional_treatment_note_correction_access" model="ir.rule">
+        <field name="name">Portal Treatment Professionals: corrections of treatment notes of staffed teams' patients</field>
+        <field name="model_id" ref="model_sports_treatment_note_correction"/>
+        <field name="groups" eval="[(6, 0, [ref('bemade_sports_clinic.group_portal_treatment_professional')])]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+        <field name="domain_force">[('patient_id.team_ids.staff_ids.user_ids', 'in', user.id)]</field>
+    </record>
 </odoo>

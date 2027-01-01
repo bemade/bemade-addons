@@ -93,6 +93,9 @@ export const chatApi = {
     read: (id) => pkFetch(`/my/app/chat/${id}/read`, { method: "POST", toast: false }),
     contacts: (q) =>
         pkFetch(`/my/app/chat/contacts?q=${encodeURIComponent(q || "")}`, { toast: false }),
+    // Task 1839: the « New message sound » switch (the kit's save path).
+    setSound: (on) =>
+        pkFetch("/my/app/pref", { method: "POST", data: { pk_chat_sound: on ? "1" : "0" } }),
     start: (partnerId) =>
         pkFetch("/my/app/chat/start", {
             method: "POST",

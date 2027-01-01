@@ -174,9 +174,9 @@ class TestInjuryNoteHistory(PortalCovCommon):
         self.assertFalse(self._rows(injury))
 
     def test_readd_after_clear_logs_new_content(self):
-        """Behaviour row 5, task 1631: re-adding a note right after a clear
-        (same user, within the hour) REPLACES the empty « Cleared » row with
-        the new content — one entry, not an empty one plus the new one."""
+        """Behaviour row 5. Task 1815 (supersedes task 1631's overwrite):
+        re-adding a note right after a clear is a NEW row — the « Cleared »
+        row stays as it was (the history is append-only)."""
         injury = self._new_injury()
         injury.with_context(mail_notrack=True).write({'internal_notes': 'A'})
         injury.with_context(mail_notrack=True).write({'internal_notes': False})
@@ -185,8 +185,8 @@ class TestInjuryNoteHistory(PortalCovCommon):
         injury.with_context(mail_notrack=True).write({'internal_notes': 'C'})
 
         rows = self._rows(injury, scope='internal')
-        self.assertEqual([r.content or '' for r in rows], ['A', 'C'])
-        self.assertEqual(rows[-1], cleared, "the clear row itself was overwritten")
+        self.assertEqual([r.content or '' for r in rows], ['A', '', 'C'])
+        self.assertEqual(rows[-2], cleared, "the clear row is kept as it was")
 
     # ---- task 1631: the 1-hour overwrite of a clear ----
 
@@ -215,7 +215,9 @@ class TestInjuryNoteHistory(PortalCovCommon):
         rows = self._rows(injury, scope='external')
         self.assertEqual([r.content or '' for r in rows], ['A', '', 'C'])
 
-    def test_clear_within_the_hour_is_overwritten(self):
+    def test_clear_within_the_hour_is_kept_too(self):
+        """Task 1815: no overwrite at all any more (was task 1631's 1-hour
+        overwrite of a « Cleared » row)."""
         injury = self._new_injury()
         injury.with_context(mail_notrack=True).write({'external_notes': 'A'})
         injury.with_context(mail_notrack=True).write({'external_notes': False})
@@ -224,10 +226,10 @@ class TestInjuryNoteHistory(PortalCovCommon):
         self._age(cleared, 59)
         injury.with_context(mail_notrack=True).write({'external_notes': 'C'})
         rows = self._rows(injury, scope='external')
-        self.assertEqual([r.content or '' for r in rows], ['A', 'C'])
+        self.assertEqual([r.content or '' for r in rows], ['A', '', 'C'])
         cleared.invalidate_recordset()
-        self.assertGreater(cleared.note_datetime, fields.Datetime.now() - timedelta(minutes=5),
-                           "the overwritten row is re-stamped now")
+        self.assertLess(cleared.note_datetime, fields.Datetime.now() - timedelta(minutes=5),
+                        "the « Cleared » row is never re-stamped")
 
     def test_clear_by_another_user_is_kept(self):
         injury = self._new_injury()

@@ -147,10 +147,15 @@ class TestActivityTabCount1635(TabCount1635Mixin, AppShellCommon):
         self._activity(self.team_a, self.tp, days=-1)
         self._login_tp()
         _t, tree = self._get(self.player_url)
-        for key in ('injuries', 'info', 'documents', 'notes'):
+        for key in ('injuries', 'documents', 'notes'):
             tab = self._tab(tree, key)
             if tab is not None:
                 self.assertIsNone(self._badge(tab), key)
+        # Task 1816 (deliberate update): « Info » carries the consent card's
+        # « ! » while the consent is to collect — never an activity count.
+        info = self._badge(self._tab(tree, 'info'))
+        if info is not None:
+            self.assertEqual(info.text.strip(), '!')
         _t, tree = self._get(self.team_url)
         for key in ('dashboard', 'players'):
             self.assertIsNone(self._badge(self._tab(tree, key)), key)

@@ -31,6 +31,18 @@
  * a connected bus. The picker searches the contacts on the server
  * (debounced, only the latest answer applied) and shows
  * [data-pk-chat-more] when more contacts match than the route returns.
+ *
+ * Task 1839 (fitcrew): new-message alerts. When the unread count RISES
+ * (the bus or the poll; the page's first count is only a baseline) and the
+ * route's ``latest`` (the newest unread message from someone else; null
+ * when only the user wrote) is a message not yet alerted, the bubble plays
+ * the chime (pk_chat_chime.js; not while muted: [data-pk-chat-sound="0"],
+ * the menu's [data-pk-chat-sound-switch] saves it through /my/app/pref) and
+ * toasts « New message from X » (a group's name as the title) whose
+ * button opens the conversation. The conversation on screen (the window,
+ * not minimised, or an inline block) gets only a soft chime: its thread
+ * refreshes as before. A hidden tab gets neither (the phone's push covers
+ * it). Sound only after the user's first interaction (autoplay rules).
  */
 import { registry } from "@web/core/registry";
 import { Interaction } from "@web/public/interaction";
@@ -45,6 +57,7 @@ import {
     subscribeChatBus,
 } from "@bemade_portal_kit_chat/js/pk_chat_client";
 import { ChatWindow } from "@bemade_portal_kit_chat/js/pk_chat_window";
+import { pkChatChime } from "@bemade_portal_kit_chat/js/pk_chat_chime";
 
 const POLL_MS = 20000;
 const MAX_BACKOFF = 300000;
@@ -84,6 +97,8 @@ export class PkChatBubble extends Interaction {
         this.interval = POLL_MS;
         this.timer = null;
         this.busConnected = false;
+        this.count = null;
+        this.alertedId = 0;
     }
 
     start() {
@@ -111,6 +126,11 @@ export class PkChatBubble extends Interaction {
             }
         });
         this.addListener(document, PK_CHAT_EVENT, () => this.refreshCount());
+        // Task 1839: the browsers allow sound only after an interaction.
+        for (const type of ["pointerdown", "keydown", "touchend"]) {
+            this.addListener(document, type, () => pkChatChime.unlock(), { capture: true });
+        }
+        this.bindSoundSwitch();
         this.addListener(window, "pagehide", () => {
             this.leaving = true;
             clearTimeout(this.timer);
@@ -232,6 +252,7 @@ export class PkChatBubble extends Interaction {
     // ------------------------------------------------------------------
     setCount(count) {
         if (Number.isInteger(count)) {
+            this.count = count;
             applyBadge(this.badge, count);
             // Task 5546: the installed app's icon follows (pk_push.js).
             document.dispatchEvent(new CustomEvent("pk:app-badge", { detail: { count } }));
@@ -239,12 +260,86 @@ export class PkChatBubble extends Interaction {
     }
 
     async refreshCount() {
+        let data;
         try {
-            const data = await this.api.unread();
-            this.setCount(data && data.count);
+            data = await this.api.unread();
         } catch {
-            // Keep the last count.
+            return; // Keep the last count.
         }
+        const previous = this.count;
+        this.setCount(data && data.count);
+        // Task 1839: a rise (never the page's first count) alerts.
+        if (Number.isInteger(previous) && data && Number.isInteger(data.count) && data.count > previous) {
+            this.alertNew(data.latest);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Task 1839: new-message alerts
+    // ------------------------------------------------------------------
+    get soundOn() {
+        return this.el.dataset.pkChatSound !== "0";
+    }
+
+    /** Conversation ``channelId`` is on screen: the open (not minimised)
+     * window, or an inline block. */
+    isShowing(channelId) {
+        const id = parseInt(channelId, 10);
+        const win = this.window;
+        if (win && win.channelId === id && !win.host.hidden && !win.minimised) {
+            return true;
+        }
+        return (this.blocks || []).some((thread) => thread.channelId === id);
+    }
+
+    alertNew(latest) {
+        if (!latest || !latest.message_id || latest.message_id <= (this.alertedId || 0)) {
+            return;
+        }
+        this.alertedId = latest.message_id;
+        if (document.visibilityState === "hidden") {
+            return;
+        }
+        const showing = this.isShowing(latest.channel_id);
+        if (this.soundOn) {
+            pkChatChime.play({ soft: showing });
+        }
+        if (showing) {
+            return;
+        }
+        const template = this.el.dataset.pkChatNewFrom || "New message from %s";
+        document.dispatchEvent(
+            new CustomEvent("pk:toast", {
+                detail: {
+                    message: template.replace("%s", latest.author_name || ""),
+                    title: latest.kind === "group" ? latest.title : undefined,
+                    actionLabel: this.el.dataset.pkChatOpenLabel || "Open",
+                    action: () => this.openConversation(latest.channel_id).catch(() => {}),
+                    duration: 8000,
+                },
+            })
+        );
+    }
+
+    /** The menu's « New message sound » switch: applied at once, saved on
+     * the user (the kit's /my/app/pref). A failed save keeps the switch
+     * as chosen for this page (pkFetch toasts the error). */
+    bindSoundSwitch() {
+        const input = this.el.querySelector("[data-pk-chat-sound-switch]");
+        if (!input) {
+            return;
+        }
+        input.addEventListener("change", () => {
+            const on = input.checked;
+            input.setAttribute("aria-checked", on ? "true" : "false");
+            this.el.dataset.pkChatSound = on ? "1" : "0";
+            if (on) {
+                pkChatChime.unlock();
+            }
+            Promise.resolve(this.api.setSound(on))
+                .then(() => (this.el.dataset.pkChatSoundSaved = on ? "1" : "0"))
+                .catch(() => {});
+        });
     }
 
     async openMenu() {

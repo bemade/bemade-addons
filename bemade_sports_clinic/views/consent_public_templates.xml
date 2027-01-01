@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Task 1836 — the public consent pages (no account): the team link (QR
+    code) and the personal link. Kiosk parity (clinic_kiosk_templates.xml):
+    web.layout with the kiosk's CSS-only bundle (brand, no off-domain
+    request), no navigation, no roster, no name before the identity is
+    checked, the answer is one generic « Thank you »; French first, English
+    for one request (?lang=en). The only JavaScript is inline: the
+    signature pad, the holder fields by age, the bfcache guard. Nothing is
+    stored on the device (no localStorage).
+-->
+<odoo>
+    <data>
+
+        <template id="consent_public_layout" name="Consent: public layout">
+            <t t-call="web.layout">
+                <t t-set="title">Consent form</t>
+                <t t-set="html_data" t-value="{'lang': (request.env.lang or 'fr_CA').replace('_', '-'), 'class': 'o_sc_kiosk_html'}"/>
+                <t t-set="body_classname" t-value="'o_sc_kiosk_body o_sc_consent_public'"/>
+                <t t-set="head">
+                    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+                    <meta name="robots" content="noindex, nofollow"/>
+                    <meta name="referrer" content="no-referrer"/>
+                    <t t-call-assets="bemade_sports_clinic.assets_kiosk" t-js="false"/>
+                </t>
+                <main class="o_sc_kiosk" role="main">
+                    <div class="o_sc_kiosk_brand">
+                        <img src="/bemade_sports_clinic/static/src/img/sc_logo_chrome.png" alt="Le Fit Crew" width="64" height="64"/>
+                    </div>
+                    <div t-if="lang_toggle_url" class="text-end" t-translation="off">
+                        <a t-att-href="lang_toggle_url" class="o_sc_kiosk_lang text-muted text-decoration-none"
+                           t-out="'Français' if lang_en else 'English'"/>
+                    </div>
+                    <t t-out="0"/>
+                </main>
+                <!-- bfcache guard: a back gesture never resurfaces a filled form. -->
+                <script>
+                    window.addEventListener('pageshow', function (ev) {
+                        if (ev.persisted) { window.location.reload(); }
+                    });
+                </script>
+            </t>
+        </template>
+
+        <!-- One page for every refused link. -->
+        <template id="consent_public_invalid" name="Consent: link not valid">
+            <t t-call="bemade_sports_clinic.consent_public_layout">
+                <div class="text-center o_sc_kiosk_result py-5" data-sc-consent-invalid="1">
+                    <div class="o_sc_kiosk_icon text-muted mb-3"><i class="fa fa-unlink" aria-hidden="true"/></div>
+                    <p class="mb-2"><strong>This link is not valid.</strong></p>
+                    <p class="mb-0">It may have expired or already been used. Please contact your team's therapist.</p>
+                </div>
+            </t>
+        </template>
+
+        <!-- Personal link: the athlete's date of birth first. -->
+        <template id="consent_public_check" name="Consent: date-of-birth check">
+            <t t-call="bemade_sports_clinic.consent_public_layout">
+                <h1 class="h3 text-center mb-3">Consent form</h1>
+                <p class="text-center mb-4">To protect the athlete's information, first enter their date of birth.</p>
+                <div t-if="error" class="alert alert-warning" role="alert">
+                    The date does not match. After three tries, the link is locked.
+                </div>
+                <form t-att-action="action" method="post" autocomplete="off">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input t-if="lang_en" type="hidden" name="lang" value="en"/>
+                    <div class="mb-4">
+                        <label class="form-label" for="sc_cp_dob">Athlete's date of birth</label>
+                        <input type="date" class="form-control" id="sc_cp_dob" name="date_of_birth"
+                               autocomplete="off" required="required" min="1900-01-01"/>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100" data-sc-action="consent.public.verify">Continue</button>
+                </form>
+            </t>
+        </template>
+
+        <!-- The form (team link and personal link). -->
+        <template id="consent_public_form" name="Consent: public form">
+            <t t-call="bemade_sports_clinic.consent_public_layout">
+                <div class="text-center mb-3">
+                    <h1 class="h2 mb-1">Consent form</h1>
+                    <div t-if="team_name" class="text-muted fs-5" t-out="team_name"/>
+                </div>
+                <div t-if="error" class="alert alert-warning" role="alert" data-sc-consent-error="1">
+                    <t t-if="error == 'signature'">Please sign in the box.</t>
+                    <t t-elif="error == 'holder'">Enter the name of the person who consents (and their relationship).</t>
+                    <t t-else="">Please fill in every field.</t>
+                </div>
+                <form t-att-action="action" method="post" autocomplete="off" class="o_sc_cp_form"
+                      data-sc-consent-public="1" t-att-data-sc-holder-age="holder_age"
+                      t-att-data-sc-holder-type="holder_type or ''">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input t-if="lang_en" type="hidden" name="lang" value="en"/>
+                    <input type="hidden" name="signature" value="" data-sc-signature-value="1"/>
+                    <t t-if="mode == 'team'">
+                        <h2 class="h4 mt-2">The athlete</h2>
+                        <div class="mb-3">
+                            <label class="form-label" for="sc_cp_first">Athlete's first name</label>
+                            <input type="text" class="form-control" id="sc_cp_first" name="first_name" maxlength="80"
+                                   autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" required="required"/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="sc_cp_last">Athlete's last name</label>
+                            <input type="text" class="form-control" id="sc_cp_last" name="last_name" maxlength="80"
+                                   autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" required="required"/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="sc_cp_dob">Athlete's date of birth</label>
+                            <input type="date" class="form-control" id="sc_cp_dob" name="date_of_birth"
+                                   autocomplete="off" required="required" min="1900-01-01" data-sc-cp-dob="1"/>
+                        </div>
+                        <p class="text-muted small">An athlete 14 or over consents themselves. Under 14, a parent or guardian consents.</p>
+                        <div class="o_sc_cp_parent" data-sc-cp-parent="1">
+                            <div class="mb-3">
+                                <label class="form-label" for="sc_cp_holder">Name of the parent or guardian (athlete under 14)</label>
+                                <input type="text" class="form-control" id="sc_cp_holder" name="holder_name" maxlength="80" autocomplete="off"/>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="sc_cp_rel">Relationship to the athlete</label>
+                                <input type="text" class="form-control" id="sc_cp_rel" name="holder_relationship" maxlength="80" autocomplete="off"/>
+                            </div>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div class="mb-3">
+                            <label class="form-label" for="sc_cp_holder">Name of the person who consents</label>
+                            <input type="text" class="form-control" id="sc_cp_holder" name="holder_name" maxlength="80"
+                                   autocomplete="off" required="required" t-att-value="holder_name"/>
+                        </div>
+                        <div t-if="holder_type == 'parent_guardian'" class="mb-3">
+                            <label class="form-label" for="sc_cp_rel">Relationship to the athlete</label>
+                            <input type="text" class="form-control" id="sc_cp_rel" name="holder_relationship" maxlength="80"
+                                   autocomplete="off" required="required" t-att-value="holder_relationship"/>
+                        </div>
+                    </t>
+                    <h2 class="h4 mt-4">The form</h2>
+                    <div class="o_sc_cp_text" t-att-lang="'en' if lang_en else 'fr'"
+                         t-out="(version.text_en or version.text_fr) if lang_en else version.text_fr"/>
+                    <fieldset class="o_sc_cp_boxes mt-3">
+                        <legend class="form-label">For each use, check if you agree</legend>
+                        <label t-foreach="purposes" t-as="purpose" class="o_sc_cp_box" t-att-for="'sc_cp_purpose_%s' % purpose.id"
+                               t-att-data-sc-age-min="purpose.age_min or None" t-att-data-sc-age-max="purpose.age_max or None">
+                            <input type="checkbox" t-att-id="'sc_cp_purpose_%s' % purpose.id"
+                                   t-att-name="'purpose_%s' % purpose.id" value="1"/>
+                            <span>
+                                <strong t-out="purpose.name"/>
+                                <small t-if="purpose.description" class="text-muted d-block" t-out="purpose.description"/>
+                            </span>
+                        </label>
+                    </fieldset>
+                    <div class="mt-3 mb-3">
+                        <span class="form-label d-block" id="sc_cp_sign_label">Signature</span>
+                        <canvas class="o_sc_cp_pad" data-sc-signature-pad="1" width="600" height="200"
+                                role="img" aria-labelledby="sc_cp_sign_label"/>
+                        <button type="button" class="btn btn-link px-0" data-sc-signature-clear="1">Clear</button>
+                    </div>
+                    <t t-set="sc_sign_message">Please sign in the box.</t>
+                    <p class="alert alert-warning" data-sc-cp-sign-error="1" role="alert" hidden="hidden" t-out="sc_sign_message"/>
+                    <button type="submit" class="btn btn-primary btn-lg w-100" data-sc-action="consent.public.submit">I consent and sign</button>
+                    <p class="text-muted small mt-3">Nothing you type is shown back on this page. The form goes to the athlete's therapy team only.</p>
+                </form>
+                <script>
+                    (function () {
+                        var form = document.querySelector('[data-sc-consent-public]');
+                        if (!form) { return; }
+                        var canvas = form.querySelector('[data-sc-signature-pad]');
+                        var input = form.querySelector('[data-sc-signature-value]');
+                        var error = form.querySelector('[data-sc-cp-sign-error]');
+                        var ctx = canvas.getContext('2d');
+                        var drawing = false, signed = false;
+                        function size() {
+                            var ratio = window.devicePixelRatio || 1;
+                            canvas.width = Math.round((canvas.clientWidth || 600) * ratio);
+                            canvas.height = Math.round((canvas.clientHeight || 200) * ratio);
+                            ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+                            ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111';
+                            signed = false; input.value = '';
+                        }
+                        function at(ev) {
+                            var rect = canvas.getBoundingClientRect();
+                            return [ev.clientX - rect.left, ev.clientY - rect.top];
+                        }
+                        canvas.style.touchAction = 'none';
+                        canvas.addEventListener('pointerdown', function (ev) {
+                            ev.preventDefault(); canvas.setPointerCapture(ev.pointerId); drawing = true;
+                            var p = at(ev); ctx.beginPath(); ctx.moveTo(p[0], p[1]);
+                        });
+                        canvas.addEventListener('pointermove', function (ev) {
+                            if (!drawing) { return; }
+                            var p = at(ev); ctx.lineTo(p[0], p[1]); ctx.stroke(); signed = true;
+                        });
+                        function stop() {
+                            if (drawing &amp;&amp; signed) { input.value = canvas.toDataURL('image/png'); error.hidden = true; }
+                            drawing = false;
+                        }
+                        canvas.addEventListener('pointerup', stop);
+                        canvas.addEventListener('pointercancel', stop);
+                        form.querySelector('[data-sc-signature-clear]').addEventListener('click', function () {
+                            ctx.clearRect(0, 0, canvas.width, canvas.height); signed = false; input.value = '';
+                        });
+                        size();
+                        // The holder and the « parents » box follow the typed date of birth.
+                        var dob = form.querySelector('[data-sc-cp-dob]');
+                        var parent = form.querySelector('[data-sc-cp-parent]');
+                        var holderAge = parseInt(form.getAttribute('data-sc-holder-age'), 10) || 14;
+                        function age(value) {
+                            var parts = (value || '').split('-');
+                            if (parts.length !== 3) { return null; }
+                            var born = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+                            var now = new Date();
+                            var years = now.getFullYear() - born.getFullYear();
+                            if (now.getMonth() &lt; born.getMonth() || (now.getMonth() === born.getMonth() &amp;&amp; now.getDate() &lt; born.getDate())) { years -= 1; }
+                            return isNaN(years) ? null : years;
+                        }
+                        function sync() {
+                            if (!dob) { return; }
+                            var years = age(dob.value);
+                            if (parent) {
+                                var minor = years !== null &amp;&amp; years &lt; holderAge;
+                                parent.hidden = !minor;
+                                parent.querySelectorAll('input').forEach(function (el) { el.required = minor; });
+                            }
+                            form.querySelectorAll('[data-sc-age-min], [data-sc-age-max]').forEach(function (box) {
+                                var min = parseInt(box.getAttribute('data-sc-age-min'), 10);
+                                var max = parseInt(box.getAttribute('data-sc-age-max'), 10);
+                                var show = years === null || ((isNaN(min) || years &gt;= min) &amp;&amp; (isNaN(max) || years &lt;= max));
+                                box.hidden = !show;
+                                if (!show) { box.querySelector('input').checked = false; }
+                            });
+                        }
+                        if (dob) { dob.addEventListener('change', sync); dob.addEventListener('input', sync); sync(); }
+                        form.addEventListener('submit', function (ev) {
+                            if (!input.value) { ev.preventDefault(); error.hidden = false; canvas.scrollIntoView({block: 'center'}); }
+                        });
+                    })();
+                </script>
+            </t>
+        </template>
+
+        <!-- The ONE answer (matched or not), or « too many attempts ». -->
+        <template id="consent_public_done" name="Consent: thank you">
+            <t t-call="bemade_sports_clinic.consent_public_layout">
+                <div class="text-center o_sc_kiosk_result py-4" data-sc-consent-done="1">
+                    <t t-if="locked">
+                        <div class="o_sc_kiosk_icon text-warning mb-3"><i class="fa fa-hourglass-half" aria-hidden="true"/></div>
+                        <p class="mb-2"><strong>Too many attempts.</strong></p>
+                        <p class="mb-0">Please try again in a few minutes, or contact your team's therapist.</p>
+                    </t>
+                    <t t-else="">
+                        <div class="o_sc_kiosk_icon text-success mb-3"><i class="fa fa-check-circle" aria-hidden="true"/></div>
+                        <p class="mb-2"><strong>Thank you, it is received.</strong></p>
+                        <p class="mb-0">The therapy team will add it to the athlete's file.</p>
+                    </t>
+                </div>
+                <div t-if="claim_url" class="text-center mt-3" data-sc-consent-claim="1">
+                    <p>Follow your athlete's care in the Fit Crew app.</p>
+                    <a t-att-href="claim_url" class="btn btn-outline-primary btn-lg w-100">Create my account</a>
+                </div>
+                <div t-if="again_url and not locked" class="text-center mt-4">
+                    <a t-att-href="again_url" class="btn btn-outline-secondary btn-lg w-100">Fill in a form for another athlete</a>
+                </div>
+            </t>
+        </template>
+
+        <!-- The printable poster (team name and QR code only). -->
+        <template id="consent_team_poster" name="Consent: team poster">
+            <t t-call="web.layout">
+                <t t-set="title">Consent form</t>
+                <t t-set="html_data" t-value="{'lang': (request.env.lang or 'fr_CA').replace('_', '-')}"/>
+                <t t-set="body_classname" t-value="'o_sc_kiosk_body o_sc_consent_poster'"/>
+                <t t-set="head">
+                    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                    <meta name="robots" content="noindex, nofollow"/>
+                    <t t-call-assets="bemade_sports_clinic.assets_kiosk" t-js="false"/>
+                </t>
+                <main class="o_sc_kiosk text-center" role="main" data-sc-consent-poster="1">
+                    <div class="o_sc_kiosk_brand">
+                        <img src="/bemade_sports_clinic/static/src/img/sc_logo_chrome.png" alt="Le Fit Crew" width="64" height="64"/>
+                    </div>
+                    <h1 class="h2 mb-1" t-out="team_name"/>
+                    <p class="fs-4 mb-3">Consent form — season</p>
+                    <p class="mb-3">Parents and athletes: scan the code with your phone's camera and fill in the form for your athlete. No account needed.</p>
+                    <img class="o_sc_cp_qr" t-att-src="link_qr" alt="QR code"/>
+                    <p class="small text-break mt-3" t-out="link_url"/>
+                    <p class="small text-muted">Valid until <t t-out="valid_until"/></p>
+                    <p class="d-print-none mt-4"><button type="button" class="btn btn-primary" onclick="window.print()">Print</button></p>
+                </main>
+            </t>
+        </template>
+
+        <!-- E-mails (bilingual bodies, generic: no clinical content, no tracking pixel). -->
+        <template id="consent_link_email" name="Consent: personal link e-mail">
+            <div t-translation="off" style="font-family: Arial, sans-serif; font-size: 15px; color: #222;">
+                <p>Bonjour,</p>
+                <p>L'équipe de thérapie du Fit Crew vous invite à remplir le formulaire de consentement de votre athlète pour la saison.</p>
+                <p><a t-att-href="url" style="display: inline-block; padding: 10px 18px; background: #1f4d3a; color: #fff; text-decoration: none; border-radius: 6px;">Remplir le formulaire / Fill in the form</a></p>
+                <p>Ce lien est personnel, à usage unique et valide <t t-out="days"/> jours. La date de naissance de l'athlète vous sera demandée.
+                Si vous n'êtes pas la bonne personne, ignorez ce courriel et avisez-nous.</p>
+                <hr/>
+                <p>Hello,</p>
+                <p>The Fit Crew therapy team invites you to fill in your athlete's consent form for the season.
+                This link is personal, single use and valid for <t t-out="days"/> days. You will be asked for the athlete's date of birth.
+                If you are not the right person, please ignore this e-mail and let us know.</p>
+                <p>— <t t-out="company.name"/></p>
+            </div>
+        </template>
+
+        <template id="consent_reminder_email" name="Consent: head therapist reminder">
+            <div t-translation="off" style="font-family: Arial, sans-serif; font-size: 15px; color: #222;">
+                <p>Bonjour,</p>
+                <p t-if="kind == 'renewal'">Les consentements de l'équipe <strong t-out="team.name"/> se renouvellent le <t t-out="target"/>.</p>
+                <p t-else="">À partir du <t t-out="target"/>, les entraîneurs de l'équipe <strong t-out="team.name"/> ne verront que la disponibilité des joueurs sans consentement.</p>
+                <ul>
+                    <li>Consentements manquants / missing: <strong t-att-data-sc-reminder-missing="missing" t-out="missing"/></li>
+                    <li>Consentements à renouveler / to renew: <strong t-att-data-sc-reminder-to-renew="to_renew" t-out="to_renew"/></li>
+                </ul>
+                <p>Pensez à partager le lien de consentement de l'équipe (code QR) avec l'entraîneur.
+                Remember to share the team's consent link (QR code) with the coach.</p>
+                <p><a t-att-href="url">Lien de consentement de l'équipe / Team consent link</a></p>
+            </div>
+        </template>
+
+    </data>
+</odoo>

@@ -18,7 +18,9 @@ All fixtures are synthetic.
 """
 import base64
 import re
+from datetime import timedelta
 
+from odoo import fields
 from odoo.tests import tagged
 from odoo.tools.misc import mute_logger
 
@@ -86,7 +88,7 @@ class TestPortalCsrf1544(PortalCovCommon):
                 'model': 'sports.patient', 'res_id': self.player.id,
                 'activity_type_id': self.env.ref('mail.mail_activity_data_todo').id,
                 'summary': 'ZZ 1544 new', 'user_id': self.tp.id,
-                'date_deadline': '2026-12-31'},
+                'date_deadline': str(fields.Date.today() + timedelta(days=30))},  # always in the future
             # Task 1804: done / delete are the kit's routes.
             '/my/app/activities/%s/done' % self.act_event.id: {'feedback': ''},
             '/my/app/activities/%s/delete' % self.act_injury.id: {'return_url': '/my/app/activities'},

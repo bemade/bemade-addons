@@ -406,7 +406,8 @@ class PatientMergeWizard(models.TransientModel):
             records = self.env[model].sudo().with_context(
                 active_test=False).search([("patient_id", "in", srcs.ids)])
             if records:
-                records.with_context(**QUIET).write({"patient_id": dst.id})
+                # Task 1815: signed notes of a duplicate follow (the same person).
+                records.with_context(sc_patient_merge=True, **QUIET).write({"patient_id": dst.id})
         self._merge_critical_items(dst, srcs)
 
     def _merge_critical_items(self, dst, srcs):

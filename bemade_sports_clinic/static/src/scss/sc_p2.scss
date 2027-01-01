@@ -430,6 +430,46 @@
         margin: 0;
     }
 
+    // Task 1815: a struck-out note stays legible; corrections sit under
+    // the original; the signature / strike-out lines; the card's actions.
+    .o_sc_note_struck {
+        text-decoration: line-through;
+        opacity: 0.75;
+    }
+
+    .o_sc_note_signature,
+    .o_sc_note_struck_label {
+        margin: 0;
+    }
+
+    .o_sc_note_corrections {
+        display: flex;
+        flex-direction: column;
+        gap: var(--pk-space-2);
+    }
+
+    .o_sc_note_correction {
+        border-left: 3px solid var(--pk-line);
+        padding: 2px 10px;
+
+        p {
+            margin: 0;
+        }
+    }
+
+    .o_sc_note_correction_meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .o_sc_note_actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--pk-space-2);
+        justify-content: flex-end;
+    }
+
     .o_sc_timeline {
         list-style: none;
         margin: 0;

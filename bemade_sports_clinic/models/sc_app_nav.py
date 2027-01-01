@@ -260,6 +260,8 @@ def _digest_history_from(env, match, args):
 TOP_LEVEL = frozenset({
     'sc_app_home', 'sc_app_teams', 'sc_app_players', 'sc_app_clinics',
     'pk_app_more', 'sc_app_notepad', 'pk_activity_page_list',
+    # Task 1231 (owner review 2026-12-19): « Ma famille », a staff-parent.
+    'sc_family_staff_home',
 })
 
 
@@ -327,6 +329,11 @@ def sc_pages(kit):
              label=_lt('Digest history'),
              parent=lambda v: ('sc_app_team', {'team': v['team']}),
              return_url=lambda v: v.get('back_url')),
+        # Task 1836: the team's consent link, bulk links and forms to match.
+        Page('sc_app_team_consent', path=r'/my/team/(\d+)/consent', from_url=_digest_history_from,
+             url=lambda v: '/my/team/%s/consent' % v['team'].id,
+             label=_lt('Consent link'),
+             parent=lambda v: ('sc_app_team', {'team': v['team'], 'tab': 'players'})),
         Page('sc_app_team_digest',
              parent=lambda v: ('sc_app_team_digest_history', {'team': v['team']}),
              context=lambda v: _name(v['team']),
@@ -343,6 +350,11 @@ def sc_pages(kit):
         # injury is its open card (/my/injury/edit and /my/injury/documents
         # redirect there).
         Page('sc_app_treatment_notes', parent=_player_parent, context=_heading),
+        # Task 1816: the consent fallbacks and the third-party consent.
+        Page('sc_app_consent_capture', parent=_player_parent, context=_heading),
+        Page('sc_app_consent_third_party', parent=_player_parent, context=_heading),
+        # Task 1836: a copied personal consent link (shown once).
+        Page('sc_app_consent_link_created', parent=_player_parent, context=_heading),
         # -- clinics -------------------------------------------------------
         Page('sc_app_clinic', path=r'/my/clinic/(\d+)', from_url=_clinic_from_path,
              url=lambda v: '/my/clinic/%s' % v['event'].id,

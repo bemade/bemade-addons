@@ -15,9 +15,10 @@ Internal users never get it: a role-less internal user keeps the back end, and
 in the staff app (``fitcrew``: its sequence is lower). There is no app
 switcher.
 
-The reserved roles ``parent`` / ``player`` (``sc_app_roles.py``) stay the
-staff app's for now: task #1231 decides which app they belong to. ``client``
-being the catch-all, a later role of either app takes precedence.
+Task 1231: the family roles ``player`` / ``parent`` (groups
+``group_portal_player`` / ``group_portal_parent``, ``models/sc_family.py``)
+are this app's. A family account is also a ``client`` (no staff role), so
+it gets every client entry, plus the family ones (« Consentements »).
 
 What
 ----
@@ -47,6 +48,13 @@ from .sc_app_roles import sc_chat_nav_enabled
 _lt = LazyTranslate(__name__)
 
 CLIENT = frozenset({SC_CLIENT_ROLE})
+# Task 1231: the player and parent accounts.
+FAMILY = frozenset({'player', 'parent'})
+FAMILY_CONSENTS_URL = '/my/family/consents'
+# Owner review 2026-12-19: « Ma famille » in the STAFF app, for a staff
+# member who is also a parent (family roles only).
+FAMILY_STAFF_HOME_URL = '/my/family'
+RAIL_PLUS = ('rail', 'plus')
 CLIENT_HOME_URL = '/my/home'
 # Review round 2: sign out ends on the login page, in the app's look.
 CLIENT_LOGOUT_URL = '/web/session/logout?redirect=/web/login'
@@ -55,7 +63,7 @@ CLIENT_LOGOUT_URL = '/web/session/logout?redirect=/web/login'
 TAB_RAIL = ('tab', 'rail')
 PLUS_ONLY = ('plus',)
 # Pages of the client app that are top level on purpose (logo, no back).
-CLIENT_TOP_LEVEL = frozenset({'sc_client_home', 'pk_app_more'})
+CLIENT_TOP_LEVEL = frozenset({'sc_client_home', 'pk_app_more', 'sc_family_consents'})
 
 
 class SportsClinicClientApp(models.AbstractModel):
@@ -96,6 +104,9 @@ class SportsClinicClientApp(models.AbstractModel):
         roles = dict(super()._pk_roles())
         # Resolved from _pk_extra_roles (res.users._sc_is_client), not groups.
         roles[SC_CLIENT_ROLE] = {'groups': (), 'app': SC_CLIENT_APP}
+        # Task 1231: the family roles (group-based, this app).
+        roles['player'] = {'groups': ('bemade_sports_clinic.group_portal_player',), 'app': SC_CLIENT_APP}
+        roles['parent'] = {'groups': ('bemade_sports_clinic.group_portal_parent',), 'app': SC_CLIENT_APP}
         return roles
 
     @api.model
@@ -109,12 +120,17 @@ class SportsClinicClientApp(models.AbstractModel):
     @api.model
     def _pk_nav(self):
         return list(super()._pk_nav()) + [
-            dict(entry, app=SC_CLIENT_APP) for entry in self._sc_client_nav()]
+            dict(entry, app=SC_CLIENT_APP) for entry in self._sc_client_nav()] + [
+            # Owner review 2026-12-19: a staff member who is also a parent.
+            pk_nav('family', _lt('My family'), 'players', FAMILY_STAFF_HOME_URL, FAMILY, 75, RAIL_PLUS,
+                   app=SC_APP)]
 
     @api.model
     def _sc_client_nav(self):
         return [
             pk_nav('home', _lt('Home'), 'home', CLIENT_HOME_URL, CLIENT, 10, TAB_RAIL),
+            # Task 1231: the player's / parent's consents.
+            pk_nav('family_consents', _lt('Consents'), 'check', FAMILY_CONSENTS_URL, FAMILY, 15, TAB_RAIL),
             pk_nav('more', _lt('More'), 'more', '/my/app/more', CLIENT, 90, TAB_RAIL),
             # Task 1796 (owner UAT 2026-11-29): the kit chat's page, first of
             # « Plus », while the chat is on.
@@ -144,6 +160,13 @@ class SportsClinicClientApp(models.AbstractModel):
             pk_static_page('pk_dash_configure', '/my/app/dashboard/configure',
                            _lt('Configure the dashboard'),
                            parent=lambda v: ('sc_client_home', {}), app=SC_CLIENT_APP),
+            # Task 1231: the family pages.
+            pk_static_page('sc_family_consents', FAMILY_CONSENTS_URL, _lt('Consents'), app=SC_CLIENT_APP),
+            # Owner review 2026-12-19: the same pages in the staff app (a
+            # staff member who is also a parent), under « Ma famille ».
+            pk_static_page('sc_family_staff_home', FAMILY_STAFF_HOME_URL, _lt('My family'), app=SC_APP),
+            pk_static_page('sc_family_consents', FAMILY_CONSENTS_URL, _lt('Consents'),
+                           parent=lambda v: ('sc_family_staff_home', {}), app=SC_APP),
         ]
         return list(super()._pk_pages()) + pages
 

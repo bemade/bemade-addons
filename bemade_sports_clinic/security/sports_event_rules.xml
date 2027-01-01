@@ -28,12 +28,14 @@
             <field name="perm_unlink" eval="False"/>
         </record>
         
-        <!-- Portal Team Coaches: Team-based read-only access -->
+        <!-- Portal Team Coaches: Team-based read-only access. Task 1810:
+             joined on user.id (a user.….mapped() list is cached per worker
+             by ir.rule). -->
         <record id="sports_event_rule_portal_team_coach" model="ir.rule">
             <field name="name">Sports Event: Portal Team Coaches (Read-Only)</field>
             <field name="model_id" ref="model_sports_event"/>
             <field name="domain_force">[
-                ('team_ids', 'in', user.partner_id.team_staff_rel_ids.mapped('team_id.id') or [0])
+                ('team_ids.staff_ids.user_ids', 'in', user.id)
             ]</field>
             <field name="groups" eval="[(4, ref('bemade_sports_clinic.group_portal_team_coach'))]"/>
             <field name="perm_read" eval="True"/>

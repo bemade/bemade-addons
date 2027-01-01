@@ -153,16 +153,12 @@
                          the viewer cannot open: « Ajouter à l'équipe » instead
                          of a dead link (same POST route as today). -->
                     <div t-else="" class="o_pk_row_group" t-att-data-sc-player-id="row['id']" data-sc-row-locked="1">
+                        <!-- Task 1673: identity only (name, jersey, teams) — no
+                             stage dot, status pills or injury count. -->
                         <div class="o_pk_entity_row o_pk_entity_row_static">
-                            <span t-attf-class="o_pk_dot o_pk_tone_#{row['dot']}" aria-hidden="true"/>
                             <span class="o_pk_row_text">
                                 <span class="o_pk_row_title" t-out="row['title']"/>
                                 <span class="o_pk_row_subtitle" t-out="row['subtitle']"/>
-                                <!-- Task 1634: static pills (no quick change on a locked row). -->
-                                <t t-call="bemade_sports_clinic.sc_player_status_line">
-                                    <t t-set="row_status" t-value="row['status']"/>
-                                    <t t-set="row_pills" t-value="False"/>
-                                </t>
                             </span>
                             <span class="o_pk_row_trailing">
                                 <t t-call="bemade_sports_clinic.sc_players_row_followed"/>
@@ -319,7 +315,10 @@
                      read-only. Inside the « status » read fragment, so a
                      change recolours them in place and the next change
                      posts fresh values. -->
-                <div class="o_sc_hero_status" data-pk-section="player.status">
+                <!-- Task 1816 (owner 2026-12-19): a coach of a « name only »
+                     player (no valid care consent after the deadline) sees
+                     no status and no medical alert. -->
+                <div t-if="not sc_coach_name_only" class="o_sc_hero_status" data-pk-section="player.status">
                     <t t-set="sc_status_undo">Status changed</t>
                     <div class="o_pk_chips" data-pk-section="player.status.readonly"
                          t-att-data-pk-fragment="pk_fragment_key(player, 'status')">
@@ -351,7 +350,11 @@
                          edit view below; the value has no label row. -->
                     <t t-set="sc_training_label">Training Recommendation</t>
                     <t t-set="sc_training_history_label">History</t>
-                    <div class="o_sc_hero_training" data-pk-section="player.training"
+                    <!-- Task 1816 (owner 2026-12-19): the « coaches » consent
+                         gates injury detail only; the training recommendation
+                         and the return date go only for a « name only »
+                         player (no valid care consent after the deadline). -->
+                    <div t-if="not sc_coach_name_only" class="o_sc_hero_training" data-pk-section="player.training"
                          t-att-data-pk-fragment="pk_fragment_key(player, 'training')">
                         <t t-call="bemade_sports_clinic.sc_training_title"/>
                         <t t-call="bemade_portal_kit.pk_field_static">
@@ -369,7 +372,7 @@
                          (review fixes 2026-10-18, 1018c). -->
                     <t t-set="sc_hero_injured" t-value="(player.stage or 'healthy') != 'healthy'"/>
                     <t t-set="sc_hero_return_field" t-value="'predicted_return_date' if sc_hero_injured else 'return_date'"/>
-                    <div class="o_sc_hero_return" data-pk-section="player.return"
+                    <div t-if="not sc_coach_name_only" class="o_sc_hero_return" data-pk-section="player.return"
                          t-att-data-sc-return-kind="'predicted' if sc_hero_injured else 'actual'"
                          t-att-data-pk-fragment="pk_fragment_key(player, 'predicted-return')">
                         <t t-if="player[sc_hero_return_field]" t-call="bemade_portal_kit.pk_field_static">
@@ -432,6 +435,9 @@
                 </t>
                 <div class="o_pk_chips" t-att-data-pk-fragment="pk_fragment_key(player, 'hero-chips')">
                     <span t-if="player.pending_removal" class="o_pk_chip o_pk_chip_ghost">Removal pending</span>
+                    <!-- Task 1816: the consent badge (therapists; never blocks care). -->
+                    <a t-if="sc_consent_badge" t-att-href="'%s&amp;tab=info#consent' % sc_player_url"
+                       class="o_pk_chip o_pk_chip_yellow o_sc_consent_badge" data-sc-consent-badge="1">Consent to collect</a>
                     <!-- Review fixes 2026-10-18: the actual return date moved to
                          the read view's one return date (above). -->
                 </div>
@@ -449,7 +455,7 @@
             </div>
             <!-- Task 1630: the pills' popups — outside the header card (its
                  edit card) and every read fragment (they hold islands). -->
-            <t t-if="sc_hero_medical" t-call="bemade_sports_clinic.sc_medical_sheets">
+            <t t-if="sc_hero_medical and not sc_coach_name_only" t-call="bemade_sports_clinic.sc_medical_sheets">
                 <t t-set="patient" t-value="player"/>
                 <t t-set="scope" t-value="'player'"/>
                 <t t-set="tp" t-value="sc_hero_medical_tp"/>
@@ -482,11 +488,47 @@
                 <t t-else="" t-call="bemade_portal_kit.pk_empty_state">
                     <t t-set="message">No injuries recorded</t>
                 </t>
+                <!-- Task 1815: the archived injuries (therapists) — a link,
+                     then (?archived=1) their list with « Restore ». -->
+                <t t-if="sc_archived_injuries is not None">
+                    <section class="o_pk_section o_sc_archived_injuries" data-pk-section="player.injuries.archived">
+                        <t t-if="sc_show_archived">
+                            <t t-call="bemade_portal_kit.pk_section_header">
+                                <t t-set="title">Archived injuries</t>
+                            </t>
+                            <div t-if="sc_archived_injuries" class="o_pk_list">
+                                <div t-foreach="sc_archived_injuries" t-as="archived" class="o_pk_card o_pk_entity_row"
+                                     t-att-data-sc-archived-injury="archived['id']">
+                                    <span class="o_pk_row_text">
+                                        <span class="o_pk_row_title" t-out="archived['title']"/>
+                                        <span class="o_pk_row_subtitle" t-out="archived['subtitle']"/>
+                                    </span>
+                                    <form t-attf-action="/my/injury/#{archived['id']}/restore" method="post" class="o_pk_inline_form">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input type="hidden" name="return_url" t-att-value="sc_injuries_tab_url"/>
+                                        <button type="submit" class="o_pk_btn o_pk_btn_ghost" data-sc-injury-restore="1">Restore</button>
+                                    </form>
+                                </div>
+                            </div>
+                            <p t-else="" class="o_pk_empty">No archived injuries</p>
+                        </t>
+                        <a t-elif="sc_archived_injuries" t-att-href="sc_archived_url" class="o_pk_link o_sc_archived_link"
+                           data-sc-archived-link="1">
+                            <span>Archived injuries</span> (<t t-out="len(sc_archived_injuries)"/>)
+                        </a>
+                    </section>
+                </t>
             </section>
 
             <!-- ================================ Info ================================= -->
             <section class="o_pk_tab_panel" data-pk-tab-panel="info" role="tabpanel"
                      t-att-hidden="None if sc_player_active_tab == 'info' else 'hidden'">
+                <!-- Task 1816 (owner review 2026-12-19): only while a consent
+                     is to collect does its status card lead Info; the rest of
+                     the consent cards close the tab. -->
+                <t t-if="sc_consent and sc_consent['to_collect']" t-call="bemade_sports_clinic.sc_player_consent_panel">
+                    <t t-set="sc_consent_part" t-value="'head'"/>
+                </t>
                 <div class="o_pk_grid2">
                     <!-- Owner review 2026-10-10: the « Edit Player » page is retired —
                          every field is edited here, one pencil per card. -->
@@ -750,6 +792,13 @@
                         </section>
                     </div>
                 </div>
+                <t t-if="sc_consent" t-call="bemade_sports_clinic.sc_player_consent_panel">
+                    <t t-set="sc_consent_part" t-value="'rest' if sc_consent['to_collect'] else 'all'"/>
+                </t>
+                <!-- Task 1231: player / parent accounts (therapists,
+                     FamilyInvitePortal._sc_player_values), at the bottom of Info
+                     (owner review 2026-12-19). -->
+                <t t-if="sc_family_portal" t-call="bemade_sports_clinic.sc_player_family_portal"/>
             </section>
 
             <!-- ============================= Documents =============================== -->
@@ -843,6 +892,7 @@
                         <t t-call="bemade_sports_clinic.sc_note_card">
                             <t t-set="injury_url" t-value="note.injury_id and '%s&amp;tab=injuries&amp;injury=%s#injury-%s' % (sc_player_url, note.injury_id.id, note.injury_id.id)"/>
                             <t t-set="edit_props" t-value="sc_note_props.get(note.id)"/>
+                        <t t-set="note_card_return" t-value="notes_tab_return"/>
                         </t>
                     </t>
                 </div>
@@ -1172,8 +1222,7 @@
                 <span class="o_pk_row_text">
                     <span class="o_pk_row_title" t-out="row['title']"/>
                     <span t-if="row['subtitle']" class="o_pk_row_subtitle" t-out="row['subtitle']"/>
-                    <span t-if="row['consent_todo'] or row['hidden']" class="o_sc_row_status">
-                        <span t-if="row['consent_todo']" class="o_pk_chip o_pk_chip_yellow o_sc_consent_todo">Consent to complete</span>
+                    <span t-if="row['hidden']" class="o_sc_row_status">
                         <span t-if="row['hidden']" class="o_pk_chip o_pk_chip_secondary">Hidden from coaches</span>
                     </span>
                 </span>
@@ -1201,8 +1250,10 @@
                         <!-- Task 1592: the activity clock (a link: it opens the
                              player's activities, it never toggles the card). -->
                         <t t-set="ci_clock" t-value="row.get('clock')"/>
-                        <t t-set="sc_delete_injury_label">Delete injury</t>
-                        <t t-set="ci_trash" t-value="sc_card_delete and {'sheet': 'sc_delete_injury_sheet_%s' % injury.id, 'key': 'injury.delete', 'label': sc_delete_injury_label}"/>
+                        <!-- Task 1815: « Delete » became « Archive » (nothing is
+                             deleted; « Restore » from the archived injuries). -->
+                        <t t-set="sc_delete_injury_label">Archive injury</t>
+                        <t t-set="ci_archive" t-value="sc_card_delete and {'sheet': 'sc_delete_injury_sheet_%s' % injury.id, 'key': 'injury.delete', 'label': sc_delete_injury_label}"/>
                         <t t-set="ci_editable" t-value="True"/>
                         <t t-set="ci_edit_for" t-value="'injury-details'"/>
                         <t t-set="ci_edit_open" t-value="row['created']"/>
@@ -1267,9 +1318,11 @@
                 <div t-if="sc_card_tp_fields or sc_card_visibility" class="o_sc_injury_flags"
                      data-pk-section="injury.flags" t-att-data-pk-fragment="pk_fragment_key(injury, 'flags')">
                     <t t-set="sc_flag_pills" t-value="injury._sc_flag_pills()"/>
-                    <t t-if="sc_card_tp_fields" t-call="bemade_portal_kit.pk_status_pill_select">
+                    <!-- Task 1816: the former per-injury consent, read-only
+                         history, shown only where it was answered. -->
+                    <t t-if="sc_card_tp_fields and injury.parental_consent" t-call="bemade_portal_kit.pk_status_pill_select">
                         <t t-set="pill" t-value="sc_flag_pills[0]"/>
-                        <t t-set="editable" t-value="sc_card_tp_fields"/>
+                        <t t-set="editable" t-value="False"/>
                         <t t-set="undo_message">Consent changed</t>
                     </t>
                     <t t-if="sc_card_visibility" t-call="bemade_portal_kit.pk_status_pill_select">
@@ -1474,12 +1527,12 @@
              injury » is the top bar's red trash (therapists only). -->
         <t t-if="sc_card_delete" t-call="bemade_portal_kit.pk_confirm_sheet">
             <t t-set="sheet_id" t-value="'sc_delete_injury_sheet_%s' % injury.id"/>
-            <t t-set="title">Delete Injury</t>
-            <t t-set="message">This will also delete its treatment notes, documents and activity history. This action cannot be undone.</t>
+            <t t-set="title">Archive Injury</t>
+            <t t-set="message">The injury leaves the lists and dashboards. Its treatment notes, documents and history are kept; you can restore it from the player's archived injuries.</t>
             <t t-set="action" t-value="'/my/injury/delete'"/>
             <t t-set="hidden" t-value="dict([('injury_id', injury.id), ('return_url', row['list_url']), ('sc_card', '1')] + ([('team_id', team_context_id)] if team_context_id else []) + ([('clinic_id', clinic_event.id)] if clinic_event else []))"/>
-            <t t-set="confirm_label">Yes, Delete Injury</t>
-            <t t-set="danger" t-value="True"/>
+            <t t-set="confirm_label">Archive</t>
+            <t t-set="danger" t-value="False"/>
         </t>
         <t t-if="row['created']">
             <t t-set="sc_created_label">Injury created</t>
@@ -1545,7 +1598,7 @@
                 </t>
                 <div class="o_pk_form_actions">
                     <t t-call="bemade_portal_kit.pk_list_add_cancel"/>
-                    <button type="submit" class="o_pk_btn o_pk_btn_primary" data-sc-action="notes.submit">Add Note</button>
+                    <button type="submit" class="o_pk_btn o_pk_btn_primary" data-sc-action="notes.submit">Add</button>
                 </div>
                 <t t-call="bemade_portal_kit.pk_form_guard_slots"><t t-set="guard_id" t-value="'sc_note_add'"/></t>
             </form>

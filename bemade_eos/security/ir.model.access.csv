@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_eos_goal_user,eos goal user,model_eos_goal,base.group_user,1,0,0,0
+access_eos_goal_leadership,eos goal leadership,model_eos_goal,group_eos_leadership,1,1,1,1
+access_eos_rock_user,eos rock user,model_eos_rock,base.group_user,1,1,0,0
+access_eos_rock_leadership,eos rock leadership,model_eos_rock,group_eos_leadership,1,1,1,1

@@ -44,8 +44,9 @@ All fixtures are synthetic (public repo — no real names).
 """
 import json
 import re
+from datetime import timedelta
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.tests import tagged
 
 from .portal_cov_common import PortalCovCommon
@@ -224,7 +225,7 @@ class TestActivityAssignment(PortalCovCommon):
             'model': model, 'res_id': res_id,
             'activity_type_id': self.todo_type.id,
             'summary': summary, 'user_id': assignee.id,
-            'date_deadline': '2026-12-31',
+            'date_deadline': str(fields.Date.today() + timedelta(days=30)),  # always in the future
         }, **kw)
 
     def _coach_team_activity(self):

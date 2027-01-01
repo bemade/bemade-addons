@@ -57,6 +57,18 @@ def _load_migration():
 migration = _load_migration()
 
 
+def _load_migration_1813():
+    path = os.path.join(os.path.dirname(os.path.dirname(__file__)),
+                        'migrations', '19.0.2.7.0', 'post-migrate.py')
+    spec = importlib.util.spec_from_file_location('bsc_migration_19_0_2_7_0_1589', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+migration_1813 = _load_migration_1813()
+
+
 class ActivityPermissionsCommon(AppShellCommon):
 
     @classmethod
@@ -357,15 +369,19 @@ class TestActivityPermissions1589(ActivityPermissionsCommon):
 
     # -- UC-P6 -----------------------------------------------------------
     def test_migration_domain_matches_xml_and_rewrites(self):
+        # Task 1810: the coach domain now joins on user.id; the current
+        # migration carrying it is 19.0.2.7.0 (19.0.1.59.0 set the older,
+        # list-based form and is superseded on any database it ran on).
         rule = self.env.ref(migration.RULE_XMLID)
+        domain = migration_1813.RULES[migration.RULE_XMLID][0]
         self.assertEqual(migration._normalized(rule.domain_force),
-                         migration._normalized(migration.COACH_DOMAIN))
+                         migration._normalized(domain))
         old = "[('res_model', '=', 'sports.team')]"
         rule.write({'domain_force': old, 'perm_write': True})
-        migration.migrate(self.env.cr, '19.0.1.58.0')
+        migration_1813.migrate(self.env.cr, '19.0.2.6.1')
         rule.invalidate_recordset()
         self.assertEqual(migration._normalized(rule.domain_force),
-                         migration._normalized(migration.COACH_DOMAIN))
+                         migration._normalized(domain))
         self.assertFalse(rule.perm_write)
         self.assertTrue(rule.perm_read)
 

@@ -6,8 +6,9 @@
  *   injury open, with a predicted date and an external note):
  *   status pill Actif -> Résolu (the date sheet, then the #1603 popup,
  *   dismissed); Résolu -> Actif (the backward popup proposes the predicted
- *   date back: applied, the card follows in place); consent pill -> Oui
- *   (green), visibility pill -> Masquée (yellow); ONE notes Historique;
+ *   date back: applied, the card follows in place); visibility pill ->
+ *   Masquée (yellow) (task 1816: the per-injury consent pill is retired,
+ *   shown read-only only where it was answered); ONE notes Historique;
  *   « Effacer » the external note, then write a new one -> one history
  *   entry (checked server side).
  */
@@ -128,20 +129,15 @@ tours.add("sc_1631_injury_card", {
                 noReload();
             },
         },
-        // -- consent + visibility pills
+        // -- the visibility pill (task 1816: no consent pill on an
+        //    injury that never had one)
         {
-            content: "Consent and visibility pills share one row",
+            content: "The visibility pill alone in the flags row",
             trigger: `${DETAILS} .o_sc_injury_flags`,
             run() {
                 const pills = this.anchor.querySelectorAll("[data-pk-pill-key]");
-                assert(pills.length === 2, `${pills.length} pills`);
+                assert(pills.length === 1, `${pills.length} pills`);
             },
-        },
-        ...pick(DETAILS, "consent", "yes", "yellow"),
-        {
-            content: "Consent: green, in place",
-            trigger: toggle(DETAILS, "consent", "green"),
-            run: () => noReload(),
         },
         ...pick(DETAILS, "visibility", "1", "ghost"),
         {

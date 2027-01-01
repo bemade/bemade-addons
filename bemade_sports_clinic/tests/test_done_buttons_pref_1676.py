@@ -101,8 +101,9 @@ class TestDoneButtonsPref1676(Done1676Common):
         buttons = card.xpath('.//button[@data-pk-action="injury.delete"]')
         self.assertEqual(len(buttons), 1)
         self.assertTrue(buttons[0].xpath('ancestor::div[contains(@class, "o_sc_injury_head")]'))
-        self.assertEqual(buttons[0].get('aria-label'), 'Delete injury')
-        self.assertIn('o_pk_icon_btn_danger', buttons[0].get('class'))
+        # Task 1815: « Delete injury » became the neutral « Archive injury ».
+        self.assertEqual(buttons[0].get('aria-label'), 'Archive injury')
+        self.assertIn('o_pk_card_archive', buttons[0].get('class'))
         self.assertEqual(buttons[0].get('data-pk-sheet-open'), 'sc_delete_injury_sheet_%s' % self.injury.id)
 
     def test_coach_has_no_foot(self):
@@ -151,7 +152,8 @@ class TestDoneButtonsPrefI18n1676(Done1676Common):
         # trash icon — its name says it.
         trash = tree.xpath('//div[contains(@class, "o_sc_injury_item")]/div[contains(@class, "o_sc_injury_head")]'
                            '//button[@data-pk-action="injury.delete"]')[0]
-        self.assertEqual(trash.get('aria-label'), 'Supprimer la blessure')
+        # Task 1815: archived, not deleted.
+        self.assertEqual(trash.get('aria-label'), 'Archiver la blessure')
 
     def test_check_label_in_french(self):
         # The ✓'s label comes from the layout (a card may open on load,

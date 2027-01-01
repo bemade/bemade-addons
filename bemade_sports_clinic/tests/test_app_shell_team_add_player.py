@@ -83,7 +83,8 @@ class TestAppShellTeamAddPlayer(AppShellCommon):
             tree = lxml_html.fromstring('<div>%s</div>' % resp.text)
             row = tree.xpath('//li[@data-sc-check-player="%s"]' % player.id)
             self.assertTrue(row)
-            self.assertTrue(row[0].xpath('.//button[@data-sc-action="player.reactivate"]'
+            # Task 1673: a teamless archived player → a request.
+            self.assertTrue(row[0].xpath('.//button[@data-sc-action="player.request"]'
                                          '[@formaction="/my/team/%s/player/add"]' % self.team_a.id))
         resp = self.url_open('/my/app/player-check?first=Pat&last=One&team_ids=%s' % self.team_a.id)
         tree = lxml_html.fromstring('<div>%s</div>' % resp.text)

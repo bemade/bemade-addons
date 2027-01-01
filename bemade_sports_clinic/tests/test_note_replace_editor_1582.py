@@ -222,8 +222,16 @@ class TestNoteChangeRender1582(TransactionCase):
         tree = lxml_html.fromstring(out)
         self.assertIn("T1582 NEW external text", out)
         self.assertNotIn("T1582 OLD external text", out)
-        self.assertEqual(len(tree.xpath('//*[contains(@class, "dashboard-digest-new-note")]')), 1)
+        badges = tree.xpath('//*[contains(@class, "dashboard-digest-new-note")]')
+        self.assertEqual(len(badges), 1)
         self.assertIn("New note", out)
+        # Task 1838: « New note » is yellow like the other recent-change
+        # badges (bg-warning text-dark), not the old light/bordered pill.
+        badge_classes = badges[0].get("class").split()
+        self.assertIn("bg-warning", badge_classes)
+        self.assertIn("text-dark", badge_classes)
+        self.assertNotIn("text-bg-light", badge_classes)
+        self.assertNotIn("border", badge_classes)
         # The other tracked field keeps old → new.
         struck = tree.xpath('//*[contains(@class, "text-decoration-line-through")]/text()')
         self.assertEqual(struck, ["T1582 dx old"])

@@ -4,6 +4,7 @@ from odoo.exceptions import AccessError, MissingError, ValidationError
 from odoo.http import request
 from odoo.addons.portal.controllers.portal import CustomerPortal
 from .access_control_mixin import AccessControlMixin
+from ..models.sc_team_attach import SC_ATTACH_TOKEN
 from .app_shell import AppShellMixin, sc_app_page
 from dateutil.relativedelta import relativedelta
 
@@ -354,6 +355,15 @@ class PlayerManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
             added = posted - current_teams
             removed_teams = (current_teams & allowed) - posted
             if added:
+                # Task 1673: the attach gate's role check on each added team
+                # (the player is already openable: no request flow here).
+                attach_how = 'own_player'
+                for team in added:
+                    verdict, how = patient._sc_attach_verdict_for_open(team)
+                    if verdict == 'deny':
+                        flash(_("Only the team's therapists can add players to this team."))
+                        return request.redirect(edit_url)
+                    attach_how = how
                 vals['team_ids'] = [Command.link(team.id) for team in added]
             if dob_date and dob_date != current.date_of_birth:
                 vals['date_of_birth'] = dob_date
@@ -393,6 +403,8 @@ class PlayerManagementPortal(CustomerPortal, AccessControlMixin, AppShellMixin):
         # place. Task 1600: the identity confirmation is passed on only when
         # the form's confirm step posted it.
         writer = patient
+        if 'team_ids' in vals:
+            writer = writer.with_context(sc_attach_token=SC_ATTACH_TOKEN, sc_attach_how=attach_how)
         if post.get('identity_confirmed') == '1':
             writer = writer.with_context(sc_identity_confirmed=True)
         if vals or removed_teams:

@@ -129,6 +129,14 @@ class PortalKit(models.AbstractModel):
         ]
 
     @api.model
+    def _pk_pref_fields(self):
+        """Task 1839: the bubble's « New message sound » switch writes
+        ``res.users.pk_chat_sound`` on the caller's own record."""
+        fields_ = super()._pk_pref_fields()
+        fields_['pk_chat_sound'] = ('1', '0')
+        return fields_
+
+    @api.model
     def _pk_app_badge_count(self, user=None):
         """Task 5546: the unread chat messages, while the chat is on for
         the user's app."""

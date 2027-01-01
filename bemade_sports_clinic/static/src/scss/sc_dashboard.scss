@@ -161,3 +161,13 @@
         text-decoration: none;
     }
 }
+
+// Task 1673 (owner review 2026-12-19): the Approve / Refuse row of a team
+// addition request sat flush on the card's bottom-left edge.
+.o_sc_attach_request_actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--pk-space-2);
+    padding: 0 var(--pk-space-3) var(--pk-space-3);
+}

@@ -209,7 +209,16 @@ class SportsTeamDigest(models.Model):
             return []
         data = self.item_data or {}
         result = []
+        # Task 1816: a player restricted for coaches (consent), evaluated at
+        # the date of the read (the date of the disclosure), is left out of
+        # the coach's read: they see the availability on the live pages only.
+        restricted = set()
+        if role == "coach":
+            restricted = self.env["sports.patient"]._sc_coach_restricted_ids(
+                [p.get("player_id") for p in data.get("players", []) if p.get("player_id")])
         for player in data.get("players", []):
+            if player.get("player_id") in restricted:
+                continue
             items = player.get("items", []) or []
             if role == "coach":
                 kept = []

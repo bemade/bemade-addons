@@ -132,7 +132,9 @@ class TestInternalTpParity1577(Parity1577Common):
         })
         self._login_itp()
         self._post('/my/injury/delete', {'injury_id': injury.id})
-        self.assertFalse(injury.exists())
+        # Task 1815: « delete » archives the injury.
+        self.assertTrue(injury.exists())
+        self.assertFalse(injury.active)
 
     # -- UC-P2 -----------------------------------------------------------
     def test_note_add(self):

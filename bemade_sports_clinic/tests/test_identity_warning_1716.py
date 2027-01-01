@@ -72,7 +72,8 @@ class TestIdentityWarning1716(Warning1716Common):
         self.assertFalse(row)
         resp, tree = self._check(first='Élodie', last='Synthé-Côté')
         row = tree.xpath('//li[@data-sc-check-player="%s"]' % self.elodie.id)[0]
-        self.assertIn('Feb 3, 2010', row.text_content())  # task 1807: the kit's medium date
+        # Task 1673: not openable by the user → no date of birth shown.
+        self.assertNotIn('Feb 3, 2010', row.text_content())
         self.assertIn('PC Team B', row.text_content())
         resp = self._create(first_name='Élodie', last_name='Synthé-Côté', date_of_birth='2012-01-01',
                             team_ids=str(self.team_a.id))
@@ -149,7 +150,7 @@ class TestIdentityWarning1716(Warning1716Common):
         self.assertNotIn('SYNTH-DIAG-1716', resp.text)
         row = tree.xpath('//li[@data-sc-check-player="%s"]' % self.elodie.id)[0]
         texts = [' '.join(n.text_content().split()) for n in row.xpath('.//span[contains(@class, "o_pk_row_subtitle")]')]
-        self.assertEqual(len(texts), 2, texts)  # team(s), date of birth
+        self.assertEqual(len(texts), 1, texts)  # team(s); task 1673: no date of birth (not openable)
         self._login_coach()
         resp, _tree = self._check(first='Élodie', last='Synthé-Côté')
         self.assertEqual(resp.status_code, 403)

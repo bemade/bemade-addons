@@ -5,8 +5,9 @@
  *
  * - sc_1736_injury: the injury card folds ONLY with its chevron (a tap on
  *   the header's title does nothing); the header pencil opens the Details
- *   group (unfolding a folded card), its red trash shows while editing and
- *   opens « Delete injury »'s confirmation; the ✓ hides it again.
+ *   group (unfolding a folded card). Task 1815: « Delete injury » became
+ *   « Archive injury » — a neutral archive icon, always shown, left of the
+ *   pencil, opening its confirmation.
  * - sc_1736_star: the player header's ★ follows / unfollows in place.
  * - sc_1736_contact: the emergency contact's trash shows only while editing.
  * - sc_1736_med_delete: a medical item's trash asks first; « Cancel » keeps
@@ -52,23 +53,23 @@ async function waitFor(check, message, timeout = 8000) {
 
 const CARD = "div.o_sc_injury_item";
 const HEAD = `${CARD} > .o_sc_injury_head`;
-const TRASH = `${HEAD} button.o_pk_card_trash`;
+const ARCHIVE = `${HEAD} button.o_pk_card_archive`;
 const PENCIL = `${HEAD} button[data-pk-edit-toggle]`;
 const CHEVRON = `${HEAD} button[data-sc-injury-toggle]`;
 
 tours.add("sc_1736_injury", {
     steps: () => [
         {
-            content: "A folded card: the top bar's order, the trash hidden",
+            content: "A folded card: the top bar's order, the archive icon shown",
             trigger: `${CARD}:not([data-sc-open]) > .o_sc_injury_head button[data-sc-injury-toggle][aria-expanded="false"]`,
             run() {
                 const icons = [...q(`${HEAD} [data-pk-card-icons]`).querySelectorAll("a, button")];
-                const kinds = icons.map((el) => ["o_pk_card_clock", "o_pk_card_trash", "o_pk_card_edit"]
+                const kinds = icons.map((el) => ["o_pk_card_clock", "o_pk_card_archive", "o_pk_card_trash", "o_pk_card_edit"]
                     .find((cls) => el.classList.contains(cls))).filter(Boolean);
                 // (the clock only when the viewer has an activity on it)
-                assert(["o_pk_card_clock,o_pk_card_trash,o_pk_card_edit", "o_pk_card_trash,o_pk_card_edit"]
+                assert(["o_pk_card_clock,o_pk_card_archive,o_pk_card_edit", "o_pk_card_archive,o_pk_card_edit"]
                     .includes(kinds.join()), `order: ${kinds}`);
-                assert(!shown(q(TRASH)), "the trash shows in read mode");
+                assert(shown(q(ARCHIVE)), "no archive icon in read mode");
                 const pencil = q(PENCIL).getBoundingClientRect();
                 const chevron = this.anchor.getBoundingClientRect();
                 assert(pencil.right <= chevron.left + 1, "the chevron is not right of the pencil");
@@ -109,17 +110,15 @@ tours.add("sc_1736_injury", {
             run: "click",
         },
         {
-            content: "Details in edit mode, the pencil a ✓, the red trash next to it",
+            content: "Details in edit mode, the pencil a ✓, the archive icon next to it",
             trigger: `${CARD} [data-pk-edit-card="injury-details"][data-pk-edit-open] [data-pk-edit-view="edit"]:not([hidden])`,
             run() {
-                const trash = q(TRASH);
-                assert(shown(trash), "no trash while editing");
-                assert(trash.classList.contains("o_pk_icon_btn_danger")
-                    && getComputedStyle(trash).color !== getComputedStyle(q(`${HEAD} [data-pk-card-icons] .o_pk_card_clock`) || q(PENCIL)).color,
-                    "the trash is not red");
+                const archive = q(ARCHIVE);
+                assert(shown(archive), "no archive icon while editing");
+                assert(!q(`${HEAD} button.o_pk_card_trash`), "an injury card still has a trash");
                 assert(q(PENCIL).dataset.pkEditToggleDone === "1", "the pencil is not a ✓");
-                assert(trash.getBoundingClientRect().right <= q(PENCIL).getBoundingClientRect().left + 1,
-                    "the trash is not left of the ✓");
+                assert(archive.getBoundingClientRect().right <= q(PENCIL).getBoundingClientRect().left + 1,
+                    "the archive icon is not left of the ✓");
             },
         },
         {
@@ -128,10 +127,10 @@ tours.add("sc_1736_injury", {
             run: "click",
         },
         {
-            content: "Read mode: the trash is hidden again",
+            content: "Read mode: the archive icon stays",
             trigger: `${CARD} [data-pk-edit-card="injury-details"]:not([data-pk-edit-open]) [data-pk-edit-view="read"]:not([hidden])`,
             run() {
-                assert(!shown(q(TRASH)), "the trash still shows");
+                assert(shown(q(ARCHIVE)), "the archive icon is gone");
             },
         },
         {
@@ -149,10 +148,10 @@ tours.add("sc_1736_injury", {
             run: "click",
         },
         {
-            content: "Unfolded, Details editing; the trash opens « Delete injury »",
+            content: "Unfolded, Details editing; the archive icon opens « Archive injury »",
             trigger: `${CARD}[data-sc-open] [data-pk-edit-card="injury-details"][data-pk-edit-open]`,
             run() {
-                q(TRASH).click();
+                q(ARCHIVE).click();
             },
         },
         {

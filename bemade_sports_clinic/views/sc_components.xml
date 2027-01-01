@@ -132,11 +132,17 @@
         « modifié » stamp, the linked injury. Variables: note, injury_url
         (link of the linked injury or False), edit_props (list of the JSON
         props of the note's server autosave fields — note, date, injury (task
-        1587) — when the viewer may edit it, else False).
+        1587) — when the viewer may edit it, else False). Task 1815:
+        note_card_return (where the card's actions come back to); a draft
+        (2 minutes) offers its author « Sign now » / « Discard », a signed
+        note shows its signature, its corrections and strike-out, and offers
+        « Correct » / « Strike out » (author / clinic admin).
     -->
     <template id="sc_note_card" name="App shell: note card">
+        <t t-set="sc_note_state" t-value="note._sc_card_state(request.env.user)"/>
         <!-- Owner review 2026-10-11: an editable note is a pencil card. -->
-        <article t-attf-class="o_pk_card o_sc_note_card #{'o_pk_edit_card' if edit_props else ''}" t-att-data-sc-note-id="note.id"
+        <article t-attf-class="o_pk_card o_sc_note_card #{'o_pk_edit_card' if edit_props else ''} #{'o_sc_note_card_struck' if note.struck else ''}" t-att-data-sc-note-id="note.id"
+                 t-att-data-sc-note-state="'draft' if sc_note_state['draft'] else 'signed'"
                  t-att-data-pk-edit-card="('note-%s' % note.id) if edit_props else None">
             <!-- Task 1611: the meta line and the « modified » stamp are read
                  fragments (a save of the note — or of its linked injury's
@@ -158,6 +164,8 @@
                         <span t-out="'·'"/>
                         <span>General note</span>
                     </t>
+                    <span t-if="sc_note_state['draft']" class="o_pk_chip o_pk_chip_yellow o_sc_note_draft_chip"
+                          data-sc-note-draft="1">Draft</span>
                 </div>
                 <t t-if="edit_props">
                     <t t-set="sc_edit_label">Edit</t>
@@ -179,11 +187,93 @@
                     <t t-call="bemade_portal_kit.pk_edit_card_done"/>
                 </div>
             </t>
-            <p t-else="" class="o_pk_pre o_sc_note_text" t-out="note.note"/>
+            <p t-else="" t-attf-class="o_pk_pre o_sc_note_text #{'o_sc_note_struck' if note.struck else ''}" t-out="note.note"/>
             <div class="o_sc_note_stamp" t-att-data-pk-fragment="pk_fragment_key(note, 'stamp')">
                 <p t-if="note.modified_label" class="o_pk_meta o_sc_note_modified" t-att-title="note.modified_by_name"
                    t-out="note.modified_label"/>
+                <!-- Task 1815: the signature (initials, professional title,
+                     date signed), the strike-out (who / when / why). -->
+                <p t-if="note.state == 'signed'" class="o_pk_meta o_sc_note_signature" data-sc-note-signature="1"
+                   t-out="note.signature_label"/>
+                <p t-if="note.struck" class="o_pk_meta o_sc_note_struck_label" data-sc-note-struck="1"
+                   t-out="note.struck_label"/>
             </div>
+            <!-- Task 1815: the corrections, under the original (which never
+                 changes), oldest first. -->
+            <div t-if="note.sudo().correction_ids" class="o_sc_note_corrections">
+                <t t-foreach="note.sudo().correction_ids" t-as="correction">
+                    <div class="o_sc_note_correction" t-att-data-sc-note-correction="correction.id">
+                        <p class="o_pk_meta o_sc_note_correction_meta">
+                            <span>Correction</span>
+                            <span>·</span>
+                            <span t-out="correction.when_label"/>
+                            <span>·</span>
+                            <span t-out="correction.user_id.name"/>
+                        </p>
+                        <p class="o_pk_pre o_sc_note_correction_text" t-out="correction.text"/>
+                        <p t-if="correction.reason" class="o_pk_meta o_sc_note_correction_reason">
+                            <span>Reason:</span> <span t-out="correction.reason"/>
+                        </p>
+                        <p t-if="correction.state == 'signed'" class="o_pk_meta o_sc_note_signature"
+                           t-out="correction.signature_label"/>
+                    </div>
+                </t>
+            </div>
+            <!-- Task 1815: the card's actions. -->
+            <div t-if="sc_note_state['can_sign'] or sc_note_state['can_discard'] or sc_note_state['can_amend']"
+                 class="o_pk_form_actions o_sc_note_actions">
+                <form t-if="sc_note_state['can_discard']" t-attf-action="/my/injury/note/#{note.id}/discard" method="post"
+                      class="o_pk_inline_form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input t-if="note_card_return" type="hidden" name="return_url" t-att-value="note_card_return"/>
+                    <button type="submit" class="o_pk_btn o_pk_btn_ghost" data-sc-note-action="discard">Discard</button>
+                </form>
+                <form t-if="sc_note_state['can_sign']" t-attf-action="/my/injury/note/#{note.id}/sign" method="post"
+                      class="o_pk_inline_form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input t-if="note_card_return" type="hidden" name="return_url" t-att-value="note_card_return"/>
+                    <button type="submit" class="o_pk_btn o_pk_btn_primary" data-sc-note-action="sign">Sign now</button>
+                </form>
+                <t t-if="sc_note_state['can_amend']">
+                    <button type="button" class="o_pk_btn o_pk_btn_ghost" data-sc-note-action="correct"
+                            t-att-data-pk-sheet-open="'sc_note_correct_%s' % note.id">Correct</button>
+                    <button type="button" class="o_pk_btn o_pk_btn_ghost" data-sc-note-action="strike"
+                            t-att-data-pk-sheet-open="'sc_note_strike_%s' % note.id">Strike out</button>
+                </t>
+            </div>
+            <t t-if="sc_note_state['can_amend']">
+                <t t-call="bemade_portal_kit.pk_confirm_sheet">
+                    <t t-set="sheet_id" t-value="'sc_note_correct_%s' % note.id"/>
+                    <t t-set="title">Correct the note</t>
+                    <t t-set="message">The original note stays as it is; your correction is added under it, dated and signed.</t>
+                    <t t-set="action" t-value="'/my/injury/note/%s/correct' % note.id"/>
+                    <t t-set="hidden" t-value="{'return_url': note_card_return} if note_card_return else {}"/>
+                    <t t-set="confirm_label">Add the correction</t>
+                    <t t-set="danger" t-value="False"/>
+                    <div class="o_pk_field">
+                        <label class="o_pk_field_label" t-att-for="'sc_note_correct_text_%s' % note.id">Correction</label>
+                        <textarea t-att-id="'sc_note_correct_text_%s' % note.id" name="text" class="o_pk_input" rows="4" required="required"/>
+                    </div>
+                    <div class="o_pk_field">
+                        <label class="o_pk_field_label" t-att-for="'sc_note_correct_reason_%s' % note.id">Reason (optional)</label>
+                        <input type="text" t-att-id="'sc_note_correct_reason_%s' % note.id" name="reason" class="o_pk_input" maxlength="240"/>
+                    </div>
+                </t>
+                <t t-call="bemade_portal_kit.pk_confirm_sheet">
+                    <t t-set="sheet_id" t-value="'sc_note_strike_%s' % note.id"/>
+                    <t t-set="title">Strike out the note</t>
+                    <t t-set="message">Use this when the note was entered in error (wrong player, wrong visit). It stays legible, struck through, with your name, the date and the reason.</t>
+                    <t t-set="action" t-value="'/my/injury/note/%s/strike' % note.id"/>
+                    <t t-set="hidden" t-value="{'return_url': note_card_return} if note_card_return else {}"/>
+                    <t t-set="confirm_label">Strike out</t>
+                    <t t-set="danger" t-value="True"/>
+                    <div class="o_pk_field">
+                        <label class="o_pk_field_label" t-att-for="'sc_note_strike_reason_%s' % note.id">Reason</label>
+                        <input type="text" t-att-id="'sc_note_strike_reason_%s' % note.id" name="reason" class="o_pk_input"
+                               maxlength="240" required="required"/>
+                    </div>
+                </t>
+            </t>
         </article>
     </template>
 

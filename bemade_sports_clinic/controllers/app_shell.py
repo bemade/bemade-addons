@@ -36,6 +36,8 @@ from odoo.exceptions import AccessError, MissingError, UserError, ValidationErro
 from odoo.http import request
 from odoo.tools import format_datetime, html2plaintext, plaintext2html
 
+from ..models.sc_team_attach import SC_ATTACH_TOKEN
+
 from odoo.addons.bemade_portal_kit.controllers.pk_app import PortalKitApp
 from odoo.addons.bemade_portal_kit.controllers.pk_shell import PortalKitShell
 from odoo.addons.bemade_portal_kit.tools import (
@@ -419,8 +421,16 @@ def _patient_write(ctrl, patient, field, value):
             raise ValidationError(_("Invalid value.")) from None
         allowed = _assignable_teams()
         current = patient.sudo().team_ids
-        patient.write({'team_ids': [Command.set(
-            ((current - allowed) | allowed.filtered(lambda t: t.id in selected)).ids)]})
+        target = (current - allowed) | allowed.filtered(lambda t: t.id in selected)
+        # Task 1673: the attach gate's role check on each ADDED team (the
+        # player is already openable: no request flow here).
+        writer = patient
+        for team in target - current:
+            verdict, how = patient._sc_attach_verdict_for_open(team)
+            if verdict == 'deny':
+                raise AccessError(_("Only the team's therapists can add players to this team."))
+            writer = patient.with_context(sc_attach_token=SC_ATTACH_TOKEN, sc_attach_how=how)
+        writer.write({'team_ids': [Command.set(target.ids)]})
         return extra
     if field == 'sc_status':
         # Match / practice are ONE save (the pair constraint): « no:no ».
@@ -670,8 +680,45 @@ def _note_check(ctrl, note):
 
 
 def _note_permission(ctrl, note):
-    """Task 1413: the author or a clinic admin — nobody else."""
+    """Task 1413: the author or a clinic admin — nobody else. Task 1815:
+    a signed note (or one past its 2-minute grace) is refused with the
+    message the app shows (« use Correct »), nothing written."""
+    if note.sudo()._sc_is_locked():
+        raise UserError(_("Signed note — use « Correct » to add a correction."))
     return note._can_portal_edit(request.env.user)
+
+
+def _own_user_check(ctrl, user):
+    if user.id != request.env.user.id:
+        raise AccessError(_("You can only change your own details."))
+
+
+def _own_user_write(ctrl, user, field, value):
+    user.sudo().write({field: (value or '').strip() or False})
+    return {}
+
+
+def sc_note_flash(env, kw):
+    """Task 1815: the round-trip messages of the note cards' actions
+    (« Sign now », « Discard », « Correct », « Strike out ») — merged into
+    every page listing note cards. ``(success, error)``, None when the
+    query names none of them."""
+    success = {
+        'note_signed': env._("Treatment note signed."),
+        'note_discarded': env._("Treatment note discarded."),
+        'note_corrected': env._("Correction added."),
+        'note_struck': env._("Treatment note struck out."),
+        'injury_archived': env._("Injury archived."),
+        'injury_restored': env._("Injury restored."),
+    }.get(kw.get('success'))
+    error = {
+        'note_signed': env._("This note is signed: it can no longer be changed. Use « Correct » or « Strike out »."),
+        'note_denied': env._("Only the author of the note (or an administrator) can do this."),
+        'correction_empty': env._("Please enter the correction."),
+        'strike_reason': env._("Please say why the note is struck out."),
+        'injury_has_content': env._("An injury with notes, documents or history cannot be deleted. Archive it instead."),
+    }.get(kw.get('error'))
+    return success, error
 
 
 def _note_write(ctrl, note, field, value):
@@ -819,6 +866,15 @@ def _timesheet_event_fragments(timesheet):
     return ['sports.event:%s:*' % timesheet.event_id.id] if timesheet.event_id else []
 
 
+def _contact_patient_fragments(contact):
+    """A contact's player page: the cards built from the parent contacts
+    (#1231 « Portal access », the recipients of #1836 « Send the form »)."""
+    patient = contact.patient_id
+    if not patient:
+        return []
+    return ['sports.patient:%s:family-portal' % patient.id, 'sports.patient:%s:consent-links' % patient.id]
+
+
 def sc_save_specs():
     """The clinic's save specs ``{model: spec}`` (a fresh dict on each call:
     ``portal.kit._pk_save_specs()`` caches the merged result per database)."""
@@ -882,7 +938,7 @@ def sc_save_specs():
             'predicted_resolution_date': _TP_ROLES,
             'resolution_date': _TP_ROLES,
             'hidden_from_coaches': _TP_ROLES,
-            'parental_consent': _TP_ROLES,
+            # Task 1816: parental_consent is read-only history (no longer saved).
         },
         'check': _injury_check,
         'write': _injury_write,
@@ -906,6 +962,16 @@ def sc_save_specs():
         'sudo_write': True,
         'permission': _note_permission,
         # The note's meta line (date, linked injury) and « modified » stamp.
+        'refresh': {'*': ['*']},
+    },
+    # Task 1815: a therapist's professional title (« My account »), their
+    # own user only.
+    'res.users': {
+        'fields': {'sc_professional_title': _TP_ROLES},
+        'check': _own_user_check,
+        'write': _own_user_write,
+        'sudo_write': True,
+        'permission': lambda ctrl, user: user.id == request.env.user.id,
         'refresh': {'*': ['*']},
     },
     'sports.quick.note': {
@@ -946,7 +1012,9 @@ def sc_save_specs():
         },
         'check': _contact_check,
         'write': _contact_write,
-        'refresh': {'*': ['*']},
+        # Task 1231 (owner UAT 2026-12-22): the relationship / name / e-mail
+        # decide who is offered portal access and the consent form.
+        'refresh': {'*': ['*', _contact_patient_fragments]},
     },
     # Task 1616: a document of an injury card — re-filed after a multi-file
     # upload (one category / description applied to all of them).
@@ -1434,7 +1502,7 @@ class AppShellMixin:
             'document_uploaded': env._("Document uploaded."),
             'documents_uploaded': env._("%(count)s documents uploaded.", count=count),
             'document_deleted': env._("Document deleted."),
-            'injury_deleted': env._("Injury deleted."),
+            'injury_deleted': env._("Injury archived."),
             'injury_updated': env._("Injury updated."),
         }.get(kw.get('success'))
         files = (kw.get('error_files') or '')[:300]
@@ -1506,7 +1574,8 @@ class AppShellMixin:
             'injury': injury,
             'open': injury.id in (opened_id, created_id),
             'created': injury.id == created_id and injury.create_uid == env.user,
-            'consent_todo': tp_view and not injury.parental_consent,
+            # Task 1816: the per-injury consent is retired (player-level consent).
+            'consent_todo': False,
             'diagnosis_editable': bool(is_tp or injury.stage == 'unverified'),
             'clock': (clocks or {}).get(injury.id),
         }

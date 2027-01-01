@@ -274,6 +274,28 @@
             <!-- ============================= Players ============================= -->
             <section class="o_pk_tab_panel" data-pk-tab-panel="players" role="tabpanel"
                      t-att-hidden="None if sc_active_tab == 'players' else 'hidden'">
+                <!-- Task 1816: the players whose consent is to collect (therapists;
+                     never blocks care). -->
+                <t t-if="sc_team_consent_count and sc_can('team.consent_count')" t-call="bemade_portal_kit.pk_banner">
+                    <t t-set="title">Consents to collect</t>
+                    <span data-sc-team-consent-count="1" t-out="sc_team_consent_count"/> <span>player(s) without a valid consent this season. Open a player › Consent tab.</span>
+                </t>
+                <!-- Task 1836: the team's consent link (QR code), the bulk
+                     « Send the form » and the forms to match. -->
+                <t t-if="sc_can('team.consent_links')">
+                    <t t-set="sc_consent_to_match" t-value="request.env['sports.consent.submission']._sc_pending_counts(team).get(team.id, 0)"/>
+                    <a t-attf-href="/my/team/#{team.id}/consent" class="o_pk_entity_row o_sc_team_consent_link"
+                       data-sc-action="team.consent_links">
+                        <span class="o_pk_row_text">
+                            <span class="o_pk_row_title">Consent link and forms to match</span>
+                            <span class="o_pk_row_subtitle">QR code for the families, send the form by e-mail</span>
+                        </span>
+                        <span class="o_pk_row_trailing">
+                            <span t-if="sc_consent_to_match" class="o_pk_chip o_pk_chip_yellow"
+                                  data-sc-consent-to-match="1" t-out="sc_consent_to_match"/>
+                        </span>
+                    </a>
+                </t>
                 <t t-if="sc_pending_count and can_remove_on_team and sc_can('team.pending_removals')"
                    t-call="bemade_portal_kit.pk_banner">
                     <t t-set="tone" t-value="'warn'"/>
@@ -396,13 +418,16 @@
         <div class="o_sc_row_detail_follow" data-sc-row-detail-section="follow">
             <t t-call="bemade_sports_clinic.sc_follow_toggle"/>
         </div>
-        <div t-if="(player.training_recommendation or '').strip()" class="o_sc_row_detail_training" data-sc-row-detail-section="training">
+        <!-- Task 1816: nothing but the name for a coach of a « name only »
+             player (no valid care consent after the deadline). -->
+        <t t-set="sc_head_name_only" t-value="player._sc_coach_name_only()"/>
+        <div t-if="not sc_head_name_only and (player.training_recommendation or '').strip()" class="o_sc_row_detail_training" data-sc-row-detail-section="training">
             <h3 class="o_sc_change_detail_sub">Training Recommendation</h3>
             <p class="o_pk_pre" t-out="player.training_recommendation"/>
             <p t-if="player.last_training_recommendation_info" class="o_pk_meta"
                data-sc-change-detail-stamp="1" t-out="player.last_training_recommendation_info"/>
         </div>
-        <div t-if="player.stage != 'healthy'" class="text-muted small d-flex align-items-center mb-2">
+        <div t-if="not sc_head_name_only and player.stage != 'healthy'" class="text-muted small d-flex align-items-center mb-2">
             <i class="fa fa-clock-o" title="Estimated Return"/>
             <span class="ms-1">Predicted return:</span>
             <span t-if="player.predicted_return_date and player.predicted_return_overdue" class="ms-1 o_pk_overdue"><span t-out="pk_date(player.predicted_return_date)"/><t t-call="bemade_portal_kit.pk_overdue_flag"/></span>

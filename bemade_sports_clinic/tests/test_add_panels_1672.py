@@ -49,8 +49,10 @@ class TestAddPanelsCheckDob1672(PlayerAdd1655Common):
         self._login_tp()
         _resp, tree = self._check(first='Pat', last='One')
         self.assertEqual(self._dob(tree, self.player), ['Born on Apr 5, 2009'])
+        # Task 1673: another team's player (not openable): no date of birth.
         _resp, tree = self._check(first='elodie', last='synthe')
-        self.assertEqual(self._dob(tree, self.elodie), ['Born on Feb 3, 2010'])
+        self.assertEqual(self._dob(tree, self.elodie), [])
+        self.assertTrue(tree.xpath('//li[@data-sc-check-player="%s"]' % self.elodie.id))
         # No date of birth: no line.
         self.assertFalse(self._dob(tree, self.archived))
 
@@ -63,9 +65,12 @@ class TestAddPanelsCheckDob1672(PlayerAdd1655Common):
         for dob in ('2010-02-03', ''):
             resp, tree = self._check(first='elo', last='synthe', dob=dob)
             self.assertEqual(resp.status_code, 200)
-            self.assertEqual(self._dob(tree, self.elodie), ['Born on Feb 3, 2010'], dob)
+            # Task 1673: listed (the typed date refines it), its own date of
+            # birth never shown (not openable).
+            self.assertTrue(tree.xpath('//li[@data-sc-check-player="%s"]' % self.elodie.id), dob)
+            self.assertEqual(self._dob(tree, self.elodie), [], dob)
         _resp, tree = self._check(first='elo', last='synthe', dob='2001-01-01')
-        self.assertFalse(self._dob(tree, self.elodie))
+        self.assertFalse(tree.xpath('//li[@data-sc-check-player="%s"]' % self.elodie.id))
 
 
 @tagged('post_install', '-at_install')
